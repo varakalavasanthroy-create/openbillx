@@ -1,0 +1,16 @@
+gap_id,name,priority,owner_stage,acceptance,status,evidence_status
+GAP-001,Universal POS Print-Spooler & Webhook Interceptor,P0,12,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-002,Offline-First Mobile POS & GST Billing (Rule 46),P0,5,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-003,Dual-Path Delivery: WhatsApp Utility + App-Free QR,P0,5,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-004,DPDP Act 2023/2025 Native Consent & Data Ownership,P0,4,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-005,Cross-Store Consumer Receipt & Warranty Wallet,P1,8,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-006,Multilingual & Indic Receipt OCR (Telugu/Hindi/Tamil + Handwriting),P1,10,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-007,1-Tap Self-Serve B2B GSTIN Invoice Conversion,P1,5,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-008,"Regional-Language UI & Receipts (Telugu, Hindi, Tamil+)",P1,10,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-009,"Vertical Automations (Pharmacy Refills, KOT/FSSAI)",P1,12,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-010,1-Tap WhatsApp Bill Split + UPI Collect,P2,11,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-011,Privacy-Preserving On-Device AI & Voice Billing,P2,10,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-012,AI Sales/Demand Forecasting & NL-to-SQL Analytics,P2,10,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-013,Retail Media (CPG-Sponsored Receipt Coupons),P2,12,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-014,Google/Apple Wallet Warranty & Loyalty Passes,P3,12,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only
+GAP-015,RBI Account Aggregator (AA) Reconciliation,P3,12,Verify the applicable workflow and its failure cases on each supported platform. See original stage prompt.,not_started,report_only

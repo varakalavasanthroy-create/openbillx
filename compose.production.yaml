@@ -1,0 +1,11 @@
+services:
+  web:
+    restart: unless-stopped
+  api:
+    restart: unless-stopped
+    environment:
+      COOKIE_SECURE: 'true'
+  worker:
+    restart: unless-stopped
+  db:
+    restart: unless-stopped

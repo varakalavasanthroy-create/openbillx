@@ -1,0 +1,43 @@
+"""Inventory installed distribution metadata and actual bundled license files."""
+
+import csv
+import hashlib
+from importlib import metadata
+from pathlib import Path
+
+rows = []
+notices = []
+for package in sorted(metadata.distributions(), key=lambda d: d.metadata["Name"].lower()):
+    name = package.metadata["Name"]
+    files = [
+        f for f in package.files or [] if "license" in str(f).lower() or "copying" in str(f).lower()
+    ]
+    texts = []
+    hashes = []
+    for file in files:
+        path = Path(package.locate_file(file))
+        if path.is_file() and path.stat().st_size < 300000:
+            raw = path.read_bytes()
+            hashes.append(hashlib.sha256(raw).hexdigest())
+            texts.append(raw.decode(errors="replace"))
+    rows.append(
+        dict(
+            name=name,
+            version=package.version,
+            reported_license=package.metadata.get("License-Expression")
+            or package.metadata.get("License", ""),
+            source=package.metadata.get("Home-page", ""),
+            license_file_count=len(files),
+            license_sha256=" ".join(hashes),
+            status="bundled_files_read" if texts else "manual_verification_needed",
+        )
+    )
+    notices.append(f"\n## {name} {package.version}\n\n" + "\n\n".join(texts))
+with open("docs/compliance/python-dependencies.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+    writer.writeheader()
+    writer.writerows(rows)
+Path("THIRD_PARTY_LICENSES.md").write_text(
+    "# Installed Python third-party notices\n\nGenerated from installed distribution files. Original project licensing remains a user decision. Frontend and mobile notices are supplied separately.\n"
+    + "".join(notices)
+)

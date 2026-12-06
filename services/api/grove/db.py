@@ -1,0 +1,320 @@
+import os
+from datetime import UTC, datetime
+from uuid import uuid4
+
+from sqlalchemy import (
+    JSON,
+    BigInteger,
+    DateTime,
+    ForeignKey,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    create_engine,
+    event,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+
+
+def uid():
+    return uuid4().hex
+
+
+def now():
+    return datetime.now(UTC)
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Record(Base):
+    __abstract__ = True
+    id: Mapped[str] = mapped_column(String(32), primary_key=True, default=uid)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
+
+
+class Tenant(Record):
+    __tablename__ = "tenants"
+    name: Mapped[str] = mapped_column(String(160))
+    state_code: Mapped[str] = mapped_column(String(2), default="36")
+    gstin: Mapped[str | None] = mapped_column(String(15))
+    sequence: Mapped[int] = mapped_column(BigInteger, default=0)
+    locked_through: Mapped[str] = mapped_column(String(10), default="0000-00-00")
+
+
+class User(Record):
+    __tablename__ = "users"
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    password_hash: Mapped[str] = mapped_column(Text)
+    name: Mapped[str] = mapped_column(String(120))
+    disabled: Mapped[bool] = mapped_column(default=False)
+
+
+class Membership(Record):
+    __tablename__ = "memberships"
+    __table_args__ = (UniqueConstraint("tenant_id", "user_id"),)
+    tenant_id: Mapped[str] = mapped_column(ForeignKey("tenants.id"), index=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    role: Mapped[str] = mapped_column(String(20))
+
+
+class LoginSession(Record):
+    __tablename__ = "sessions"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[int] = mapped_column(Integer)
+
+
+class TenantRecord(Record):
+    __abstract__ = True
+    tenant_id: Mapped[str] = mapped_column(ForeignKey("tenants.id"), index=True)
+
+
+class Store(TenantRecord):
+    __tablename__ = "stores"
+    name: Mapped[str] = mapped_column(String(120))
+    address: Mapped[str] = mapped_column(Text, default="")
+
+
+class Invitation(TenantRecord):
+    __tablename__ = "invitations"
+    email: Mapped[str] = mapped_column(String(254))
+    role: Mapped[str] = mapped_column(String(20))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[int]
+    accepted: Mapped[bool] = mapped_column(default=False)
+
+
+class Product(TenantRecord):
+    __tablename__ = "products"
+    __table_args__ = (UniqueConstraint("tenant_id", "sku"),)
+    sku: Mapped[str] = mapped_column(String(80))
+    name: Mapped[str] = mapped_column(String(200))
+    price_minor: Mapped[int] = mapped_column(BigInteger)
+    tax_bps: Mapped[int] = mapped_column(default=0)
+    hsn: Mapped[str] = mapped_column(String(8), default="")
+    unit: Mapped[str] = mapped_column(String(12), default="unit")
+    reorder_level: Mapped[int] = mapped_column(default=5)
+    active: Mapped[bool] = mapped_column(default=True)
+
+
+class Stock(TenantRecord):
+    __tablename__ = "stock_movements"
+    product_id: Mapped[str] = mapped_column(ForeignKey("products.id"), index=True)
+    store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), index=True)
+    quantity: Mapped[object] = mapped_column(Numeric(18, 3))
+    reason: Mapped[str] = mapped_column(String(160))
+    reference: Mapped[str] = mapped_column(String(80), default="")
+
+
+class Customer(TenantRecord):
+    __tablename__ = "customers"
+    name: Mapped[str] = mapped_column(String(120))
+    contact: Mapped[str] = mapped_column(String(254), default="")
+    tags: Mapped[str] = mapped_column(String(500), default="")
+
+
+class Consent(TenantRecord):
+    __tablename__ = "consents"
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"))
+    purpose: Mapped[str] = mapped_column(String(30))
+    granted: Mapped[bool]
+    policy_version: Mapped[str] = mapped_column(String(30))
+    actor_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+
+
+class Invoice(TenantRecord):
+    __tablename__ = "invoices"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "number"),
+        UniqueConstraint("tenant_id", "idempotency_key"),
+    )
+    store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"))
+    actor_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    customer_id: Mapped[str | None] = mapped_column(ForeignKey("customers.id"))
+    number: Mapped[str] = mapped_column(String(16))
+    idempotency_key: Mapped[str] = mapped_column(String(100))
+    request_hash: Mapped[str] = mapped_column(String(64))
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    total_minor: Mapped[int] = mapped_column(BigInteger)
+    tax_minor: Mapped[int] = mapped_column(BigInteger)
+    subtotal_minor: Mapped[int] = mapped_column(BigInteger)
+    payment_status: Mapped[str] = mapped_column(String(30))
+    refunded_minor: Mapped[int] = mapped_column(BigInteger, default=0)
+    receipt_token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    receipt_expires: Mapped[int]
+    claimed_by: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    revoked: Mapped[bool] = mapped_column(default=False)
+
+
+class Refund(TenantRecord):
+    __tablename__ = "refunds"
+    __table_args__ = (UniqueConstraint("tenant_id", "request_key"),)
+    invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.id"))
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    reason: Mapped[str] = mapped_column(String(500))
+    request_key: Mapped[str] = mapped_column(String(100))
+    restock: Mapped[bool]
+    lines: Mapped[list | None] = mapped_column(JSON)
+    request_hash: Mapped[str | None] = mapped_column(String(64))
+
+
+class Journal(TenantRecord):
+    __tablename__ = "journals"
+    __table_args__ = (UniqueConstraint("tenant_id", "source"),)
+    source: Mapped[str] = mapped_column(String(100))
+    lines: Mapped[list] = mapped_column(JSON)
+    currency: Mapped[str] = mapped_column(String(3), default="INR")
+
+
+class Points(TenantRecord):
+    __tablename__ = "points"
+    __table_args__ = (UniqueConstraint("tenant_id", "source"),)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"))
+    delta: Mapped[int]
+    source: Mapped[str] = mapped_column(String(100))
+
+
+class Campaign(TenantRecord):
+    __tablename__ = "campaigns"
+    title: Mapped[str] = mapped_column(String(120))
+    message: Mapped[str] = mapped_column(String(1000))
+    channel: Mapped[str] = mapped_column(String(20), default="local")
+    status: Mapped[str] = mapped_column(String(30), default="draft")
+
+
+class Outbox(TenantRecord):
+    __tablename__ = "outbox"
+    __table_args__ = (UniqueConstraint("tenant_id", "dedup_key"),)
+    topic: Mapped[str] = mapped_column(String(80))
+    payload: Mapped[dict] = mapped_column(JSON)
+    dedup_key: Mapped[str] = mapped_column(String(100))
+    state: Mapped[str] = mapped_column(String(30), default="pending")
+    attempts: Mapped[int] = mapped_column(default=0)
+
+
+class WalletReceipt(Record):
+    __tablename__ = "wallet_receipts"
+    __table_args__ = (UniqueConstraint("user_id", "invoice_id"),)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    invoice_id: Mapped[str | None] = mapped_column(ForeignKey("invoices.id"))
+    merchant: Mapped[str] = mapped_column(String(200))
+    purchased_on: Mapped[str] = mapped_column(String(10))
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    currency: Mapped[str] = mapped_column(String(3), default="INR")
+    category: Mapped[str] = mapped_column(String(60), default="Other")
+    notes: Mapped[str] = mapped_column(String(2000), default="")
+    warranty_until: Mapped[str | None] = mapped_column(String(10))
+    return_until: Mapped[str | None] = mapped_column(String(10))
+    provenance: Mapped[str] = mapped_column(String(30), default="manual")
+
+
+class Budget(Record):
+    __tablename__ = "budgets"
+    __table_args__ = (UniqueConstraint("user_id", "month", "category", "currency"),)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    month: Mapped[str] = mapped_column(String(7))
+    category: Mapped[str] = mapped_column(String(60))
+    currency: Mapped[str] = mapped_column(String(3), default="INR")
+    limit_minor: Mapped[int] = mapped_column(BigInteger)
+
+
+class Share(Record):
+    __tablename__ = "shares"
+    __table_args__ = (UniqueConstraint("receipt_id", "recipient_id"),)
+    receipt_id: Mapped[str] = mapped_column(ForeignKey("wallet_receipts.id"))
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    recipient_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    revoked: Mapped[bool] = mapped_column(default=False)
+
+
+class Document(Record):
+    __tablename__ = "documents"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    checksum: Mapped[str] = mapped_column(String(64))
+    mime: Mapped[str] = mapped_column(String(30))
+    state: Mapped[str] = mapped_column(String(30), default="pending")
+    result: Mapped[dict] = mapped_column(JSON, default=dict)
+
+
+class PrivacyRequest(Record):
+    __tablename__ = "privacy_requests"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    kind: Mapped[str] = mapped_column(String(20))
+    status: Mapped[str] = mapped_column(String(80), default="review_pending")
+
+
+class Correction(TenantRecord):
+    __tablename__ = "corrections"
+    invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.id"))
+    buyer_gstin: Mapped[str] = mapped_column(String(15))
+    status: Mapped[str] = mapped_column(String(40), default="merchant_review_required")
+
+
+class Supplier(TenantRecord):
+    __tablename__ = "suppliers"
+    name: Mapped[str] = mapped_column(String(150))
+    contact: Mapped[str] = mapped_column(String(254), default="")
+
+
+class Purchase(TenantRecord):
+    __tablename__ = "purchases"
+    supplier_id: Mapped[str] = mapped_column(ForeignKey("suppliers.id"))
+    store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"))
+    lines: Mapped[list] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(String(20), default="draft")
+
+
+class VerticalRecord(TenantRecord):
+    __tablename__ = "vertical_records"
+    kind: Mapped[str] = mapped_column(String(30))
+    reference: Mapped[str] = mapped_column(String(100))
+    details: Mapped[dict] = mapped_column(JSON)
+    status: Mapped[str] = mapped_column(String(30), default="open")
+
+
+class Audit(TenantRecord):
+    __tablename__ = "audit_events"
+    actor_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    action: Mapped[str] = mapped_column(String(80))
+    resource_id: Mapped[str] = mapped_column(String(100))
+
+
+def make_engine(url):
+    db = create_engine(
+        url,
+        connect_args={"check_same_thread": False, "timeout": 30}
+        if url.startswith("sqlite")
+        else {},
+        pool_pre_ping=True,
+    )
+    if url.startswith("sqlite"):
+
+        @event.listens_for(db, "connect")
+        def configure(connection, _):
+            connection.isolation_level = None
+            connection.execute("PRAGMA foreign_keys=ON")
+            connection.execute("PRAGMA journal_mode=WAL")
+
+        @event.listens_for(db, "begin")
+        def begin(connection):
+            connection.exec_driver_sql("BEGIN IMMEDIATE")
+
+    return db
+
+
+engine = make_engine(os.getenv("DATABASE_URL", "sqlite:///./grove.db"))
+Session = sessionmaker(engine, expire_on_commit=False)
+
+
+class SandboxPayment(TenantRecord):
+    __tablename__ = "sandbox_payments"
+    __table_args__ = (UniqueConstraint("tenant_id", "request_key"),)
+    invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.id"))
+    request_key: Mapped[str] = mapped_column(String(100))
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    state: Mapped[str] = mapped_column(String(30), default="sandbox_pending")
+    event_hash: Mapped[str | None] = mapped_column(String(64))

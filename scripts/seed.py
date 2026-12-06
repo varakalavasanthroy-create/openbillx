@@ -1,0 +1,59 @@
+"""Create synthetic examples only. Password is supplied by the operator."""
+
+import os
+
+from grove.auth import passwords
+from grove.db import Customer, Membership, Product, Session, Stock, Store, Tenant, User
+from sqlalchemy import select
+
+password = os.environ.get("SEED_PASSWORD")
+if not password or len(password) < 12:
+    raise SystemExit("Set SEED_PASSWORD to a unique password of at least 12 characters.")
+with Session.begin() as db:
+    email = "owner@example.test"
+    if db.scalar(select(User).where(User.email == email)):
+        raise SystemExit("Synthetic owner already exists. Existing records preserved.")
+    tenant = Tenant(name="Grove General Store")
+    user = User(email=email, name="Demo Owner", password_hash=passwords.hash(password))
+    db.add_all([tenant, user])
+    db.flush()
+    store = Store(tenant_id=tenant.id, name="Main store", address="Synthetic demonstration store")
+    db.add_all(
+        [
+            store,
+            Membership(tenant_id=tenant.id, user_id=user.id, role="owner"),
+            Customer(
+                tenant_id=tenant.id,
+                name="Example Shopper",
+                contact="shopper@example.test",
+            ),
+        ]
+    )
+    db.flush()
+    for sku, name, price, tax, unit in [
+        ("TEA", "Assam breakfast tea", 18000, 500, "pack"),
+        ("RICE", "Sona masoori rice", 7200, 0, "kg"),
+        ("SOAP", "Handmade sandal soap", 9500, 1800, "bar"),
+        ("BOOK", "Everyday notebook", 6500, 1200, "unit"),
+        ("OIL", "Cold pressed groundnut oil", 28500, 500, "bottle"),
+    ]:
+        product = Product(
+            tenant_id=tenant.id,
+            sku=sku,
+            name=name,
+            price_minor=price,
+            tax_bps=tax,
+            unit=unit,
+        )
+        db.add(product)
+        db.flush()
+        db.add(
+            Stock(
+                tenant_id=tenant.id,
+                store_id=store.id,
+                product_id=product.id,
+                quantity=50,
+                reason="synthetic opening stock",
+            )
+        )
+print("Created synthetic owner@example.test. Use your supplied SEED_PASSWORD to sign in.")

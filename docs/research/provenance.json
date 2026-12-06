@@ -1,0 +1,13 @@
+{
+  "sha256": "db0df49d5b22494455a3716b33cd4e462932febbe47a7fa247d2c804de2c7a10",
+  "source_bytes": 149682,
+  "competitor_entries": 68,
+  "benchmark_entries": 1,
+  "table_row_counts": {
+    "components": 105,
+    "analysis-tools": 4,
+    "models": 21,
+    "datasets": 15
+  },
+  "note": "Grouped model and tool entries mean row count differs from claimed entity count. No license claim in the report has been promoted to verified status."
+}

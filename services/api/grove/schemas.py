@@ -1,0 +1,176 @@
+from datetime import date
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+
+class Input(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+class Credentials(Input):
+    email: str = Field(min_length=5, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    password: str = Field(min_length=12, max_length=128)
+
+
+class Register(Credentials):
+    name: str = Field(min_length=1, max_length=120)
+    business: str | None = Field(default=None, min_length=1, max_length=160)
+
+
+class StoreInput(Input):
+    name: str = Field(min_length=1, max_length=120)
+    address: str = Field(default="", max_length=500)
+
+
+class ProductInput(Input):
+    sku: str = Field(min_length=1, max_length=80)
+    name: str = Field(min_length=1, max_length=200)
+    price_minor: int = Field(ge=0, le=100000000)
+    tax_bps: int = Field(default=0, ge=0, le=10000)
+    hsn: str = Field(default="", pattern=r"^([0-9]{4}|[0-9]{6}|[0-9]{8})?$")
+    unit: str = Field(default="unit", max_length=12)
+    reorder_level: int = Field(default=5, ge=0)
+
+
+class StockInput(Input):
+    store_id: str
+    product_id: str
+    quantity: Decimal = Field(max_digits=15, decimal_places=3)
+    reason: str = Field(min_length=3, max_length=160)
+
+
+class SaleLine(Input):
+    product_id: str
+    quantity: Decimal = Field(gt=0, le=100000, max_digits=9, decimal_places=3)
+    discount_minor: int = Field(default=0, ge=0)
+
+
+class Sale(Input):
+    store_id: str
+    customer_id: str | None = None
+    lines: list[SaleLine] = Field(min_length=1, max_length=200)
+    tender: Literal["cash", "external_pending"] = "cash"
+    place_of_supply: str = Field(default="36", pattern=r"^\d{2}$")
+
+
+class ReturnLine(Input):
+    product_id: str
+    quantity: Decimal = Field(gt=0, max_digits=12, decimal_places=3)
+
+
+class RefundInput(Input):
+    reason: str = Field(min_length=3, max_length=500)
+    restock: bool = False
+    lines: list[ReturnLine] | None = Field(default=None, min_length=1, max_length=200)
+
+
+class CustomerInput(Input):
+    name: str = Field(min_length=1, max_length=120)
+    contact: str = Field(default="", max_length=254)
+    tags: str = Field(default="", max_length=500)
+
+
+class ConsentInput(Input):
+    customer_id: str
+    purpose: Literal["marketing", "receipt_delivery"]
+    granted: bool
+    policy_version: str = Field(min_length=1, max_length=30)
+
+
+class CampaignInput(Input):
+    title: str = Field(min_length=1, max_length=120)
+    message: str = Field(min_length=1, max_length=1000)
+    channel: Literal["local", "whatsapp", "email", "sms", "push"] = "local"
+
+
+class WalletInput(Input):
+    merchant: str = Field(min_length=1, max_length=200)
+    purchased_on: date
+    amount_minor: int = Field(ge=0, le=100000000)
+    currency: str = Field(default="INR", pattern=r"^[A-Z]{3}$")
+    category: str = Field(default="Other", max_length=60)
+    notes: str = Field(default="", max_length=2000)
+    warranty_until: date | None = None
+    return_until: date | None = None
+
+
+class WalletUpdate(Input):
+    category: str = Field(default="Other", max_length=60)
+    notes: str = Field(default="", max_length=2000)
+    warranty_until: date | None = None
+    return_until: date | None = None
+
+
+class BudgetInput(Input):
+    month: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+    category: str = Field(min_length=1, max_length=60)
+    currency: str = Field(default="INR", pattern=r"^[A-Z]{3}$")
+    limit_minor: int = Field(ge=0)
+
+
+class InvitationInput(Input):
+    email: str = Field(min_length=5, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
+    role: Literal["manager", "cashier", "inventory", "accountant", "support"]
+
+
+class InvitationAccept(Register):
+    token: str
+
+
+class Claim(Input):
+    token: str = Field(min_length=20, max_length=100)
+
+
+class CorrectionInput(Input):
+    buyer_gstin: str = Field(min_length=15, max_length=15)
+
+
+class RedeemInput(Input):
+    points: int = Field(gt=0, le=1000000)
+
+
+class SplitInput(Input):
+    participants: list[str] = Field(min_length=2, max_length=30)
+
+    @field_validator("participants")
+    @classmethod
+    def distinct(cls, value):
+        if len(set(value)) != len(value):
+            raise ValueError("Participants must be distinct")
+        return value
+
+
+class SupplierInput(Input):
+    name: str = Field(min_length=1, max_length=150)
+    contact: str = Field(default="", max_length=254)
+
+
+class PurchaseLine(Input):
+    product_id: str
+    quantity: Decimal = Field(gt=0, max_digits=12, decimal_places=3)
+
+
+class PurchaseInput(Input):
+    supplier_id: str
+    store_id: str
+    lines: list[PurchaseLine] = Field(min_length=1, max_length=100)
+
+
+class VerticalInput(Input):
+    kind: Literal["restaurant", "pharmacy", "electronics", "clothing", "services", "retail_media"]
+    reference: str = Field(min_length=1, max_length=100)
+    details: dict
+
+
+class SandboxIntent(Input):
+    invoice_id: str
+
+
+class SandboxEvent(Input):
+    payment_id: str
+    amount_minor: int = Field(ge=0)
+    state: Literal["captured", "failed"]
+    event_id: str = Field(min_length=8, max_length=80)
+    timestamp: int

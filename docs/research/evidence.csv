@@ -1,0 +1,9 @@
+evidence_id,competitor_id,url,summary,status,requirement_id,observed_date,source_type
+E001,C001,https://docs.receipthero.io/receipt-link,"Receipt links support browser viewing, QR/NFC delivery, PDF download and import into a user account.",advertised,REQ-RECEIPT-001,2026-12-06,primary
+E002,C022,https://vyaparapp.in/use-cases/offline-billing,Official product page advertises invoice creation offline and sync after reconnection. Correctness and device performance were not independently tested.,advertised,REQ-POS-001,2026-12-06,primary
+E003,C038,https://docs.wati.io/v2.2/docs/getting-started,Official documentation describes message and contact APIs using an account endpoint and bearer token.,documented,REQ-MKT-001,2026-12-06,primary
+E004,C058,https://fold.money/faq,"Official FAQ describes Account Aggregator consent, mobile apps and personal finance tracking. It advertises revocation of linked account access.",advertised,REQ-WAL-001,2026-12-06,primary
+E005,C063,https://docs.frappe.io/erpnext/immutable-ledger-in-erpnext,Official documentation describes preserving original accounting and stock history with reversing entries.,documented,REQ-ACC-001,2026-12-06,primary
+E006,B000,https://billbox.co.in/,The research tool returned no readable content. Product claims remain unverified.,unverified,REQ-RECEIPT-001,2026-12-06,primary
+E007,,https://support.google.com/googleplay/android-developer/answer/13327111,Official Play help describes in-app and web account deletion request paths and policy disclosure of legitimate retention.,documented,REQ-SEC-001,2026-12-06,primary
+E008,,https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter6/rule46_v1.00.html,Official Rule 46 URL could not be accessed through the research tool. Legal applicability and mandatory invoice fields require further review.,blocked,REQ-GST-001,2026-12-06,primary

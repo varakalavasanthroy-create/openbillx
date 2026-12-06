@@ -1,0 +1,165 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+test("merchant checkout, offline replay, consumer claim and responsive accessibility", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await expect(
+    page.getByRole("heading", { name: "Welcome back" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "New here? Create an account" })
+    .click();
+  const suffix = Date.now();
+  await page.getByLabel("Your name").fill("Casey Test");
+  await page.getByLabel("Business name").fill("Synthetic Grove Store");
+  await page.getByLabel("Email address").fill(`casey-${suffix}@example.test`);
+  await page.getByLabel("Password").fill("Synthetic-password-2845");
+  await page
+    .getByRole("button", { name: "Create account", exact: false })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "A good day to grow, Casey." }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Products", exact: true })
+    .click();
+  await page.getByLabel("Product name", { exact: true }).fill("Synthetic Tea");
+  await page.getByLabel("SKU or barcode").fill("TEA");
+  await page.getByLabel("Price · INR, before tax").fill("100.01");
+  await page.getByLabel("GST rate").fill("18");
+  await page.getByRole("button", { name: "Add product", exact: true }).click();
+  await expect(
+    page.getByRole("cell", { name: "Synthetic Tea", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByLabel("Product", { exact: true })
+    .selectOption({ label: "Synthetic Tea" });
+  await page.getByLabel("Quantity change").fill("10");
+  await page
+    .getByLabel("Reason", { exact: true })
+    .fill("Synthetic opening stock");
+  await page.getByRole("button", { name: "Record adjustment" }).click();
+  await expect(page.getByRole("cell", { name: "10.000" })).toBeVisible();
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Checkout" })
+    .click();
+  await page
+    .getByRole("button", { name: "Synthetic Tea", exact: false })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Record cash sale" }),
+  ).toBeEnabled();
+  await page.getByRole("button", { name: "Record cash sale" }).click();
+  await expect(
+    page.getByText("Sale recorded. Your receipt is ready."),
+  ).toBeVisible();
+  const link = await page
+    .getByRole("link", { name: "Open customer receipt" })
+    .getAttribute("href");
+  await page
+    .getByRole("button", { name: "Synthetic Tea", exact: false })
+    .click();
+  await expect(
+    page.getByRole("button", { name: "Record cash sale" }),
+  ).toBeEnabled();
+  const anonymousContext = await context.browser()!.newContext();
+  const anonymousPage = await anonymousContext.newPage();
+  await anonymousPage.goto("http://localhost:3000" + link);
+  await anonymousPage
+    .getByRole("button", { name: "Save to my wallet" })
+    .click();
+  await expect(anonymousPage.getByText("Sign in required")).toBeVisible();
+  await expect(
+    anonymousPage.getByRole("heading", { name: "Synthetic Grove Store" }),
+  ).toBeVisible();
+  await anonymousContext.close();
+  await context.setOffline(true);
+  await expect(
+    page.getByRole("button", { name: "Save provisional sale" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Save provisional sale" }).click();
+  await expect(
+    page.getByText("1 provisional sale on this device"),
+  ).toBeVisible();
+  await context.setOffline(false);
+  await page.getByRole("button", { name: "Sync now", exact: true }).click();
+  await expect(page.getByText("1 provisional sale on this device")).toHaveCount(
+    0,
+  );
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Overview", exact: true })
+    .click();
+  await expect(page.getByText("₹236.02", { exact: true })).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.screenshot({
+    path: "docs/quality/merchant-desktop.png",
+    fullPage: true,
+  });
+  const desktop = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
+  expect(
+    desktop.violations.map((v) => ({
+      id: v.id,
+      nodes: v.nodes.map((n) => n.target),
+    })),
+  ).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({
+    path: "docs/quality/merchant-mobile.png",
+    fullPage: true,
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+  const mobile = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa"])
+    .analyze();
+  expect(
+    mobile.violations.map((v) => ({
+      id: v.id,
+      nodes: v.nodes.map((n) => n.target),
+    })),
+  ).toEqual([]);
+  await page.goto(link!);
+  await expect(
+    page.getByRole("heading", { name: "Synthetic Grove Store" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Save to my wallet" }).click();
+  await expect(page.getByText("Saved to your wallet.")).toBeVisible();
+  await page.getByRole("link", { name: "Open workspace or sign in" }).click();
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "My wallet" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Synthetic Grove Store" }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Invoices", exact: true })
+    .click();
+  page.on("dialog", (dialog) => dialog.accept("Synthetic return"));
+  await page
+    .getByRole("button", { name: "Refund", exact: true })
+    .first()
+    .click();
+  await expect(
+    page.getByText("Full refund and stock return recorded."),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation")
+    .getByRole("button", { name: "Accounting", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Trial balance · INR" }),
+  ).toBeVisible();
+});

@@ -1,0 +1,9 @@
+00:00 +0: loading /workspace/work/receipt-grove/packages/mobile-core/test/mobile_core_test.dart
+00:00 +0: /workspace/work/receipt-grove/packages/mobile-core/test/mobile_core_test.dart: money formatting preserves paise
+00:00 +1: /workspace/work/receipt-grove/packages/mobile-core/test/mobile_core_test.dart: client sends tenant and idempotency identity
+00:00 +2: /workspace/work/receipt-grove/packages/mobile-core/test/mobile_core_test.dart: remote plaintext transport rejected
+00:00 +3: loading /workspace/work/receipt-grove/packages/mobile-core/test/outbox_test.dart
+00:02 +3: /workspace/work/receipt-grove/packages/mobile-core/test/outbox_test.dart: (setUpAll)
+00:02 +3: /workspace/work/receipt-grove/packages/mobile-core/test/outbox_test.dart: outbox survives reopening and preserves stable retry identity
+00:02 +4: /workspace/work/receipt-grove/packages/mobile-core/test/outbox_test.dart: (tearDownAll)
+00:02 +4: All tests passed!

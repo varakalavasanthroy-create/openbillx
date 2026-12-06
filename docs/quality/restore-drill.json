@@ -1,0 +1,14 @@
+{
+  "invoices": {
+    "rows": 44,
+    "identical": true
+  },
+  "journals": {
+    "rows": 45,
+    "identical": true
+  },
+  "stock_movements": {
+    "rows": 48,
+    "identical": true
+  }
+}

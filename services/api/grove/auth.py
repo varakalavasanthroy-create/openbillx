@@ -1,0 +1,108 @@
+import os
+import secrets
+import time
+from dataclasses import dataclass
+
+from fastapi import Depends, Header, Request
+from pwdlib import PasswordHash
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session as DbSession
+
+from .db import LoginSession, Membership, Session, Tenant, User
+from .domain import digest, fail
+
+passwords = PasswordHash.recommended()
+DUMMY_HASH = passwords.hash("timing-only-dummy-password")
+
+
+def database():
+    with Session() as db:
+        try:
+            yield db
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+
+
+def user(request: Request, db: DbSession = Depends(database)):
+    authorization = request.headers.get("authorization", "")
+    token = (
+        authorization[7:]
+        if authorization.startswith("Bearer ")
+        else request.cookies.get("grove_session")
+    )
+    if not token:
+        fail("Sign in required", 401)
+    session = db.scalar(
+        select(LoginSession).where(
+            LoginSession.token_hash == digest(token),
+            LoginSession.expires_at > int(time.time()),
+        )
+    )
+    account = db.get(User, session.user_id) if session else None
+    if not account or account.disabled:
+        fail("Session expired or revoked", 401)
+    if db.bind.dialect.name == "postgresql":
+        db.execute(
+            text("SELECT set_config('grove.user_id', :user, true)"),
+            {"user": account.id},
+        )
+    return account
+
+
+@dataclass
+class Context:
+    user: User
+    tenant: Tenant
+    role: str
+
+
+def context(
+    request: Request,
+    account=Depends(user),
+    db: DbSession = Depends(database),
+    x_tenant: str | None = Header(default=None),
+):
+    query = select(Membership).where(Membership.user_id == account.id)
+    if x_tenant:
+        query = query.where(Membership.tenant_id == x_tenant)
+    member = db.scalar(query.order_by(Membership.created_at))
+    if not member:
+        fail("Merchant membership required", 403)
+    tenant_query = select(Tenant).where(Tenant.id == member.tenant_id)
+    if request.method not in ("GET", "HEAD", "OPTIONS"):
+        tenant_query = tenant_query.with_for_update()
+    tenant = db.scalar(tenant_query)
+    if db.bind.dialect.name == "postgresql":
+        db.execute(
+            text("SELECT set_config('grove.tenant_id', :tenant, true)"),
+            {"tenant": tenant.id},
+        )
+    return Context(account, tenant, member.role)
+
+
+def permit(ctx, *roles):
+    if ctx.role not in roles:
+        fail("Your role cannot perform this action", 403)
+
+
+def session_for(db, account, response):
+    token = secrets.token_urlsafe(40)
+    db.add(
+        LoginSession(
+            user_id=account.id,
+            token_hash=digest(token),
+            expires_at=int(time.time()) + 86400,
+        )
+    )
+    response.set_cookie(
+        "grove_session",
+        token,
+        httponly=True,
+        secure=os.getenv("COOKIE_SECURE", "false") == "true",
+        samesite="lax",
+        max_age=86400,
+        path="/",
+    )
+    return token

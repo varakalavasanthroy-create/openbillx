@@ -1,0 +1,11 @@
+provider,state,required_access
+local campaign sink,local_preview,merchant consent
+local sandbox payment,sandbox_protocol_only,configured synthetic HMAC secret
+WhatsApp,disabled,authorized WABA templates and credentials
+SMS,disabled,approved provider and applicable registration
+Email,disabled,operator-owned sender credentials
+IRP,disabled,authorized GSP access and applicability review
+Apple Wallet,disabled,issuer certificate and device test
+Google Wallet,disabled,issuer account and signing credentials
+Account Aggregator,disabled,licensed partner and verified consent
+Vendor POS,unverified,authorized documented vendor format and hardware

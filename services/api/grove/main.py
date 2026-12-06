@@ -127,19 +127,20 @@ def listed(db, model, ctx, offset=0, limit=100):
     ]
 
 
-def receipt_by_token(db, token):
+def receipt_by_token(db, token, lock=False):
     if db.bind.dialect.name == "postgresql":
         db.execute(
             text("SELECT set_config('grove.receipt_hash', :hash, true)"),
             {"hash": digest(token)},
         )
-    invoice = db.scalar(
-        select(m.Invoice).where(
-            m.Invoice.receipt_token_hash == digest(token),
-            m.Invoice.receipt_expires > int(time.time()),
-            m.Invoice.revoked.is_(False),
-        )
+    query = select(m.Invoice).where(
+        m.Invoice.receipt_token_hash == digest(token),
+        m.Invoice.receipt_expires > int(time.time()),
+        m.Invoice.revoked.is_(False),
     )
+    if lock:
+        query = query.with_for_update()
+    invoice = db.scalar(query)
     if not invoice:
         fail("Receipt link expired or unavailable", 404)
     return invoice
@@ -932,8 +933,7 @@ def wallet_create(data: s.WalletInput, account=Depends(user), db: DbSession = De
 
 @app.post("/api/v1/wallet/claim", status_code=201)
 def claim(data: s.Claim, account=Depends(user), db: DbSession = Depends(database)):
-    invoice = receipt_by_token(db, data.token)
-    invoice = db.scalar(select(m.Invoice).where(m.Invoice.id == invoice.id).with_for_update())
+    invoice = receipt_by_token(db, data.token, lock=True)
     if invoice.claimed_by and invoice.claimed_by != account.id:
         fail("Receipt has already been claimed", 409)
     existing = db.scalar(

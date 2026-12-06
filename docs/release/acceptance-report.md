@@ -10,8 +10,8 @@ The web app supports merchant registration, catalog and stock, server-validated 
 
 | Suite | Passed | Failed | Skipped |
 |---|---|---|---|
-| api-tests.xml | 19 | 0 | 2 |
-| postgres-tests.xml | 21 | 0 | 0 |
+| api-tests.xml | 20 | 0 | 2 |
+| postgres-tests.xml | 22 | 0 | 0 |
 | runtime-role-tests.xml | 3 | 0 | 0 |
 
 SQLite skips the PostgreSQL-specific role checks. PostgreSQL tests include both raw RLS checks and full checkout/consumer claim through a non-owner runtime role. Browser verification passed one end-to-end walkthrough that covers checkout, offline replay, receipt claim, wallet display, refund, accounting, responsive overflow and automated WCAG overview checks on desktop and phone. Accessibility checks are limited to the tested screens.

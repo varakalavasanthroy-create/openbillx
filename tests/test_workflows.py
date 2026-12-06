@@ -417,3 +417,28 @@ def test_large_supported_invoice_uses_64_bit_money(client, shop):
     sale = {"store_id": store["id"], "lines": [{"product_id": product["id"], "quantity": "100000"}]}
     invoice = checkout(client, headers, sale, key="bulk-money-0001")
     assert invoice["total_minor"] == 11800000000000
+
+
+def test_concurrent_receipt_claim_has_one_owner(client, shop):
+    import threading
+
+    headers, _, _, sale = shop
+    invoice = checkout(client, headers, sale)
+    first = register(client, "claim-a@example.test", None)
+    second = register(client, "claim-b@example.test", None)
+    barrier = threading.Barrier(2)
+
+    def attempt(headers):
+        barrier.wait(timeout=10)
+        return client.post(
+            "/api/v1/wallet/claim", headers=headers, json={"token": invoice["receipt_token"]}
+        ).status_code
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = list(executor.map(attempt, [first, second]))
+    assert sorted(results) == [201, 409]
+    assert (
+        len(client.get("/api/v1/wallet", headers=first).json())
+        + len(client.get("/api/v1/wallet", headers=second).json())
+        == 1
+    )

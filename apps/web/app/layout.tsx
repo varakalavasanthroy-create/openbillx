@@ -9,7 +9,7 @@ import "@fontsource/manrope/700.css";
 import "@fontsource/manrope/800.css";
 import "./globals.css";
 export const metadata: Metadata = {
-  title: "Receipt Grove",
+  title: "OpenBillX",
   description: "A considered workspace for your store and your receipts.",
   manifest: "/manifest.webmanifest",
 };

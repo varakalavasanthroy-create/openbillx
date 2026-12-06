@@ -1,4 +1,4 @@
-# Receipt Grove acceptance report
+# OpenBillX acceptance report
 
 Status is a tested developer build. The full requested product remains incomplete and all 14 stage gates are PARTIAL. Stage handoffs distinguish implemented behavior, unfinished development, source uncertainty and external access. No production readiness or app-store acceptance has been established.
 
@@ -28,7 +28,7 @@ The isolated SQLite backup restore preserved every compared invoice, stock and j
 
 The Android SDK installation succeeded after temporary files were cleared. APK assembly encountered Java trust/proxy configuration problems. A retry with the environment CA and proxy settings reached Gradle extraction and exhausted the Cloud disk. Container assembly also exhausted the approximately 8 GB workspace on retry. Temporary caches were cleared to preserve source and test records. No APK, AAB, iOS archive or verified container image is included. iOS needs a Mac/Xcode environment. Release signing, devices and printer hardware are unavailable.
 
-The user authorized a separate GitHub repository and Project. Creation of receipt-grove was attempted with both GraphQL and REST and rejected by GitHub, including HTTP 403 Resource not accessible by integration. GitHub Project creation was also rejected. A connection recheck and a permitted retry did not resolve this. The browser fallback failed to initialize even after reset. No remote repository or Project was created. ResumeForge-ATS received no changes.
+The current repository and Project target is openbillx. Before the rename, creation of receipt-grove was attempted with both GraphQL and REST and rejected by GitHub, including HTTP 403 Resource not accessible by integration. GitHub Project creation was also rejected. A connection recheck and a permitted retry did not resolve this. The browser fallback failed to initialize even after reset. No remote repository or Project was created. ResumeForge-ATS received no changes.
 
 The designated /codex output directory is unavailable to the selected Cloud execution user. Normal and escalated directory creation failed with permission denied, and sudo is unavailable. Source and a local archive are preserved inside the writable project workspace. Export into the designated output directory remains blocked by that filesystem constraint.
 
@@ -38,4 +38,4 @@ Outstanding work includes effective tax rules and full statutory invoicing, OIDC
 
 ## Decisions made
 
-The local project name is Receipt Grove. Private repository visibility was selected for the attempted creation while development is incomplete. Original code uses Apache-2.0 provisionally, in line with the requested open-source direction. Next.js/FastAPI/PostgreSQL/SQLite/Flutter form the selected baseline. Tax calculation is exclusive, issuance dates use Asia/Kolkata and offline sales remain provisional until server acceptance. These choices are recorded in the architecture decisions.
+The project is named OpenBillX (`openbillx`) following the requested rename. Private repository visibility was selected for the attempted creation while development is incomplete. Original code uses Apache-2.0 provisionally, in line with the requested open-source direction. Next.js/FastAPI/PostgreSQL/SQLite/Flutter form the selected baseline. Tax calculation is exclusive, issuance dates use Asia/Kolkata and offline sales remain provisional until server acceptance. These choices are recorded in the architecture decisions.

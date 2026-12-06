@@ -1,3 +1,3 @@
-# Receipt Grove development
+# OpenBillX development
 
 The authoritative scope is preserved in docs/research/input. User instructions govern which stages to execute. Read docs/implementation/status.md and traceability.csv before continuing. Use `make bootstrap`, `make migrate`, `make test` and `make build`. Financial history and stock movements are append-only. Consumer ownership and merchant membership are distinct. Run tenant isolation, idempotency, last-unit concurrency, money rounding and recovery tests when changing financial paths. Record actual results and platform limits. Keep external dispatch disabled until configured and authorized. Preserve outstanding requirements and source uncertainty.

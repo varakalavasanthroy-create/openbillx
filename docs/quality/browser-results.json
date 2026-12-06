@@ -2,11 +2,11 @@
   "config": {
     "argv": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
-      "/workspace/work/receipt-grove/node_modules/.bin/playwright",
+      "/workspace/work/openbillx/node_modules/.bin/playwright",
       "test"
     ],
-    "configFile": "/workspace/work/receipt-grove/playwright.config.ts",
-    "rootDir": "/workspace/work/receipt-grove/tests/e2e",
+    "configFile": "/workspace/work/openbillx/playwright.config.ts",
+    "rootDir": "/workspace/work/openbillx/tests/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -22,7 +22,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "/workspace/work/receipt-grove/test-results",
+        "outputDir": "/workspace/work/openbillx/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -30,7 +30,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "/workspace/work/receipt-grove/tests/e2e",
+        "testDir": "/workspace/work/openbillx/tests/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -86,12 +86,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 12213,
+                  "duration": 15883,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-06T13:33:41.982Z",
+                  "startTime": "2026-12-06T13:44:25.318Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -109,8 +109,8 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-06T13:33:40.718Z",
-    "duration": 14127.755000000001,
+    "startTime": "2026-12-06T13:44:22.180Z",
+    "duration": 20535.746,
     "expected": 1,
     "skipped": 0,
     "unexpected": 0,

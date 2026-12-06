@@ -22,7 +22,7 @@ export default function Receipt({
   return (
     <main className="public-receipt">
       <a className="wordmark" href="/">
-        ◈ receipt grove
+        ◈ openbillx
       </a>
       {error ? (
         <p role="alert" className="error">

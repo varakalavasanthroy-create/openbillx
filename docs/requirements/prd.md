@@ -1,6 +1,6 @@
-# Receipt Grove product requirements
+# OpenBillX product requirements
 
-Receipt Grove is an independent retail workspace with merchant billing and private consumer receipts. The final requested scope is the full 14-stage pack. The runnable developer build is one checkpoint. All remaining obligations are preserved in traceability.csv and the supplied prompts.
+OpenBillX is an independent retail workspace with merchant billing and private consumer receipts. The final requested scope is the full 14-stage pack. The runnable developer build is one checkpoint. All remaining obligations are preserved in traceability.csv and the supplied prompts.
 
 Merchant contexts include catalog, stores, stock, sales, returns, customers, consent, loyalty, messages and accounting. Consumer contexts include receipt claims, personal purchases, warranty notes, budgets, private sharing and portability. Integration contexts include POS file imports, provider callbacks and reviewed OCR.
 

@@ -1,6 +1,6 @@
 # Implementation status
 
-Receipt Grove is a developer build. All 14 stages are PARTIAL. The requested complete product has remaining implementation and verification work. The tracker preserves every original stage-specific instruction.
+OpenBillX is a developer build. All 14 stages are PARTIAL. The requested complete product has remaining implementation and verification work. The tracker preserves every original stage-specific instruction.
 
 | Stage | Area | Gate |
 |---|---|---|

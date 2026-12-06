@@ -14,7 +14,7 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
     .click();
   const suffix = Date.now();
   await page.getByLabel("Your name").fill("Casey Test");
-  await page.getByLabel("Business name").fill("Synthetic Grove Store");
+  await page.getByLabel("Business name").fill("Synthetic OpenBillX Store");
   await page.getByLabel("Email address").fill(`casey-${suffix}@example.test`);
   await page.getByLabel("Password").fill("Synthetic-password-2845");
   await page
@@ -75,7 +75,7 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
     .click();
   await expect(anonymousPage.getByText("Sign in required")).toBeVisible();
   await expect(
-    anonymousPage.getByRole("heading", { name: "Synthetic Grove Store" }),
+    anonymousPage.getByRole("heading", { name: "Synthetic OpenBillX Store" }),
   ).toBeVisible();
   await anonymousContext.close();
   await context.setOffline(true);
@@ -131,7 +131,7 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
   ).toEqual([]);
   await page.goto(link!);
   await expect(
-    page.getByRole("heading", { name: "Synthetic Grove Store" }),
+    page.getByRole("heading", { name: "Synthetic OpenBillX Store" }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Save to my wallet" }).click();
   await expect(page.getByText("Saved to your wallet.")).toBeVisible();
@@ -141,7 +141,7 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
     .getByRole("button", { name: "My wallet" })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Synthetic Grove Store" }),
+    page.getByRole("heading", { name: "Synthetic OpenBillX Store" }),
   ).toBeVisible();
   await page
     .getByRole("navigation")

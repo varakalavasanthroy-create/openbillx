@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.5.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:d46c7f5c-f98e-494e-bde9-d65abba7e3df",
+  "serialNumber": "urn:uuid:a94e5515-9240-4a47-8742-6cbd83015b55",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-06T13:11:44.091Z",
+    "timestamp": "2026-12-06T13:43:47.696Z",
     "lifecycles": [
       {
         "phase": "build"
@@ -19,12 +19,12 @@
       }
     ],
     "component": {
-      "bom-ref": "receipt-grove@0.1.0",
+      "bom-ref": "openbillx@0.1.0",
       "type": "library",
-      "name": "receipt-grove",
+      "name": "openbillx",
       "version": "0.1.0",
       "scope": "required",
-      "purl": "pkg:npm/receipt-grove@0.1.0",
+      "purl": "pkg:npm/openbillx@0.1.0",
       "properties": [
         {
           "name": "cdx:npm:package:private",
@@ -36,12 +36,12 @@
   },
   "components": [
     {
-      "bom-ref": "@grove/web@0.1.0",
+      "bom-ref": "@openbillx/web@0.1.0",
       "type": "library",
       "name": "web",
       "version": "0.1.0",
       "scope": "required",
-      "purl": "pkg:npm/%40grove/web@0.1.0",
+      "purl": "pkg:npm/%40openbillx/web@0.1.0",
       "properties": [
         {
           "name": "cdx:npm:package:private",
@@ -2680,9 +2680,9 @@
   ],
   "dependencies": [
     {
-      "ref": "receipt-grove@0.1.0",
+      "ref": "openbillx@0.1.0",
       "dependsOn": [
-        "@grove/web@0.1.0",
+        "@openbillx/web@0.1.0",
         "@axe-core/playwright@4.11.1",
         "@playwright/test@1.61.1",
         "openapi-typescript@7.13.0",
@@ -2690,7 +2690,7 @@
       ]
     },
     {
-      "ref": "@grove/web@0.1.0",
+      "ref": "@openbillx/web@0.1.0",
       "dependsOn": [
         "@fontsource/dm-sans@5.3.1",
         "@fontsource/manrope@5.3.1",

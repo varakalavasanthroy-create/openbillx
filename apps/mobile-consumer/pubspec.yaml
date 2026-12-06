@@ -1,4 +1,4 @@
-name: grove_consumer
+name: openbillx_consumer
 description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.

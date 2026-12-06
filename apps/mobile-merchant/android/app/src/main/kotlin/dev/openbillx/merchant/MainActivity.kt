@@ -1,4 +1,4 @@
-package dev.receiptgrove.grove_consumer
+package dev.openbillx.merchant
 
 import io.flutter.embedding.android.FlutterActivity
 

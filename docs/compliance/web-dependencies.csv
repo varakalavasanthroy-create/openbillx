@@ -5,7 +5,7 @@ node_modules/@babel/helper-validator-identifier,7.29.17,MIT,117da2af0d4ce0fe1c8e
 node_modules/@emnapi/runtime,1.11.3,MIT,,manual_review_pending
 node_modules/@fontsource/dm-sans,5.3.1,OFL-1.1,6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7,bundled_files_read
 node_modules/@fontsource/manrope,5.3.1,OFL-1.1,638bcd49dc65d44e9b7c427147ace7929dce7f1b51ea36c841c00c1fd500df21,bundled_files_read
-node_modules/@grove/web,,,,manual_review_pending
+node_modules/@openbillx/web,,,,manual_review_pending
 node_modules/@img/colour,1.1.0,MIT,e2eaa4603c14cb26f301e88648c12a853fa3f0f5da6d4b0972958c666e7f2ab8,bundled_files_read
 node_modules/@img/sharp-darwin-arm64,0.35.6,Apache-2.0,,manual_review_pending
 node_modules/@img/sharp-darwin-x64,0.35.6,Apache-2.0,,manual_review_pending

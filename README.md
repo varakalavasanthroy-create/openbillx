@@ -1,4 +1,4 @@
-# Receipt Grove
+# OpenBillX
 
 An independent retail workspace with merchant billing and private consumer receipts. This developer build contains a Next.js web app, FastAPI service and two Flutter apps. Original code uses Apache-2.0. The complete requested 14-stage product remains in progress.
 

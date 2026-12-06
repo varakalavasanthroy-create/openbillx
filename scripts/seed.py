@@ -13,7 +13,7 @@ with Session.begin() as db:
     email = "owner@example.test"
     if db.scalar(select(User).where(User.email == email)):
         raise SystemExit("Synthetic owner already exists. Existing records preserved.")
-    tenant = Tenant(name="Grove General Store")
+    tenant = Tenant(name="OpenBillX General Store")
     user = User(email=email, name="Demo Owner", password_hash=passwords.hash(password))
     db.add_all([tenant, user])
     db.flush()

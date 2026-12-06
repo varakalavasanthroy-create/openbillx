@@ -142,7 +142,7 @@ class GroveApplication extends StatelessWidget {
   final bool merchant;
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: merchant ? 'Grove Merchant' : 'Grove Wallet',
+    title: merchant ? 'OpenBillX Merchant' : 'OpenBillX Wallet',
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff275440)),
       scaffoldBackgroundColor: const Color(0xfff6f5f0),
@@ -358,7 +358,7 @@ class _GroveHomeState extends State<GroveHome> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(widget.merchant ? 'Grove Merchant' : 'Grove Wallet'),
+      title: Text(widget.merchant ? 'OpenBillX Merchant' : 'OpenBillX Wallet'),
       actions: [
         if (userId != null)
           IconButton(

@@ -1,5 +1,5 @@
 name: mobile_core
-description: Shared Receipt Grove client, secure session and durable provisional outbox.
+description: Shared OpenBillX client, secure session and durable provisional outbox.
 version: 0.1.0
 publish_to: none
 environment:

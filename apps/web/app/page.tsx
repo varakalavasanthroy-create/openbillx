@@ -389,7 +389,7 @@ export default function Workspace() {
       <main className="auth-shell">
         <section className="auth-story">
           <a className="wordmark" href="/">
-            ◈ receipt grove
+            ◈ openbillx
           </a>
           <div>
             <p className="eyebrow">A little order. Every day.</p>
@@ -411,7 +411,7 @@ export default function Workspace() {
                 <br />
                 Make room for what’s next.
               </p>
-              <span>RECEIPT GROVE · OPEN SOURCE</span>
+              <span>OPENBILLX · OPEN SOURCE</span>
             </div>
           </div>
           <p className="auth-footer">
@@ -502,7 +502,7 @@ export default function Workspace() {
     <div className="workspace">
       <aside className="sidebar">
         <a href="/" className="wordmark">
-          ◈ <span>receipt grove</span>
+          ◈ <span>openbillx</span>
         </a>
         <p className="nav-caption">WORKSPACE</p>
         <nav aria-label="Main navigation">
@@ -1617,7 +1617,7 @@ export default function Workspace() {
                       );
                       const link = document.createElement("a");
                       link.href = url;
-                      link.download = "grove-personal-export.json";
+                      link.download = "openbillx-personal-export.json";
                       link.click();
                       URL.revokeObjectURL(url);
                     } catch (reason) {
@@ -1676,7 +1676,7 @@ export default function Workspace() {
             </div>
           )}
           <footer className="page-footer">
-            <span>Receipt Grove</span>
+            <span>OpenBillX</span>
             <span>Local core · external services disabled</span>
           </footer>
         </main>

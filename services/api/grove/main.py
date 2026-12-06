@@ -36,7 +36,7 @@ from .domain import (
     valid_gstin,
 )
 
-app = FastAPI(title="Receipt Grove API", version="0.1.0")
+app = FastAPI(title="OpenBillX API", version="0.1.0")
 origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
 app.add_middleware(
     CORSMiddleware,

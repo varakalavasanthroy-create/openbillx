@@ -1,4 +1,4 @@
-# Using Receipt Grove
+# Using OpenBillX
 
 Register on the web. Supply a business name to create a merchant workspace. Add products with a price before tax, explicit rate and unit, then add opening stock with a reason. Select a store before checkout. Choose items, edit quantities and review server totals. Recording cash is a staff assertion. A private QR receipt can be opened and downloaded as PDF. Consumers can sign in and claim it to their wallet.
 

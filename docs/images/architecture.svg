@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="456" viewBox="0 0 880 456" role="img" aria-labelledby="title desc">
+  <title id="title">OpenBillX architecture</title>
+  <desc id="desc">The Next.js web app and Flutter apps share one FastAPI service. It stores transactions in SQLite or PostgreSQL and keeps uploaded documents in private files for local OCR.</desc>
+  <defs>
+    <linearGradient id="base" x2="1" y2=".65">
+      <stop stop-color="#0c3028"/><stop offset="1" stop-color="#20583c"/>
+    </linearGradient>
+  </defs>
+  <rect width="880" height="456" rx="20" fill="url(#base)"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="24" y="24" width="400" height="106" rx="16" fill="#174439" stroke="#64af97" stroke-width="1.8"/>
+    <g transform="translate(47 57) scale(1)" fill="none" stroke="#b7ecd8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="2" y="5" width="36" height="30" rx="5"/><path d="M3 14h34M9 10h.1M14 10h.1M10 21h8m-8 6h18"/></g>
+    <text x="107" y="69" fill="#b7ecd8" font-size="28" text-anchor="start" font-weight="700" letter-spacing="-.5">Next.js web app</text>
+    <text x="107" y="102" fill="#f7f9fc" font-size="23" text-anchor="start">IndexedDB sale queue</text>
+    <rect x="456" y="24" width="400" height="106" rx="16" fill="#174439" stroke="#64af97" stroke-width="1.8"/>
+    <g transform="translate(479 57) scale(1)" fill="none" stroke="#b7ecd8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="9" y="2" width="22" height="36" rx="4"/><path d="M17 7h6m-5 25h4"/><path d="m14 20 4 4 8-9"/></g>
+    <text x="539" y="69" fill="#b7ecd8" font-size="28" text-anchor="start" font-weight="700" letter-spacing="-.5">Flutter apps</text>
+    <text x="539" y="102" fill="#f7f9fc" font-size="23" text-anchor="start">Merchant and shopper</text>
+    <path d="M224 131V166" stroke="#b7ecd8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <path d="M224 174l-8-13h16Z" fill="#b7ecd8"/>
+    <path d="M656 131V166" stroke="#b7ecd8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <path d="M656 174l-8-13h16Z" fill="#b7ecd8"/>
+    <rect x="24" y="176" width="832" height="104" rx="16" fill="#234638" stroke="#d8f49d" stroke-width="1.8"/>
+    <g transform="translate(246 186) scale(0.9)" fill="none" stroke="#d8f49d" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="4" width="32" height="13" rx="3"/><rect x="4" y="23" width="32" height="13" rx="3"/><path d="M10 10.5h.5m0 19h.5M18 10.5h11m-11 19h11"/></g>
+    <text x="465" y="215" fill="#d8f49d" font-size="31" text-anchor="middle" font-weight="700" letter-spacing="-.5">FastAPI + SQLAlchemy</text>
+    <text x="177" y="255" fill="#ffffff" font-size="24" text-anchor="middle">Merchant roles</text>
+    <text x="440" y="255" fill="#ffffff" font-size="24" text-anchor="middle">Sales and stock</text>
+    <text x="703" y="255" fill="#ffffff" font-size="24" text-anchor="middle">Wallet ownership</text>
+    <circle cx="308" cy="247" r="3.5" fill="#d8f49d"/>
+    <circle cx="571" cy="247" r="3.5" fill="#d8f49d"/>
+    <path d="M224 281V317" stroke="#d8f49d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <path d="M224 324l-8-13h16Z" fill="#d8f49d"/>
+    <path d="M656 281V317" stroke="#d8f49d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <path d="M656 324l-8-13h16Z" fill="#d8f49d"/>
+    <rect x="24" y="326" width="400" height="106" rx="16" fill="#174439" stroke="#64af97" stroke-width="1.8"/>
+    <g transform="translate(47 359) scale(1)" fill="none" stroke="#b7ecd8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="20" cy="8" rx="15" ry="6"/><path d="M5 8v24a15 6 0 0 0 30 0V8M5 20a15 6 0 0 0 30 0"/></g>
+    <text x="107" y="371" fill="#b7ecd8" font-size="28" text-anchor="start" font-weight="700" letter-spacing="-.5">Transaction records</text>
+    <text x="107" y="404" fill="#f7f9fc" font-size="23" text-anchor="start">SQLite or PostgreSQL</text>
+    <rect x="456" y="326" width="400" height="106" rx="16" fill="#174439" stroke="#64af97" stroke-width="1.8"/>
+    <g transform="translate(479 359) scale(1)" fill="none" stroke="#b7ecd8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12V4h9m16 0h9v8M3 28v8h9m16 0h9v-8M1 20h38M11 13h18M11 27h12"/></g>
+    <text x="539" y="371" fill="#b7ecd8" font-size="28" text-anchor="start" font-weight="700" letter-spacing="-.5">Private uploads</text>
+    <text x="539" y="404" fill="#f7f9fc" font-size="23" text-anchor="start">Local Tesseract OCR</text>
+  </g>
+</svg>

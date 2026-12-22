@@ -5,15 +5,16 @@
 <p align="center">
   <a href="#quick-start"><strong>Quick start</strong></a> ·
   <a href="#sell-a-pack-of-tea">Try a sale</a> ·
+  <a href="docs/implementation/status.md">Status</a><br>
   <a href="#architecture">Architecture</a> ·
-  <a href="docs/implementation/status.md">Status</a>
+  <a href="#checkout-flow">Checkout</a> ·
+  <a href="#development-roadmap">Roadmap</a>
 </p>
 
 **OpenBillX** connects a shop’s cash register to a shopper’s private receipt wallet. Record a sale, update stock and issue a QR receipt in one checkout. The shopper can save the receipt, add a warranty date or download a PDF.
 
 <p align="center">
   <a href="docs/images/tea-dashboard.png"><img src="docs/images/tea-dashboard.png" width="59%" alt="Demo shop dashboard showing one ₹189 sale and 49 packs of tea remaining"></a>
-  &nbsp;
   <a href="docs/images/tea-receipt.png"><img src="docs/images/tea-receipt.png" width="37%" alt="Private demo receipt for one pack of Assam breakfast tea, ₹180 plus ₹9 GST, total ₹189"></a>
 </p>
 
@@ -72,7 +73,7 @@ Open [OpenBillX](http://localhost:3000) or the [interactive API docs](http://loc
 1. Sign in as `owner@example.test` with your demo password. Open **Checkout** and select **Assam breakfast tea** once.
 2. Check the total of **₹189.00**. The demo store charges ₹180.00 before tax and adds 5% GST. Choose **Record cash sale**.
 3. Select **Open customer receipt**. Choose **Download PDF** or sign in as the shopper and select **Save to my wallet**. Anyone with the private link can view the receipt. Replacing the link invalidates the old one.
-4. Back in the merchant workspace, open **Invoices** and choose **Refund**. Check the returned stock and the reversal in **Accounting**. The original invoice stays intact.
+4. Back in the merchant workspace, open **Invoices** and choose **Refund**. Check the returned stock and the reversal in **Accounting**. The original invoice snapshot stays intact.
 
 [User guide](docs/user/guide.md) · [Checkout walkthrough test](tests/e2e/workflow.spec.ts)
 
@@ -87,19 +88,54 @@ Reconnect and select **Sync now**. The server verifies the session and stock bef
 
 ## Architecture
 
+The web and mobile apps share a [FastAPI service](services/api/grove/main.py) that checks merchant membership and role before issuing an invoice. A shopper who claims the receipt owns a separate wallet record, including their notes and warranty date.
+
+![The Next.js web app and two Flutter apps use FastAPI and SQLAlchemy. Transactions go to SQLite or PostgreSQL. Private document uploads go to a local OCR worker.](docs/images/architecture.svg)
+
+| Component | Responsibility |
+| --- | --- |
+| [Next.js web app](apps/web) | Handles checkout, inventory, returns, accounting and the receipt wallet. The [browser queue](apps/web/app/outbox.ts) stores provisional sales in IndexedDB. |
+| Flutter apps for [merchants](apps/mobile-merchant) and [shoppers](apps/mobile-consumer) | Both apps use a [shared Dart client](packages/mobile-core/lib/mobile_core.dart). Merchants queue sales in SQLite. Shoppers claim receipts and browse their wallets. |
+| [API and accounting](services/api/grove/domain.py) | The API accepts quantities as decimal strings and requires an idempotency key for checkout and refunds. The accounting code calculates amounts in paise and posts balanced entries. |
+| [Database](services/api/migrations) | Use SQLite for local development or PostgreSQL in Compose. PostgreSQL separates migration and runtime roles and applies row-level security to core records. |
+| [Local OCR worker](services/api/grove/ocr.py) | Reads private uploads with Tesseract and suggests a total from printed English text for human review. |
+
+The API also supports purchasing, partial returns, loyalty points, budgets, receipt sharing and trial balances.
+
+[Data model](docs/architecture/erd.md) · [API conventions](docs/architecture/api-contracts.md) · [OpenAPI schema](packages/api-client/openapi.json)
+
+## Checkout flow
+
+An offline sale stays provisional until the server confirms the session and available stock. Once accepted, the sale updates the invoice, stock and journal in one transaction.
+
 ![Online sales submit immediately and offline sales wait for sync. Server checks lead to an invoice and private receipt or a conflict for review.](docs/images/checkout-flow.svg)
 
-An offline sale stays provisional until the server confirms the session and available stock. Once accepted, the sale updates the invoice, stock and journal together.
+### What if the connection drops after checkout?
 
-| Component | What it does |
+Suppose the server records the ₹189 tea sale but the register misses the response. Choose **Sync now** to retry the queued sale with the same `Idempotency-Key`. The API compares the cashier and sale details with the original request for that merchant.
+
+![Retrying the same checkout returns the original invoice without another stock movement. Changing the request under the same key returns HTTP 409.](docs/images/retry-flow.svg)
+
+The shop still has **49 packs** after a successful retry. The API returns the existing invoice without a new receipt token. To replace a lost link, open **Invoices** and select **Receipt**. This invalidates the previous link. [Checkout and refund tests](tests/test_workflows.py) · [Offline sync design](docs/architecture/adr/0003-offline-sync.md)
+
+## Development roadmap
+
+Three open issues cover the next checks for this developer build. The [product backlog](docs/requirements/gap-matrix.csv) groups longer-term work by priority.
+
+| Next check | How to verify it |
 | --- | --- |
-| [Next.js web app](apps/web) | Merchant checkout, inventory, returns, accounting, consent, campaign previews and consumer wallets |
-| [FastAPI service](services/api/grove) | Checks merchant membership and wallet ownership separately. Commits invoice snapshots, stock movements and journal entries together. |
-| [SQLite and PostgreSQL](services/api/migrations) | SQLite supports local development. The PostgreSQL setup separates migration and runtime roles and uses row-level security for core records. |
-| [Merchant](apps/mobile-merchant) and [consumer](apps/mobile-consumer) Flutter apps | The merchant app has a catalog, cart and persistent SQLite sale queue. Consumers can claim receipts, browse their wallet and request deletion. |
-| [Local OCR worker](services/api/grove/ocr.py) | Extracts printed English text with Tesseract and suggests a total for human review. |
+| [Two offline registers](https://github.com/varakalavasanthroy-create/openbillx/issues/2) | Disconnect two tills, interrupt sync and retry. Confirm distinct invoice numbers, one stock movement per sale and access to the correct receipt from a second device. |
+| [Android and iOS builds](https://github.com/varakalavasanthroy-create/openbillx/issues/1) | Build both apps from a clean checkout. Test checkout and receipt opening on each platform and document any signing requirements. |
+| [Public release review](https://github.com/varakalavasanthroy-create/openbillx/issues/3) | Review source and Git history for credentials, customer data and proprietary assets. Verify dependency licenses before changing repository visibility. |
 
-Additional API workflows include purchasing, partial returns, loyalty points, budgets, receipt sharing and trial balances. The API stores money in integer minor units and accepts quantities as decimal strings. Checkout and refund requests require an idempotency key. [Data model](docs/architecture/erd.md) · [API conventions](docs/architecture/api-contracts.md) · [OpenAPI schema](packages/api-client/openapi.json)
+**Product priorities**
+
+- **P0 · Checkout and consent.** Extend offline GST billing, connect existing point-of-sale systems and support WhatsApp receipts with consent and provider approval.
+- **P1 · Receipts and languages.** Add warranty reminders, GSTIN corrections and receipt recognition for Telugu, Hindi and Tamil.
+- **P2 · Store tools.** Test split payments, on-device voice billing and demand forecasting with synthetic sales data.
+- **P3 · Partner integrations.** Explore signed wallet passes and Account Aggregator reconciliation with [authorized partners](docs/integrations/partner-requirements.md).
+
+[Stage-by-stage blockers](docs/release/blockers.md) · [Release criteria](docs/quality/release-gates.md) · [Requirements tracker](docs/requirements/traceability.csv)
 
 ## Testing
 

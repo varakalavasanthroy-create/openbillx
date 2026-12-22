@@ -40,6 +40,7 @@ export type Product = {
   name: string;
   sku: string;
   price_minor: number;
+  track_cost?: boolean;
   tax_bps: number;
   stock: string;
   unit: string;

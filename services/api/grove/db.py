@@ -92,6 +92,7 @@ class Invitation(TenantRecord):
 
 class Product(TenantRecord):
     __tablename__ = "products"
+    track_cost: Mapped[bool] = mapped_column(default=False)
     __table_args__ = (UniqueConstraint("tenant_id", "sku"),)
     sku: Mapped[str] = mapped_column(String(80))
     name: Mapped[str] = mapped_column(String(200))
@@ -105,6 +106,7 @@ class Product(TenantRecord):
 
 class Stock(TenantRecord):
     __tablename__ = "stock_movements"
+    value_minor: Mapped[int | None] = mapped_column(BigInteger)
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id"), index=True)
     store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), index=True)
     quantity: Mapped[object] = mapped_column(Numeric(18, 3))

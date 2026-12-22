@@ -2,11 +2,11 @@
   "config": {
     "argv": [
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
-      "/workspace/work/openbillx/node_modules/.bin/playwright",
+      "/workspace/openbillx/node_modules/.bin/playwright",
       "test"
     ],
-    "configFile": "/workspace/work/openbillx/playwright.config.ts",
-    "rootDir": "/workspace/work/openbillx/tests/e2e",
+    "configFile": "/workspace/openbillx/playwright.config.ts",
+    "rootDir": "/workspace/openbillx/tests/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -22,7 +22,7 @@
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "/workspace/work/openbillx/test-results",
+        "outputDir": "/workspace/openbillx/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -30,7 +30,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "/workspace/work/openbillx/tests/e2e",
+        "testDir": "/workspace/openbillx/tests/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -86,12 +86,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10981,
+                  "duration": 8289,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-22T21:02:17.903Z",
+                  "startTime": "2026-12-22T21:42:38.392Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -101,6 +101,48 @@
           ],
           "id": "6605a7a495ae397e6d10-07e7b20e0e73e3e78b68",
           "file": "offline-reload.spec.ts",
+          "line": 3,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "staff.spec.ts",
+      "file": "staff.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner invites a cashier to one branch and can revoke access",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 9200,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-22T21:42:48.102Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2545a61da953aa54eb88-3ae7358ec2c282bfa5b4",
+          "file": "staff.spec.ts",
           "line": 3,
           "column": 5
         }
@@ -128,12 +170,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 14718,
+                  "duration": 18898,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-22T21:02:30.373Z",
+                  "startTime": "2026-12-22T21:42:57.488Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -151,9 +193,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-22T21:02:17.101Z",
-    "duration": 28200.446,
-    "expected": 2,
+    "startTime": "2026-12-22T21:42:35.488Z",
+    "duration": 41295.335,
+    "expected": 3,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

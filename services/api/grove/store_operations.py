@@ -9,9 +9,10 @@ from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import costing
 from . import db as m
 from .auth import context, database, permit
-from .domain import audit, fail, request_digest, stock_balance
+from .domain import audit, fail, minor, request_digest, stock_balance
 from .schemas import Input, PurchaseLine
 from .store_operations_models import InventoryEvent
 
@@ -98,17 +99,16 @@ def append_event(db, ctx, key, fingerprint, kind, resource_id, payload, event_id
     return event
 
 
-def movement(db, ctx, store_id, product_id, amount, reason, event):
-    db.add(
-        m.Stock(
-            tenant_id=ctx.tenant.id,
-            store_id=store_id,
-            product_id=product_id,
-            quantity=amount,
-            reason=reason,
-            reference=event.id,
-        )
+def movement(db, ctx, store_id, product_id, amount, reason, event, value=None, counterpart=None):
+    stock = m.Stock(
+        tenant_id=ctx.tenant.id,
+        store_id=store_id,
+        product_id=product_id,
+        quantity=amount,
+        reason=reason,
+        reference=event.id,
     )
+    costing.record_value(db, ctx, stock, value, counterpart)
 
 
 def order_quantities(db, ctx, order):
@@ -160,9 +160,12 @@ def create_order(db, ctx, data, key=None):
     permit(ctx, *Roles)
     resource(db, m.Supplier, data.supplier_id, ctx)
     resource(db, m.Store, data.store_id, ctx)
-    for product in line_quantities(data.lines):
-        resource(db, m.Product, product, ctx)
-    payload = data.model_dump(mode="json")
+    line_quantities(data.lines)
+    for line in data.lines:
+        product = resource(db, m.Product, line.product_id, ctx)
+        if product.track_cost != (line.unit_cost_minor is not None):
+            fail("Provide unit cost only for products with costing enabled")
+    payload = data.model_dump(mode="json", exclude_none=True)
     key = key or m.uid()
     previous, fingerprint = replay(db, ctx, key, "purchase_created", payload)
     if previous:
@@ -217,9 +220,26 @@ def record_receipt(db, ctx, order, quantities, key, fingerprint, ordered, receiv
             ],
         },
     )
+    prices = {line["product_id"]: line.get("unit_cost_minor") for line in order.lines}
     for product, quantity in quantities.items():
-        resource(db, m.Product, product, ctx)
-        movement(db, ctx, order.store_id, product, quantity, "purchase_receipt", event)
+        item = resource(db, m.Product, product, ctx)
+        value = None
+        if item.track_cost:
+            price = prices[product]
+            if price is None:
+                fail("Missing purchase cost", 409)
+            value = minor(price * (received[product] + quantity)) - minor(price * received[product])
+        movement(
+            db,
+            ctx,
+            order.store_id,
+            product,
+            quantity,
+            "purchase_receipt",
+            event,
+            value,
+            "goods_received_not_invoiced",
+        )
     order.status = (
         "received"
         if all(
@@ -408,11 +428,40 @@ def act_on_transfer(
         if action == "dispatch":
             if stock_balance(db, ctx.tenant.id, source, product) < quantity:
                 fail("Insufficient stock to dispatch transfer", 409)
-            movement(db, ctx, source, product, -quantity, kind, event)
-        elif action == "receive":
-            movement(db, ctx, target, product, quantity, kind, event)
+            item = resource(db, m.Product, product, ctx)
+            value = costing.average(db, ctx, source, item, -quantity)
+            movement(
+                db, ctx, source, product, -quantity, kind, event, value, "inventory_in_transit"
+            )
         elif state == "dispatched":
-            movement(db, ctx, source, product, quantity, kind, event)
+            dispatch = db.scalar(
+                event_query(ctx).where(
+                    InventoryEvent.resource_id == transfer_id,
+                    InventoryEvent.kind == "transfer_dispatched",
+                )
+            )
+            sent = db.scalar(
+                select(m.Stock).where(
+                    m.Stock.tenant_id == ctx.tenant.id,
+                    m.Stock.reference == dispatch.id,
+                    m.Stock.product_id == product,
+                    m.Stock.store_id == source,
+                )
+            )
+            if not sent or sent.quantity != -quantity:
+                fail("Dispatch record requires review", 409)
+            value = -sent.value_minor if sent.value_minor is not None else None
+            movement(
+                db,
+                ctx,
+                target if action == "receive" else source,
+                product,
+                quantity,
+                kind,
+                event,
+                value,
+                "inventory_in_transit",
+            )
     db.flush()
     return {**transfer_state(db, ctx, created), "replayed": False}
 
@@ -464,6 +513,18 @@ def commit_count(
     for row in rows:
         difference = Decimal(row["difference"])
         if difference:
-            movement(db, ctx, data.store_id, row["product_id"], difference, data.reason, event)
+            item = resource(db, m.Product, row["product_id"], ctx)
+            value = costing.average(db, ctx, data.store_id, item, difference)
+            movement(
+                db,
+                ctx,
+                data.store_id,
+                item.id,
+                difference,
+                data.reason,
+                event,
+                value,
+                "inventory_adjustment",
+            )
     db.flush()
     return {"id": event.id, **payload, "replayed": False}

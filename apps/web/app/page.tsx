@@ -5,6 +5,7 @@ import {
   enableOfflineWorkspace,
   readOfflineWorkspace,
 } from "./offline-workspace";
+import { StoreAccess } from "./store-access";
 import { StoreOperations } from "./store-operations";
 import { AccountSecurity } from "./identity-settings";
 import { InvoiceReturns } from "./invoice-returns";
@@ -545,19 +546,33 @@ export default function Workspace() {
             </p>
             <Form
               onSubmit={async (data) => {
-                await api("/auth/" + (registering ? "register" : "login"), {
-                  method: "POST",
-                  body: JSON.stringify({
-                    email: value(data, "email"),
-                    password: value(data, "password"),
-                    ...(registering
-                      ? {
-                          name: value(data, "name"),
-                          business: value(data, "business") || null,
-                        }
-                      : {}),
-                  }),
-                });
+                const token = registering ? value(data, "invite").trim() : "";
+                if (token && value(data, "business"))
+                  throw new Error(
+                    "Leave the business name empty when joining an existing store.",
+                  );
+                await api(
+                  "/auth/" +
+                    (token
+                      ? "accept-invitation"
+                      : registering
+                        ? "register"
+                        : "login"),
+                  {
+                    method: "POST",
+                    body: JSON.stringify({
+                      email: value(data, "email"),
+                      password: value(data, "password"),
+                      ...(registering
+                        ? {
+                            name: value(data, "name"),
+                            ...(token ? { token } : {}),
+                            business: value(data, "business") || null,
+                          }
+                        : {}),
+                    }),
+                  },
+                );
                 await loadProfile();
                 signalSessionChanged();
               }}
@@ -565,6 +580,13 @@ export default function Workspace() {
               {registering && (
                 <>
                   <Field label="Your name" name="name" autoComplete="name" />
+                  <Field
+                    label="Staff invitation code · optional"
+                    name="invite"
+                    type="password"
+                    required={false}
+                    autoComplete="off"
+                  />
                   <Field
                     label="Business name · optional for shoppers"
                     name="business"
@@ -1221,6 +1243,7 @@ export default function Workspace() {
                           name: value(data, "name"),
                           sku: value(data, "sku"),
                           price_minor: paise(data, "price"),
+                          track_cost: data.has("track_cost"),
                           tax_bps: Math.round(Number(value(data, "tax")) * 100),
                           unit: value(data, "unit"),
                         });
@@ -1249,6 +1272,14 @@ export default function Workspace() {
                         />
                       </div>
                       <Field label="Unit" name="unit" defaultValue="unit" />
+                      <label>
+                        <input name="track_cost" type="checkbox" /> Track
+                        average cost per store
+                      </label>
+                      <p className="fine-print">
+                        Choose at creation. Costed products require a cost for
+                        opening stock and purchases.
+                      </p>
                       <button className="primary full">Add product</button>
                     </Form>
                   </Panel>
@@ -1259,6 +1290,9 @@ export default function Workspace() {
                           store_id: store,
                           product_id: value(data, "product"),
                           quantity: value(data, "quantity"),
+                          ...(value(data, "unit_cost")
+                            ? { unit_cost_minor: paise(data, "unit_cost") }
+                            : {}),
                           reason: value(data, "reason"),
                         });
                         await refresh();
@@ -1281,6 +1315,14 @@ export default function Workspace() {
                         name="quantity"
                         type="number"
                         step="0.001"
+                      />
+                      <Field
+                        label="Unit cost · INR for costed additions"
+                        name="unit_cost"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        required={false}
                       />
                       <Field label="Reason" name="reason" minLength={3} />
                       <button className="button full">Record adjustment</button>
@@ -1783,9 +1825,9 @@ export default function Workspace() {
                 </Empty>
               )}
               <p className="fine-print">
-                Accrual records for sales and refunds. Inventory costing,
-                settlement fees, and statutory reports require further
-                implementation and accounting review.
+                Accrual records include cost of goods sold for costed products.
+                Supplier invoices, settlement fees, and statutory reports
+                require further implementation and accounting review.
               </p>
             </Panel>
           )}
@@ -1801,6 +1843,9 @@ export default function Workspace() {
                 </Panel>
               ))}
             </div>
+          )}
+          {view === "Settings" && role === "owner" && (
+            <StoreAccess key={tenant} stores={stores} tenant={tenant} />
           )}
           {view === "Settings" && <AccountSecurity key={profile.user.id} />}
           {view === "Settings" && (

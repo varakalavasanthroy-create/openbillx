@@ -20,6 +20,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
 
+from . import costing
 from . import db as m
 from . import schemas as s
 from .auth import (
@@ -271,7 +272,18 @@ def store_create(data: s.StoreInput, ctx=Depends(context), db: DbSession = Depen
 def members(ctx=Depends(context), db: DbSession = Depends(database)):
     permit(ctx, "owner", "manager")
     require_all_stores(ctx)
-    return listed(db, m.Membership, ctx)
+    rows = listed(db, m.Membership, ctx)
+    if ctx.role == "owner":
+        names = dict(
+            db.execute(
+                select(m.User.id, m.User.email).where(
+                    m.User.id.in_([row["user_id"] for row in rows])
+                )
+            ).all()
+        )
+        for row in rows:
+            row["email"] = names.get(row["user_id"])
+    return rows
 
 
 def assigned_stores(db, ctx, requested):
@@ -388,19 +400,46 @@ def create_product(data: s.ProductInput, ctx=Depends(context), db: DbSession = D
 @app.post("/api/v1/inventory/adjust", status_code=201)
 def stock_adjust(data: s.StockInput, ctx=Depends(context), db: DbSession = Depends(database)):
     permit(ctx, "owner", "manager", "inventory")
-    owned(db, m.Product, data.product_id, ctx)
     owned(db, m.Store, data.store_id, ctx)
+    product = owned(db, m.Product, data.product_id, ctx)
     if stock_balance(db, ctx.tenant.id, data.store_id, data.product_id) + data.quantity < 0:
         fail("Adjustment would make stock negative", 409)
-    row = m.Stock(tenant_id=ctx.tenant.id, **data.model_dump())
-    db.add(row)
+    row = m.Stock(tenant_id=ctx.tenant.id, **data.model_dump(exclude={"unit_cost_minor"}))
+    costing.adjustment(db, ctx, product, row, data.unit_cost_minor)
     db.flush()
     audit(db, ctx, "stock.adjusted", row.id)
     return output(row)
 
 
+@app.get("/api/v1/inventory/valuation")
+def valuation(store_id: str, ctx=Depends(context), db: DbSession = Depends(database)):
+    permit(ctx, "owner", "manager", "inventory", "accountant")
+    owned(db, m.Store, store_id, ctx)
+    rows = db.execute(
+        select(
+            m.Product.id, m.Product.name, func.sum(m.Stock.quantity), func.sum(m.Stock.value_minor)
+        )
+        .join(m.Stock, m.Stock.product_id == m.Product.id)
+        .where(scope(ctx, m.Product), scope(ctx, m.Stock), m.Stock.store_id == store_id)
+        .group_by(m.Product.id, m.Product.name)
+        .order_by(m.Product.name, m.Product.id)
+    )
+    lines = [
+        {"product_id": key, "name": name, "quantity": str(qty), "value_minor": value}
+        for key, name, qty, value in rows
+    ]
+    return {
+        "lines": lines,
+        "costed_value_minor": sum(line["value_minor"] or 0 for line in lines),
+        "unvalued_products": sum(
+            line["value_minor"] is None and Decimal(line["quantity"]) != 0 for line in lines
+        ),
+    }
+
+
 @app.get("/api/v1/inventory/history")
 def stock_history(offset: int = 0, ctx=Depends(context), db: DbSession = Depends(database)):
+    permit(ctx, "owner", "manager", "inventory", "accountant")
     return listed(db, m.Stock, ctx, offset)
 
 
@@ -414,11 +453,14 @@ def transfer(
     permit(ctx, "owner", "manager", "inventory")
     owned(db, m.Store, destination, ctx)
     owned(db, m.Store, data.store_id, ctx)
-    owned(db, m.Product, data.product_id, ctx)
+    product = owned(db, m.Product, data.product_id, ctx)
     if data.quantity <= 0 or destination == data.store_id:
         fail("Transfer needs positive quantity and distinct stores")
     if stock_balance(db, ctx.tenant.id, data.store_id, data.product_id) < data.quantity:
         fail("Insufficient stock", 409)
+    if data.unit_cost_minor is not None:
+        fail("Transfer value follows the source stock")
+    value = costing.average(db, ctx, data.store_id, product, -data.quantity)
     ref = m.uid()
     for store, quantity in [
         (data.store_id, -data.quantity),
@@ -432,6 +474,7 @@ def transfer(
                 quantity=quantity,
                 reason=data.reason,
                 reference=ref,
+                value_minor=value if quantity < 0 or value is None else -value,
             )
         )
     audit(db, ctx, "stock.transferred", ref)
@@ -528,16 +571,17 @@ def checkout(
     db.add(invoice)
     db.flush()
     for line in data.lines:
-        db.add(
-            m.Stock(
-                tenant_id=ctx.tenant.id,
-                product_id=line.product_id,
-                store_id=data.store_id,
-                quantity=-line.quantity,
-                reason="sale",
-                reference=invoice.id,
-            )
+        product = owned(db, m.Product, line.product_id, ctx)
+        value = costing.average(db, ctx, data.store_id, product, -line.quantity)
+        movement = m.Stock(
+            tenant_id=ctx.tenant.id,
+            product_id=line.product_id,
+            store_id=data.store_id,
+            quantity=-line.quantity,
+            reason="sale",
+            reference=invoice.id,
         )
+        costing.record_value(db, ctx, movement, value, "cost_of_goods_sold")
     post(
         db,
         ctx.tenant.id,
@@ -758,16 +802,15 @@ def refund(
     )
     if data.restock:
         for line in refund_lines:
-            db.add(
-                m.Stock(
-                    tenant_id=ctx.tenant.id,
-                    product_id=line["product_id"],
-                    store_id=row.store_id,
-                    quantity=Decimal(line["quantity"]),
-                    reason="refund",
-                    reference=credit.id,
-                )
+            movement = m.Stock(
+                tenant_id=ctx.tenant.id,
+                product_id=line["product_id"],
+                store_id=row.store_id,
+                quantity=Decimal(line["quantity"]),
+                reason="refund",
+                reference=credit.id,
             )
+            costing.restore_cost(db, ctx, movement, row.id, returned[line["product_id"]])
     if row.customer_id:
         reversal = row.refunded_minor // 10000 - previous_refunded // 10000
         db.add(

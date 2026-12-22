@@ -38,6 +38,23 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm audit --audit-level=high
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.14'
+      - name: Exercise checkout, recovery and payouts in Chromium
+        run: |
+          pip install -r requirements.lock
+          npx playwright install --with-deps chromium
+          export PYTHONPATH=services/api
+          alembic upgrade head
+          uvicorn grove.main:app --port 8004 --no-access-log &
+          api_pid=$!
+          npm run start -w apps/web &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" || true' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://127.0.0.1:8004/health/ready
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 2 http://localhost:3000/ -o /dev/null
+          npx playwright test
   mobile:
     runs-on: ubuntu-latest
     strategy:

@@ -1,8 +1,8 @@
 "use client";
 
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
-import { api, Product, Store } from "./api";
-import { Field, Panel as Card, value } from "./ui";
+import { api, Product, Store, money } from "./api";
+import { Field, Panel as Card, value, paise } from "./ui";
 
 type Props = {
   tenant: string;
@@ -63,6 +63,7 @@ function ProductField({ products }: { products: Product[] }) {
         {products.map((product) => (
           <option key={product.id} value={product.id}>
             {product.sku} · {product.name}
+            {product.track_cost ? " (costed)" : ""}
           </option>
         ))}
       </select>
@@ -94,6 +95,10 @@ export function StoreOperations({
   role,
   onChange,
 }: Props) {
+  const [valuation, setValuation] = useState<{
+    costed_value_minor: number;
+    unvalued_products: number;
+  } | null>(null);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
@@ -106,11 +111,16 @@ export function StoreOperations({
   const canApprove = role === "owner" || role === "manager";
 
   const load = useCallback(async () => {
-    const [nextSuppliers, nextOrders, nextTransfers, detail] =
+    const [nextSuppliers, nextOrders, nextTransfers, totals, detail] =
       await Promise.all([
         api<Supplier[]>("/suppliers", {}, tenant),
         api<Order[]>("/purchases", {}, tenant),
         api<Transfer[]>("/inventory/transfers", {}, tenant),
+        api<{ costed_value_minor: number; unvalued_products: number }>(
+          "/inventory/valuation?store_id=" + store,
+          {},
+          tenant,
+        ),
         orderId
           ? api<{ outstanding: Outstanding[] }>(
               `/purchases/${orderId}/receipts`,
@@ -119,6 +129,7 @@ export function StoreOperations({
             )
           : Promise.resolve(null),
       ]);
+    setValuation(totals);
     setSuppliers(nextSuppliers);
     setOrders(nextOrders.filter((order) => order.store_id === store));
     setTransfers(
@@ -176,6 +187,12 @@ export function StoreOperations({
 
   return (
     <div className="stack">
+      {valuation && (
+        <p>
+          Stock at cost · {money(valuation.costed_value_minor)} · Products
+          without cost excluded ({valuation.unvalued_products})
+        </p>
+      )}
       {message && <p role="status">{message}</p>}
       {error && (
         <p className="error" role="alert">
@@ -229,6 +246,9 @@ export function StoreOperations({
                     {
                       product_id: field(values, "product"),
                       quantity: field(values, "quantity"),
+                      ...(field(values, "cost")
+                        ? { unit_cost_minor: paise(values, "cost") }
+                        : {}),
                     },
                   ],
                 });
@@ -258,6 +278,14 @@ export function StoreOperations({
                 type="number"
                 min="0.001"
                 step="0.001"
+              />
+              <Field
+                label="Purchase unit cost · INR for costed products"
+                name="cost"
+                type="number"
+                min="0"
+                step="0.01"
+                required={false}
               />
               <button type="submit">Create draft purchase</button>
             </fieldset>

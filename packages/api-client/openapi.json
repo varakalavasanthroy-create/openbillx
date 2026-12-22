@@ -1362,6 +1362,59 @@
         }
       }
     },
+    "/api/v1/inventory/valuation": {
+      "get": {
+        "summary": "Valuation",
+        "operationId": "valuation_api_v1_inventory_valuation_get",
+        "parameters": [
+          {
+            "name": "store_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Store Id"
+            }
+          },
+          {
+            "name": "x-tenant",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/inventory/history": {
       "get": {
         "summary": "Stock History",
@@ -4475,8 +4528,53 @@
         ],
         "title": "Lines"
       },
+      "OrderLine": {
+        "properties": {
+          "product_id": {
+            "type": "string",
+            "title": "Product Id"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "unit_cost_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Cost Minor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "product_id",
+          "quantity"
+        ],
+        "title": "OrderLine"
+      },
       "ProductInput": {
         "properties": {
+          "track_cost": {
+            "type": "boolean",
+            "title": "Track Cost",
+            "default": false
+          },
           "sku": {
             "type": "string",
             "maxLength": 80,
@@ -4542,7 +4640,7 @@
           },
           "lines": {
             "items": {
-              "$ref": "#/components/schemas/PurchaseLine"
+              "$ref": "#/components/schemas/OrderLine"
             },
             "type": "array",
             "maxItems": 100,
@@ -4829,6 +4927,19 @@
       },
       "StockInput": {
         "properties": {
+          "unit_cost_minor": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100000000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Cost Minor"
+          },
           "store_id": {
             "type": "string",
             "title": "Store Id"

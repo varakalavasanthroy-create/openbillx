@@ -25,6 +25,7 @@ class StoreInput(Input):
 
 
 class ProductInput(Input):
+    track_cost: bool = False
     sku: str = Field(min_length=1, max_length=80)
     name: str = Field(min_length=1, max_length=200)
     price_minor: int = Field(ge=0, le=100000000)
@@ -35,6 +36,7 @@ class ProductInput(Input):
 
 
 class StockInput(Input):
+    unit_cost_minor: int | None = Field(default=None, ge=0, le=100000000)
     store_id: str
     product_id: str
     quantity: Decimal = Field(max_digits=15, decimal_places=3)
@@ -157,10 +159,14 @@ class PurchaseLine(Input):
     quantity: Decimal = Field(gt=0, max_digits=12, decimal_places=3)
 
 
+class OrderLine(PurchaseLine):
+    unit_cost_minor: int | None = Field(default=None, ge=0, le=100000000)
+
+
 class PurchaseInput(Input):
     supplier_id: str
     store_id: str
-    lines: list[PurchaseLine] = Field(min_length=1, max_length=100)
+    lines: list[OrderLine] = Field(min_length=1, max_length=100)
 
 
 class VerticalInput(Input):

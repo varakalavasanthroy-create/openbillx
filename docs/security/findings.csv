@@ -1,7 +1,9 @@
 scanner_id,severity,path,line,review,status
-B105,LOW,services/api/grove/main.py,190,"Constant protocol label or SQL parameter mapping, with no embedded credential",reviewed_low
-B105,LOW,services/api/grove/main.py,202,"Constant protocol label or SQL parameter mapping, with no embedded credential",reviewed_low
-B105,LOW,services/api/grove/main.py,425,"Constant protocol label or SQL parameter mapping, with no embedded credential",reviewed_low
-B404,LOW,services/api/grove/ocr.py,5,"Fixed Tesseract executable and argument list, shell disabled, private temporary image and timeout. Deployment PATH must be trusted.",reviewed_low
-B607,LOW,services/api/grove/ocr.py,26,"Fixed Tesseract executable and argument list, shell disabled, private temporary image and timeout. Deployment PATH must be trusted.",reviewed_low
-B603,LOW,services/api/grove/ocr.py,26,"Fixed Tesseract executable and argument list, shell disabled, private temporary image and timeout. Deployment PATH must be trusted.",reviewed_low
+B105,LOW,services/api/grove/identity_features.py,148,Response field label or null token. No embedded credential.,reviewed_low
+B105,LOW,services/api/grove/identity_features.py,150,Response field label or null token. No embedded credential.,reviewed_low
+B105,LOW,services/api/grove/main.py,213,Response field label or null token. No embedded credential.,reviewed_low
+B105,LOW,services/api/grove/main.py,225,Response field label or null token. No embedded credential.,reviewed_low
+B105,LOW,services/api/grove/main.py,528,Response field label or null token. No embedded credential.,reviewed_low
+B404,LOW,services/api/grove/ocr.py,4,"Tesseract uses fixed arguments, stdin, a restricted PATH and a timeout. Protect the system binary and language packs.",reviewed_low
+B607,LOW,services/api/grove/ocr.py,17,"Tesseract uses fixed arguments, stdin, a restricted PATH and a timeout. Protect the system binary and language packs.",reviewed_low
+B603,LOW,services/api/grove/ocr.py,17,"Tesseract uses fixed arguments, stdin, a restricted PATH and a timeout. Protect the system binary and language packs.",reviewed_low

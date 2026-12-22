@@ -433,6 +433,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/valuation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Valuation */
+        get: operations["valuation_api_v1_inventory_valuation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inventory/history": {
         parameters: {
             query?: never;
@@ -1383,8 +1400,22 @@ export interface components {
             /** Lines */
             lines: components["schemas"]["PurchaseLine"][];
         };
+        /** OrderLine */
+        OrderLine: {
+            /** Product Id */
+            product_id: string;
+            /** Quantity */
+            quantity: number | string;
+            /** Unit Cost Minor */
+            unit_cost_minor?: number | null;
+        };
         /** ProductInput */
         ProductInput: {
+            /**
+             * Track Cost
+             * @default false
+             */
+            track_cost: boolean;
             /** Sku */
             sku: string;
             /** Name */
@@ -1419,7 +1450,7 @@ export interface components {
             /** Store Id */
             store_id: string;
             /** Lines */
-            lines: components["schemas"]["PurchaseLine"][];
+            lines: components["schemas"]["OrderLine"][];
         };
         /** PurchaseLine */
         PurchaseLine: {
@@ -1507,6 +1538,8 @@ export interface components {
         };
         /** StockInput */
         StockInput: {
+            /** Unit Cost Minor */
+            unit_cost_minor?: number | null;
             /** Store Id */
             store_id: string;
             /** Product Id */
@@ -2517,6 +2550,39 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    valuation_api_v1_inventory_valuation_get: {
+        parameters: {
+            query: {
+                store_id: string;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -143,3 +143,61 @@ def test_purchase_creation_stable_retry_and_cross_tenant_supplier(client, shop):
     other = register(client, email="other-supplier-tenant@example.test")
     assert operation(client, other, path, "new-order-001", data).status_code == 404
     assert len(client.get(path, headers=headers).json()) == 1
+
+
+def test_store_assignment_limits_sales_reports_stock_and_replay(client, shop):
+    from test_workflows import checkout
+
+    owner, store, product, sale = shop
+    second = client.post("/api/v1/stores", headers=owner, json={"name": "Second"}).json()
+    hidden = checkout(client, owner, sale)
+    email = "branch-manager@example.test"
+    token = client.post(
+        "/api/v1/invitations",
+        headers=owner,
+        json={"email": email, "role": "manager", "store_ids": [second["id"]]},
+    ).json()["token"]
+    accepted = client.post(
+        "/api/v1/auth/accept-invitation",
+        headers={"Origin": "http://localhost:3000"},
+        json={"email": email, "name": "Manager", "password": "ExamplePassword123", "token": token},
+    )
+    branch = {"Authorization": "Bearer " + accepted.json()["access_token"]}
+
+    def get(path):
+        return client.get("/api/v1/" + path, headers=branch)
+
+    assert [row["id"] for row in get("stores").json()] == [second["id"]]
+    assert get("invoices").json() == get("inventory/history").json() == []
+    assert get("invoices/" + hidden["id"]).status_code == 404
+    assert get("reports/summary").json()["invoice_count"] == 0
+    assert hidden["number"] not in get("export/invoices.csv").text
+    assert get("accounting/journals").status_code == 403
+    assert (
+        client.post(
+            "/api/v1/inventory/transfers",
+            headers={**branch, "Idempotency-Key": "transfer-check"},
+            json={
+                "source_store_id": store["id"],
+                "destination_store_id": second["id"],
+                "lines": sale["lines"],
+            },
+        ).status_code
+        == 404
+    )
+    members = client.get("/api/v1/memberships", headers=owner).json()
+    member = next(m for m in members if m["role"] == "manager")
+    path = "/api/v1/memberships/" + member["id"] + "/stores"
+    assert client.put(path, headers=owner, json={"store_ids": [store["id"]]}).status_code == 200
+    checkout(client, branch, sale, "branch-sale-1")
+    assert client.put(path, headers=owner, json={"store_ids": [second["id"]]}).status_code == 200
+    assert (
+        client.post(
+            "/api/v1/pos/checkout",
+            headers={**branch, "Idempotency-Key": "branch-sale-1"},
+            json=sale,
+        ).status_code
+        == 404
+    )
+    assert client.put(path, headers=owner, json={"store_ids": []}).status_code == 200
+    assert get("stores").status_code == 403

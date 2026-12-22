@@ -44,8 +44,11 @@ def test_sandbox_signature_amount_replay_and_terminal_state(client, shop, monkey
 
     assert send(event, False).status_code == 401
     assert send({**event, "amount_minor": 1}).status_code == 409
-    for _ in range(2):
-        assert send(event).json()["state"] == "sandbox_captured"
+    assert send(event).json()["state"] == "sandbox_captured"
+    assert send(event).json()["ignored"] == "duplicate"
+    assert send({**event, "state": "failed"}).status_code == 409
+    assert send({**event, "event_id": "another-capture"}).json()["ignored"] == "terminal_state"
+    assert send(event).json()["ignored"] == "duplicate"
     assert (
         send({**event, "state": "failed", "event_id": "event-later"}).json()["state"]
         == "sandbox_captured"
@@ -56,3 +59,56 @@ def test_sandbox_signature_amount_replay_and_terminal_state(client, shop, monkey
         == "pending"
     )
     assert len(client.get("/api/v1/accounting/journals", headers=headers).json()) == 1
+
+
+def test_payout_requires_confirmation_and_posts_once(client, shop):
+    headers, _, _, sale = shop
+    invoice = checkout(client, headers, sale)
+    credit = client.post(
+        f"/api/v1/invoices/{invoice['id']}/refund",
+        headers={**headers, "Idempotency-Key": "cash-return-1"},
+        json={"reason": "Damaged"},
+    ).json()
+    assert credit["settlement"] == "payable"
+    url = "/api/v1/refunds/" + credit["id"] + "/cash-payout"
+    data = {"amount_minor": credit["amount_minor"], "state": "settled", "reference": "Till slip 42"}
+
+    def pay(**changes):
+        return client.post(url, headers=headers, json={**data, **changes})
+
+    def balance():
+        rows = client.get("/api/v1/accounting/trial-balance", headers=headers).json()["accounts"]
+        return {r["account"]: r["balance_minor"] for r in rows}
+
+    assert pay().status_code == 409
+    assert pay(state="initiated").status_code == 200
+    assert pay(amount_minor=1).status_code == 409
+    assert balance()["cash"] == -balance()["refund_payable"] == invoice["total_minor"]
+    assert pay().json()["settlement"] == "settled"
+    assert pay().json()["replayed"]
+    assert pay(reference="other").status_code == 409
+    assert balance()["cash"] == balance()["refund_payable"] == 0
+    assert len(client.get("/api/v1/accounting/journals", headers=headers).json()) == 3
+
+
+def test_unpaid_invoice_return_only_reduces_receivables(client, shop):
+    headers, _, _, sale = shop
+    invoice = checkout(client, headers, {**sale, "tender": "external_pending"})
+    credit = client.post(
+        f"/api/v1/invoices/{invoice['id']}/refund",
+        headers={**headers, "Idempotency-Key": "external-return"},
+        json={"reason": "Damaged"},
+    ).json()
+    assert credit["settlement"] == "credited"
+    assert (
+        client.post(
+            "/api/v1/refunds/" + credit["id"] + "/cash-payout",
+            headers=headers,
+            json={"amount_minor": credit["amount_minor"], "state": "initiated", "reference": "ref"},
+        ).status_code
+        == 409
+    )
+    assert all(
+        r["balance_minor"] == 0
+        for r in client.get("/api/v1/accounting/trial-balance", headers=headers).json()["accounts"]
+    )

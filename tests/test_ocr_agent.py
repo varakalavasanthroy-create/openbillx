@@ -4,24 +4,33 @@ import json
 import sqlite3
 from pathlib import Path
 
+import cairocffi as cairo
 import pytest
+import pyvips
+from grove.media import decode
 from grove.ocr import extract
-from PIL import Image, ImageDraw, ImageFont
 
 
-def test_cpu_ocr_synthetic_total():
-    image = Image.new("RGB", (1200, 400), "white")
-    draw = ImageDraw.Draw(image)
-    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 45)
-    draw.text(
-        (50, 50),
-        "SYNTHETIC STORE\nTea 100.00\nTOTAL INR 118.00",
-        font=font,
-        fill="black",
-    )
+@pytest.mark.parametrize("jpeg", [False, True], ids=["png", "jpeg"])
+def test_cpu_ocr_synthetic_total(jpeg):
+    image = cairo.ImageSurface(cairo.FORMAT_RGB24, 1200, 400)
+    draw = cairo.Context(image)
+    draw.set_source_rgb(1, 1, 1)
+    draw.paint()
+    draw.set_source_rgb(0, 0, 0)
+    draw.select_font_face("DejaVu Sans")
+    draw.set_font_size(45)
+    for y, label in enumerate(["SYNTHETIC STORE", "Tea 100.00", "TOTAL INR 118.00"], 1):
+        draw.move_to(50, 70 * y)
+        draw.show_text(label)
     stream = io.BytesIO()
-    image.save(stream, format="PNG")
-    result = extract(stream.getvalue())
+    image.write_to_png(stream)
+    raw = stream.getvalue()
+    if jpeg:
+        raw = pyvips.Image.pngload_buffer(raw).jpegsave_buffer()
+    with pytest.raises(ValueError):
+        decode(raw[: len(raw) // 2])
+    result = extract(raw)
     assert result["suggested_total_minor"] == 11800
     assert result["review_required"]
 

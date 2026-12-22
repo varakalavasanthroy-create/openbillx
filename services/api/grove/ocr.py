@@ -1,35 +1,27 @@
 """Bounded local Tesseract extraction. All results require human review."""
 
-import io
 import re
 import subprocess
-import tempfile
 import time
 from pathlib import Path
 
-from PIL import Image, ImageOps
 from sqlalchemy import select
 
 from .db import Document, Session
 from .domain import minor
+from .media import ocr_input
 
 
 def extract(raw: bytes):
     started = time.monotonic()
-    with Image.open(io.BytesIO(raw)) as image:
-        if image.width * image.height > 16000000:
-            raise ValueError("Image too large")
-        safe = ImageOps.autocontrast(ImageOps.exif_transpose(image).convert("L"))
-        with tempfile.TemporaryDirectory(prefix="grove-ocr-") as directory:
-            path = Path(directory) / "input.png"
-            safe.save(path)
-            result = subprocess.run(
-                ["tesseract", str(path), "stdout", "-l", "eng", "--psm", "6"],
-                capture_output=True,
-                timeout=25,
-                check=True,
-                env={"PATH": "/usr/bin:/usr/local/bin", "OMP_THREAD_LIMIT": "1"},
-            )
+    result = subprocess.run(
+        ["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "6"],
+        input=ocr_input(raw),
+        capture_output=True,
+        timeout=25,
+        check=True,
+        env={"PATH": "/usr/bin:/usr/local/bin", "OMP_THREAD_LIMIT": "1"},
+    )
     text = result.stdout.decode("utf-8", errors="replace")[:30000]
     matches = re.findall(
         r"(?:grand\s+total|total|amount)\s*[:=]?\s*(?:INR|Rs\.?|₹)?\s*([\d,]+\.\d{2})",

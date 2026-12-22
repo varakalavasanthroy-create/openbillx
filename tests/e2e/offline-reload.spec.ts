@@ -53,6 +53,29 @@ test("enabled store catalog survives an offline reload and syncs one provisional
   ).toHaveCount(0);
   await page.getByRole("button", { name: /Reload Test Tea/ }).click();
   await page.getByRole("button", { name: /Save provisional sale/ }).click();
+  const saved = await page.evaluate(async () => {
+    const catalog = localStorage.getItem("openbillx-offline-catalog-v1");
+    const sales = await new Promise<unknown[]>((resolve, reject) => {
+      const request = indexedDB.open("grove-provisional-sales");
+      request.onsuccess = () => {
+        const read = request.result
+          .transaction("sales")
+          .objectStore("sales")
+          .getAll();
+        read.onsuccess = () => {
+          resolve(read.result);
+          request.result.close();
+        };
+        read.onerror = () => reject(read.error);
+      };
+    });
+    return { catalog, sales };
+  });
+  expect(saved.catalog).toContain("ciphertext");
+  expect(saved.catalog).not.toContain("Reload Test Tea");
+  expect(saved.sales).toHaveLength(1);
+  expect(saved.sales[0]).toHaveProperty("ciphertext");
+  expect(JSON.stringify(saved.sales)).not.toContain(product.id);
   await page.reload({ waitUntil: "domcontentloaded" });
   await expect(
     page.getByText("1 provisional sale on this device"),

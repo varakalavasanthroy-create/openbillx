@@ -1,7 +1,7 @@
 FROM python:3.12.14-slim-bookworm
 WORKDIR /app
 COPY . ./
-RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng fonts-dejavu-core && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir -r requirements.lock && useradd --uid 10001 --create-home grove && mkdir -p /app/data/documents && chown -R grove:grove /app
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng fonts-dejavu-core libcairo2 && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir -r requirements.lock && useradd --uid 10001 --create-home grove && mkdir -p /app/data/documents && chown -R grove:grove /app
 USER grove
 ENV PYTHONPATH=/app/services/api DOCUMENT_DIR=/app/data/documents
 EXPOSE 8004

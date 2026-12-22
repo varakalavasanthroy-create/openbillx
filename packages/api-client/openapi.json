@@ -1013,6 +1013,69 @@
         }
       }
     },
+    "/api/v1/memberships/{membership_id}/stores": {
+      "put": {
+        "summary": "Assign Stores",
+        "operationId": "assign_stores_api_v1_memberships__membership_id__stores_put",
+        "parameters": [
+          {
+            "name": "membership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Membership Id"
+            }
+          },
+          {
+            "name": "x-tenant",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StoreAccess"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/invitations": {
       "post": {
         "summary": "Invite",
@@ -1864,6 +1927,69 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/RefundInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/refunds/{refund_id}/cash-payout": {
+      "post": {
+        "summary": "Cash Payout",
+        "operationId": "cash_payout_api_v1_refunds__refund_id__cash_payout_post",
+        "parameters": [
+          {
+            "name": "refund_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Refund Id"
+            }
+          },
+          {
+            "name": "x-tenant",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Tenant"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CashPayout"
               }
             }
           }
@@ -3977,6 +4103,37 @@
         ],
         "title": "CampaignInput"
       },
+      "CashPayout": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "initiated",
+              "settled"
+            ],
+            "title": "State"
+          },
+          "amount_minor": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Amount Minor"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 3,
+            "title": "Reference"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "state",
+          "amount_minor",
+          "reference"
+        ],
+        "title": "CashPayout"
+      },
       "ChangePassword": {
         "properties": {
           "current_password": {
@@ -4256,6 +4413,22 @@
       },
       "InvitationInput": {
         "properties": {
+          "store_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array",
+                "maxItems": 500,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Store Ids"
+          },
           "email": {
             "type": "string",
             "maxLength": 254,
@@ -4691,6 +4864,24 @@
           "reason"
         ],
         "title": "StockInput"
+      },
+      "StoreAccess": {
+        "properties": {
+          "store_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Store Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "store_ids"
+        ],
+        "title": "StoreAccess"
       },
       "StoreInput": {
         "properties": {

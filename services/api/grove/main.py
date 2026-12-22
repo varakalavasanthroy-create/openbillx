@@ -16,14 +16,23 @@ from fastapi import Depends, FastAPI, Header, Request, Response, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from PIL import Image, UnidentifiedImageError
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
 
 from . import db as m
 from . import schemas as s
-from .auth import DUMMY_HASH, context, database, passwords, permit, session_for, user
+from .auth import (
+    DUMMY_HASH,
+    context,
+    database,
+    passwords,
+    permit,
+    require_all_stores,
+    scope,
+    session_for,
+    user,
+)
 from .domain import (
     audit,
     calculate,
@@ -37,6 +46,7 @@ from .domain import (
     valid_gstin,
 )
 from .identity_features import router as identity_router
+from .media import decode, pdf_bytes
 from .store_operations import create_order, receive_order
 from .store_operations import router as store_operations_router
 
@@ -109,7 +119,7 @@ def output(record):
 
 
 def owned(db, model, record_id, ctx):
-    item = db.scalar(select(model).where(model.id == record_id, model.tenant_id == ctx.tenant.id))
+    item = db.scalar(select(model).where(model.id == record_id, scope(ctx, model)))
     if item is None:
         fail("Record not found", 404)
     return item
@@ -131,7 +141,7 @@ def listed(db, model, ctx, offset=0, limit=100):
         output(row)
         for row in db.scalars(
             select(model)
-            .where(model.tenant_id == ctx.tenant.id)
+            .where(scope(ctx, model))
             .order_by(model.created_at.desc(), model.id)
             .offset(max(0, offset))
             .limit(min(max(1, limit), 200))
@@ -248,6 +258,7 @@ def stores(ctx=Depends(context), db: DbSession = Depends(database)):
 
 @app.post("/api/v1/stores", status_code=201)
 def store_create(data: s.StoreInput, ctx=Depends(context), db: DbSession = Depends(database)):
+    require_all_stores(ctx)
     permit(ctx, "owner", "manager")
     row = m.Store(tenant_id=ctx.tenant.id, **data.model_dump())
     db.add(row)
@@ -259,7 +270,32 @@ def store_create(data: s.StoreInput, ctx=Depends(context), db: DbSession = Depen
 @app.get("/api/v1/memberships")
 def members(ctx=Depends(context), db: DbSession = Depends(database)):
     permit(ctx, "owner", "manager")
+    require_all_stores(ctx)
     return listed(db, m.Membership, ctx)
+
+
+def assigned_stores(db, ctx, requested):
+    existing = set(db.scalars(select(m.Store.id).where(scope(ctx, m.Store))))
+    if requested is None:
+        if len(existing) != 1:
+            fail("Select stores for the invitation")
+        return list(existing)
+    if not existing.issuperset(requested):
+        fail("Store not found", 404)
+    return sorted(set(requested))
+
+
+@app.put("/api/v1/memberships/{membership_id}/stores")
+def assign_stores(
+    membership_id: str, data: s.StoreAccess, ctx=Depends(context), db: DbSession = Depends(database)
+):
+    permit(ctx, "owner")
+    member = owned(db, m.Membership, membership_id, ctx)
+    if member.role == "owner":
+        fail("Owners manage every store", 409)
+    member.store_ids = assigned_stores(db, ctx, data.store_ids)
+    audit(db, ctx, "membership.stores_changed", member.id)
+    return output(member)
 
 
 @app.post("/api/v1/invitations", status_code=201)
@@ -267,6 +303,7 @@ def invite(data: s.InvitationInput, ctx=Depends(context), db: DbSession = Depend
     permit(ctx, "owner")
     token = secrets.token_urlsafe(32)
     row = m.Invitation(
+        store_ids=assigned_stores(db, ctx, data.store_ids),
         tenant_id=ctx.tenant.id,
         email=data.email.lower(),
         role=data.role,
@@ -295,7 +332,14 @@ def accept_invitation(
         fail("Invalid invitation", 400)
     account = create_account(db, data)
     invite.accepted = True
-    db.add(m.Membership(tenant_id=invite.tenant_id, user_id=account.id, role=invite.role))
+    db.add(
+        m.Membership(
+            tenant_id=invite.tenant_id,
+            user_id=account.id,
+            role=invite.role,
+            store_ids=invite.store_ids,
+        )
+    )
     return {"access_token": session_for(db, account, response)}
 
 
@@ -427,9 +471,10 @@ def checkout(
     permit(ctx, "owner", "manager", "cashier")
     if x_checkout_actor is not None and x_checkout_actor != ctx.user.id:
         fail("This queued sale belongs to a different account", 403)
+    owned(db, m.Store, data.store_id, ctx)
     previous = db.scalar(
         select(m.Invoice).where(
-            m.Invoice.tenant_id == ctx.tenant.id,
+            scope(ctx, m.Invoice),
             m.Invoice.idempotency_key == idempotency_key,
         )
     )
@@ -596,10 +641,11 @@ def invoice_returns(invoice_id: str, ctx=Depends(context), db: DbSession = Depen
                 "remaining_quantity": str(quantity - already_returned),
             }
         )
+    states = {record.id: refund_status(db, record) for record in history}
     public_history = [
         {
             key: value
-            for key, value in output(record).items()
+            for key, value in {**output(record), "settlement": states[record.id]}.items()
             if key != "request_key" and (ctx.role != "cashier" or key != "reason")
         }
         for record in history
@@ -637,7 +683,7 @@ def refund(
         )
         if previous.request_hash != payload_hash and not legacy_match:
             fail("Idempotency conflict", 409)
-        return output(previous)
+        return {**output(previous), "settlement": refund_status(db, previous)}
     if datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat() <= ctx.tenant.locked_through:
         fail("Accounting period is locked", 409)
     _, returned = invoice_return_history(db, row)
@@ -704,7 +750,10 @@ def refund(
         [
             entry("sales", debit=taxable),
             entry("gst_payable", debit=tax),
-            entry("cash" if row.snapshot["tender"] == "cash" else "receivables", credit=amount),
+            entry(
+                "refund_payable" if row.snapshot["tender"] == "cash" else "receivables",
+                credit=amount,
+            ),
         ],
     )
     if data.restock:
@@ -730,7 +779,76 @@ def refund(
             )
         )
     audit(db, ctx, "invoice.refunded", row.id)
-    return output(credit)
+    state = "payable" if row.snapshot["tender"] == "cash" and amount else "credited"
+    record_refund_event(db, ctx, credit, state)
+    return {**output(credit), "settlement": state}
+
+
+def refund_status(db, credit):
+    states = set(
+        db.scalars(
+            select(m.RefundEvent.state).where(
+                m.RefundEvent.tenant_id == credit.tenant_id, m.RefundEvent.refund_id == credit.id
+            )
+        )
+    )
+    # Pre-migration refunds were credited immediately. Never allow a second payout.
+    return next(
+        (state for state in ("settled", "initiated", "payable", "credited") if state in states),
+        "legacy_review",
+    )
+
+
+def record_refund_event(db, ctx, credit, state, reference=None):
+    db.add(
+        m.RefundEvent(
+            tenant_id=ctx.tenant.id,
+            actor_id=ctx.user.id,
+            refund_id=credit.id,
+            state=state,
+            reference=reference,
+        )
+    )
+
+
+@app.post("/api/v1/refunds/{refund_id}/cash-payout")
+def cash_payout(
+    refund_id: str, data: s.CashPayout, ctx=Depends(context), db: DbSession = Depends(database)
+):
+    permit(ctx, "owner", "manager")
+    credit = owned(db, m.Refund, refund_id, ctx)
+    invoice = owned(db, m.Invoice, credit.invoice_id, ctx)
+    if invoice.snapshot["tender"] != "cash" or data.amount_minor != credit.amount_minor:
+        fail("Payout must match a cash return", 409)
+    previous = db.scalar(
+        select(m.RefundEvent).where(
+            m.RefundEvent.refund_id == credit.id,
+            m.RefundEvent.state == data.state,
+            m.RefundEvent.tenant_id == ctx.tenant.id,
+        )
+    )
+    current = refund_status(db, credit)
+    if previous:
+        if previous.reference != data.reference:
+            fail("Payout reference conflict", 409)
+        return {"settlement": current, "replayed": True}
+    if (current, data.state) not in {("payable", "initiated"), ("initiated", "settled")}:
+        fail("Invalid payout transition", 409)
+    if datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat() <= ctx.tenant.locked_through:
+        fail("Accounting period is locked", 409)
+    record_refund_event(db, ctx, credit, data.state, data.reference)
+    if data.state == "settled":
+        post(
+            db,
+            ctx.tenant.id,
+            "cash-payout:" + credit.id,
+            [
+                entry("refund_payable", debit=credit.amount_minor),
+                entry("cash", credit=credit.amount_minor),
+            ],
+        )
+    audit(db, ctx, "cash_payout." + data.state, credit.id)
+    return {"settlement": data.state, "replayed": False}
 
 
 @app.get("/api/v1/receipts/{token}")
@@ -751,44 +869,6 @@ def qr(token: str, db: DbSession = Depends(database)):
     stream = io.BytesIO()
     segno.make(f"{public}/r/{token}", micro=False).save(stream, kind="png", scale=6)
     return Response(stream.getvalue(), media_type="image/png")
-
-
-def pdf_bytes(snapshot):
-    from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.ttfonts import TTFont
-    from reportlab.pdfgen import canvas
-
-    stream = io.BytesIO()
-    font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
-    font = "Helvetica"
-    if Path(font_path).exists():
-        if "Grove" not in pdfmetrics.getRegisteredFontNames():
-            pdfmetrics.registerFont(TTFont("Grove", font_path))
-        font = "Grove"
-    page = canvas.Canvas(stream, pagesize=(420, 595), invariant=1)
-    page.setTitle("Receipt " + snapshot["number"])
-
-    def heading():
-        page.setFont(font, 11)
-        page.drawString(25, 565, snapshot["merchant"][:55])
-        page.drawString(25, 544, snapshot["number"] + "  " + snapshot["issued_on"])
-        page.drawString(25, 524, "Currency INR · Tax exclusive")
-
-    heading()
-    y = 495
-    for line in snapshot["lines"]:
-        if y < 90:
-            page.showPage()
-            heading()
-            y = 495
-        page.setFont(font, 9)
-        page.drawString(25, y, f"{line['quantity']} x {line['name']}"[:55])
-        page.drawRightString(395, y, f"{line['total_minor'] / 100:.2f}")
-        y -= 20
-    page.drawString(25, y - 15, f"Tax INR {snapshot['tax_minor'] / 100:.2f}")
-    page.drawString(25, y - 35, f"Total INR {snapshot['total_minor'] / 100:.2f}")
-    page.save()
-    return stream.getvalue()
 
 
 @app.get("/api/v1/receipts/{token}/pdf")
@@ -824,15 +904,19 @@ def customers(offset: int = 0, ctx=Depends(context), db: DbSession = Depends(dat
     for row in rows:
         if ctx.role == "cashier":
             row["contact"] = "••••" + row["contact"][-4:] if row["contact"] else ""
-        row["points"] = db.scalar(
-            select(func.coalesce(func.sum(m.Points.delta), 0)).where(
-                m.Points.tenant_id == ctx.tenant.id, m.Points.customer_id == row["id"]
+        row["points"] = (
+            0
+            if ctx.stores is not None
+            else db.scalar(
+                select(func.coalesce(func.sum(m.Points.delta), 0)).where(
+                    m.Points.tenant_id == ctx.tenant.id, m.Points.customer_id == row["id"]
+                )
             )
         )
         row["purchases"] = db.scalar(
             select(func.count())
             .select_from(m.Invoice)
-            .where(m.Invoice.tenant_id == ctx.tenant.id, m.Invoice.customer_id == row["id"])
+            .where(scope(ctx, m.Invoice), m.Invoice.customer_id == row["id"])
         )
     return rows
 
@@ -872,6 +956,7 @@ def redeem(
     ctx=Depends(context),
     db: DbSession = Depends(database),
 ):
+    require_all_stores(ctx)
     permit(ctx, "owner", "manager", "cashier")
     owned(db, m.Customer, customer_id, ctx)
     source = "redeem:" + idempotency_key
@@ -919,6 +1004,7 @@ def campaign_create(data: s.CampaignInput, ctx=Depends(context), db: DbSession =
 
 @app.post("/api/v1/campaigns/{campaign_id}/preview-send")
 def campaign_send(campaign_id: str, ctx=Depends(context), db: DbSession = Depends(database)):
+    require_all_stores(ctx)
     permit(ctx, "owner", "manager")
     campaign = owned(db, m.Campaign, campaign_id, ctx)
     if campaign.channel != "local":
@@ -1184,18 +1270,9 @@ async def upload(file: UploadFile, account=Depends(user), db: DbSession = Depend
     if len(raw) > 5 * 1024 * 1024:
         fail("Upload exceeds 5 MB", 413)
     try:
-        image = Image.open(io.BytesIO(raw))
-        if image.format not in ("PNG", "JPEG") or image.width * image.height > 16000000:
-            fail("Use a PNG/JPEG image below 16 megapixels")
-        image.verify()
-    except (
-        UnidentifiedImageError,
-        Image.DecompressionBombError,
-        OSError,
-        SyntaxError,
-        ValueError,
-    ):
-        fail("Invalid image")
+        _, mime = decode(raw)
+    except ValueError:
+        fail("Use a valid PNG/JPEG image up to 16 megapixels")
     checksum = hashlib.sha256(raw).hexdigest()
     existing = db.scalar(
         select(m.Document).where(m.Document.user_id == account.id, m.Document.checksum == checksum)
@@ -1205,7 +1282,7 @@ async def upload(file: UploadFile, account=Depends(user), db: DbSession = Depend
     row = m.Document(
         user_id=account.id,
         checksum=checksum,
-        mime="image/png" if image.format == "PNG" else "image/jpeg",
+        mime=mime,
     )
     db.add(row)
     db.flush()
@@ -1249,7 +1326,7 @@ def summary(ctx=Depends(context), db: DbSession = Depends(database)):
             func.coalesce(func.sum(m.Invoice.total_minor), 0),
             func.coalesce(func.sum(m.Invoice.refunded_minor), 0),
             func.count(),
-        ).where(m.Invoice.tenant_id == ctx.tenant.id)
+        ).where(scope(ctx, m.Invoice))
     ).one()
     return {
         "gross_sales_minor": row[0],
@@ -1263,6 +1340,7 @@ def summary(ctx=Depends(context), db: DbSession = Depends(database)):
 
 @app.get("/api/v1/accounting/trial-balance")
 def trial_balance(ctx=Depends(context), db: DbSession = Depends(database)):
+    require_all_stores(ctx)
     permit(ctx, "owner", "manager", "accountant")
     balances = defaultdict(lambda: [0, 0])
     for journal in db.scalars(select(m.Journal).where(m.Journal.tenant_id == ctx.tenant.id)):
@@ -1286,6 +1364,7 @@ def trial_balance(ctx=Depends(context), db: DbSession = Depends(database)):
 
 @app.post("/api/v1/accounting/lock")
 def lock_period(through: date, ctx=Depends(context), db: DbSession = Depends(database)):
+    require_all_stores(ctx)
     permit(ctx, "owner", "accountant")
     if through.isoformat() < ctx.tenant.locked_through:
         fail("Period locks cannot be moved backwards")
@@ -1296,12 +1375,14 @@ def lock_period(through: date, ctx=Depends(context), db: DbSession = Depends(dat
 
 @app.get("/api/v1/accounting/journals")
 def journals(ctx=Depends(context), db: DbSession = Depends(database)):
+    require_all_stores(ctx)
     permit(ctx, "owner", "manager", "accountant")
     return listed(db, m.Journal, ctx)
 
 
 @app.get("/api/v1/audit")
 def audits(offset: int = 0, ctx=Depends(context), db: DbSession = Depends(database)):
+    require_all_stores(ctx)
     permit(ctx, "owner", "manager")
     return listed(db, m.Audit, ctx, offset)
 
@@ -1399,7 +1480,7 @@ def analytics(metric: str, ctx=Depends(context), db: DbSession = Depends(databas
 @app.get("/api/v1/analytics/forecast")
 def forecast(ctx=Depends(context), db: DbSession = Depends(database)):
     permit(ctx, "owner", "manager")
-    rows = db.scalars(select(m.Invoice).where(m.Invoice.tenant_id == ctx.tenant.id))
+    rows = db.scalars(select(m.Invoice).where(scope(ctx, m.Invoice)))
     daily = defaultdict(int)
     for row in rows:
         daily[row.snapshot["issued_on"]] += row.total_minor - row.refunded_minor
@@ -1434,7 +1515,7 @@ def export_invoices(ctx=Depends(context), db: DbSession = Depends(database)):
         ]
     )
     for row in db.scalars(
-        select(m.Invoice).where(m.Invoice.tenant_id == ctx.tenant.id).order_by(m.Invoice.created_at)
+        select(m.Invoice).where(scope(ctx, m.Invoice)).order_by(m.Invoice.created_at)
     ):
         writer.writerow(
             [
@@ -1513,9 +1594,36 @@ async def sandbox_event(
     row = owned(db, m.SandboxPayment, event.payment_id, ctx)
     if event.amount_minor != row.amount_minor:
         fail("Amount mismatch", 409)
-    if row.state == "sandbox_captured" and event.state != "captured":
-        return {**output(row), "ignored": "terminal_state"}
-    row.state = "sandbox_" + event.state
-    row.event_hash = digest(event.event_id)
-    audit(db, ctx, "payment.sandbox_event", row.id)
-    return {**output(row), "live_money_moved": False, "invoice_payment_changed": False}
+    owned(db, m.Invoice, row.invoice_id, ctx)
+    event_hash = digest(event.event_id)
+    fingerprint = request_digest(event.model_dump())
+    previous = db.scalar(
+        select(m.ProviderEvent).where(
+            m.ProviderEvent.provider == "sandbox", m.ProviderEvent.event_hash == event_hash
+        )
+    )
+    result = {"live_money_moved": False, "invoice_payment_changed": False}
+    if previous:
+        if previous.tenant_id != ctx.tenant.id or previous.payload_hash != fingerprint:
+            fail("Provider event ID conflict", 409)
+        return {**output(row), **result, "ignored": "duplicate"}
+    applied = row.state == "sandbox_pending"
+    outcome = "applied" if applied else "terminal_state"
+    db.add(
+        m.ProviderEvent(
+            provider="sandbox",
+            tenant_id=ctx.tenant.id,
+            payment_id=row.id,
+            event_hash=event_hash,
+            payload_hash=fingerprint,
+            outcome=outcome,
+        )
+    )
+    db.flush()
+    if applied:
+        row.state = "sandbox_" + event.state
+        row.event_hash = event_hash
+        audit(db, ctx, "payment.sandbox_event", row.id)
+    else:
+        result["ignored"] = outcome
+    return {**output(row), **result}

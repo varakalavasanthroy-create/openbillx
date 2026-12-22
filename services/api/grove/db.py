@@ -55,6 +55,7 @@ class User(Record):
 
 class Membership(Record):
     __tablename__ = "memberships"
+    store_ids: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True))
     __table_args__ = (UniqueConstraint("tenant_id", "user_id"),)
     tenant_id: Mapped[str] = mapped_column(ForeignKey("tenants.id"), index=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
@@ -81,6 +82,7 @@ class Store(TenantRecord):
 
 class Invitation(TenantRecord):
     __tablename__ = "invitations"
+    store_ids: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True))
     email: Mapped[str] = mapped_column(String(254))
     role: Mapped[str] = mapped_column(String(20))
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
@@ -318,3 +320,22 @@ class SandboxPayment(TenantRecord):
     amount_minor: Mapped[int] = mapped_column(BigInteger)
     state: Mapped[str] = mapped_column(String(30), default="sandbox_pending")
     event_hash: Mapped[str | None] = mapped_column(String(64))
+
+
+class ProviderEvent(TenantRecord):
+    __tablename__ = "provider_events"
+    __table_args__ = (UniqueConstraint("provider", "event_hash"),)
+    provider: Mapped[str] = mapped_column(String(30))
+    event_hash: Mapped[str] = mapped_column(String(64))
+    payload_hash: Mapped[str] = mapped_column(String(64))
+    payment_id: Mapped[str] = mapped_column(ForeignKey("sandbox_payments.id"))
+    outcome: Mapped[str] = mapped_column(String(32))
+
+
+class RefundEvent(TenantRecord):
+    __tablename__ = "refund_events"
+    __table_args__ = (UniqueConstraint("refund_id", "state"),)
+    refund_id: Mapped[str] = mapped_column(ForeignKey("refunds.id"))
+    actor_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    state: Mapped[str] = mapped_column(String(32))
+    reference: Mapped[str | None] = mapped_column(String(100))

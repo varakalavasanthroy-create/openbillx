@@ -110,7 +110,12 @@ class BudgetInput(Input):
     limit_minor: int = Field(ge=0)
 
 
+class StoreAccess(Input):
+    store_ids: list[str] = Field(max_length=500)
+
+
 class InvitationInput(Input):
+    store_ids: list[str] | None = Field(default=None, min_length=1, max_length=500)
     email: str = Field(min_length=5, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
     role: Literal["manager", "cashier", "inventory", "accountant", "support"]
 
@@ -174,3 +179,9 @@ class SandboxEvent(Input):
     state: Literal["captured", "failed"]
     event_id: str = Field(min_length=8, max_length=80)
     timestamp: int
+
+
+class CashPayout(Input):
+    state: Literal["initiated", "settled"]
+    amount_minor: int = Field(gt=0)
+    reference: str = Field(min_length=3, max_length=100)

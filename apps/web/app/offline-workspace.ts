@@ -1,3 +1,4 @@
+import { seal, unseal } from "./offline-crypto";
 import type { Product, Profile, Store } from "./api";
 
 const STORAGE_KEY = "openbillx-offline-catalog-v1";
@@ -14,11 +15,16 @@ export type OfflineWorkspace = {
   expires: number;
 };
 
-export function readOfflineWorkspace(): OfflineWorkspace | null {
+export async function readOfflineWorkspace(): Promise<OfflineWorkspace | null> {
   try {
-    const value = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "null",
-    ) as OfflineWorkspace | null;
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw);
+    if (!saved?.ciphertext) {
+      localStorage.removeItem(STORAGE_KEY);
+      return null;
+    }
+    const value = await unseal<OfflineWorkspace>(saved, STORAGE_KEY);
     if (
       !value ||
       !Number.isFinite(value.expires) ||
@@ -30,8 +36,11 @@ export function readOfflineWorkspace(): OfflineWorkspace | null {
       !value.store?.id ||
       !Array.isArray(value.products) ||
       value.products.length > 200
-    )
+    ) {
+      if (localStorage.getItem(STORAGE_KEY) === raw)
+        localStorage.removeItem(STORAGE_KEY);
       return null;
+    }
     return value;
   } catch {
     return null;
@@ -126,5 +135,8 @@ export async function enableOfflineWorkspace(
     ),
     expires: Date.now() + MAX_AGE,
   };
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(row));
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify(await seal(row, STORAGE_KEY)),
+  );
 }

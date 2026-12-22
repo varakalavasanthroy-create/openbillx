@@ -3,8 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+import cairocffi as cairo
 from conftest import register
-from PIL import Image
 
 
 def checkout(client, headers, sale, key="sale-test-0001"):
@@ -243,7 +243,7 @@ def test_upload_validation_and_document_boundary(client):
         == 400
     )
     image = io.BytesIO()
-    Image.new("RGB", (100, 100), "white").save(image, format="PNG")
+    cairo.ImageSurface(cairo.FORMAT_RGB24, 100, 100).write_to_png(image)
     response = client.post(
         "/api/v1/documents",
         headers=headers,
@@ -376,7 +376,19 @@ def test_partial_returns_allocate_rounding_once(client, shop):
             },
         )
         assert response.status_code == 200, response.text
-        total += response.json()["amount_minor"]
+        credit = response.json()
+        total += credit["amount_minor"]
+        for state in ("initiated", "settled"):
+            payout = client.post(
+                f"/api/v1/refunds/{credit['id']}/cash-payout",
+                headers=headers,
+                json={
+                    "amount_minor": credit["amount_minor"],
+                    "state": state,
+                    "reference": f"Till slip {index}",
+                },
+            )
+            assert payout.status_code == 200, payout.text
     assert total == invoice["total_minor"]
     assert (
         client.get("/api/v1/products", headers=headers, params={"store_id": store["id"]}).json()[0][

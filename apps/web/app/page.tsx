@@ -161,7 +161,8 @@ export default function Workspace() {
         setView(row.memberships.length ? "Overview" : "My wallet");
       }
       accountId.current = row.user.id;
-      const cached = readOfflineWorkspace();
+      const cached = await readOfflineWorkspace();
+      if (revision !== profileRevision.current) return;
       if (cached && cached.userId !== row.user.id)
         void clearOfflineWorkspace().catch(() => {});
       setOfflineRestored(false);
@@ -188,7 +189,8 @@ export default function Workspace() {
         return;
       }
       if (!navigator.onLine) {
-        const cached = readOfflineWorkspace();
+        const cached = await readOfflineWorkspace();
+        if (revision !== profileRevision.current) return;
         if (cached) {
           clearSessionView();
           accountId.current = cached.userId;
@@ -788,7 +790,11 @@ export default function Workspace() {
                 <div className="queue-row" key={row.id}>
                   <span>
                     {new Date(row.created).toLocaleString()} ·{" "}
-                    {row.error || "Waiting to sync"}
+                    {row.error
+                      ? "Needs review · " + row.error
+                      : busy && online
+                        ? "Syncing…"
+                        : "Waiting to sync"}
                   </span>
                   <button
                     onClick={async () => {
@@ -1364,7 +1370,7 @@ export default function Workspace() {
                           </button>
                           {canManage && (
                             <InvoiceReturns
-                              key={tenant + row.id}
+                              key={tenant + row.id + row.refunded_minor}
                               invoice={row}
                               tenant={tenant}
                               onChanged={refresh}
@@ -1374,7 +1380,7 @@ export default function Workspace() {
                             <button
                               onClick={async () => {
                                 const reason = window.prompt(
-                                  "Reason for full refund. Returned stock will be restored.",
+                                  "Reason for full return. Sellable stock will be restored. Record any cash payout separately.",
                                 );
                                 if (!reason) return;
                                 try {
@@ -1394,7 +1400,7 @@ export default function Workspace() {
                                   );
                                   await refresh();
                                   setNotice(
-                                    "Full refund and stock return recorded.",
+                                    "Return recorded and stock restored. Check payout status under Returns.",
                                   );
                                 } catch (reason) {
                                   tell(reason);

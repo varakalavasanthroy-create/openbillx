@@ -347,6 +347,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/memberships/{membership_id}/stores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Assign Stores */
+        put: operations["assign_stores_api_v1_memberships__membership_id__stores_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/invitations": {
         parameters: {
             query?: never;
@@ -564,6 +581,23 @@ export interface paths {
         put?: never;
         /** Refund */
         post: operations["refund_api_v1_invoices__invoice_id__refund_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/refunds/{refund_id}/cash-payout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cash Payout */
+        post: operations["cash_payout_api_v1_refunds__refund_id__cash_payout_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1231,6 +1265,18 @@ export interface components {
              */
             channel: "local" | "whatsapp" | "email" | "sms" | "push";
         };
+        /** CashPayout */
+        CashPayout: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "initiated" | "settled";
+            /** Amount Minor */
+            amount_minor: number;
+            /** Reference */
+            reference: string;
+        };
         /** ChangePassword */
         ChangePassword: {
             /** Current Password */
@@ -1322,6 +1368,8 @@ export interface components {
         };
         /** InvitationInput */
         InvitationInput: {
+            /** Store Ids */
+            store_ids?: string[] | null;
             /** Email */
             email: string;
             /**
@@ -1467,6 +1515,11 @@ export interface components {
             quantity: number | string;
             /** Reason */
             reason: string;
+        };
+        /** StoreAccess */
+        StoreAccess: {
+            /** Store Ids */
+            store_ids: string[];
         };
         /** StoreInput */
         StoreInput: {
@@ -2271,6 +2324,43 @@ export interface operations {
             };
         };
     };
+    assign_stores_api_v1_memberships__membership_id__stores_put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+            };
+            path: {
+                membership_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StoreAccess"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     invite_api_v1_invitations_post: {
         parameters: {
             query?: never;
@@ -2767,6 +2857,43 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["RefundInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cash_payout_api_v1_refunds__refund_id__cash_payout_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+            };
+            path: {
+                refund_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CashPayout"];
             };
         };
         responses: {

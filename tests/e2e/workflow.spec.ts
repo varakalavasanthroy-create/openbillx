@@ -153,8 +153,17 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
     .first()
     .click();
   await expect(
-    page.getByText("Full refund and stock return recorded."),
+    page.getByText(
+      "Return recorded and stock restored. Check payout status under Returns.",
+    ),
   ).toBeVisible();
+  await page.getByText("Returns and payouts").first().click();
+  await page.getByLabel("Till reference").fill("Till 42");
+  await page.getByRole("button", { name: "Start cash payout" }).click();
+  await page.getByLabel("Payout slip reference").fill("Slip 42");
+  await page.getByLabel(/I handed/).check();
+  await page.getByRole("button", { name: "Confirm cash paid" }).click();
+  await expect(page.getByText("Cash payout recorded.")).toBeVisible();
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Accounting", exact: true })

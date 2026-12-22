@@ -10,7 +10,10 @@ notices = []
 for package in sorted(metadata.distributions(), key=lambda d: d.metadata["Name"].lower()):
     name = package.metadata["Name"]
     files = [
-        f for f in package.files or [] if "license" in str(f).lower() or "copying" in str(f).lower()
+        f
+        for f in package.files or []
+        if f.name.lower().startswith(("license", "copying", "licence", "notice"))
+        and f.suffix not in (".pyc", ".py", ".so")
     ]
     texts = []
     hashes = []
@@ -38,6 +41,6 @@ with open("docs/compliance/python-dependencies.csv", "w", newline="") as f:
     writer.writeheader()
     writer.writerows(rows)
 Path("THIRD_PARTY_LICENSES.md").write_text(
-    "# Installed Python third-party notices\n\nGenerated from installed distribution files. Original project licensing remains a user decision. Frontend and mobile notices are supplied separately.\n"
+    "# Installed Python third-party notices\n\nGenerated from installed distribution files. OpenBillX uses Apache-2.0. Frontend and mobile notices are supplied separately.\n"
     + "".join(notices)
 )

@@ -1,13 +1,34 @@
-job,requirement_id,option,license,fit,security,maintainability,portability,cost,decision
-API,REQ-S04-001,FastAPI,4,5,4,5,4,5,retain pinned Python server
-API,REQ-S04-001,Go HTTP,5,3,4,3,5,5,defer rewrite
-web,REQ-S06-001,Next.js,4,5,4,4,4,5,retain existing app router
-web,REQ-S06-001,server templates,5,2,4,4,5,5,offline POS needs a browser client
-mobile,REQ-S09-001,Flutter,4,5,4,5,4,5,retain shared queue
-mobile,REQ-S09-001,separate native clients,4,4,4,2,2,3,defer duplicate implementation
-merchant database,REQ-SEC-006,PostgreSQL,5,5,5,4,4,4,primary with restricted role
-merchant database,REQ-SEC-006,SQLite,5,3,3,5,5,5,local single host and tests
-sync,REQ-POS-003,explicit API outbox,5,5,4,4,5,5,retain idempotent requests
-sync,REQ-POS-003,PowerSync,1,3,3,3,4,3,blocked pending independent license and conflict review
-OCR,REQ-AI-001,Tesseract,4,3,4,4,5,5,CPU printed English baseline
-OCR,REQ-AI-001,IndicOCR,1,4,2,2,3,3,blocked pending weight and data rights and script trials
+job,requirement_id,option,license,fit,security,maintainability,portability,cost,decision,weighted_score
+API,REQ-S04-001,FastAPI,4,5,4,5,4,5,retain pinned Python server,4.45
+API,REQ-S04-001,Go HTTP,5,3,4,3,5,5,defer rewrite,4.00
+web,REQ-S06-001,Next.js,4,5,4,4,4,5,retain existing app router,4.30
+web,REQ-S06-001,server templates,5,2,4,4,5,5,offline POS needs a browser client,3.90
+mobile,REQ-S09-001,Flutter,4,5,4,5,4,5,retain shared queue,4.45
+mobile,REQ-S09-001,separate native clients,4,4,4,2,2,3,defer duplicate implementation,3.45
+merchant database,REQ-SEC-006,PostgreSQL,5,5,5,4,4,4,primary with restricted role,4.70
+merchant database,REQ-SEC-006,SQLite,5,3,3,5,5,5,local single host and tests,4.10
+sync,REQ-POS-003,explicit API outbox,5,5,4,4,5,5,retain idempotent requests,4.65
+sync,REQ-POS-003,PowerSync,1,3,3,3,4,3,blocked pending independent license and conflict review,2.60
+OCR,REQ-AI-001,Tesseract,4,3,4,4,5,5,CPU printed English baseline,3.90
+OCR,REQ-AI-001,IndicOCR,1,4,2,2,3,3,blocked pending weight and data rights and script trials,2.40
+mobile,REQ-S09-001,React Native,4,3,4,3,4,4,requires new device persistence and UI tests,3.60
+authentication,REQ-SEC-003,opaque server sessions,5,4,4,4,5,5,retain immediate revocation and membership checks,4.40
+authentication,REQ-SEC-003,external OIDC,3,4,4,3,4,3,provider terms and account linking require review,3.55
+queue,REQ-MKT-002,transactional SQL outbox,5,5,4,4,5,5,commit intent with local business records,4.65
+queue,REQ-MKT-002,external broker,3,3,4,3,3,3,defer separate broker administration and retry coordination,3.20
+rendering,REQ-RECEIPT-001,Cairo and Segno,3,5,4,4,4,5,retain PDF and QR with pending native license and script review,4.05
+rendering,REQ-RECEIPT-001,browser-only print,4,3,4,4,5,5,thermal layout fallback requires physical printer validation,3.90
+storage,REQ-SEC-004,private filesystem,5,5,4,4,4,5,retain outside web root with matched restore,4.55
+storage,REQ-SEC-004,managed object storage,3,3,4,3,3,3,review vendor retention and signed URL expiry before adoption,3.20
+search,REQ-WAL-004,scoped SQL search,5,4,4,4,5,5,keep authorization and ownership in the same database,4.40
+search,REQ-WAL-004,external index,3,3,3,3,4,3,defer additional personal data replicas and deletion workflow,3.10
+analytics,REQ-AI-002,curated metric queries,5,5,4,5,5,5,restrict allowed measures and filters,4.80
+analytics,REQ-AI-002,free-form generated SQL,2,2,1,2,3,2,blocked due to authorization and resource risks,1.90
+messaging,REQ-MKT-002,local consent preview,5,4,4,5,5,5,exercise deduplication without live sends,4.55
+messaging,REQ-MKT-002,provider dispatch,2,5,3,3,3,2,blocked pending provider authorization and policy review,3.20
+commerce,REQ-BILL-001,integrated checkout,5,5,4,4,5,5,retain single transaction for stock and ledger,4.65
+commerce,REQ-BILL-001,ERP connector as ledger,3,3,3,2,3,3,review vendor contract and replay before opt-in adapters,2.85
+payments,REQ-ACC-004,manual confirmed posting,5,4,4,4,5,5,record an existing transfer with a unique bank reference,4.40
+payments,REQ-PAY-001,hosted payment gateway,2,5,3,3,3,2,blocked pending onboarding and independent reconciliation,3.20
+deployment,REQ-S03-002,Compose,4,5,4,4,4,5,retain local isolated service network,4.30
+deployment,REQ-S03-002,managed cluster,3,3,4,2,4,2,defer production infrastructure and operator commitments,3.10

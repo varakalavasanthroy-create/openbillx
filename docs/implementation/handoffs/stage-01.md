@@ -1,6 +1,6 @@
 # Stage 01 · Research and requirements
 
-Gate is PARTIAL.
+Gate is PASS for the requirements inventory defined in the stage acceptance criteria. Product and market claims still carry their individual evidence limits.
 
 ## Implemented or recorded
 
@@ -12,9 +12,11 @@ Source digest verified against the archived report. The observation matrix cover
 
 The [source index](../../research/source-index.csv) preserves line references. The [benchmark](../../research/benchmark.csv) covers 29 areas. Each of the [15 priorities](../../requirements/gap-matrix.csv) has a distinct acceptance example and stage owner. The [source ledger](../../requirements/final-coverage.md) connects observations to implementation evidence or a handoff.
 
+The validator joins every [source profile](../../research/profiles.csv) to a dated retrieval, a stable design requirement and a stage. Shared targets consolidate similar capabilities. E001 through E005 illustrate receipt, POS, messaging, wallet and ERP evidence. The separate benchmark contains 29 areas. All 15 priorities have an actor, preconditions, workflow, exception path, retention consideration, accessibility check and acceptance example. Unresolved claims and their validation steps remain visible. See the [verification limits](../../research/source-verification.md).
+
 ## Remaining work
 
-Several prices, app identities, product limitations and complaint claims remain unverified. Recheck the observation log before relying on them. Complete the detailed platform stories and country and plan restrictions.
+Several prices, app identities, product limitations and complaint claims remain unverified. Recheck the observation log before relying on them. Confirm country and plan restrictions before making market comparisons.
 
 ## Reproduction and evidence
 

@@ -1,6 +1,6 @@
 # Stage 03 · Development environment
 
-Gate is PARTIAL.
+Gate is PASS for the local developer environment. The hosted Linux container build passed. A second stack on an isolated local port retained a synthetic product ID and price across restart. A planned restart using `make restart-dev` brought back the database, API, web service and OCR worker. Anonymous identity requests were denied. The [deployment guide](../../ops/deploy.md) explains the temporary trust override and script permissions needed on this host.
 
 ## Implemented or recorded
 
@@ -14,7 +14,7 @@ The local environment used Python 3.12.14, Node 24.22.3 and Flutter 3.50.2. Alem
 
 ## Remaining work
 
-Verify persistent restart of the entire Compose stack and first-run behavior on other developer platforms. Confirm the SDK and runner setup before device work.
+Verify first-run behavior on other developer platforms and unattended failover. Confirm the SDK and runner setup before device work.
 
 ## Reproduction and evidence
 

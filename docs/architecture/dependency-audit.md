@@ -9,3 +9,11 @@ See the [server](../compliance/python-dependencies.csv), [browser](../compliance
 One API owns sessions, authorization, tax arithmetic, journal posting and validation. Alembic owns schema changes. SQL queues avoid another service for OCR and local previews. Private files stay outside the web root. Cairo renders PDFs and Segno creates receipt QR codes. Search uses the existing database. No research model weights or external datasets enter the build. Server cost depends on volume and hosting. The synthetic checkout path incurs no message or payment provider fees.
 
 Reproduce the decisions with the [developer checks](../../README.md), including PostgreSQL role isolation, invoice retries, OCR, receipt downloads and Flutter queue tests. Review fresh advisory output and update the inventory whenever a pin changes. Prioritize Playwright and axe for observable local UI, then Lighthouse for local performance. Reserve mobile analyzers for authorized in-house builds.
+
+## App dependency review
+
+After resolving the two applications using Flutter 3.50.2, run `.venv/bin/python scripts/mobile_inventory.py` to produce the [lockfile review](../compliance/mobile-lock-review.csv). It joins the app lockfiles, package configuration and earlier license records. The archive digest is from the lockfile. The license digest is measured from the installed file. A digest match means the file matches the prior inventory.
+
+The two application locks contain 77 distinct versions. Seventy-three license digests match the previous notice inventory. The shared mobile core is project code. The SDK packages flutter_localizations, flutter_test and flutter_web_plugins lacked a package-level license in their installed directories. Review the pinned Flutter SDK license and all binary engine and native plugin notices before redistributing apps. See [mobile package notices](../../THIRD_PARTY_MOBILE_LICENSES.md).
+
+A maintenance-only Gitleaks 8.28.0 binary was checked against the upstream release checksum and used outside the app dependency tree. See the [MIT license at the pin](https://github.com/gitleaks/gitleaks/blob/v8.28.0/LICENSE) and [review results](../security/remediation.md).

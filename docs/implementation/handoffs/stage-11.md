@@ -1,6 +1,8 @@
 # Stage 11 · Payments and accounting
 
-Gate is PARTIAL.
+Gate is PASS for manual accounting and matching.
+
+Deterministic tests reconciled balanced journal entries, partial bank collections, fees, full credits, refunds, duplicate and mismatched statement lines, period locks and conflicting sandbox notifications. See the [payment states](../../architecture/payment-state-machine.md), [provider matrix](../../integrations/provider-matrix.csv) and [test event protocol](../../architecture/webhook-contract.md). No live provider or outbound webhook is configured.
 
 ## Implemented or recorded
 

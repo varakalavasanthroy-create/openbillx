@@ -1,0 +1,52 @@
+{
+  "commit": "dc73f076f45cb6f093424f2a21fb0f1734c3cffe",
+  "run": "https://github.com/varakalavasanthroy-create/openbillx/actions/runs/51185280915",
+  "verification": "Archive SHA-256 matched GitHub and nested package contents were inspected. Build evidence only. No physical device tests.",
+  "files": [
+    {
+      "filename": "openbillx-consumer-android-debug.zip",
+      "archive_sha256": "48fc6e0bef205d2ddae860625c6fb14b74d19a5c9687e519ba33165e3082201f",
+      "member": "app-debug.apk",
+      "member_sha256": "3bc6639261c399cebc94fae89f02df453f924425830d4148ebf970d7c655cbac",
+      "bytes": 95554895,
+      "verified_members": [
+        "AndroidManifest.xml",
+        "classes.dex",
+        "lib/arm64-v8a/libflutter.so",
+        "assets/flutter_assets/kernel_blob.bin"
+      ],
+      "artifact_id": 17601580714,
+      "artifact_name": "mobile-consumer-android-debug",
+      "github_bytes": 60335540
+    },
+    {
+      "filename": "openbillx-consumer-ios-simulator.zip",
+      "archive_sha256": "d8bc03dde027b99ad22c49fef746f34957d73d87ed28e8e6fe0895bc0e85c9d1",
+      "member": "simulator-app.tar.gz",
+      "member_sha256": "025d264ea306ed1536e176ff5350780bbdd3d98a573f45d3c10ecdcd0596eff5",
+      "bytes": 61982625,
+      "bundle_id": "dev.openbillx.consumer",
+      "platform": "iphonesimulator",
+      "version": "1.0.0",
+      "artifact_id": 17599184285,
+      "artifact_name": "mobile-consumer-ios-simulator",
+      "github_bytes": 61332522
+    },
+    {
+      "filename": "openbillx-merchant-android-debug.zip",
+      "archive_sha256": "89fc3c667190ae2da4b490b3b7fcf50044851d6629b65159587eab05e9656bd6",
+      "member": "app-debug.apk",
+      "member_sha256": "51a5ffbb9f4e44ca9949d090995abfaf4fab042d9581e0cecbd774cfb7f49df3",
+      "bytes": 95554974,
+      "verified_members": [
+        "AndroidManifest.xml",
+        "classes.dex",
+        "lib/arm64-v8a/libflutter.so",
+        "assets/flutter_assets/kernel_blob.bin"
+      ],
+      "artifact_id": 17601336652,
+      "artifact_name": "mobile-merchant-android-debug",
+      "github_bytes": 60334711
+    }
+  ]
+}

@@ -10,16 +10,16 @@ C007,GreenBill,83,C007,publisher_marketing,adopt,REQ-S05-009
 C008,Razorpay BillMe,84,C008,publisher_marketing,adopt,REQ-S05-008
 C009,Billfree,85,C009,publisher_marketing,adopt,REQ-CRM-001
 C010,refive,86,C010,publisher_marketing,adopt,REQ-S05-006
-C011,fiskaly,87,C011,publisher_marketing,adopt,REQ-S12-009
+C011,fiskaly,87,C011,publisher_marketing,adopt,REQ-BILL-001
 C012,KillBills,88,C012,unresolved_identity,adopt,REQ-S05-006
 C013,Square,94,C013-2,official_documentation,adopt,REQ-POS-001
 C014,Shopify POS,95,C014,regional_pricing,adopt,REQ-INT-001
 C015,Lightspeed,96,C015,retrieval_limited,adopt,REQ-INV-003
 C016,Loyverse,97,C016,official_pricing,adopt,REQ-INV-004
-C017,Toast,98,C017,official_pricing,adopt,REQ-S12-006
+C017,Toast,98,C017,official_pricing,adopt,REQ-VERT-001
 C018,Clover (Fiserv),99,C018,publisher_metadata,adopt,REQ-PAY-001
 C019,SumUp,100,C019,regional_pricing,adopt,REQ-PAY-001
-C020,Foodics,101,C020,regional_pricing,adopt,REQ-S12-006
+C020,Foodics,101,C020,regional_pricing,adopt,REQ-VERT-001
 C021,Qashier,102,C021,store_listing,adopt,REQ-POS-001
 C022,Vyapar,103,C022,publisher_marketing,adopt,REQ-POS-001
 C023,myBillBook,104,C023,official_pricing,adopt,REQ-GST-001
@@ -27,12 +27,12 @@ C024,Khatabook,105,C024,store_listing,adopt,REQ-S10-011
 C025,Zoho Books,106,C025,regional_pricing,adopt,REQ-ACC-001
 C026,Zoho Invoice,107,C026-2,official_documentation,adopt,REQ-S05-009
 C027,TallyPrime,108,C027,official_pricing,adopt,REQ-S11-008
-C028,Petpooja,109,C028,publisher_marketing,adopt,REQ-S12-006
+C028,Petpooja,109,C028,publisher_marketing,adopt,REQ-VERT-001
 C029,GoFrugal,110,C029,official_pricing,adopt,REQ-INV-003
 C030,Marg ERP,111,C030-4,publisher_metadata,adopt,REQ-S12-006
 C031,Swipe,112,C031,official_pricing,adopt,REQ-S05-009
 C032,Refrens,113,C032,official_pricing,adopt,REQ-S11-009
-C033,DotPe / Rista,114,C033,publisher_marketing,adopt,REQ-S12-006
+C033,DotPe / Rista,114,C033,publisher_marketing,adopt,REQ-VERT-001
 C034,Pine Labs / Qwikcilver,115,C034,publisher_marketing,adopt,REQ-S07-007
 C035,Razorpay POS (Ezetap),116,C035,publisher_article,adopt,REQ-PAY-001
 C036,Reelo,117,C036,official_pricing,adopt,REQ-S07-006

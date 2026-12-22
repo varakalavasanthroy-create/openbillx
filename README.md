@@ -25,7 +25,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Developer build.** Use synthetic data. All 14 stages have [remaining work](docs/release/blockers.md), including tax compliance, security and device testing. Local checkout runs without paid providers. Live payments and message delivery are disabled.
+> **Developer build.** Use synthetic data. The [14-stage plan](docs/implementation/status.md) has [remaining work](docs/release/blockers.md), including tax compliance, security and device testing. Local checkout runs without paid providers. Live payments and message delivery are disabled.
 
 ## Quick start
 
@@ -144,12 +144,12 @@ Three open issues cover the next checks for this developer build. The [product b
 Install Tesseract with English language data, Cairo and DejaVu Sans for OCR and PDF checks. From the repository root, run the following with the development servers stopped.
 
 ```sh
+make verify
 make test
-make schema
 make build
-.venv/bin/python scripts/validate_traceability.py
-python3 scripts/verify_release.py
 ```
+
+Run `make verify` on a clean checkout. It checks research links, test references, API and TypeScript contract drift, and source checksums. After an intentional API change, use `make schema` and review both generated files.
 
 For the [Chromium walkthroughs](tests/e2e), start both servers again and use a disposable local database. These tests create synthetic accounts and transactions and refresh screenshots and reports in `docs/quality/`.
 

@@ -21,4 +21,4 @@ Compound instructions and individually tested behaviors overlap. These counts do
 
 Test IDs refer to the [SQLite](../quality/api-tests.xml) and [PostgreSQL](../quality/postgres-tests.xml) reports. The same test may run on both databases.
 
-The [Chromium run](../quality/browser-results.json) recorded 3 expected outcomes, 0 unexpected, 0 flaky and 0 skipped. Browser results apply to the web app only. [Mobile checks](../release/acceptance-report.md) distinguish package tests, native builds and physical device coverage.
+The [Chromium run](../quality/browser-results.json) recorded 5 expected outcomes, 0 unexpected, 0 flaky and 0 skipped. Browser results apply to the web app only. [Mobile checks](../release/acceptance-report.md) distinguish package tests, native builds and physical device coverage.

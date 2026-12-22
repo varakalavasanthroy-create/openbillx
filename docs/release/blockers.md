@@ -4,15 +4,15 @@ Read the [acceptance report](acceptance-report.md) alongside the full [stage bac
 
 ## Stage 01 · Research and requirements
 
-Several prices, app identities, product limitations and complaint claims remain unverified. Recheck the observation log before relying on them. Complete the detailed platform stories and country and plan restrictions.
+Several prices, app identities, product limitations and complaint claims remain unverified. Recheck the observation log before relying on them. Confirm country and plan restrictions. These are research limits after the inventory gate.
 
 ## Stage 02 · Component selection
 
-Finish comparison of remaining subsystems, individual model and dataset terms, redistribution of native libraries, platform SDK terms and multilingual accuracy and footprint trials. No third-party model weights or datasets are bundled.
+Finish implementation spikes and review individual model and dataset terms, redistribution of native libraries, platform SDK terms and multilingual accuracy and footprint trials. No third-party model weights or datasets are bundled.
 
 ## Stage 03 · Development environment
 
-Verify persistent restart of the entire Compose stack and first-run behavior on other developer platforms. Confirm the SDK and runner setup before device work.
+Verify first-run behavior on other developer platforms and unattended failover. Confirm the SDK and runner setup before device work.
 
 ## Stage 04 · Identity and APIs
 

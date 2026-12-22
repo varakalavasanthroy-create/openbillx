@@ -51,7 +51,11 @@ for name in ("api-tests.xml", "postgres-tests.xml"):
             passed.add(case.attrib["name"])
 for row in requirements:
     assert 1 <= int(row["stage"]) <= 14
-    assert row["platform"] and row["requirement"]
+    assert row["platform"] and row["requirement"] and row["module"]
+    assert row["handoff"] == f"docs/implementation/handoffs/stage-{int(row['stage']):02}.md"
+    for field in ("handoff", "license_review", "dependency_review"):
+        for path in row[field].split(";"):
+            assert (root / path).is_file(), path
     if row["requirement_id"].startswith("REQ-S") and row["requirement_id"][5].isdigit():
         assert (root / "docs/research/input" / row["source_file"]).is_file()
     for competitor in filter(None, row["competitor_ids"].split(";")):
@@ -111,3 +115,40 @@ assert len({row["acceptance"] for row in gaps}) == 15
 for row in read("docs/research/evidence.csv"):
     assert row["status"] and (not row["competitor_id"] or row["competitor_id"] in expected)
 print("Validated 29 benchmark mappings, 46 analysis candidates and 15 acceptance examples.")
+
+profiles = read("docs/research/profiles.csv")
+retrievals = json.loads((root / "docs/research/verification-recovery-sources.json").read_text())
+assert retrievals["input_report_sha256"] == provenance["sha256"]
+sources = {record["source_id"]: record for record in retrievals["sources"]}
+assert len(sources) == len(retrievals["sources"])
+assert len(profiles) == len(expected) and {p["competitor_id"] for p in profiles} == expected
+assert [p["competitor_id"] for p in profiles] == ["B000"] + sorted(expected - {"B000"})
+design = {d["competitor_id"]: d for d in dispositions}
+by_id = {r["requirement_id"]: r for r in requirements}
+for profile in profiles:
+    cid = profile["competitor_id"]
+    original = observed[cid]
+    item = sources[original["evidence_id"]]
+    assert profile["retrieved_utc"] == item["retrieved_at_executor_utc"]
+    assert profile["url"] == item["url"]
+    assert profile["observation"] == original["primary_observation"]
+    assert profile["limits"] == original["scope"]
+    assert profile["requirement_id"] == design[cid]["requirement_id"]
+    related = by_id[profile["requirement_id"]]
+    assert (
+        profile["target_platform"] == related["platform"] and profile["stage"] == related["stage"]
+    )
+    content = (root / "docs/research/competitors" / f"{cid}.md").read_text()
+    assert profile["observation"] in content and profile["requirement_id"] in content
+for area in benchmark:
+    assert area["original_mapping"] in ids
+    assert not area["evidence_id"] or area["evidence_id"] in sources
+    assert area["observation"]
+assert next(r for r in benchmark if r["area"] == "28")["independent_status"] == "unverified"
+for component in read("docs/architecture/component-matrix.csv"):
+    assert component["requirement_id"] in ids
+    assert all(
+        1 <= int(component[k]) <= 5
+        for k in ("license", "fit", "security", "maintainability", "portability", "cost")
+    )
+print(f"Matched all 69 source profiles to {len(sources)} retrieval records and the stage tracker.")

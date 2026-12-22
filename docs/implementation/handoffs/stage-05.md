@@ -1,6 +1,8 @@
 # Stage 05 · Billing and receipts
 
-Gate is PARTIAL.
+Gate is PASS for local checkout and receipts.
+
+Synthetic price, rounding, refund and concurrency tests passed on both databases. Chromium exercised encrypted offline reload, two separate registers, retry after lost acknowledgement and unauthenticated receipt recovery. The [receipt round trip](../../../experiments/component-spikes/README.md) compared the decoded QR URL and PDF text to the sale and rejected expired reads and claims. Server issuance is required. Legal offline issuance, government submission and live delivery remain blocked.
 
 ## Implemented or recorded
 

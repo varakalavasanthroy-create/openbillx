@@ -10,11 +10,11 @@ Pillow and ReportLab were removed. PNG and JPEG decoding uses libvips, receipt p
 
 ## Current revision
 
-The [weighted comparison](../../architecture/component-matrix.csv) documents selected tradeoffs and the [dependency review](../../architecture/dependency-audit.md) distinguishes candidate tools from installed dependencies. No new runtime package was added.
+The [weighted comparison](../../architecture/component-matrix.csv) documents selected tradeoffs and the [dependency review](../../architecture/dependency-audit.md) distinguishes candidate tools from installed dependencies. No new runtime package was added. The [lockfile review](../../compliance/mobile-lock-review.csv) covers both mobile apps. See the [local measurements](../../../experiments/component-spikes/README.md).
 
 ## Remaining work
 
-Finish comparison of remaining subsystems, individual model and dataset terms, redistribution of native libraries, platform SDK terms and multilingual accuracy and footprint trials. No third-party model weights or datasets are bundled.
+Finish implementation spikes and review individual model and dataset terms, redistribution of native libraries, platform SDK terms and multilingual accuracy and footprint trials. No third-party model weights or datasets are bundled.
 
 ## Reproduction and evidence
 

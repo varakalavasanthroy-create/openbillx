@@ -1,6 +1,8 @@
 # Stage 06 · Merchant and inventory
 
-Gate is PARTIAL.
+Gate is PASS for core merchant workflow.
+
+The browser suite onboarded merchant and cashier accounts and exercised stock and sales. The database suites checked supplier ownership, receipt replay, stocktake conflict, transfer cost, partial returns, store grants, last-unit contention, catalog error rollback and sales windows. The overview passed the scripted desktop and narrow viewport accessibility checks. Full accessibility and complex inventory lifecycles require separate review.
 
 ## Implemented or recorded
 

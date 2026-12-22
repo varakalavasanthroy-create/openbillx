@@ -4,10 +4,10 @@
   "requests": 40,
   "concurrency": 4,
   "successes": 40,
-  "elapsed_seconds": 4.671,
-  "requests_per_second": 8.56,
-  "p50_ms": 92.68,
-  "p95_ms": 1724.06,
-  "p99_ms": 3075.76,
+  "elapsed_seconds": 8.056,
+  "requests_per_second": 4.97,
+  "p50_ms": 135.53,
+  "p95_ms": 3123.21,
+  "p99_ms": 5118.86,
   "limitations": "Small synthetic local SQLite workload. This establishes no production capacity or SLO."
 }

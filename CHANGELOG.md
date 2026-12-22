@@ -3,3 +3,11 @@
 ## 0.1.0 developer build
 
 Added original merchant and consumer web interfaces, tenant-aware APIs, versioned migrations, exact checkout, private receipts, inventory history, full and item-level returns, local campaign consent checks, wallet, budgets, basic journals, English OCR review, canonical POS file import and shared Flutter clients. Added stage tracking, verification and operational guidance. Full requested scope remains in development.
+
+## Unreleased work on draft PR 4
+
+- Protect cookie-authenticated writes and limit wallet shares. Add coverage for private scan review and scoped item search.
+- Preserve quoted prices when new offline sales reconnect. Review buyer GSTIN requests separately from issued invoices. Add translated receipt labels and print widths.
+- Validate and commit catalog imports, filter reports, preview audiences by consent and purchase history, and handle opt-in CSV sales and kitchen ticket states.
+- Record confirmed bank transactions, fees and refund liabilities. Compare statements without posting funds. Keep external providers disabled.
+- Regenerate contracts, add mobile retry and tax tests, and verify source files, coverage and isolated recovery. Back up both the database and documents before upgrading through 0011.

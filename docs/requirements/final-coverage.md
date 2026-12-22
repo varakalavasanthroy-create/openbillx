@@ -13,7 +13,7 @@ Each row links a research input to a design decision and its primary requirement
 | [GAP-005 · Cross-Store Consumer Receipt & Warranty Wallet](user-stories/GAP-005.md) | P1 | web, Android, iOS | [08](../implementation/handoffs/stage-08.md) | REQ-WAL-003 | in_progress |
 | [GAP-006 · Multilingual & Indic Receipt OCR (Telugu/Hindi/Tamil + Handwriting)](user-stories/GAP-006.md) | P1 | web, Android, iOS, OCR worker | [10](../implementation/handoffs/stage-10.md) | REQ-AI-001 | in_progress |
 | [GAP-007 · 1-Tap Self-Serve B2B GSTIN Invoice Conversion](user-stories/GAP-007.md) | P1 | web, API | [05](../implementation/handoffs/stage-05.md) | REQ-S05-009 | in_progress |
-| [GAP-008 · Regional-Language UI & Receipts (Telugu, Hindi, Tamil+)](user-stories/GAP-008.md) | P1 | web, Android, iOS, print | [10](../implementation/handoffs/stage-10.md) | REQ-S10-011 | not_started |
+| [GAP-008 · Regional-Language UI & Receipts (Telugu, Hindi, Tamil+)](user-stories/GAP-008.md) | P1 | web, Android, iOS, print | [10](../implementation/handoffs/stage-10.md) | REQ-S10-011 | in_progress |
 | [GAP-009 · Vertical Automations (Pharmacy Refills, KOT/FSSAI)](user-stories/GAP-009.md) | P1 | web, API, Android, iOS | [12](../implementation/handoffs/stage-12.md) | REQ-S12-006 | in_progress |
 | [GAP-010 · 1-Tap WhatsApp Bill Split + UPI Collect](user-stories/GAP-010.md) | P2 | web, Android, iOS | [11](../implementation/handoffs/stage-11.md) | REQ-WAL-001 | in_progress |
 | [GAP-011 · Privacy-Preserving On-Device AI & Voice Billing](user-stories/GAP-011.md) | P2 | Android, iOS | [10](../implementation/handoffs/stage-10.md) | REQ-S10-008 | not_started |
@@ -39,16 +39,16 @@ The [benchmark](../research/benchmark.csv) covers 29 separate areas. Source line
 | [C008 · Razorpay BillMe](../research/competitors/C008.md) | 84 | C008 · publisher_marketing | adopt | REQ-S05-008 | [Stage 05 · in_progress](../implementation/handoffs/stage-05.md) |
 | [C009 · Billfree](../research/competitors/C009.md) | 85 | C009 · publisher_marketing | adopt | REQ-CRM-001 | [main.py](../../services/api/grove/main.py) · `test_mixed_pricing_discount_and_customer_net_spend` |
 | [C010 · refive](../research/competitors/C010.md) | 86 | C010 · publisher_marketing | adopt | REQ-S05-006 | [Stage 05 · in_progress](../implementation/handoffs/stage-05.md) |
-| [C011 · fiskaly](../research/competitors/C011.md) | 87 | C011 · publisher_marketing | adopt | REQ-S12-009 | [Stage 12 · in_progress](../implementation/handoffs/stage-12.md) |
+| [C011 · fiskaly](../research/competitors/C011.md) | 87 | C011 · publisher_marketing | adopt | REQ-BILL-001 | [grove](../../services/api/grove) · `test_checkout_replay_refund_balanced` |
 | [C012 · KillBills](../research/competitors/C012.md) | 88 | C012 · unresolved_identity | adopt | REQ-S05-006 | [Stage 05 · in_progress](../implementation/handoffs/stage-05.md) |
 | [C013 · Square](../research/competitors/C013.md) | 94 | C013-2 · official_documentation | adopt | REQ-POS-001 | [grove](../../services/api/grove) · `test_last_unit_concurrency_and_no_duplicates` |
 | [C014 · Shopify POS](../research/competitors/C014.md) | 95 | C014 · regional_pricing | adopt | REQ-INT-001 | [grove](../../services/api/grove) · `test_agent_canonical_duplicate_and_invalid_input` |
 | [C015 · Lightspeed](../research/competitors/C015.md) | 96 | C015 · retrieval_limited | adopt | REQ-INV-003 | [store_operations.py](../../services/api/grove/store_operations.py) · `test_transfer_moves_stock_only_at_dispatch_and_receipt` |
 | [C016 · Loyverse](../research/competitors/C016.md) | 97 | C016 · official_pricing | adopt | REQ-INV-004 | [store_operations.py](../../services/api/grove/store_operations.py) · `test_stocktake_rejects_stale_count_and_replays_once` |
-| [C017 · Toast](../research/competitors/C017.md) | 98 | C017 · official_pricing | adopt | REQ-S12-006 | [Stage 12 · in_progress](../implementation/handoffs/stage-12.md) |
+| [C017 · Toast](../research/competitors/C017.md) | 98 | C017 · official_pricing | adopt | REQ-VERT-001 | [kitchen.py](../../services/api/grove/kitchen.py) · `test_kitchen_ticket_cancel_split_and_isolation` |
 | [C018 · Clover (Fiserv)](../research/competitors/C018.md) | 99 | C018 · publisher_metadata | adopt | REQ-PAY-001 | [grove](../../services/api/grove) · `test_sandbox_signature_amount_replay_and_terminal_state` |
 | [C019 · SumUp](../research/competitors/C019.md) | 100 | C019 · regional_pricing | adopt | REQ-PAY-001 | [grove](../../services/api/grove) · `test_sandbox_signature_amount_replay_and_terminal_state` |
-| [C020 · Foodics](../research/competitors/C020.md) | 101 | C020 · regional_pricing | adopt | REQ-S12-006 | [Stage 12 · in_progress](../implementation/handoffs/stage-12.md) |
+| [C020 · Foodics](../research/competitors/C020.md) | 101 | C020 · regional_pricing | adopt | REQ-VERT-001 | [kitchen.py](../../services/api/grove/kitchen.py) · `test_kitchen_ticket_cancel_split_and_isolation` |
 | [C021 · Qashier](../research/competitors/C021.md) | 102 | C021 · store_listing | adopt | REQ-POS-001 | [grove](../../services/api/grove) · `test_last_unit_concurrency_and_no_duplicates` |
 | [C022 · Vyapar](../research/competitors/C022.md) | 103 | C022 · publisher_marketing | adopt | REQ-POS-001 | [grove](../../services/api/grove) · `test_last_unit_concurrency_and_no_duplicates` |
 | [C023 · myBillBook](../research/competitors/C023.md) | 104 | C023 · official_pricing | adopt | REQ-GST-001 | [grove](../../services/api/grove) · `test_interstate_fractional_rounding_and_discount` |
@@ -56,12 +56,12 @@ The [benchmark](../research/benchmark.csv) covers 29 separate areas. Source line
 | [C025 · Zoho Books](../research/competitors/C025.md) | 106 | C025 · regional_pricing | adopt | REQ-ACC-001 | [grove](../../services/api/grove) · `test_checkout_replay_refund_balanced` |
 | [C026 · Zoho Invoice](../research/competitors/C026.md) | 107 | C026-2 · official_documentation | adopt | REQ-S05-009 | [Stage 05 · in_progress](../implementation/handoffs/stage-05.md) |
 | [C027 · TallyPrime](../research/competitors/C027.md) | 108 | C027 · official_pricing | adopt | REQ-S11-008 | [Stage 11 · in_progress](../implementation/handoffs/stage-11.md) |
-| [C028 · Petpooja](../research/competitors/C028.md) | 109 | C028 · publisher_marketing | adopt | REQ-S12-006 | [Stage 12 · in_progress](../implementation/handoffs/stage-12.md) |
+| [C028 · Petpooja](../research/competitors/C028.md) | 109 | C028 · publisher_marketing | adopt | REQ-VERT-001 | [kitchen.py](../../services/api/grove/kitchen.py) · `test_kitchen_ticket_cancel_split_and_isolation` |
 | [C029 · GoFrugal](../research/competitors/C029.md) | 110 | C029 · official_pricing | adopt | REQ-INV-003 | [store_operations.py](../../services/api/grove/store_operations.py) · `test_transfer_moves_stock_only_at_dispatch_and_receipt` |
 | [C030 · Marg ERP](../research/competitors/C030.md) | 111 | C030-4 · publisher_metadata | adopt | REQ-S12-006 | [Stage 12 · in_progress](../implementation/handoffs/stage-12.md) |
 | [C031 · Swipe](../research/competitors/C031.md) | 112 | C031 · official_pricing | adopt | REQ-S05-009 | [Stage 05 · in_progress](../implementation/handoffs/stage-05.md) |
 | [C032 · Refrens](../research/competitors/C032.md) | 113 | C032 · official_pricing | adopt | REQ-S11-009 | [Stage 11 · in_progress](../implementation/handoffs/stage-11.md) |
-| [C033 · DotPe / Rista](../research/competitors/C033.md) | 114 | C033 · publisher_marketing | adopt | REQ-S12-006 | [Stage 12 · in_progress](../implementation/handoffs/stage-12.md) |
+| [C033 · DotPe / Rista](../research/competitors/C033.md) | 114 | C033 · publisher_marketing | adopt | REQ-VERT-001 | [kitchen.py](../../services/api/grove/kitchen.py) · `test_kitchen_ticket_cancel_split_and_isolation` |
 | [C034 · Pine Labs / Qwikcilver](../research/competitors/C034.md) | 115 | C034 · publisher_marketing | adopt | REQ-S07-007 | [Stage 07 · in_progress](../implementation/handoffs/stage-07.md) |
 | [C035 · Razorpay POS (Ezetap)](../research/competitors/C035.md) | 116 | C035 · publisher_article | adopt | REQ-PAY-001 | [grove](../../services/api/grove) · `test_sandbox_signature_amount_replay_and_terminal_state` |
 | [C036 · Reelo](../research/competitors/C036.md) | 117 | C036 · official_pricing | adopt | REQ-S07-006 | [Stage 07 · in_progress](../implementation/handoffs/stage-07.md) |

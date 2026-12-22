@@ -1,17 +1,5 @@
-# Local benchmark
+# Synthetic checkout results
 
-{
-  "system": "Linux-6.18.64-x86_64-with-glibc2.41",
-  "processor": "x86_64",
-  "requests": 40,
-  "concurrency": 4,
-  "successes": 40,
-  "elapsed_seconds": 4.671,
-  "requests_per_second": 8.56,
-  "p50_ms": 92.68,
-  "p95_ms": 1724.06,
-  "p99_ms": 3075.76,
-  "limitations": "Small synthetic local SQLite workload. This establishes no production capacity or SLO."
-}
+The [recorded run](performance.json) used 40 distinct sale keys, one SKU and four concurrent clients against SQLite on Linux x86-64. All 40 requests returned 201. Elapsed time was 8.056 seconds, or 4.97 checkouts per second. Median latency was 135.53 ms, p95 was 3,123.21 ms, and the slowest request took 5,118.86 ms.
 
-See performance.json for machine-readable measurements and limitations.
+The test ran during other package and database checks in a shared four-vCPU workspace. Run `.venv/bin/python scripts/benchmark.py` against a disposable local API on port 8004. This small workload cannot predict production capacity. Repeat on dedicated hardware with mixed operations, sustained arrivals, contention and tail-latency targets before setting an SLO.

@@ -10,7 +10,7 @@ PR #4 records the upgrade, dependency and regression evidence. The existing GitH
 
 ## Current revision
 
-The [coverage reports](../../requirements/coverage-report.md) distinguish tested scenarios from compound obligations. The source verifier checks each tracked file against the manifest. Release notes describe the 0010 and 0011 upgrade and rollback path.
+The [coverage reports](../../requirements/coverage-report.md) distinguish tested scenarios from compound obligations. Run `make verify` in a clean checkout after bootstrap. This checks local documentation targets, evidence references, API and generated client drift, and every tracked source checksum. Release notes describe the 0010 and 0011 upgrade and rollback path.
 
 ## Remaining work
 

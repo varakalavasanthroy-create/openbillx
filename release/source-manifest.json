@@ -969,7 +969,7 @@
   },
   {
     "path": "docs/quality/mobile/build-artifacts.json",
-    "sha256": "bbfc453ca6f385c5d1370b1575cd993ac374ea536ac9008a876d864af1752f74"
+    "sha256": "8a0f7cdfb46e88350c375f43223b4081b33ac329c9484e09d02ee6dafeb5494c"
   },
   {
     "path": "docs/quality/mobile/consumer-analysis.log",
@@ -1045,7 +1045,7 @@
   },
   {
     "path": "docs/release/acceptance-report.md",
-    "sha256": "46b9349975f95a51f5df5d4d3d27a6fbbe2cacdcf1b01c870dcfe431df40590b"
+    "sha256": "4ca4bf02a3581dd2867f1bc07a858ba29d5b4dda06560c18e6dc5a13b2fa91e8"
   },
   {
     "path": "docs/release/blockers.md",

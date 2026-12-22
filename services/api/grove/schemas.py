@@ -26,6 +26,7 @@ class StoreInput(Input):
 
 class ProductInput(Input):
     track_cost: bool = False
+    tax_inclusive: bool = False
     sku: str = Field(min_length=1, max_length=80)
     name: str = Field(min_length=1, max_length=200)
     price_minor: int = Field(ge=0, le=100000000)

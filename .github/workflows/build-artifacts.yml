@@ -34,7 +34,18 @@ jobs:
       - working-directory: apps/${{ matrix.app }}
         run: flutter pub get
       - working-directory: apps/${{ matrix.app }}
-        run: flutter build apk --debug --target-platform android-arm64
+        name: Build Android debug APK with bounded dependency retries
+        shell: bash
+        run: |
+          set -o pipefail
+          for delay in 0 30 90; do
+            sleep "$delay"
+            if flutter build apk --debug --target-platform android-arm64 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
+              exit 0
+            fi
+            grep -Eq 'status code (429|50[0234])|Read timed out|Connection reset' "$RUNNER_TEMP/gradle.log" || exit 1
+          done
+          exit 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ matrix.app }}-android-debug

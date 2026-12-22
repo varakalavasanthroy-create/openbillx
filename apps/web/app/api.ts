@@ -41,6 +41,7 @@ export type Product = {
   sku: string;
   price_minor: number;
   track_cost?: boolean;
+  tax_inclusive?: boolean;
   tax_bps: number;
   stock: string;
   unit: string;
@@ -88,6 +89,7 @@ export type Wallet = {
   category: string;
   notes: string;
   warranty_until: string | null;
+  return_until: string | null;
   provenance: string;
 };
 export type Customer = {
@@ -95,7 +97,9 @@ export type Customer = {
   name: string;
   contact: string;
   tags: string;
-  points: number;
+  points: number | null;
+  last_purchase_on?: string | null;
+  net_spend_minor?: number;
   purchases: number;
 };
 export type Campaign = {

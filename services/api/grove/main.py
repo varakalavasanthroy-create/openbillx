@@ -549,7 +549,7 @@ def checkout(
         "number": number,
         "issued_on": today.isoformat(),
         "tender": data.tender,
-        "tax_policy": "exclusive_line_half_up_v1",
+        "tax_policy": "per_product_line_half_up_v2",
         "timezone": "Asia/Kolkata",
     }
     invoice = m.Invoice(
@@ -944,23 +944,42 @@ def correction(token: str, data: s.CorrectionInput, db: DbSession = Depends(data
 def customers(offset: int = 0, ctx=Depends(context), db: DbSession = Depends(database)):
     permit(ctx, "owner", "manager", "cashier", "support")
     rows = listed(db, m.Customer, ctx, offset)
+    ids = [row["id"] for row in rows]
+    points = {}
+    if ctx.stores is None:
+        points = dict(
+            db.execute(
+                select(m.Points.customer_id, func.sum(m.Points.delta))
+                .where(scope(ctx, m.Points), m.Points.customer_id.in_(ids))
+                .group_by(m.Points.customer_id)
+            ).all()
+        )
+    metrics = {
+        customer: (count, latest, total)
+        for customer, count, latest, total in db.execute(
+            select(
+                m.Invoice.customer_id,
+                func.count(),
+                func.max(m.Invoice.snapshot["issued_on"].as_string()),
+                func.sum(m.Invoice.total_minor - m.Invoice.refunded_minor),
+            )
+            .where(
+                scope(ctx, m.Invoice),
+                m.Invoice.customer_id.in_(ids),
+                m.Invoice.total_minor > m.Invoice.refunded_minor,
+            )
+            .group_by(m.Invoice.customer_id)
+        )
+    }
     for row in rows:
         if ctx.role == "cashier":
             row["contact"] = "••••" + row["contact"][-4:] if row["contact"] else ""
-        row["points"] = (
-            0
-            if ctx.stores is not None
-            else db.scalar(
-                select(func.coalesce(func.sum(m.Points.delta), 0)).where(
-                    m.Points.tenant_id == ctx.tenant.id, m.Points.customer_id == row["id"]
-                )
-            )
-        )
-        row["purchases"] = db.scalar(
-            select(func.count())
-            .select_from(m.Invoice)
-            .where(scope(ctx, m.Invoice), m.Invoice.customer_id == row["id"])
-        )
+        row["points"] = points.get(row["id"], 0) if ctx.stores is None else None
+        count, latest, total = metrics.get(row["id"], (0, None, 0))
+        row["purchases"] = count
+        if ctx.role in ("owner", "manager"):
+            row["last_purchase_on"] = latest
+            row["net_spend_minor"] = int(total)
     return rows
 
 
@@ -1152,7 +1171,7 @@ def wallet_update(
     db: DbSession = Depends(database),
 ):
     row = wallet_owned(db, receipt_id, account)
-    for key, value in data.model_dump(mode="json").items():
+    for key, value in data.model_dump(mode="json", exclude_unset=True).items():
         setattr(row, key, value)
     return output(row)
 

@@ -31,8 +31,13 @@ def calculate(lines, interstate=False):
         base = minor(Decimal(product.price_minor) * quantity)
         if discount > base:
             fail("Discount exceeds line value")
-        taxable = base - discount
-        tax = minor(Decimal(taxable) * product.tax_bps / 10000)
+        net = base - discount
+        if product.tax_inclusive:
+            tax = minor(Decimal(net) * product.tax_bps / (10000 + product.tax_bps))
+            taxable = net - tax
+        else:
+            taxable = net
+            tax = minor(Decimal(taxable) * product.tax_bps / 10000)
         cgst = 0 if interstate else tax // 2
         snapshots.append(
             dict(
@@ -46,6 +51,7 @@ def calculate(lines, interstate=False):
                 discount_minor=discount,
                 taxable_minor=taxable,
                 tax_bps=product.tax_bps,
+                tax_inclusive=product.tax_inclusive,
                 cgst_minor=cgst,
                 sgst_minor=0 if interstate else tax - cgst,
                 igst_minor=tax if interstate else 0,

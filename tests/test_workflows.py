@@ -455,3 +455,75 @@ def test_concurrent_receipt_claim_has_one_owner(client, shop):
         + len(client.get("/api/v1/wallet", headers=second).json())
         == 1
     )
+
+
+def test_mixed_pricing_discount_and_customer_net_spend(client, shop):
+    headers, store, _, sale = shop
+    product = client.post(
+        "/api/v1/products",
+        headers=headers,
+        json={
+            "sku": "INC",
+            "name": "Gross",
+            "price_minor": 11800,
+            "tax_bps": 1800,
+            "tax_inclusive": True,
+        },
+    ).json()
+    assert (
+        client.post(
+            "/api/v1/inventory/adjust",
+            headers=headers,
+            json={
+                "store_id": store["id"],
+                "product_id": product["id"],
+                "quantity": "2",
+                "reason": "Opening",
+            },
+        ).status_code
+        == 201
+    )
+    customer = client.post("/api/v1/customers", headers=headers, json={"name": "Shopper"}).json()
+    sale["customer_id"] = customer["id"]
+    sale["lines"].append({"product_id": product["id"], "quantity": "1.5", "discount_minor": 5900})
+    invoice = checkout(client, headers, sale)
+    line = invoice["snapshot"]["lines"][1]
+    assert (line["total_minor"], line["taxable_minor"], line["tax_minor"]) == (11800, 10000, 1800)
+    assert invoice["total_minor"] == 23601
+
+    def metrics():
+        return client.get("/api/v1/customers", headers=headers).json()[0]
+
+    assert metrics()["net_spend_minor"] == 23601
+    assert metrics()["last_purchase_on"] == invoice["snapshot"]["issued_on"]
+    result = client.post(
+        "/api/v1/invoices/" + invoice["id"] + "/refund",
+        headers={**headers, "Idempotency-Key": "inclusive-return"},
+        json={
+            "reason": "Returned line",
+            "lines": [{"product_id": product["id"], "quantity": "1.5"}],
+        },
+    )
+    assert result.json()["amount_minor"] == 11800
+    assert metrics()["net_spend_minor"] == 11801
+    assert metrics()["purchases"] == 1
+
+
+def test_wallet_patch_preserves_deadlines(client):
+    headers = register(client, business=None)
+    receipt = client.post(
+        "/api/v1/wallet",
+        headers=headers,
+        json={
+            "purchased_on": "2026-04-01",
+            "merchant": "Shop",
+            "amount_minor": 1200,
+            "return_until": "2026-04-14",
+            "notes": "Keep this",
+        },
+    ).json()
+    updated = client.patch(
+        "/api/v1/wallet/" + receipt["id"], headers=headers, json={"warranty_until": "2027-03-31"}
+    ).json()
+    assert updated["return_until"] == "2026-04-14" and updated["notes"] == "Keep this"
+    assert updated["warranty_until"] == "2027-03-31"

@@ -450,7 +450,7 @@ class _GroveHomeState extends State<GroveHome> {
                             child: ListTile(
                               title: Text(product['name'] as String),
                               subtitle: Text(
-                                '${formatMinor(product['price_minor'] as int)} + ${(product['tax_bps'] as int) / 100}% tax · stock ${product['stock']}',
+                                '${formatMinor(product['price_minor'] as int)} ${product['tax_inclusive'] == true ? 'includes' : '+'} ${(product['tax_bps'] as int) / 100}% tax · stock ${product['stock']}',
                               ),
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,

@@ -93,6 +93,7 @@ class Invitation(TenantRecord):
 class Product(TenantRecord):
     __tablename__ = "products"
     track_cost: Mapped[bool] = mapped_column(default=False)
+    tax_inclusive: Mapped[bool] = mapped_column(default=False)
     __table_args__ = (UniqueConstraint("tenant_id", "sku"),)
     sku: Mapped[str] = mapped_column(String(80))
     name: Mapped[str] = mapped_column(String(200))

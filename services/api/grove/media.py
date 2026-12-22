@@ -56,7 +56,7 @@ def pdf_bytes(snapshot):
         page.set_font_size(11)
         write(30, snapshot["merchant"][:55])
         write(51, snapshot["number"] + "  " + snapshot["issued_on"])
-        write(71, "Currency INR · Tax exclusive")
+        write(71, "Currency INR · Line totals include tax")
         page.set_font_size(9)
 
     heading()

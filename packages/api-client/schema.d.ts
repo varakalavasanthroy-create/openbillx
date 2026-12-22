@@ -1416,6 +1416,11 @@ export interface components {
              * @default false
              */
             track_cost: boolean;
+            /**
+             * Tax Inclusive
+             * @default false
+             */
+            tax_inclusive: boolean;
             /** Sku */
             sku: string;
             /** Name */

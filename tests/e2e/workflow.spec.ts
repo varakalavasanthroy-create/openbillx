@@ -30,7 +30,7 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
   await page.getByLabel("Product name", { exact: true }).fill("Synthetic Tea");
   await page.getByLabel("SKU or barcode").fill("TEA");
   await page.getByLabel("Track average cost per store").check();
-  await page.getByLabel("Price · INR, before tax").fill("100.01");
+  await page.getByLabel("Unit price · INR").fill("100.01");
   await page.getByLabel("GST rate").fill("18");
   await page.getByRole("button", { name: "Add product", exact: true }).click();
   await expect(

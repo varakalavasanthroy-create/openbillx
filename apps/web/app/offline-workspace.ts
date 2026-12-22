@@ -123,12 +123,22 @@ export async function enableOfflineWorkspace(
     role: member.role,
     store: { id: store.id, name: store.name },
     products: products.map(
-      ({ id, name, sku, price_minor, tax_bps, stock, unit }) => ({
+      ({
         id,
         name,
         sku,
         price_minor,
         tax_bps,
+        tax_inclusive,
+        stock,
+        unit,
+      }) => ({
+        id,
+        name,
+        sku,
+        price_minor,
+        tax_bps,
+        tax_inclusive,
         stock,
         unit,
       }),

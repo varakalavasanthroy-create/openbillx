@@ -4575,6 +4575,11 @@
             "title": "Track Cost",
             "default": false
           },
+          "tax_inclusive": {
+            "type": "boolean",
+            "title": "Tax Inclusive",
+            "default": false
+          },
           "sku": {
             "type": "string",
             "maxLength": 80,

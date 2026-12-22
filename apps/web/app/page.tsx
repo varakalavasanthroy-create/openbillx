@@ -1060,7 +1060,10 @@ export default function Workspace() {
                         </small>
                         <span>
                           {money(row.price_minor)}{" "}
-                          <small>+ {row.tax_bps / 100}% tax</small>
+                          <small>
+                            {row.tax_inclusive ? "includes" : "+"}{" "}
+                            {row.tax_bps / 100}% tax
+                          </small>
                         </span>
                       </button>
                     ))}
@@ -1098,7 +1101,11 @@ export default function Workspace() {
                                 products.find((row) => row.id === id)
                                   ?.price_minor || 0,
                               )}{" "}
-                              each, before tax
+                              each,{" "}
+                              {products.find((row) => row.id === id)
+                                ?.tax_inclusive
+                                ? "including tax"
+                                : "before tax"}
                             </small>
                           </div>
                           <input
@@ -1215,7 +1222,10 @@ export default function Workspace() {
                           </td>
                           <td>{row.sku}</td>
                           <td>{money(row.price_minor)}</td>
-                          <td>{row.tax_bps / 100}%</td>
+                          <td>
+                            {row.tax_bps / 100}%{" "}
+                            {row.tax_inclusive ? "included" : "extra"}
+                          </td>
                           <td>
                             <span
                               className={
@@ -1244,6 +1254,7 @@ export default function Workspace() {
                           sku: value(data, "sku"),
                           price_minor: paise(data, "price"),
                           track_cost: data.has("track_cost"),
+                          tax_inclusive: data.has("tax_inclusive"),
                           tax_bps: Math.round(Number(value(data, "tax")) * 100),
                           unit: value(data, "unit"),
                         });
@@ -1255,7 +1266,7 @@ export default function Workspace() {
                       <Field label="SKU or barcode" name="sku" />
                       <div className="form-pair">
                         <Field
-                          label="Price · INR, before tax"
+                          label="Unit price · INR"
                           name="price"
                           type="number"
                           min="0"
@@ -1271,6 +1282,10 @@ export default function Workspace() {
                           defaultValue="0"
                         />
                       </div>
+                      <label>
+                        <input type="checkbox" name="tax_inclusive" /> Price
+                        includes GST
+                      </label>
                       <Field label="Unit" name="unit" defaultValue="unit" />
                       <label>
                         <input name="track_cost" type="checkbox" /> Track
@@ -1489,7 +1504,16 @@ export default function Workspace() {
                         </small>
                       </div>
                       <div className="right">
-                        <strong>{row.points} pts</strong>
+                        {row.points !== null && (
+                          <strong>{row.points} pts</strong>
+                        )}
+                        {row.net_spend_minor !== undefined && (
+                          <small>
+                            Net spend {money(row.net_spend_minor)}
+                            {row.last_purchase_on &&
+                              " · Last purchase " + row.last_purchase_on}
+                          </small>
+                        )}
                         {canManage && (
                           <button
                             onClick={async () => {
@@ -1643,31 +1667,55 @@ export default function Workspace() {
                         </p>
                       )}
                       {row.notes && <p>{row.notes}</p>}
-                      <button
-                        className="text-button"
-                        onClick={async () => {
-                          const until = window.prompt(
-                            "Warranty end date · YYYY-MM-DD",
-                            row.warranty_until || "",
-                          );
-                          if (until === null) return;
-                          try {
+                      {row.return_until && <p>Return by {row.return_until}</p>}
+                      <details>
+                        <summary>Edit dates and notes</summary>
+                        <Form
+                          key={JSON.stringify(row)}
+                          onSubmit={async (data) => {
                             await api("/wallet/" + row.id, {
                               method: "PATCH",
                               body: JSON.stringify({
-                                category: row.category,
-                                notes: row.notes,
-                                warranty_until: until || null,
+                                warranty_until: value(data, "warranty") || null,
+                                return_until: value(data, "deadline") || null,
+                                category: value(data, "category"),
+                                notes: value(data, "notes"),
                               }),
                             });
                             await refresh();
-                          } catch (reason) {
-                            tell(reason);
-                          }
-                        }}
-                      >
-                        Set warranty date →
-                      </button>
+                          }}
+                        >
+                          <Field
+                            label="Return by"
+                            name="deadline"
+                            type="date"
+                            required={false}
+                            defaultValue={row.return_until || ""}
+                          />
+                          <Field
+                            label="Warranty through"
+                            name="warranty"
+                            type="date"
+                            required={false}
+                            defaultValue={row.warranty_until || ""}
+                          />
+                          <Field
+                            label="Expense category"
+                            name="category"
+                            maxLength={60}
+                            defaultValue={row.category}
+                          />
+                          <label className="field">
+                            Receipt notes
+                            <textarea
+                              name="notes"
+                              maxLength={2000}
+                              defaultValue={row.notes}
+                            />
+                          </label>
+                          <button type="submit">Save receipt details</button>
+                        </Form>
+                      </details>
                     </article>
                   ))}
                 </div>

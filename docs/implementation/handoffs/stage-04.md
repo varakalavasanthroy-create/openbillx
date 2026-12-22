@@ -6,12 +6,12 @@ Gate is PARTIAL.
 
 Argon2 passwords, opaque revocable sessions, merchant memberships, role checks, invitations, consent, privacy requests, audit and validated image uploads are implemented. Core PostgreSQL tenant tables have RLS policies and invoice/history triggers.
 
+Migration 0007 adds staff store lists, invitation scope, provider events and refund events. Tests cover branch restrictions, revocation, cross-store transfers and checkout replay.
+
 ## Remaining work
 
-OIDC/PKCE, MFA, account recovery, store-scoped permissions, complete database ownership constraints, encrypted storage, privacy request fulfillment, malware scanning and platform-admin tooling remain. RLS is verified for core product scope only.
+OIDC/PKCE, MFA, account recovery, broader database ownership constraints, privacy fulfillment, malware scanning and platform administration remain. Customer and supplier directories are tenant-wide.
 
 ## Reproduction and evidence
 
-Run the relevant commands in README.md and inspect docs/quality. API test XML files record individual pass, failure and skip outcomes. Browser-results.json records the web walkthrough. Mobile logs and build outcomes appear in docs/quality/mobile. Source claims are bounded by docs/research/evidence.csv. No live external provider or production deployment has been verified.
-
-Database changes are versioned through Alembic. Take a consistent database and document-store backup before upgrading. Rollback uses an isolated restored copy, validated before cutover. The next stage retains every unresolved requirement in traceability.csv.
+See the [acceptance report](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.

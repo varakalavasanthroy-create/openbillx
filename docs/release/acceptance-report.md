@@ -1,41 +1,34 @@
-# OpenBillX acceptance report
+# OpenBillX developer build acceptance
 
-Status is a tested developer build. The full requested product remains incomplete and all 14 stage gates are PARTIAL. Stage handoffs distinguish implemented behavior, unfinished development, source uncertainty and external access. No production readiness or app-store acceptance has been established.
+The [draft PR](https://github.com/varakalavasanthroy-create/openbillx/pull/4) addresses the audit failure and several billing, permissions and recovery gaps. All 14 stages have [remaining requirements](blockers.md). The tracker distinguishes 36 tested behaviors from 141 broader requirements still in progress. It does not measure a percentage of product completion.
 
-## Working product
+## Local evidence for application revision d722127
 
-The web app supports merchant registration, catalog and stock, server-validated cash checkout, private QR/PDF receipts, invoice register, full refund, consent-aware local campaign previews, consumer wallet, manual receipts, warranty dates, budgets and trial balance. APIs also provide item returns, purchasing, private sharing, equal splits, period locks, safe metric queries, local payment protocol tests and canonical file import. Flutter merchant and consumer apps contain focused shared-client workflows, with their remaining parity recorded separately.
+The workspace used Python 3.12.14, Node 24.22.3, Chromium, SQLite and a disposable PostgreSQL 17 container. The tests used synthetic data. The web app was built with Next.js and served against FastAPI. The schema upgraded through Alembic 0009.
 
-## Executed tests
+| Check | Outcome | Evidence |
+|---|---|---|
+| SQLite | 39 passed, 2 PostgreSQL cases skipped | [API results](../quality/api-tests.xml) |
+| PostgreSQL | 40 passed, SQLite restore skipped | [Database results](../quality/postgres-tests.xml) |
+| Chromium | 3 passed | [Browser results](../quality/browser-results.json) |
+| Dependency audit | No known findings in the Python lock or npm audit | [Python audit](../quality/python-audit.json) and [npm audit](../quality/npm-audit.json) |
+| Static Python scan | 8 low severity findings | [Review](../security/findings.csv) |
+| Build and lint | Production Next.js build with TypeScript, API schema generation and Ruff passed | [Reproduction commands](../../README.md) |
 
-| Suite | Passed | Failed | Skipped |
-|---|---|---|---|
-| api-tests.xml | 20 | 0 | 2 |
-| postgres-tests.xml | 22 | 0 | 0 |
-| runtime-role-tests.xml | 3 | 0 | 0 |
+The suites share cases across databases. The PostgreSQL checks include restricted-role checkout, RLS, competing sales and concurrent receipt claims. Browser checks cover encrypted offline reload, receipt claim, a cashier invitation and revocation, costed checkout, cash payout confirmation and overview accessibility. The API test client emits an HTTP transport deprecation warning.
 
-SQLite skips the PostgreSQL-specific role checks. PostgreSQL tests include both raw RLS checks and full checkout/consumer claim through a non-owner runtime role. Browser verification passed one end-to-end walkthrough that covers checkout, offline replay, receipt claim, wallet display, refund, accounting, responsive overflow and automated WCAG overview checks on desktop and phone. Accessibility checks are limited to the tested screens.
+The original [API job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/51169329838/job/158034782515) reported CVE-2026-137940. The replacement removes Pillow and its PDF dependency path. Tests check PNG and JPEG OCR, truncated images and PDF retrieval. The audit covers reported package advisories. Redistribution of native libraries still needs a license review.
 
-Flutter shared package analysis has no findings and four tests pass, including SQLite queue reopen and stable retry identity. Merchant and consumer analysis has no findings and each signed-out widget test passes. Full device integration and native feature parity remain incomplete. Node production build, TypeScript and Python lint/format checks pass. The API test client emits a deprecation warning about its HTTP transport package.
+## Upgrade notes
 
-Python and npm dependency scans reported no known vulnerabilities at the recorded check. Bandit reported six low-severity findings, reviewed in docs/security/findings.csv. Full container, mobile, DAST and broader production security scans remain open. Scanner results establish the scope and date of those checks.
+Take a [database and document backup](../ops/backup-restore.md). Migration 0007 adds staff store assignments and append-only payment and refund history. Assign existing multi-store staff explicitly. Historical cash credits must be checked against till records. New payouts require separate initiation and cash handover. Unpaid sales reduce receivables. Sandbox events never move money. Migration 0008 enables optional cost tracking for new products. Migration 0009 keeps existing prices tax-exclusive.
 
-## Recovery and performance
+Costed stock uses a moving average by store. The tests reconcile receipt accrual, cost of goods sold, two partial returns and a transfer. Quantity-only products have unknown cost. The app does not match supplier invoices, settle provider payments or certify statutory GST treatment.
 
-The isolated SQLite backup restore preserved every compared invoice, stock and journal row. A small local benchmark completed 40 requests at concurrency four. Measured throughput was 8.56 requests/second, p50 92.68 ms and p95 1724.06 ms. It used synthetic SQLite data and supplies no production capacity or SLO guarantee. The worker was outside that benchmark. PostgreSQL crash recovery and full document-consistent hosted restore remain unverified.
+The SQLite recovery test compares invoice, refund, stock, journal, refund-event and private document records after copying them to a new directory. It checks image bytes, rejects corruption and refuses overwrite. A hosted PostgreSQL disaster recovery exercise is still required.
 
-## Build and access blockers
+## Hosted and external evidence
 
-The Android SDK installation succeeded after temporary files were cleared. APK assembly encountered Java trust/proxy configuration problems. A retry with the environment CA and proxy settings reached Gradle extraction and exhausted the Cloud disk. Container assembly also exhausted the approximately 8 GB workspace on retry. Temporary caches were cleared to preserve source and test records. No APK, AAB, iOS archive or verified container image is included. iOS needs a Mac/Xcode environment. Release signing, devices and printer hardware are unavailable.
+GitHub runs the [Checks](https://github.com/varakalavasanthroy-create/openbillx/actions/workflows/ci.yml) and [debug artifact builds](https://github.com/varakalavasanthroy-create/openbillx/actions/workflows/build-artifacts.yml). Use the run for the revision under review. A prior merchant simulator build and container check passed on macOS 26 and Linux respectively. Maven Central returned HTTP 429 during a consumer Android dependency download. The workflow now retries transient network errors.
 
-The current repository target is the private [openbillx repository](https://github.com/varakalavasanthroy-create/openbillx). The previous renamed checkpoint is on GitHub and provided the recovery base. GitHub Projects listing remains forbidden for the connected integration. The [recovery checkpoint](../implementation/recovery-checkpoint.md) records current test results and replaces the earlier local-only delivery status.
-
-The designated /codex output directory is unavailable to the selected Cloud execution user. Normal and escalated directory creation failed with permission denied, and sudo is unavailable. The private GitHub repository is the durable source handoff. Export into the designated output directory remains blocked by that filesystem constraint.
-
-## Remaining implementation
-
-Outstanding work includes effective tax rules and full statutory invoicing, OIDC/MFA/recovery, store-specific roles, privacy request fulfillment, complete inventory/purchasing/shift workflows, CRM segmentation and inbox, coupons and loyalty policies, durable reminders/groups/subscriptions, complete offline startup, mobile feature parity, Indic OCR/voice/on-device models and translations, full accounting/provider adapters, actual vertical workflows, vendor/printer integration, wallet passes, AA partner work and production operations. All original obligations remain in traceability.csv and the supplied prompts.
-
-## Decisions made
-
-The project is named OpenBillX (`openbillx`) following the requested rename. Private repository visibility was selected for the attempted creation while development is incomplete. Original code uses Apache-2.0 provisionally, in line with the requested open-source direction. Next.js/FastAPI/PostgreSQL/SQLite/Flutter form the selected baseline. Tax calculation is exclusive, issuance dates use Asia/Kolkata and offline sales remain provisional until server acceptance. These choices are recorded in the architecture decisions.
+No live provider, production deployment, signing, store submission, physical device, printer, or professional tax review is established by these checks. The earlier 40-request synthetic benchmark remains historical and gives no production capacity guarantee.

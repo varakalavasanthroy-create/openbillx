@@ -1,4 +1,6 @@
-# Remaining implementation and external blockers
+# Open release requirements
+
+The [acceptance report](acceptance-report.md) records the current evidence. Each section below describes work still required for full stage acceptance.
 
 ## Stage 01 · Research and requirements
 
@@ -10,19 +12,19 @@ Complete candidate license and security review, grouped tool/model expansion, we
 
 ## Stage 03 · Development environment
 
-Container clean-install verification and native artifact builds require successful build evidence. The environment hit disk capacity during container and Android setup. App-store signing and macOS are unavailable.
+Production deployment and signed mobile distribution remain open. CI provides developer containers and debug artifacts. Device validation is separate.
 
 ## Stage 04 · Identity and APIs
 
-OIDC/PKCE, MFA, account recovery, store-scoped permissions, complete database ownership constraints, encrypted storage, privacy request fulfillment, malware scanning and platform-admin tooling remain. RLS is verified for core product scope only.
+OIDC/PKCE, MFA, account recovery, broader database ownership constraints, privacy fulfillment, malware scanning and platform administration remain. Customer and supplier directories are tenant-wide.
 
 ## Stage 05 · Billing and receipts
 
-Effective-dated tax rules, inclusive tax, cess/reverse charge, complete statutory invoice fields, correction-document issuance, 58/80 mm layouts, Indic PDF shaping and IRP integration remain. Legal applicability requires review. Offline reload and conflict editing require additional UI work.
+Effective-dated rules, cess, reverse charge, statutory invoice particulars, correction documents, thermal printing, Indic shaping, IRP integration and offline conflict resolution remain. Tax treatment needs qualified review.
 
 ## Stage 06 · Merchant and inventory
 
-Purchasing UI, partial receiving, stocktakes, dispatch/receive transfer lifecycle, batch/serial/expiry, inventory valuation, date-filtered analytics, shifts, settings breadth and admin workflows remain.
+Legacy cost conversion, supplier invoice matching, batch and serial tracking, expiry, date filters, shifts and broader administration remain.
 
 ## Stage 07 · CRM and loyalty
 
@@ -30,7 +32,7 @@ RFM segments, merge review, omnichannel inbox, provider callbacks, durable live 
 
 ## Stage 08 · Consumer wallet
 
-Subscriptions, durable reminders, return management, complete group invitations, split settlement history, refund-aware wallet budgets, detailed item search, reviewed OCR import and full PWA offline reload remain.
+Subscriptions, scheduled reminders, complete groups, split settlement history, detailed item search, reviewed OCR import and full wallet offline startup remain.
 
 ## Stage 09 · Android and iOS
 
@@ -42,7 +44,7 @@ Indic/handwriting OCR, item/schema extraction, model/dataset trials, image quali
 
 ## Stage 11 · Payments and accounting
 
-Official provider sandbox/live adapters, settlement fees, partial payment allocations, payment refunds, supplier/COGS postings, financial statements, outbound webhooks, scoped API credentials and vendor ERP adapters remain. Merchant gateway and IRP credentials are absent.
+Gateway and IRP credentials, external refunds, payment allocations, settlement fees, supplier invoice matching, reconciliation, financial statements, outbound webhooks and ERP adapters remain.
 
 ## Stage 12 · Advanced integrations and verticals
 
@@ -54,4 +56,4 @@ Full OWASP/mobile/container scanning, production load and recovery SLOs, TLS ing
 
 ## Stage 14 · Documentation and release
 
-The requested full product remains incomplete. GitHub repository and Project creation returned permission errors through the connected integration. Public publication, store acceptance and signing remain pending. A browser fallback failed to initialize.
+Full release acceptance depends on the other stage gates, verified redistribution rights, signed artifacts, store review, support ownership and production evidence.

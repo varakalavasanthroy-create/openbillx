@@ -1,6 +1,6 @@
 # Implementation status
 
-OpenBillX is a developer build. All 14 stages are PARTIAL. The requested complete product has remaining implementation and verification work. The tracker preserves every original stage-specific instruction. See the [recovery checkpoint](recovery-checkpoint.md) for work rebuilt and verified after the Cloud workspace reset.
+OpenBillX is a developer build. All 14 stages are PARTIAL. The requested complete product has remaining implementation and verification work. The tracker preserves every original stage-specific instruction. See the [acceptance report](../release/acceptance-report.md), [open release requirements](../release/blockers.md) and [historical recovery checkpoint](recovery-checkpoint.md).
 
 | Stage | Area | Gate |
 |---|---|---|

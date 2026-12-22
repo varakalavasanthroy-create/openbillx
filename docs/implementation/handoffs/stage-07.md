@@ -6,12 +6,12 @@ Gate is PARTIAL.
 
 Customers, restricted contact display, purpose-specific consent, points earning/redemption/reversal and local campaign previews are implemented.
 
+Customer activity uses the latest qualifying invoice date, net spend and frequency. Refunds reduce spend, and fully returned invoices do not count. The calculation follows store grants.
+
 ## Remaining work
 
 RFM segments, merge review, omnichannel inbox, provider callbacks, durable live dispatch, coupons, tiers, referrals, gift-card accounting and promotion UI remain. All live delivery channels require merchant credentials and authorization.
 
 ## Reproduction and evidence
 
-Run the relevant commands in README.md and inspect docs/quality. API test XML files record individual pass, failure and skip outcomes. Browser-results.json records the web walkthrough. Mobile logs and build outcomes appear in docs/quality/mobile. Source claims are bounded by docs/research/evidence.csv. No live external provider or production deployment has been verified.
-
-Database changes are versioned through Alembic. Take a consistent database and document-store backup before upgrading. Rollback uses an isolated restored copy, validated before cutover. The next stage retains every unresolved requirement in traceability.csv.
+See the [acceptance report](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.

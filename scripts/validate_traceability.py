@@ -1,6 +1,8 @@
 """Validate research coverage, requirement references and passing test evidence."""
 
 import csv
+import hashlib
+import json
 from pathlib import Path
 
 from defusedxml import ElementTree as ET
@@ -20,12 +22,27 @@ assert len(competitors) == 69
 for row in competitors:
     assert (root / f"docs/research/competitors/{row['competitor_id']}.md").is_file()
     assert row["disposition"] and row["evidence_status"]
+observations = read("docs/research/verification-recovery.csv")
+assert (
+    len(observations) == len(expected)
+    and {row["competitor_id"] for row in observations} == expected
+)
+assert all(row["classification"] and row["scope"] for row in observations)
+source = (
+    root / "docs/research/input/Open_Source_Billbox_Alternative_Research_Report.md"
+).read_bytes()
+provenance = json.loads((root / "docs/research/provenance.json").read_text())
+assert len(source) == provenance["source_bytes"]
+assert hashlib.sha256(source).hexdigest() == provenance["sha256"]
 requirements = read("docs/requirements/traceability.csv")
+assert {int(row["stage"]) for row in requirements} == set(range(1, 15))
 ids = {row["requirement_id"] for row in requirements}
 assert len(ids) == len(requirements)
 passed = set()
-for file in (root / "docs/quality").glob("*tests.xml"):
-    for case in ET.parse(file).iter("testcase"):
+for name in ("api-tests.xml", "postgres-tests.xml"):
+    suite = ET.parse(root / "docs/quality" / name)
+    assert not list(suite.iter("failure")) and not list(suite.iter("error")), name
+    for case in suite.iter("testcase"):
         if (
             case.find("failure") is None
             and case.find("error") is None
@@ -34,6 +51,9 @@ for file in (root / "docs/quality").glob("*tests.xml"):
             passed.add(case.attrib["name"])
 for row in requirements:
     assert 1 <= int(row["stage"]) <= 14
+    assert row["platform"] and row["requirement"]
+    if row["requirement_id"].startswith("REQ-S") and row["requirement_id"][5].isdigit():
+        assert (root / "docs/research/input" / row["source_file"]).is_file()
     for competitor in filter(None, row["competitor_ids"].split(";")):
         assert competitor in expected
     assert row["status"] in {

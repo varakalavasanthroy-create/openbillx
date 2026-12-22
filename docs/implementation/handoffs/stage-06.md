@@ -6,12 +6,12 @@ Gate is PARTIAL.
 
 Web catalog, stock adjustment, low-stock view, invoice register and all-time sales summary are implemented. APIs cover suppliers, purchase receipt and immediate store transfers.
 
+Migration 0008 adds optional per-store moving average valuation for new items. Purchase receipts, COGS, transfer and restock tests reconcile value. The web app supports purchase approval, partial receipt, stocktake and dispatch.
+
 ## Remaining work
 
-Purchasing UI, partial receiving, stocktakes, dispatch/receive transfer lifecycle, batch/serial/expiry, inventory valuation, date-filtered analytics, shifts, settings breadth and admin workflows remain.
+Legacy cost conversion, supplier invoice matching, batch and serial tracking, expiry, date filters, shifts and broader administration remain.
 
 ## Reproduction and evidence
 
-Run the relevant commands in README.md and inspect docs/quality. API test XML files record individual pass, failure and skip outcomes. Browser-results.json records the web walkthrough. Mobile logs and build outcomes appear in docs/quality/mobile. Source claims are bounded by docs/research/evidence.csv. No live external provider or production deployment has been verified.
-
-Database changes are versioned through Alembic. Take a consistent database and document-store backup before upgrading. Rollback uses an isolated restored copy, validated before cutover. The next stage retains every unresolved requirement in traceability.csv.
+See the [acceptance report](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.

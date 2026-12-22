@@ -21,7 +21,7 @@ for stage in range(1, 15):
 text.extend(
     [
         "",
-        "Web evidence is the recorded Playwright walkthrough and accessibility check. Mobile evidence covers shared client and outbox unit tests and signed-out widget tests. Native builds, device tests, full feature parity and live provider behavior require separate evidence.",
+        "Web evidence covers three Playwright workflows, including a scoped cashier invitation, encrypted offline reload and confirmed payouts. Mobile evidence covers shared client and outbox unit tests and signed-out widget tests. Native builds, device tests, full feature parity and live provider behavior require separate evidence.",
         "",
         "Every compound instruction in the original stage prompts remains an obligation. A tested atomic behavior contributes to that obligation and does not close every feature within it.",
     ]

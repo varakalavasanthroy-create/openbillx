@@ -6,12 +6,12 @@ Gate is PARTIAL.
 
 Exact tax-exclusive INR billing supports fractional quantities, explicit tax basis points, immutable snapshots, idempotent checkout, concurrent stock protection, full/item-level refunds, QR/PDF receipt links and buyer GSTIN correction requests. Web offline sales remain provisional until server acceptance.
 
+Migration 0009 defaults old products to tax-exclusive pricing. New products may include tax. Mixed sales and discounted returns have an exact money test. Browser sales and catalogs are encrypted locally.
+
 ## Remaining work
 
-Effective-dated tax rules, inclusive tax, cess/reverse charge, complete statutory invoice fields, correction-document issuance, 58/80 mm layouts, Indic PDF shaping and IRP integration remain. Legal applicability requires review. Offline reload and conflict editing require additional UI work.
+Effective-dated rules, cess, reverse charge, statutory invoice particulars, correction documents, thermal printing, Indic shaping, IRP integration and offline conflict resolution remain. Tax treatment needs qualified review.
 
 ## Reproduction and evidence
 
-Run the relevant commands in README.md and inspect docs/quality. API test XML files record individual pass, failure and skip outcomes. Browser-results.json records the web walkthrough. Mobile logs and build outcomes appear in docs/quality/mobile. Source claims are bounded by docs/research/evidence.csv. No live external provider or production deployment has been verified.
-
-Database changes are versioned through Alembic. Take a consistent database and document-store backup before upgrading. Rollback uses an isolated restored copy, validated before cutover. The next stage retains every unresolved requirement in traceability.csv.
+See the [acceptance report](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.

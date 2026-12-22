@@ -10,13 +10,14 @@ Create a merchant account, add products and opening stock, record a cash sale, o
 
 The Flutter merchant app supports login, catalog, cart and a persistent SQLite sale queue. The consumer app supports login, wallet listing, receipt claim and deletion requests. [Stage status](docs/implementation/status.md) and [remaining work](docs/release/blockers.md) describe the broader implementation and verification gaps.
 
-See the [merchant guide](docs/user/guide.md) for store assignments, inventory costing and payouts. Back up the database and private images before upgrading through migrations 0007 and 0008. Existing multi-store staff need explicit store assignments from the owner.
+See the [merchant guide](docs/user/guide.md) for store assignments, inventory costing and payouts. Back up the database and private images before upgrading through migrations 0007 through 0009. Existing multi-store staff need explicit store assignments from the owner.
 
 ## Local setup
 
 Use Python 3.12.14, Node 24.22.3 and npm 11.19.1. Flutter 3.50.2 / Dart 3.14.2 was used for mobile checks. Install Cairo (libcairo2 on Debian), Tesseract with the English language pack and DejaVu Sans for the OCR/PDF checks.
 
 ```sh
+python3 scripts/verify_release.py
 make bootstrap
 make migrate
 make api
@@ -37,6 +38,8 @@ PYTHONPATH=services/api .venv/bin/python -m grove.ocr
 ```
 
 ## Verification
+
+Run the source checksum check before building or regenerating evidence. After reviewing changes, stage new source files and run `python3 scripts/verify_release.py --write` to refresh the manifest.
 
 ```sh
 make test

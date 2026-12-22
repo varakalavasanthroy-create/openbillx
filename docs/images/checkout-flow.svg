@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="344" viewBox="0 0 920 344" role="img" aria-labelledby="title description">
+  <title id="title">When does a cash sale become an invoice?</title>
+  <desc id="description">A connected till sends the sale immediately. Offline sales wait for sync. The server checks the session and stock. An accepted sale issues a private receipt. A conflict needs review.</desc>
+  <rect width="920" height="344" rx="18" fill="#0c3028"/>
+  <g font-family="Arial, Helvetica, sans-serif" text-anchor="middle">
+    <g>
+      <rect x="24" y="36" width="238" height="108" rx="17" fill="#174439" stroke="#a6e3cd" stroke-width="1.7"/>
+      <text x="143.0" y="84" font-size="25" font-weight="700" fill="#a6e3cd" letter-spacing="-0.65">Online sale</text>
+      <text x="143.0" y="115" font-size="20" font-weight="400" fill="#f3f7fb" letter-spacing="0">Submit now</text>
+    </g>
+    <g>
+      <rect x="24" y="200" width="238" height="108" rx="17" fill="#174439" stroke="#a6e3cd" stroke-width="1.7"/>
+      <text x="143.0" y="248" font-size="25" font-weight="700" fill="#a6e3cd" letter-spacing="-0.65">Offline sale</text>
+      <text x="143.0" y="279" font-size="20" font-weight="400" fill="#f3f7fb" letter-spacing="0">Queue until sync</text>
+    </g>
+    <path d="M262 90h20q14 0 14 14v136q0 14-14 14h-20M296 172h28" stroke="#a6e3cd" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M330 172l-12 -7v14Z" fill="#a6e3cd"/>
+    <path d="M451 59q9-9 18 0l113 104q10 9 0 18L469 285q-9 9-18 0L338 181q-10-9 0-18Z" fill="#174439" stroke="#def49e" stroke-width="2.5"/>
+    <text x="460" y="166" font-size="25" font-weight="700" fill="#ffffff" letter-spacing="-0.5">Server checks</text>
+    <text x="460" y="197" font-size="25" font-weight="700" fill="#ffffff" letter-spacing="-0.5">pass?</text>
+    <path d="M533 118V104q0-14 14-14h99" stroke="#def49e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M655 90l-12 -7v14Z" fill="#def49e"/>
+    <path d="M533 226v14q0 14 14 14h99" stroke="#ffcb91" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M655 254l-12 -7v14Z" fill="#ffcb91"/>
+    <text x="589" y="77" font-size="16" font-weight="700" fill="#def49e" letter-spacing="2">YES</text>
+    <text x="589" y="241" font-size="16" font-weight="700" fill="#ffcb91" letter-spacing="2">NO</text>
+    <g>
+      <rect x="657" y="36" width="239" height="108" rx="17" fill="#245440" stroke="#def49e" stroke-width="1.7"/>
+      <circle cx="776.5" cy="36" r="15" fill="#def49e"/><g transform="translate(776.5 36)"><path d="m-7 0 5 5 9-10" stroke="#245440" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+      <text x="776.5" y="84" font-size="25" font-weight="700" fill="#def49e" letter-spacing="-0.65">Invoice issued</text>
+      <text x="776.5" y="115" font-size="20" font-weight="400" fill="#f3f7fb" letter-spacing="0">Private receipt ready</text>
+    </g>
+    <g>
+      <rect x="657" y="200" width="239" height="108" rx="17" fill="#174439" stroke="#ffcb91" stroke-width="1.7"/>
+      <circle cx="776.5" cy="200" r="15" fill="#ffcb91"/><g transform="translate(776.5 200)"><path d="M0-7v8m0 5v1" stroke="#174439" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></g>
+      <text x="776.5" y="248" font-size="25" font-weight="700" fill="#ffcb91" letter-spacing="-0.65">Sale on hold</text>
+      <text x="776.5" y="279" font-size="20" font-weight="400" fill="#f3f7fb" letter-spacing="0">Review the conflict</text>
+    </g>
+  </g>
+</svg>

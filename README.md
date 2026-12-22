@@ -65,6 +65,10 @@ Open [OpenBillX](http://localhost:3000) or the [interactive API docs](http://loc
 
 ## Sell a pack of tea
 
+![A tea shop counter with a pack of tea, a receipt printer and a phone displaying a digital receipt](docs/images/tea-checkout.webp)
+
+*AI illustration of the demo sale. The walkthrough uses a digital receipt, so you can try it without a printer.*
+
 1. Sign in as `owner@example.test` with your demo password. Open **Checkout** and select **Assam breakfast tea** once.
 2. Check the total of **₹189.00**. The demo store charges ₹180.00 before tax and adds 5% GST. Choose **Record cash sale**.
 3. Select **Open customer receipt**. Choose **Download PDF** or sign in as the shopper and select **Save to my wallet**. Anyone with the private link can view the receipt. Replacing the link invalidates the old one.
@@ -82,6 +86,10 @@ Reconnect and select **Sync now**. The server verifies the session and stock bef
 </details>
 
 ## Architecture
+
+![Online sales submit immediately and offline sales wait for sync. Server checks lead to an invoice and private receipt or a conflict for review.](docs/images/checkout-flow.svg)
+
+An offline sale stays provisional until the server confirms the session and available stock. Once accepted, the sale updates the invoice, stock and journal together.
 
 | Component | What it does |
 | --- | --- |

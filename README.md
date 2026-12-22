@@ -1,77 +1,204 @@
-# OpenBillX
+<h1 align="center">
+  <img src="docs/images/openbillx.svg" width="100%" alt="OpenBillX — from checkout to a private wallet">
+</h1>
 
-An independent retail workspace with merchant billing and private consumer receipts. This developer build contains a Next.js web app, FastAPI service and two Flutter apps. Original code uses Apache-2.0. The complete requested 14-stage product remains in progress.
+<p align="center">
+  <a href="#quick-start"><strong>Quick start</strong></a> ·
+  <a href="#sell-a-pack-of-tea">Try a sale</a> ·
+  <a href="docs/implementation/status.md">Status</a><br>
+  <a href="#architecture">Architecture</a> ·
+  <a href="#checkout-flow">Checkout</a> ·
+  <a href="#development-roadmap">Roadmap</a>
+</p>
 
-![Actual merchant dashboard](docs/quality/merchant-desktop.png)
+**OpenBillX** connects a shop’s cash register to a shopper’s private receipt wallet. Record a sale, update stock and issue a QR receipt in one checkout. The shopper can save the receipt, add a warranty date or download a PDF.
 
-## Implemented workflows
+<p align="center">
+  <a href="docs/images/tea-dashboard.png"><img src="docs/images/tea-dashboard.png" width="59%" alt="Demo shop dashboard showing one ₹189 sale and 49 packs of tea remaining"></a>
+  <a href="docs/images/tea-receipt.png"><img src="docs/images/tea-receipt.png" width="37%" alt="Private demo receipt for one pack of Assam breakfast tea, ₹180 plus ₹9 GST, total ₹189"></a>
+</p>
 
-Create a merchant account, add products and opening stock, record a cash sale, open its private QR receipt, save it to a consumer wallet and record a return and confirm any cash payout. Checkout snapshots, stock changes and journals commit together. Money uses integer minor units. Device-local provisional sales retain stable retry keys until server acceptance. APIs also cover item-level partial returns, purchasing, consent, local campaign previews, loyalty points, budgets, sharing and trial balance.
+<p align="center">
+  <a href="docs/images/tea-dashboard.png">Dashboard</a> ·
+  <a href="docs/quality/merchant-mobile.png">Mobile web</a> ·
+  <a href="docs/images/tea-receipt.png">Receipt</a>
+</p>
 
-The Flutter merchant app supports login, catalog, cart and a persistent SQLite sale queue. The consumer app supports login, wallet listing, receipt claim and deletion requests. [Stage status](docs/implementation/status.md) and [remaining work](docs/release/blockers.md) describe the broader implementation and verification gaps.
+> [!IMPORTANT]
+> **Developer build.** Use synthetic data. All 14 stages have [remaining work](docs/release/blockers.md), including tax compliance, security and device testing. Local checkout runs without paid providers. Live payments and message delivery are disabled.
 
-See the [merchant guide](docs/user/guide.md) for store assignments, inventory costing and payouts. Back up the database and private images before upgrading through migrations 0007 through 0009. Existing multi-store staff need explicit store assignments from the owner.
+## Quick start
 
-## Local setup
+The local setup uses SQLite. Tested tools include **Python 3.12.14**, **Node.js 24.22.3** and **npm 11.19.1**. Use Git and Make on Linux or macOS. For Windows, see the [developer guide](docs/developer/guide.md).
 
-Use Python 3.12.14, Node 24.22.3 and npm 11.19.1. Flutter 3.50.2 / Dart 3.14.2 was used for mobile checks. Install Cairo (libcairo2 on Debian), Tesseract with the English language pack and DejaVu Sans for the OCR/PDF checks.
+**1. Install dependencies and create the database.**
 
 ```sh
-python3 scripts/verify_release.py
+git clone https://github.com/varakalavasanthroy-create/openbillx.git
+cd openbillx
 make bootstrap
 make migrate
+```
+
+**2. Choose a starting point.** For a demo shop with five stocked products, run the [seed script](scripts/seed.py) once before registering `owner@example.test`. Pick a unique local password of at least 12 characters. In Bash, enter it at the prompt.
+
+```bash
+read -rsp "Demo password: " SEED_PASSWORD && echo
+SEED_PASSWORD="$SEED_PASSWORD" PYTHONPATH=services/api .venv/bin/python scripts/seed.py
+unset SEED_PASSWORD
+```
+
+To start with an empty shop, skip the seed and register in the web app with a business name. Leave that field empty to create a consumer account.
+
+**3. Start the API and the web app** from the repository root in separate terminals.
+
+```sh
+# Terminal 1
 make api
 ```
 
-In a second terminal run `npm run dev`, then open http://localhost:3000. Create an account with a business name for merchant access. Leave the business name empty for a consumer account. The API listens on port 8004, with OpenAPI at http://localhost:8004/docs. SQLite records go to grove.db and private images to data/documents.
-
-An optional synthetic catalog can be seeded before registering owner@example.test.
-
 ```sh
-SEED_PASSWORD='choose-a-unique-long-local-password' PYTHONPATH=services/api .venv/bin/python scripts/seed.py
+# Terminal 2
+npm run dev
 ```
 
-Run reviewed English OCR separately.
+Open [OpenBillX](http://localhost:3000) or the [interactive API docs](http://localhost:8004/docs). Both development servers listen on all interfaces, so use a trusted network. Local records live in `grove.db` and private files in `data/documents/`.
 
-```sh
-PYTHONPATH=services/api .venv/bin/python -m grove.ocr
-```
+## Sell a pack of tea
 
-## Verification
+![A tea shop counter with a pack of tea, a receipt printer and a phone displaying a digital receipt](docs/images/tea-checkout.webp)
 
-Run the source checksum check before building or regenerating evidence. After reviewing changes, stage new source files and run `python3 scripts/verify_release.py --write` to refresh the manifest.
+*AI illustration of the demo sale. The walkthrough uses a digital receipt, so you can try it without a printer.*
+
+1. Sign in as `owner@example.test` with your demo password. Open **Checkout** and select **Assam breakfast tea** once.
+2. Check the total of **₹189.00**. The demo store charges ₹180.00 before tax and adds 5% GST. Choose **Record cash sale**.
+3. Select **Open customer receipt**. Choose **Download PDF** or sign in as the shopper and select **Save to my wallet**. Anyone with the private link can view the receipt. Replacing the link invalidates the old one.
+4. Back in the merchant workspace, open **Invoices** and choose **Refund**. Check the returned stock and the reversal in **Accounting**. The original invoice snapshot stays intact.
+
+[User guide](docs/user/guide.md) · [Checkout walkthrough test](tests/e2e/workflow.spec.ts)
+
+<details>
+<summary><strong>Try checkout without a connection</strong></summary>
+
+While online, select **Enable offline checkout** to cache one store’s catalog on this device for 24 hours. Disconnect, add an item and choose **Save provisional sale**. Reload in the same browser profile to see the queue.
+
+Reconnect and select **Sync now**. The server verifies the session, store access, quoted prices, tax settings and stock before issuing an invoice. Each retry keeps the same request identity. Review any conflicts and sync before signing out, since sign-out clears pending local requests after confirmation. [Offline reload test](tests/e2e/offline-reload.spec.ts)
+
+</details>
+
+## Architecture
+
+The web and mobile apps share a [FastAPI service](services/api/grove/main.py) that checks merchant membership and role before issuing an invoice. A shopper who claims the receipt owns a separate wallet record, including their notes and warranty date.
+
+![The Next.js web app and two Flutter apps use FastAPI and SQLAlchemy. Transactions go to SQLite or PostgreSQL. Private document uploads go to a local OCR worker.](docs/images/architecture.svg)
+
+| Component | Responsibility |
+| --- | --- |
+| [Next.js web app](apps/web) | Handles checkout, inventory, returns, accounting and the receipt wallet. The [browser queue](apps/web/app/outbox.ts) stores provisional sales in IndexedDB. |
+| Flutter apps for [merchants](apps/mobile-merchant) and [shoppers](apps/mobile-consumer) | Both apps use a [shared Dart client](packages/mobile-core/lib/mobile_core.dart). Merchants queue sales in SQLite. Shoppers claim receipts and browse their wallets. |
+| [API and accounting](services/api/grove/domain.py) | The API accepts quantities as decimal strings and requires an idempotency key for checkout and refunds. The accounting code calculates amounts in paise and posts balanced entries. |
+| [Database](services/api/migrations) | Use SQLite for local development or PostgreSQL in Compose. PostgreSQL separates migration and runtime roles and applies row-level security to core records. |
+| [Local OCR worker](services/api/grove/ocr.py) | Reads private uploads with Tesseract and suggests a total from printed English text for human review. |
+
+The API also supports purchasing, partial returns, loyalty points, budgets, receipt sharing, reviewed scan imports and trial balances. See the [workflow guide](docs/user/guide.md) for store reports, local campaigns and bank reconciliation.
+
+[Data model](docs/architecture/erd.md) · [API conventions](docs/architecture/api-contracts.md) · [OpenAPI schema](packages/api-client/openapi.json)
+
+## Checkout flow
+
+An offline sale stays provisional until the server confirms the session and available stock. Once accepted, the sale updates the invoice, stock and journal in one transaction.
+
+![Online sales submit immediately and offline sales wait for sync. Server checks lead to an invoice and private receipt or a conflict for review.](docs/images/checkout-flow.svg)
+
+### What if the connection drops after checkout?
+
+Suppose the server records the ₹189 tea sale but the register misses the response. Choose **Sync now** to retry the queued sale with the same `Idempotency-Key`. The API compares the cashier and sale details with the original request for that merchant.
+
+![Retrying the same checkout returns the original invoice without another stock movement. Changing the request under the same key returns HTTP 409.](docs/images/retry-flow.svg)
+
+The shop still has **49 packs** after a successful retry. The API returns the existing invoice without a new receipt token. To replace a lost link, open **Invoices** and select **Receipt**. This invalidates the previous link. [Checkout and refund tests](tests/test_workflows.py) · [Offline sync design](docs/architecture/adr/0003-offline-sync.md)
+
+Owners and accountants can [record confirmed bank transfers](docs/architecture/accounting-posting-rules.md) against unpaid invoices, compare statement entries and review GSTIN requests. These actions record or review existing events. No funds or external messages are sent. See the [operator walkthrough](docs/user/guide.md) and [upgrade notes](docs/release/acceptance-report.md) before migrating data.
+
+## Development roadmap
+
+Three open issues cover the next checks for this developer build. The [product backlog](docs/requirements/gap-matrix.csv) groups longer-term work by priority.
+
+| Next check | How to verify it |
+| --- | --- |
+| [Two offline registers](https://github.com/varakalavasanthroy-create/openbillx/issues/2) | Disconnect two tills, interrupt sync and retry. Confirm distinct invoice numbers, one stock movement per sale and access to the correct receipt from a second device. |
+| [Android and iOS builds](https://github.com/varakalavasanthroy-create/openbillx/issues/1) | Build both apps from a clean checkout. Test checkout and receipt opening on each platform and document any signing requirements. |
+| [Release review](https://github.com/varakalavasanthroy-create/openbillx/issues/3) | Review the source and Git history for credentials, customer data and proprietary assets. Confirm that dependency licenses permit redistribution. |
+
+**Product priorities**
+
+- **P0 · Checkout and consent.** Extend offline GST billing, connect existing point-of-sale systems and support WhatsApp receipts with consent and provider approval.
+- **P1 · Receipts and languages.** Add warranty reminders, statutory correction documents and verified receipt recognition for Telugu, Hindi and Tamil.
+- **P2 · Store tools.** Test split payments, on-device voice billing and demand forecasting with synthetic sales data.
+- **P3 · Partner integrations.** Explore signed wallet passes and Account Aggregator reconciliation with [authorized partners](docs/integrations/partner-requirements.md).
+
+[Stage-by-stage blockers](docs/release/blockers.md) · [Release criteria](docs/quality/release-gates.md) · [Requirements tracker](docs/requirements/traceability.csv)
+
+## Testing
+
+Install Tesseract with English language data, Cairo and DejaVu Sans for OCR and PDF checks. From the repository root, run the following with the development servers stopped.
 
 ```sh
 make test
-npm run build
-CHROMIUM_PATH=/usr/bin/chromium npx playwright test
-python scripts/validate_traceability.py
+make schema
+make build
+.venv/bin/python scripts/validate_traceability.py
+python3 scripts/verify_release.py
 ```
 
-Browser tests require the API and web servers. Install Playwright Chromium with `npx playwright install chromium` if a local browser executable is unavailable. The walkthrough creates synthetic accounts and covers online checkout, offline replay, receipt claim, wallet, refund, accounting, responsive layout and automated overview accessibility.
-
-For PostgreSQL tests, supply a disposable database. The suite recreates that database's test schema.
+For the [Chromium walkthroughs](tests/e2e), start both servers again and use a disposable local database. These tests create synthetic accounts and transactions and refresh screenshots and reports in `docs/quality/`.
 
 ```sh
-TEST_DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost:5432/DISPOSABLE_TEST_DB PYTHONPATH=services/api .venv/bin/pytest -q
+npx playwright install chromium
+npx playwright test
 ```
 
-Test evidence and platform limits appear in [acceptance](docs/release/acceptance-report.md). The API includes restricted PostgreSQL runtime-role tests. Mobile tests cover transport, exact display and durable outbox retry plus signed-out widgets.
+If Chromium is already installed, use `CHROMIUM_PATH=/usr/bin/chromium npx playwright test` with the correct path. See the [latest recovery checks](docs/implementation/recovery-checkpoint.md) and [acceptance report](docs/release/acceptance-report.md) for platform coverage.
 
-## Containers
+<details>
+<summary><strong>PostgreSQL, Flutter and OCR checks</strong></summary>
+
+**Use only a disposable PostgreSQL database.** The suite drops and recreates test tables. Set `TEST_DATABASE_URL` to a dedicated `postgresql+psycopg://` URL before running the suite.
 
 ```sh
-python scripts/configure.py
+TEST_DATABASE_URL="${TEST_DATABASE_URL:?Set a disposable test database URL}" \
+  PYTHONPATH=services/api .venv/bin/pytest -q
+```
+
+For mobile checks, use Flutter 3.50.2 and Dart 3.14.2. Run `flutter pub get`, `flutter analyze` and `flutter test` in each app and in [mobile-core](packages/mobile-core). Native signing, device coverage and feature parity remain open. [Mobile build guide](docs/mobile/build.md)
+
+Start the optional English OCR worker separately with `PYTHONPATH=services/api .venv/bin/python -m grove.ocr`.
+
+</details>
+
+## Self-hosting and limits
+
+<details>
+<summary><strong>Local Docker Compose setup</strong></summary>
+
+Run `python3 scripts/configure.py` once if `.env` is absent. It creates random database passwords and refuses to overwrite an existing file.
+
+```sh
 docker compose config --quiet
 docker compose up --build
 ```
 
-The configuration script generates local database credentials and preserves an existing .env. Database ports stay private. Migrations use an owner role and the API uses a separate runtime role with RLS. Container assembly exceeded this Cloud environment's disk capacity and remains unverified. Set PUBLIC_WEB_URL and ALLOWED_ORIGINS for the real web origin. Hosted operation also requires HTTPS ingress, secure cookies, monitored encrypted backups and the remaining release gates.
+Compose keeps database ports private. Check the [deployment guide](docs/ops/deploy.md) for container verification and limits. Before hosting, configure `PUBLIC_WEB_URL` and `ALLOWED_ORIGINS` for the actual web origin, HTTPS ingress, secure cookies, monitoring and [encrypted backups](docs/ops/backup-restore.md). Review the [release gates](docs/quality/release-gates.md).
 
-## Product scope
+</details>
 
-Local checkout uses tax-exclusive INR and merchant-entered tax rates. The web default place of supply is Telangana (36), and issuance dates use Asia/Kolkata. GSTIN correction records a merchant review request. Complete statutory invoice fields, effective tax rules, legal applicability and IRP access still require work and review. Live messaging, gateways, wallet issuers and AA connections remain disabled. Local sandbox payment events preserve actual invoice payment state.
+- **Billing.** INR prices can include or exclude tax per product. Merchants enter tax rates. The web default place of supply is Telangana (36) and issue dates use Asia/Kolkata. Statutory fields, applicable rates, correction documents and Invoice Registration Portal integration still require review.
+- **External services.** Self-hosted cash recording, PDF receipts, wallets and local OCR need no paid provider. Live gateways, WhatsApp, SMS, email, push, wallet passes and Account Aggregator connections remain disabled. Activation can require paid accounts, authorization and [partner testing](docs/integrations/partner-requirements.md). Sandbox events leave actual invoice payment state unchanged.
 
-The supplied research and all original prompts are preserved under docs/research/input. Most competitor and model claims still require verification. The project uses original branding and is independent of Billbox and other referenced products.
+## Contributing and licensing
 
-See the [recovery checkpoint](docs/implementation/recovery-checkpoint.md) for current verification and the [research supplement](docs/research/verification-recovery.md) for dated competitor evidence.
+Start with [contributing](CONTRIBUTING.md), the [requirements tracker](docs/requirements/traceability.csv) and the [code of conduct](CODE_OF_CONDUCT.md). Use synthetic data in [issues](https://github.com/varakalavasanthroy-create/openbillx/issues). Keep customer receipts, private links and credentials out of public reports. Follow the [security policy](SECURITY.md) for sensitive findings.
+
+OpenBillX is an independent project with no affiliation to Billbox or other products in the [research inputs](docs/research/input). Consult the [verification notes](docs/research/verification-recovery.md) for source limitations.
+
+Original code uses the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) and the [server](THIRD_PARTY_LICENSES.md), [web](THIRD_PARTY_WEB_LICENSES.md) and [mobile](THIRD_PARTY_MOBILE_LICENSES.md) dependency licenses.

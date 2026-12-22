@@ -8,10 +8,14 @@ Exact tax-exclusive INR billing supports fractional quantities, explicit tax bas
 
 Migration 0009 defaults old products to tax-exclusive pricing. New products may include tax. Mixed sales and discounted returns have an exact money test. Browser sales and catalogs are encrypted locally.
 
+## Current revision
+
+New queued lines carry the price, tax rate and inclusion flag for server comparison. The two-register test interrupts the first acknowledgement. The review queue can reject a GSTIN request or escalate it without modifying the invoice. Receipt labels support four languages and 58 or 80 mm print layouts.
+
 ## Remaining work
 
-Effective-dated rules, cess, reverse charge, statutory invoice particulars, correction documents, thermal printing, Indic shaping, IRP integration and offline conflict resolution remain. Tax treatment needs qualified review.
+Effective-dated tax rules, cess, reverse charge, full statutory particulars, correction documents, printer tests, Indic shaping and conflict resolution UI remain. IRP access and qualified tax review are required for statutory use.
 
 ## Reproduction and evidence
 
-See the [acceptance report](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
+See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.

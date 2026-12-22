@@ -1,20 +1,20 @@
 # Implementation status
 
-OpenBillX is a developer build. All 14 stages are PARTIAL. The requested complete product has remaining implementation and verification work. The tracker preserves every original stage-specific instruction. See the [acceptance report](../release/acceptance-report.md), [open release requirements](../release/blockers.md) and [historical recovery checkpoint](recovery-checkpoint.md).
+OpenBillX is a developer build. The table records the work verified or documented in each stage. A partial gate still has open requirements. See the [acceptance report](../release/acceptance-report.md), [open requirements](../release/blockers.md), [risk register](risk-register.md) and [historical checkpoint](recovery-checkpoint.md).
 
-| Stage | Area | Gate |
-|---|---|---|
-| 01 | Research and requirements | PARTIAL |
-| 02 | Component selection | PARTIAL |
-| 03 | Development environment | PARTIAL |
-| 04 | Identity and APIs | PARTIAL |
-| 05 | Billing and receipts | PARTIAL |
-| 06 | Merchant and inventory | PARTIAL |
-| 07 | CRM and loyalty | PARTIAL |
-| 08 | Consumer wallet | PARTIAL |
-| 09 | Android and iOS | PARTIAL |
-| 10 | OCR and AI | PARTIAL |
-| 11 | Payments and accounting | PARTIAL |
-| 12 | Advanced integrations and verticals | PARTIAL |
-| 13 | Security and deployment | PARTIAL |
-| 14 | Documentation and release | PARTIAL |
+| Stage | Area | Latest work | Gate |
+|---|---|---|---|
+| [01](handoffs/stage-01.md) | Research and requirements | Map B000 and all 68 entries to requirements | PARTIAL |
+| [02](handoffs/stage-02.md) | Component selection | Compare core stack options and index 46 analysis tools | PARTIAL |
+| [03](handoffs/stage-03.md) | Development environment | Bootstrap, build and regenerate API contracts | PARTIAL |
+| [04](handoffs/stage-04.md) | Identity and APIs | Enforce origin checks and restrict wallet access | PARTIAL |
+| [05](handoffs/stage-05.md) | Billing and receipts | Protect queued prices and review buyer GSTIN requests | PARTIAL |
+| [06](handoffs/stage-06.md) | Merchant and inventory | Preview imports and filter sales reports | PARTIAL |
+| [07](handoffs/stage-07.md) | CRM and loyalty | Filter preview audiences using purchase history and consent | PARTIAL |
+| [08](handoffs/stage-08.md) | Consumer wallet | Search issued items and confirm scan imports once | PARTIAL |
+| [09](handoffs/stage-09.md) | Android and iOS | Check cart totals and bind the offline queue to its owner | PARTIAL |
+| [10](handoffs/stage-10.md) | OCR and AI | Validate Indic digits, flag ambiguity and backtest forecasts | PARTIAL |
+| [11](handoffs/stage-11.md) | Payments and accounting | Post confirmed bank activity and compare statements | PARTIAL |
+| [12](handoffs/stage-12.md) | Advanced integrations and verticals | Validate CSV sales and track kitchen tickets | PARTIAL |
+| [13](handoffs/stage-13.md) | Security and deployment | Compare restored stock and accounting records | PARTIAL |
+| [14](handoffs/stage-14.md) | Documentation and release | Link test evidence to individual requirements and handoffs | PARTIAL |

@@ -4,6 +4,23 @@ import 'package:http/testing.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 void main() {
+  test('catalog quotes preserve exact inclusive and exclusive totals', () {
+    final product = {
+      'price_minor': 10001,
+      'tax_bps': 1800,
+      'tax_inclusive': false,
+      'sku': 'TEA',
+    };
+    expect(lineTotal(product, 1), 11801);
+    expect(lineTotal({...product, 'tax_inclusive': true}, 1), 10001);
+    expect(lineTotal({'price_minor': 1, 'tax_bps': 5000}, 1), 2);
+    expect(catalogQuote(product), {
+      'price_minor': 10001,
+      'tax_bps': 1800,
+      'tax_inclusive': false,
+    });
+    expect(formatMinor(101, 'USD'), 'USD 1.01');
+  });
   test('money formatting preserves paise', () {
     expect(formatMinor(10001), 'INR 100.01');
   });

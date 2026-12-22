@@ -8,10 +8,14 @@ Argon2 passwords, opaque revocable sessions, merchant memberships, role checks, 
 
 Migration 0007 adds staff store lists, invitation scope, provider events and refund events. Tests cover branch restrictions, revocation, cross-store transfers and checkout replay.
 
+## Current revision
+
+Mutation requests using a session cookie check the browser origin. Validation errors omit raw submitted values. Migration 0010 adds PostgreSQL wallet, share, budget, request and import policies. Recipient summaries omit private annotations. See the [permission matrix](../../architecture/permissions-matrix.csv).
+
 ## Remaining work
 
-OIDC/PKCE, MFA, account recovery, broader database ownership constraints, privacy fulfillment, malware scanning and platform administration remain. Customer and supplier directories are tenant-wide.
+OIDC with PKCE, MFA, account recovery, privacy fulfillment, broader ownership constraints, upload scanning and platform administration remain. Directories are tenant-wide. Review the complete runtime role and storage boundary.
 
 ## Reproduction and evidence
 
-See the [acceptance report](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
+See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.

@@ -18,3 +18,9 @@ The legacy `.venv/bin/python scripts/backup.py grove.db NEW_BACKUP_PATH` copies 
 ## PostgreSQL
 
 Freeze writes and use pg_dump and pg_restore with restricted backup credentials. Preserve roles, migration state, triggers, RLS and private image checksums. Restore to a new database and isolated document volume. Validate balances and role boundaries before cutover. Hosted recovery objectives and encrypted offsite restore remain unverified.
+
+## Practice a PostgreSQL upgrade and restore
+
+Run `bash scripts/check_postgres_recovery.sh` from a bootstrapped Linux checkout with Docker. It starts its own disposable PostgreSQL 17 container with a random password and loopback port. The check uses a synthetic database at migration 0009, seeds it, upgrades to head, posts a receivable sale and a bank collection with a fee, checks trial balance, and streams a custom dump into a second database. It compares ordered row digests across products, invoices, journals, stock movements and bank entries. These digests detect differences in the exercise only. Authenticate actual backups, protect keys separately and restore private files alongside the database.
+
+Stop application and worker writes before an upgrade. Save a matched database, document tree and application revision. To roll back 0010 or 0011, restore that set into an isolated environment and verify the ledger before switching traffic. Account for all later transactions before reopening writes.

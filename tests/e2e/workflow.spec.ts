@@ -5,6 +5,7 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
   page,
   context,
 }) => {
+  test.setTimeout(180000);
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: "Welcome back" }),

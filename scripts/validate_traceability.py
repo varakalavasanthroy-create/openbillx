@@ -83,3 +83,31 @@ for row in read("docs/research/evidence.csv"):
 print(
     f"Validated 68 competitors, B000, 15 priorities, {len(requirements)} requirements and {len(passed)} passing test names."
 )
+
+# The research indexes retain the report's assertions separately from observations.
+dispositions = read("docs/research/dispositions.csv")
+assert len(dispositions) == len(expected)
+observed = {r["competitor_id"]: r for r in observations}
+assert {r["competitor_id"] for r in dispositions} == expected
+for row in dispositions:
+    obs = observed[row["competitor_id"]]
+    assert row["requirement_id"] in ids and row["relationship"] in {"adopt", "lesson", "parity"}
+    assert (
+        row["evidence_id"] == obs["evidence_id"] and row["classification"] == obs["classification"]
+    )
+benchmark = read("docs/research/benchmark.csv")
+assert len(benchmark) == 29 and {int(r["area"]) for r in benchmark} == set(range(1, 30))
+for row in benchmark:
+    assert row["requirement_id"] in ids and row["targets"] and row["independent_status"]
+tools = read("docs/research/analysis-candidates.csv")
+assert len(tools) == len({r["candidate"] for r in tools}) == 46
+for i, row in enumerate(gaps, 1):
+    assert row["gap_id"] == f"GAP-{i:03}"
+    assert row["priority"] == ("P0" if i <= 4 else "P1" if i <= 9 else "P2" if i <= 13 else "P3")
+    assert row["platform"] and row["requirement_id"] in ids
+    story = (root / "docs/requirements/user-stories" / (row["gap_id"] + ".md")).read_text()
+    assert row["acceptance"] in story and row["requirement_id"] in story
+assert len({row["acceptance"] for row in gaps}) == 15
+for row in read("docs/research/evidence.csv"):
+    assert row["status"] and (not row["competitor_id"] or row["competitor_id"] in expected)
+print("Validated 29 benchmark mappings, 46 analysis candidates and 15 acceptance examples.")

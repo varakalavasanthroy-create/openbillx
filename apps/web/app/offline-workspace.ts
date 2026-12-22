@@ -130,6 +130,7 @@ export async function enableOfflineWorkspace(
         price_minor,
         tax_bps,
         tax_inclusive,
+        reorder_level,
         stock,
         unit,
       }) => ({
@@ -139,6 +140,7 @@ export async function enableOfflineWorkspace(
         price_minor,
         tax_bps,
         tax_inclusive,
+        reorder_level,
         stock,
         unit,
       }),

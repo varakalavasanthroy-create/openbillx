@@ -1,59 +1,59 @@
 # Open release requirements
 
-The [acceptance report](acceptance-report.md) records the current evidence. Each section below describes work still required for full stage acceptance.
+Read the [acceptance report](acceptance-report.md) alongside the full [stage backlog](../implementation/backlog.md).
 
 ## Stage 01 · Research and requirements
 
-Most pricing, customer complaints, app identities and feature limitations still need individual verification. User stories need refinement and full acceptance examples.
+Several prices, app identities, product limitations and complaint claims remain unverified. Recheck the observation log before relying on them. Complete the detailed platform stories and country and plan restrictions.
 
 ## Stage 02 · Component selection
 
-Complete candidate license and security review, grouped tool/model expansion, weighted comparison and multilingual model benchmarking remain. No third-party models or external datasets are bundled.
+Finish comparison of remaining subsystems, individual model and dataset terms, redistribution of native libraries, platform SDK terms and multilingual accuracy and footprint trials. No third-party model weights or datasets are bundled.
 
 ## Stage 03 · Development environment
 
-Production deployment and signed mobile distribution remain open. CI provides developer containers and debug artifacts. Device validation is separate.
+Verify persistent restart of the entire Compose stack and first-run behavior on other developer platforms. Confirm the SDK and runner setup before device work.
 
 ## Stage 04 · Identity and APIs
 
-OIDC/PKCE, MFA, account recovery, broader database ownership constraints, privacy fulfillment, malware scanning and platform administration remain. Customer and supplier directories are tenant-wide.
+OIDC with PKCE, MFA, account recovery, privacy fulfillment, broader ownership constraints, upload scanning and platform administration remain. Directories are tenant-wide. Review the complete runtime role and storage boundary.
 
 ## Stage 05 · Billing and receipts
 
-Effective-dated rules, cess, reverse charge, statutory invoice particulars, correction documents, thermal printing, Indic shaping, IRP integration and offline conflict resolution remain. Tax treatment needs qualified review.
+Effective-dated tax rules, cess, reverse charge, full statutory particulars, correction documents, printer tests, Indic shaping and conflict resolution UI remain. IRP access and qualified tax review are required for statutory use.
 
 ## Stage 06 · Merchant and inventory
 
-Legacy cost conversion, supplier invoice matching, batch and serial tracking, expiry, date filters, shifts and broader administration remain.
+Legacy cost conversion, purchase invoice matching, batch, serial and expiry tracking, shifts, advanced reporting and broader administration remain.
 
 ## Stage 07 · CRM and loyalty
 
-RFM segments, merge review, omnichannel inbox, provider callbacks, durable live dispatch, coupons, tiers, referrals, gift-card accounting and promotion UI remain. All live delivery channels require merchant credentials and authorization.
+Contact merge review, omnichannel inbox, provider callbacks, live dispatch, coupons, tiers, referrals and gift-card accounting remain. All live channels need credentials and authorization.
 
 ## Stage 08 · Consumer wallet
 
-Subscriptions, scheduled reminders, complete groups, split settlement history, detailed item search, reviewed OCR import and full wallet offline startup remain.
+Subscriptions, scheduled reminders, full groups, split settlement history, offline wallet startup and full privacy request fulfillment remain.
 
 ## Stage 09 · Android and iOS
 
-Full mobile feature parity, scanner/camera, printer, deep-link verification, notifications, locale coverage, airplane-mode device tests and production native signing remain. iOS builds require macOS/Xcode and authorized signing. Native artifact outcomes are recorded in acceptance-report.md.
+Full mobile workflows, scanner and camera, printers, verified deep links, push, translations, airplane-mode device tests and production signing remain. Native build results are separate from physical device acceptance.
 
 ## Stage 10 · OCR and AI
 
-Indic/handwriting OCR, item/schema extraction, model/dataset trials, image quality corpus, calibrated metrics, embeddings, voice billing, on-device runtimes, forecast holdouts and native-reviewed translations remain.
+Evaluate installed Indic language packs against labeled images, handwriting and item extraction. Model and dataset trials, calibrated quality metrics, voice billing, on-device runtimes and native translation reviews remain.
 
 ## Stage 11 · Payments and accounting
 
-Gateway and IRP credentials, external refunds, payment allocations, settlement fees, supplier invoice matching, reconciliation, financial statements, outbound webhooks and ERP adapters remain.
+Live gateway, IRP and bank access, external refunds, supplier invoice matching, full period statements, automated settlement feeds, outbound webhooks and ERP adapters remain. Manual recording cannot move funds.
 
 ## Stage 12 · Advanced integrations and verticals
 
-Restaurant KOT/splits, pharmacy batch/refill consent, electronics serial workflows, apparel exchanges, service recurrence, sponsored offers, signed wallet passes, AA interfaces and authorized OS/vendor/printer integration remain. Generic vertical records are scaffolding.
+Cashier and kitchen screens, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, AA and authorized vendor or printer integrations remain.
 
 ## Stage 13 · Security and deployment
 
-Full OWASP/mobile/container scanning, production load and recovery SLOs, TLS ingress, encrypted offsite backup automation, observability, full RLS/app-role integration and complete production Compose verification remain. Actual production deployment is pending.
+Complete mobile and container security review, broader application-role testing, load and recovery objectives, TLS ingress, offsite encrypted backups and monitoring remain. Production deployment requires operator approval.
 
 ## Stage 14 · Documentation and release
 
-Full release acceptance depends on the other stage gates, verified redistribution rights, signed artifacts, store review, support ownership and production evidence.
+Full acceptance depends on the other gates, verified redistribution rights, signing, device and store review, support ownership and production evidence. No release or deployment has been authorized.

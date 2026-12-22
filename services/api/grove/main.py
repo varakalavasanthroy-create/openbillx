@@ -6,21 +6,23 @@ import os
 import secrets
 import time
 from collections import defaultdict, deque
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
+from typing import Literal
 from zoneinfo import ZoneInfo
 
 import segno
 from fastapi import Depends, FastAPI, Header, Request, Response, UploadFile
 from fastapi.encoders import jsonable_encoder
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
-from sqlalchemy import func, select, text
+from sqlalchemy import func, select, text, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
 
-from . import costing
+from . import catalog, costing, kitchen, settlements
 from . import db as m
 from . import schemas as s
 from .auth import (
@@ -53,6 +55,9 @@ from .store_operations import router as store_operations_router
 
 app = FastAPI(title="OpenBillX API", version="0.1.0", max_body_size=6 * 1024 * 1024)
 app.include_router(identity_router)
+app.include_router(settlements.router)
+app.include_router(kitchen.router)
+app.include_router(catalog.router)
 app.include_router(store_operations_router)
 origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
 app.add_middleware(
@@ -78,7 +83,7 @@ async def security(request: Request, call_next):
     if (
         request.method in ("POST", "PUT", "PATCH", "DELETE")
         and request.cookies.get("grove_session")
-        and not request.headers.get("authorization")
+        and not request.headers.get("authorization", "").startswith("Bearer ")
     ):
         origin = request.headers.get("origin")
         if not origin or origin not in origins:
@@ -106,14 +111,30 @@ async def security(request: Request, call_next):
     return response
 
 
+@app.exception_handler(RequestValidationError)
+async def validation_error(_, exc):
+    # Input and context may include credentials, receipt tokens or private document text.
+    return JSONResponse(
+        {"detail": [{"loc": list(item["loc"]), "type": item["type"]} for item in exc.errors()]},
+        status_code=422,
+    )
+
+
 @app.exception_handler(IntegrityError)
 async def conflict(_, exc):
     return JSONResponse({"detail": "Conflicting or duplicate record"}, status_code=409)
 
 
+def encoded(value):
+    # SQLite drops offsets when loading UTC timestamps from DateTime columns.
+    if isinstance(value, m.datetime) and value.tzinfo is None:
+        value = value.replace(tzinfo=UTC)
+    return jsonable_encoder(value)
+
+
 def output(record):
     return {
-        column.name: jsonable_encoder(getattr(record, column.name))
+        column.name: encoded(getattr(record, column.name))
         for column in record.__table__.columns
         if column.name not in ("password_hash", "token_hash", "receipt_token_hash", "request_hash")
     }
@@ -492,6 +513,10 @@ def sale_totals(data, ctx, db):
         product = owned(db, m.Product, line.product_id, ctx)
         if not product.active:
             fail("Product is inactive")
+        if line.quote is not None and any(
+            getattr(product, field) != value for field, value in line.quote.model_dump().items()
+        ):
+            fail("Price or tax changed. Review the current catalog and create a new sale.", 409)
         if line.discount_minor:
             permit(ctx, "owner", "manager")
         lines.append((product, line.quantity, line.discount_minor))
@@ -521,7 +546,12 @@ def checkout(
             m.Invoice.idempotency_key == idempotency_key,
         )
     )
-    payload_hash = request_digest({"actor": ctx.user.id, **data.model_dump(mode="json")})
+    # Preserve the exact pre-quote digest for old pending and already-issued sales.
+    payload = data.model_dump(mode="json")
+    for line in payload["lines"]:
+        if line["quote"] is None:
+            del line["quote"]
+    payload_hash = request_digest({"actor": ctx.user.id, **payload})
     if previous:
         if previous.request_hash != payload_hash:
             fail("Idempotency key used with a different request", 409)
@@ -624,6 +654,52 @@ def invoices(offset: int = 0, ctx=Depends(context), db: DbSession = Depends(data
 @app.get("/api/v1/invoices/{invoice_id}")
 def invoice_detail(invoice_id: str, ctx=Depends(context), db: DbSession = Depends(database)):
     return output(owned(db, m.Invoice, invoice_id, ctx))
+
+
+@app.post("/api/v1/invoices/{invoice_id}/delivery-preview")
+def delivery_preview(
+    invoice_id: str,
+    channel: Literal["whatsapp", "email", "sms"],
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+):
+    permit(ctx, "owner", "manager", "cashier")
+    invoice = owned(db, m.Invoice, invoice_id, ctx)
+    if invoice.revoked or invoice.receipt_expires <= int(time.time()):
+        fail("Renew the receipt link first", 409)
+    if not invoice.customer_id:
+        fail("Use the QR link for a walk-in sale", 409)
+    consent = db.scalar(
+        select(m.Consent)
+        .where(
+            scope(ctx, m.Consent),
+            m.Consent.customer_id == invoice.customer_id,
+            m.Consent.purpose == "receipt_delivery",
+        )
+        .order_by(m.Consent.created_at.desc(), m.Consent.id.desc())
+        .limit(1)
+    )
+    if not consent or not consent.granted:
+        fail("Receipt delivery consent is required", 409)
+    key = "receipt:" + channel + ":" + invoice.id
+    prior = db.scalar(select(m.Outbox.id).where(scope(ctx, m.Outbox), m.Outbox.dedup_key == key))
+    if not prior:
+        db.add(
+            m.Outbox(
+                tenant_id=ctx.tenant.id,
+                topic="receipt.local_preview",
+                payload={"invoice_id": invoice.id, "channel": channel, "consent_id": consent.id},
+                dedup_key=key,
+                state="local_preview",
+            )
+        )
+        audit(db, ctx, "receipt.delivery_preview", invoice.id)
+    return {
+        "channel": channel,
+        "live_messages_sent": 0,
+        "local_previews": int(not prior),
+        "template": "Your receipt is available at {{private_receipt_link}}.",
+    }
 
 
 @app.post("/api/v1/invoices/{invoice_id}/receipt-link")
@@ -787,19 +863,19 @@ def refund(
     db.flush()
     previous_refunded = row.refunded_minor
     row.refunded_minor += amount
-    post(
-        db,
-        ctx.tenant.id,
-        "refund:" + credit.id,
-        [
-            entry("sales", debit=taxable),
-            entry("gst_payable", debit=tax),
-            entry(
-                "refund_payable" if row.snapshot["tender"] == "cash" else "receivables",
-                credit=amount,
-            ),
-        ],
-    )
+    cash = row.snapshot["tender"] == "cash"
+    payable = amount
+    if not cash:
+        received = settlements.bank_total(db, row)
+        unpaid = max(0, row.total_minor - previous_refunded - received)
+        payable = max(0, amount - unpaid)
+        settlements.update_payment(row, received)
+    lines = [entry("sales", debit=taxable), entry("gst_payable", debit=tax)]
+    if payable:
+        lines.append(entry("refund_payable", credit=payable))
+    if amount > payable:
+        lines.append(entry("receivables", credit=amount - payable))
+    post(db, ctx.tenant.id, "refund:" + credit.id, lines)
     if data.restock:
         for line in refund_lines:
             movement = m.Stock(
@@ -822,7 +898,7 @@ def refund(
             )
         )
     audit(db, ctx, "invoice.refunded", row.id)
-    state = "payable" if row.snapshot["tender"] == "cash" and amount else "credited"
+    state = ("payable" if cash else "bank_credit") if payable else "credited"
     record_refund_event(db, ctx, credit, state)
     return {**output(credit), "settlement": state}
 
@@ -837,7 +913,11 @@ def refund_status(db, credit):
     )
     # Pre-migration refunds were credited immediately. Never allow a second payout.
     return next(
-        (state for state in ("settled", "initiated", "payable", "credited") if state in states),
+        (
+            state
+            for state in ("settled", "initiated", "payable", "bank_credit", "credited")
+            if state in states
+        ),
         "legacy_review",
     )
 
@@ -926,7 +1006,7 @@ def receipt_pdf(token: str, db: DbSession = Depends(database)):
 
 @app.post("/api/v1/receipts/{token}/corrections")
 def correction(token: str, data: s.CorrectionInput, db: DbSession = Depends(database)):
-    row = receipt_by_token(db, token)
+    row = receipt_by_token(db, token, lock=True)
     if not valid_gstin(data.buyer_gstin):
         fail("GSTIN format or checksum is invalid")
     request = m.Correction(tenant_id=row.tenant_id, invoice_id=row.id, buyer_gstin=data.buyer_gstin)
@@ -935,9 +1015,50 @@ def correction(token: str, data: s.CorrectionInput, db: DbSession = Depends(data
             text("SELECT set_config('grove.tenant_id', :tenant, true)"),
             {"tenant": row.tenant_id},
         )
-    db.add(request)
-    db.flush()
-    return output(request)
+    previous = db.scalar(
+        select(m.Correction).where(
+            m.Correction.tenant_id == row.tenant_id,
+            m.Correction.invoice_id == row.id,
+            m.Correction.buyer_gstin == data.buyer_gstin,
+        )
+    )
+    if previous is None:
+        db.add(request)
+        db.flush()
+    return {"status": "submitted_for_review"}
+
+
+@app.get("/api/v1/corrections")
+def corrections(ctx=Depends(context), db: DbSession = Depends(database)):
+    permit(ctx, "owner", "accountant", "manager")
+    return [
+        {**output(row), "number": number}
+        for row, number in db.execute(
+            select(m.Correction, m.Invoice.number)
+            .join(m.Invoice, m.Invoice.id == m.Correction.invoice_id)
+            .where(scope(ctx, m.Invoice), scope(ctx, m.Correction))
+            .order_by(m.Correction.created_at.desc())
+            .limit(100)
+        )
+    ]
+
+
+@app.post("/api/v1/corrections/{correction_id}/review")
+def review_correction(
+    correction_id: str,
+    decision: Literal["rejected", "pending_tax_review"],
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+):
+    permit(ctx, "owner", "accountant")
+    row = owned(db, m.Correction, correction_id, ctx)
+    owned(db, m.Invoice, row.invoice_id, ctx)
+    if row.status == "merchant_review_required":
+        row.status = decision
+        audit(db, ctx, "correction." + decision, row.id)
+    elif row.status != decision:
+        fail("A review decision was already recorded", 409)
+    return output(row)
 
 
 @app.get("/api/v1/customers")
@@ -954,7 +1075,33 @@ def customers(offset: int = 0, ctx=Depends(context), db: DbSession = Depends(dat
                 .group_by(m.Points.customer_id)
             ).all()
         )
-    metrics = {
+    metrics = purchase_metrics(db, ctx, ids)
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    for row in rows:
+        if ctx.role == "cashier":
+            row["contact"] = "••••" + row["contact"][-4:] if row["contact"] else ""
+        row["points"] = points.get(row["id"], 0) if ctx.stores is None else None
+        count, latest, total = metrics.get(row["id"], (0, None, 0))
+        row["purchases"] = count
+        if ctx.role in ("owner", "manager"):
+            row["last_purchase_on"] = latest
+            row["net_spend_minor"] = int(total)
+            row["segment"] = segment(count, latest, total, today)
+    return rows
+
+
+def segment(count, latest, total, today):
+    if not count:
+        return "no_purchase"
+    if (today - date.fromisoformat(latest)).days > 90:
+        return "lapsed"
+    if total >= 100000:
+        return "high_value"
+    return "regular" if count >= 2 else "new"
+
+
+def purchase_metrics(db, ctx, ids=None):
+    return {
         customer: (count, latest, total)
         for customer, count, latest, total in db.execute(
             select(
@@ -965,22 +1112,14 @@ def customers(offset: int = 0, ctx=Depends(context), db: DbSession = Depends(dat
             )
             .where(
                 scope(ctx, m.Invoice),
-                m.Invoice.customer_id.in_(ids),
+                m.Invoice.customer_id.in_(ids)
+                if ids is not None
+                else m.Invoice.customer_id.is_not(None),
                 m.Invoice.total_minor > m.Invoice.refunded_minor,
             )
             .group_by(m.Invoice.customer_id)
         )
     }
-    for row in rows:
-        if ctx.role == "cashier":
-            row["contact"] = "••••" + row["contact"][-4:] if row["contact"] else ""
-        row["points"] = points.get(row["id"], 0) if ctx.stores is None else None
-        count, latest, total = metrics.get(row["id"], (0, None, 0))
-        row["purchases"] = count
-        if ctx.role in ("owner", "manager"):
-            row["last_purchase_on"] = latest
-            row["net_spend_minor"] = int(total)
-    return rows
 
 
 @app.post("/api/v1/customers", status_code=201)
@@ -1072,8 +1211,15 @@ def campaign_send(campaign_id: str, ctx=Depends(context), db: DbSession = Depend
     if campaign.channel != "local":
         fail("Provider credentials and authorized live dispatch are required", 409)
     customers = db.scalars(select(m.Customer).where(m.Customer.tenant_id == ctx.tenant.id))
+    metrics = purchase_metrics(db, ctx) if campaign.audience != "all" else {}
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
     sent = 0
     for customer in customers:
+        if (
+            campaign.audience != "all"
+            and segment(*metrics.get(customer.id, (0, None, 0)), today) != campaign.audience
+        ):
+            continue
         consent = db.scalar(
             select(m.Consent)
             .where(
@@ -1103,6 +1249,31 @@ def campaign_send(campaign_id: str, ctx=Depends(context), db: DbSession = Depend
     return {"local_previews": sent, "live_messages_sent": 0}
 
 
+def item_search(db, user_id, term):
+    # Only search item names and SKUs, never internal IDs or hidden metadata.
+    if db.bind.dialect.name == "postgresql":
+        items = (
+            func.json_array_elements(m.Invoice.snapshot["lines"])
+            .table_valued("value")
+            .alias("items")
+        )
+        name = func.json_extract_path_text(items.c.value, "name")
+        sku = func.json_extract_path_text(items.c.value, "sku")
+    else:
+        items = func.json_each(m.Invoice.snapshot, "$.lines").table_valued("value").alias("items")
+        name = func.json_extract(items.c.value, "$.name")
+        sku = func.json_extract(items.c.value, "$.sku")
+    return (
+        select(m.Invoice.id)
+        .select_from(m.Invoice)
+        .join(items, true())
+        .where(
+            m.Invoice.claimed_by == user_id,
+            name.icontains(term, autoescape=True) | sku.icontains(term, autoescape=True),
+        )
+    )
+
+
 @app.get("/api/v1/wallet")
 def wallet(
     q: str = "",
@@ -1113,9 +1284,17 @@ def wallet(
     query = select(m.WalletReceipt).where(m.WalletReceipt.user_id == account.id)
     if q:
         query = query.where(
-            m.WalletReceipt.merchant.contains(q, autoescape=True)
-            | m.WalletReceipt.category.contains(q, autoescape=True)
-            | m.WalletReceipt.notes.contains(q, autoescape=True)
+            m.WalletReceipt.merchant.icontains(q, autoescape=True)
+            | m.WalletReceipt.purchased_on.contains(q, autoescape=True)
+            | m.WalletReceipt.invoice_id.in_(
+                select(m.Invoice.id).where(
+                    m.Invoice.claimed_by == account.id,
+                    m.Invoice.number.icontains(q, autoescape=True)
+                    | m.Invoice.id.in_(item_search(db, account.id, q)),
+                )
+            )
+            | m.WalletReceipt.category.icontains(q, autoescape=True)
+            | m.WalletReceipt.notes.icontains(q, autoescape=True)
         )
     return [
         output(row)
@@ -1241,7 +1420,20 @@ def shared(account=Depends(user), db: DbSession = Depends(database)):
         .where(m.Share.recipient_id == account.id, m.Share.revoked.is_(False))
         .limit(100)
     )
-    return [output(row) for row in rows]
+    return [
+        {
+            key: getattr(row, key)
+            for key in (
+                "merchant",
+                "purchased_on",
+                "amount_minor",
+                "currency",
+                "warranty_until",
+                "return_until",
+            )
+        }
+        for row in rows
+    ]
 
 
 @app.delete("/api/v1/shares/{share_id}")
@@ -1380,15 +1572,72 @@ def document_get(document_id: str, account=Depends(user), db: DbSession = Depend
     return output(row)
 
 
+@app.post("/api/v1/documents/{document_id}/review")
+def review_document(
+    document_id: str,
+    data: s.ReviewedReceipt,
+    account=Depends(user),
+    db: DbSession = Depends(database),
+):
+    doc = db.scalar(
+        select(m.Document)
+        .where(m.Document.user_id == account.id, m.Document.id == document_id)
+        .with_for_update()
+    )
+    if not doc:
+        fail("Document not found", 404)
+    values = data.model_dump(mode="json", exclude={"confirmed"})
+    fingerprint = request_digest(values)
+    prior = db.scalar(
+        select(m.DocumentImport).where(
+            m.DocumentImport.document_id == doc.id, m.DocumentImport.user_id == account.id
+        )
+    )
+    if prior:
+        if prior.request_hash != fingerprint:
+            fail("This scan has already been saved with other values", 409)
+        return output(wallet_owned(db, prior.receipt_id, account))
+    if doc.state != "review_required":
+        fail("Wait for a completed extraction before confirming", 409)
+    receipt = m.WalletReceipt(user_id=account.id, provenance="reviewed_scan", **values)
+    db.add(receipt)
+    db.flush()
+    db.add(
+        m.DocumentImport(
+            document_id=doc.id, user_id=account.id, receipt_id=receipt.id, request_hash=fingerprint
+        )
+    )
+    doc.state = "imported"
+    db.flush()
+    return output(receipt)
+
+
 @app.get("/api/v1/reports/summary")
-def summary(ctx=Depends(context), db: DbSession = Depends(database)):
+def summary(
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+    start: date | None = None,
+    end: date | None = None,
+    store_id: str | None = None,
+):
     permit(ctx, "owner", "manager", "accountant")
+    filters = [scope(ctx, m.Invoice)]
+    if start and end and start > end:
+        fail("Start must be on or before end", 422)
+    if store_id is not None:
+        owned(db, m.Store, store_id, ctx)
+        filters.append(m.Invoice.store_id == store_id)
+    issued = m.Invoice.snapshot["issued_on"].as_string()
+    if start:
+        filters.append(issued >= start.isoformat())
+    if end:
+        filters.append(issued <= end.isoformat())
     row = db.execute(
         select(
             func.coalesce(func.sum(m.Invoice.total_minor), 0),
             func.coalesce(func.sum(m.Invoice.refunded_minor), 0),
             func.count(),
-        ).where(scope(ctx, m.Invoice))
+        ).where(*filters)
     ).one()
     return {
         "gross_sales_minor": row[0],
@@ -1396,7 +1645,8 @@ def summary(ctx=Depends(context), db: DbSession = Depends(database)):
         "net_sales_including_tax_minor": row[0] - row[1],
         "invoice_count": row[2],
         "currency": "INR",
-        "definition": "All time, accrual, including tax",
+        "definition": "By invoice issue date in Asia/Kolkata, including tax and subsequent returns",
+        "average_net_order_minor": minor(Decimal(row[0] - row[1]) / row[2]) if row[2] else None,
     }
 
 
@@ -1506,12 +1756,23 @@ def receive_purchase(purchase_id: str, ctx=Depends(context), db: DbSession = Dep
 
 @app.get("/api/v1/verticals")
 def verticals(ctx=Depends(context), db: DbSession = Depends(database)):
-    return listed(db, m.VerticalRecord, ctx)
+    permit(ctx, "owner", "manager")
+    require_all_stores(ctx)
+    return [
+        output(row)
+        for row in db.scalars(
+            select(m.VerticalRecord)
+            .where(scope(ctx, m.VerticalRecord), m.VerticalRecord.kind != "kitchen_ticket")
+            .order_by(m.VerticalRecord.created_at.desc())
+            .limit(100)
+        )
+    ]
 
 
 @app.post("/api/v1/verticals", status_code=201)
 def vertical_create(data: s.VerticalInput, ctx=Depends(context), db: DbSession = Depends(database)):
     permit(ctx, "owner", "manager")
+    require_all_stores(ctx)
     if len(json.dumps(data.details)) > 10000:
         fail("Details too large")
     row = m.VerticalRecord(tenant_id=ctx.tenant.id, **data.model_dump())
@@ -1546,17 +1807,31 @@ def forecast(ctx=Depends(context), db: DbSession = Depends(database)):
     daily = defaultdict(int)
     for row in rows:
         daily[row.snapshot["issued_on"]] += row.total_minor - row.refunded_minor
+    return observed_forecast(daily)
+
+
+def observed_forecast(daily):
     if len(daily) < 7:
         return {
             "state": "insufficient_history",
             "required_days": 7,
             "available_days": len(daily),
         }
+    series = [amount for _, amount in sorted(daily.items())]
+    errors = [abs(series[i] - sum(series[i - 7 : i]) // 7) for i in range(7, len(series))]
+    actual = sum(series[7:])
     values = sorted(daily.items())[-7:]
     return {
         "state": "estimate",
         "next_observed_day_minor": sum(v for _, v in values) // 7,
         "method": "seven_observed_day_mean",
+        "through": values[-1][0],
+        "holdout": {
+            "observations": len(errors),
+            "mae_minor": minor(Decimal(sum(errors)) / len(errors)) if errors else None,
+            "wape_bps": minor(Decimal(sum(errors)) * 10000 / actual) if actual else None,
+            "method": "rolling_previous_seven_observations",
+        },
         "limitation": "Missing days are excluded. No seasonal or festival adjustment.",
     }
 

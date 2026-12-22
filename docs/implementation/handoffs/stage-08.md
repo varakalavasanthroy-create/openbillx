@@ -8,10 +8,14 @@ Issuer receipt claim, manual receipt entry, notes, warranty dates, budgets, equa
 
 Wallet edits preserve omitted fields. Return and warranty deadlines, notes and category can be edited together. Budgets account for issuer returns.
 
+## Current revision
+
+Owners can search claimed items, invoice numbers and dates. Confirmation of a reviewed scan creates one wallet record, retains provenance and rejects conflicting repeats. Sharing gives the recipient a restricted summary.
+
 ## Remaining work
 
-Subscriptions, scheduled reminders, complete groups, split settlement history, detailed item search, reviewed OCR import and full wallet offline startup remain.
+Subscriptions, scheduled reminders, full groups, split settlement history, offline wallet startup and full privacy request fulfillment remain.
 
 ## Reproduction and evidence
 
-See the [acceptance report](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
+See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.

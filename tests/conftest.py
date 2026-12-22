@@ -15,12 +15,17 @@ from grove.main import app, login_attempts
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     engine = m.make_engine(os.getenv("TEST_DATABASE_URL", f"sqlite:///{tmp_path}/test.db"))
-    m.Base.metadata.drop_all(engine)
     from alembic import command
     from alembic.config import Config
     from sqlalchemy import text
 
     with engine.begin() as connection:
+        # The wallet SELECT policy depends on shares, which is dropped first.
+        if connection.dialect.name == "postgresql" and connection.scalar(
+            text("SELECT to_regclass('wallet_receipts')")
+        ):
+            connection.execute(text("DROP POLICY IF EXISTS shared_read ON wallet_receipts"))
+        m.Base.metadata.drop_all(connection)
         connection.execute(text("DROP TABLE IF EXISTS alembic_version"))
         config = Config("alembic.ini")
         config.attributes["connection"] = connection

@@ -45,12 +45,14 @@ export type Product = {
   tax_bps: number;
   stock: string;
   unit: string;
+  reorder_level: number;
 };
 export type Store = { id: string; name: string };
 export type Line = {
   product_id: string;
   quantity: string;
   discount_minor?: number;
+  quote?: { price_minor: number; tax_bps: number; tax_inclusive: boolean };
 };
 export type Sale = {
   store_id: string;
@@ -78,7 +80,12 @@ export type Invoice = {
   payment_status: string;
   created_at: string;
   receipt_token?: string;
-  snapshot: Totals & { merchant: string; number: string; issued_on: string };
+  snapshot: Totals & {
+    tender: Sale["tender"];
+    merchant: string;
+    number: string;
+    issued_on: string;
+  };
 };
 export type Wallet = {
   id: string;
@@ -101,12 +108,14 @@ export type Customer = {
   last_purchase_on?: string | null;
   net_spend_minor?: number;
   purchases: number;
+  segment?: string;
 };
 export type Campaign = {
   id: string;
   title: string;
   message: string;
   channel: string;
+  audience: string;
   status: string;
 };
 export type Budget = {

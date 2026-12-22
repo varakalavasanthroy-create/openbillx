@@ -8,10 +8,14 @@ Checkout and returns post balanced immutable sales, tax and cash/receivable jour
 
 Provider IDs are unique across sandbox events. Confirmed handover moves cash out of refund payable. Unpaid returns reduce receivables. Costed purchases accrue goods received but not invoiced.
 
+## Current revision
+
+Migration 0011 adds append-only bank postings. Verified collections and refunds on receivable sales use a tenant reference and request key. [Posting rules](../../architecture/accounting-posting-rules.md) cover fees, overpayment rejection, refund liability, all-time reports and read-only reconciliation.
+
 ## Remaining work
 
-Gateway and IRP credentials, external refunds, payment allocations, settlement fees, supplier invoice matching, reconciliation, financial statements, outbound webhooks and ERP adapters remain.
+Live gateway, IRP and bank access, external refunds, supplier invoice matching, full period statements, automated settlement feeds, outbound webhooks and ERP adapters remain. Manual recording cannot move funds.
 
 ## Reproduction and evidence
 
-See the [acceptance report](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
+See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.

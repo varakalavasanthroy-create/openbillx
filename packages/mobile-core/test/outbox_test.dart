@@ -31,12 +31,20 @@ void main() {
         'https://example.test',
         client: MockClient((request) async {
           attempts++;
+          expect(request.headers['X-Checkout-Actor'], 'user-a');
           expect(request.headers['Idempotency-Key'], key);
           return attempts == 1
               ? http.Response('{"detail":"Insufficient stock"}', 409)
               : http.Response('{}', 201);
         }),
       );
+      api.tenant = 'tenant-b';
+      await expectLater(
+        outbox.sync(api, 'user-a', 'tenant-a'),
+        throwsStateError,
+      );
+      expect(attempts, 0);
+      api.tenant = 'tenant-a';
       await outbox.sync(api, 'user-a', 'tenant-a');
       expect(
         (await outbox.list('user-a', 'tenant-a')).single['error'],

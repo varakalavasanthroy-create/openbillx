@@ -21,6 +21,7 @@ class GroveApi {
     String method = 'GET',
     Json? body,
     String? key,
+    String? actor,
   }) async {
     final uri = Uri.parse('$baseUrl/api/v1$path');
     if (!uri.hasScheme ||
@@ -34,6 +35,7 @@ class GroveApi {
       if (token != null) 'Authorization': 'Bearer $token',
       'X-Tenant': ?tenant,
       'Idempotency-Key': ?key,
+      'X-Checkout-Actor': ?actor,
     });
     if (body != null) request.body = jsonEncode(body);
     final response = await http.Response.fromStream(
@@ -95,6 +97,9 @@ class ProvisionalOutbox {
         whereArgs: [user, tenant],
       );
   Future<void> sync(GroveApi api, String user, String tenant) async {
+    if (api.tenant != tenant) {
+      throw StateError('Select the business that owns this queue.');
+    }
     for (final row in await list(user, tenant)) {
       try {
         await api.request(
@@ -102,6 +107,7 @@ class ProvisionalOutbox {
           method: 'POST',
           body: jsonDecode(row['payload'] as String) as Json,
           key: row['id'] as String,
+          actor: user,
         );
         await (await database).delete(
           'sales',
@@ -134,8 +140,20 @@ class ProvisionalOutbox {
   }
 }
 
-String formatMinor(int amount) =>
-    'INR ${(amount ~/ 100)}.${(amount % 100).toString().padLeft(2, '0')}';
+Json catalogQuote(Json product) => {
+  'price_minor': product['price_minor'],
+  'tax_bps': product['tax_bps'],
+  'tax_inclusive': product['tax_inclusive'] == true,
+};
+
+int lineTotal(Json product, int count) {
+  final base = (product['price_minor'] as int) * count;
+  if (product['tax_inclusive'] == true) return base;
+  return base + (base * (product['tax_bps'] as int) + 5000) ~/ 10000;
+}
+
+String formatMinor(int amount, [String currency = 'INR']) =>
+    '$currency ${(amount ~/ 100)}.${(amount % 100).toString().padLeft(2, '0')}';
 
 class GroveApplication extends StatelessWidget {
   const GroveApplication({super.key, required this.merchant});
@@ -175,7 +193,9 @@ class _GroveHomeState extends State<GroveHome> {
   bool busy = false;
   List<Json> products = [], receipts = [], queued = [];
   Map<String, int> cart = {};
-  int page = 0;
+  List<Json> stores = [];
+  String filter = '';
+  String receiptSearch = '';
   @override
   void initState() {
     super.initState();
@@ -209,6 +229,12 @@ class _GroveHomeState extends State<GroveHome> {
     });
     try {
       await action();
+    } on ApiFailure catch (error) {
+      if (error.status == 401) {
+        await storage.delete(key: 'session');
+        clearAccount();
+      }
+      message = error.message;
     } catch (error) {
       if (mounted) setState(() => message = error.toString());
     } finally {
@@ -239,13 +265,22 @@ class _GroveHomeState extends State<GroveHome> {
         throw StateError('Create a merchant workspace on the web first.');
       }
       api.tenant = (memberships.first as Json)['tenant_id'] as String;
-      final stores = await api.request('/stores') as List;
-      storeId ??= (stores.first as Json)['id'] as String;
+      stores = (await api.request('/stores') as List).cast<Json>();
+      if (!stores.any((store) => store['id'] == storeId)) {
+        storeId = stores.first['id'] as String;
+        products = [];
+        cart = {};
+      }
       products = (await api.request('/products?store_id=$storeId') as List)
           .cast<Json>();
       queued = await outbox.list(userId!, api.tenant!);
     } else {
-      receipts = (await api.request('/wallet') as List).cast<Json>();
+      receipts =
+          (await api.request(
+                    '/wallet?q=${Uri.encodeQueryComponent(receiptSearch)}',
+                  )
+                  as List)
+              .cast<Json>();
     }
   }
 
@@ -257,6 +292,9 @@ class _GroveHomeState extends State<GroveHome> {
           .map(
             (entry) => {
               'product_id': entry.key,
+              'quote': catalogQuote(
+                products.firstWhere((p) => p['id'] == entry.key),
+              ),
               'quantity': entry.value.toString(),
             },
           )
@@ -270,7 +308,9 @@ class _GroveHomeState extends State<GroveHome> {
     try {
       await outbox.sync(api, userId!, api.tenant!);
       await load();
-      message = 'Sync finished. Accepted sales have server invoices.';
+      message = queued.isEmpty
+          ? 'Sale accepted. Your invoice is available in the web register.'
+          : 'Review the saved sales below. Only accepted sales have invoices.';
     } on SocketException {
       message =
           'Provisional sale saved. Reconnect and sync to issue the invoice.';
@@ -306,6 +346,14 @@ class _GroveHomeState extends State<GroveHome> {
     await api.request('/auth/logout', method: 'POST');
     if (userId != null && widget.merchant) await outbox.clear(userId!);
     await storage.delete(key: 'session');
+    clearAccount();
+  }
+
+  void clearAccount() {
+    storeId = null;
+    stores = [];
+    filter = '';
+    receiptSearch = '';
     api.token = null;
     api.tenant = null;
     userId = null;
@@ -413,6 +461,32 @@ class _GroveHomeState extends State<GroveHome> {
                     'Create your account through the web workspace. Use API_URL to configure your server.',
                   ),
                 ] else if (widget.merchant) ...[
+                  if (stores.length > 1)
+                    DropdownButton<String>(
+                      value: storeId,
+                      isExpanded: true,
+                      items: [
+                        for (final store in stores)
+                          DropdownMenuItem(
+                            value: store['id'] as String,
+                            child: Text(store['name'] as String),
+                          ),
+                      ],
+                      onChanged: busy || cart.isNotEmpty
+                          ? null
+                          : (id) => perform(() async {
+                              storeId = id;
+                              products = [];
+                              await load();
+                            }),
+                    ),
+                  TextField(
+                    decoration: const InputDecoration(
+                      labelText: 'Find by name or SKU',
+                    ),
+                    onChanged: (value) =>
+                        setState(() => filter = value.trim().toLowerCase()),
+                  ),
                   if (queued.isNotEmpty)
                     Card(
                       child: Padding(
@@ -446,51 +520,60 @@ class _GroveHomeState extends State<GroveHome> {
                     child: ListView(
                       children: [
                         for (final product in products)
-                          Card(
-                            child: ListTile(
-                              title: Text(product['name'] as String),
-                              subtitle: Text(
-                                '${formatMinor(product['price_minor'] as int)} ${product['tax_inclusive'] == true ? 'includes' : '+'} ${(product['tax_bps'] as int) / 100}% tax · stock ${product['stock']}',
-                              ),
-                              trailing: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (cart.containsKey(product['id']))
+                          if ("${product['name']} ${product['sku']}"
+                              .toLowerCase()
+                              .contains(filter))
+                            Card(
+                              child: ListTile(
+                                title: Text(product['name'] as String),
+                                subtitle: Text(
+                                  '${formatMinor(product['price_minor'] as int)} ${product['tax_inclusive'] == true ? 'includes' : '+'} ${(product['tax_bps'] as int) / 100}% tax · stock ${product['stock']}',
+                                ),
+                                trailing: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (cart.containsKey(product['id']))
+                                      IconButton(
+                                        tooltip: 'Remove one',
+                                        onPressed: () {
+                                          setState(() {
+                                            final id = product['id'] as String;
+                                            final count = (cart[id] ?? 0) - 1;
+                                            if (count <= 0) {
+                                              cart.remove(id);
+                                            } else {
+                                              cart[id] = count;
+                                            }
+                                          });
+                                        },
+                                        icon: const Icon(Icons.remove),
+                                      ),
+                                    Text('${cart[product['id']] ?? 0}'),
                                     IconButton(
-                                      tooltip: 'Remove one',
-                                      onPressed: () {
-                                        setState(() {
-                                          final id = product['id'] as String;
-                                          final count = (cart[id] ?? 0) - 1;
-                                          if (count <= 0) {
-                                            cart.remove(id);
-                                          } else {
-                                            cart[id] = count;
-                                          }
-                                        });
-                                      },
-                                      icon: const Icon(Icons.remove),
+                                      tooltip: 'Add one',
+                                      onPressed: busy
+                                          ? null
+                                          : () => setState(
+                                              () =>
+                                                  cart[product['id']
+                                                          as String] =
+                                                      (cart[product['id']] ??
+                                                          0) +
+                                                      1,
+                                            ),
+                                      icon: const Icon(Icons.add),
                                     ),
-                                  Text('${cart[product['id']] ?? 0}'),
-                                  IconButton(
-                                    tooltip: 'Add one',
-                                    onPressed: busy
-                                        ? null
-                                        : () => setState(
-                                            () =>
-                                                cart[product['id'] as String] =
-                                                    (cart[product['id']] ?? 0) +
-                                                    1,
-                                          ),
-                                    icon: const Icon(Icons.add),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
-                          ),
                       ],
                     ),
                   ),
+                  if (cart.isNotEmpty)
+                    Text(
+                      'Estimated total ${formatMinor(products.fold<int>(0, (sum, p) => sum + lineTotal(p, cart[p['id']] ?? 0)))}',
+                    ),
                   FilledButton(
                     onPressed: busy || cart.isEmpty
                         ? null
@@ -503,6 +586,17 @@ class _GroveHomeState extends State<GroveHome> {
                     'Server confirms totals and stock on sync. Place of supply is Telangana (36).',
                   ),
                 ] else ...[
+                  TextField(
+                    decoration: const InputDecoration(
+                      labelText: 'Search merchants, items or dates',
+                    ),
+                    textInputAction: TextInputAction.search,
+                    enabled: !busy,
+                    onSubmitted: (value) => perform(() async {
+                      receiptSearch = value.trim();
+                      await load();
+                    }),
+                  ),
                   Expanded(
                     child: receipts.isEmpty
                         ? const Center(
@@ -517,10 +611,15 @@ class _GroveHomeState extends State<GroveHome> {
                                   child: ListTile(
                                     title: Text(receipt['merchant'] as String),
                                     subtitle: Text(
-                                      '${receipt['purchased_on']} · ${receipt['category']}',
+                                      '${receipt['purchased_on']} · ${receipt['category']}'
+                                      "${receipt['warranty_until'] == null ? '' : "\nWarranty to ${receipt['warranty_until']}"}"
+                                      "${receipt['return_until'] == null ? '' : "\nReturn by ${receipt['return_until']}"}",
                                     ),
                                     trailing: Text(
-                                      '${receipt['currency']} ${((receipt['amount_minor'] as int) / 100).toStringAsFixed(2)}',
+                                      formatMinor(
+                                        receipt['amount_minor'] as int,
+                                        receipt['currency'] as String,
+                                      ),
                                     ),
                                   ),
                                 ),

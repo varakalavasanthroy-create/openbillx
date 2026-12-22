@@ -185,6 +185,7 @@ class Points(TenantRecord):
 
 class Campaign(TenantRecord):
     __tablename__ = "campaigns"
+    audience: Mapped[str] = mapped_column(String(20), default="all")
     title: Mapped[str] = mapped_column(String(120))
     message: Mapped[str] = mapped_column(String(1000))
     channel: Mapped[str] = mapped_column(String(20), default="local")
@@ -342,3 +343,26 @@ class RefundEvent(TenantRecord):
     actor_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     state: Mapped[str] = mapped_column(String(32))
     reference: Mapped[str | None] = mapped_column(String(100))
+
+
+class DocumentImport(Record):
+    __tablename__ = "document_imports"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"), unique=True)
+    receipt_id: Mapped[str] = mapped_column(ForeignKey("wallet_receipts.id"), unique=True)
+    request_hash: Mapped[str] = mapped_column(String(64))
+
+
+class BankEntry(TenantRecord):
+    __tablename__ = "bank_entries"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "request_key"),
+        UniqueConstraint("tenant_id", "reference"),
+    )
+    invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.id"), index=True)
+    actor_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    reference: Mapped[str] = mapped_column(String(80))
+    kind: Mapped[str] = mapped_column(String(16))
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    fee_minor: Mapped[int] = mapped_column(BigInteger)
+    request_key: Mapped[str] = mapped_column(String(100))

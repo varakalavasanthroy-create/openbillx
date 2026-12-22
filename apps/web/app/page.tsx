@@ -9,6 +9,7 @@ import { StoreAccess } from "./store-access";
 import { StoreOperations } from "./store-operations";
 import { AccountSecurity } from "./identity-settings";
 import { InvoiceReturns } from "./invoice-returns";
+import { FinancialTools } from "./financial-tools";
 import { Form, Field, Panel, Empty, value, paise } from "./ui";
 import {
   api,
@@ -101,6 +102,14 @@ export default function Workspace() {
     [search, setSearch] = useState(""),
     [customer, setCustomer] = useState(""),
     [lastReceipt, setLastReceipt] = useState("");
+  const [walletQuery, setWalletQuery] = useState("");
+  const [tender, setTender] = useState<Sale["tender"]>("cash");
+  const [reportRange, setReportRange] = useState({
+    start: "",
+    end: "",
+    local: false,
+  });
+  const refreshIndex = useRef(0);
   const [summary, setSummary] = useState(emptySummary);
   const [offlineRestored, setOfflineRestored] = useState(false);
   const [catalogStore, setCatalogStore] = useState("");
@@ -149,6 +158,9 @@ export default function Workspace() {
     setNotice("");
     setError("");
     setSummary(emptySummary);
+    setWalletQuery("");
+    setReportRange({ start: "", end: "", local: false });
+    setTender("cash");
     setAccounts([]);
     setIntegrations([]);
   }, []);
@@ -269,6 +281,9 @@ export default function Workspace() {
     setCustomer("");
     setLastReceipt("");
     setSummary(emptySummary);
+    setWalletQuery("");
+    setReportRange({ start: "", end: "", local: false });
+    setTender("cash");
     setAccounts([]);
     setIntegrations([]);
     if (!tenant || !profile) return;
@@ -293,7 +308,9 @@ export default function Workspace() {
   const refresh = useCallback(async () => {
     if (!profile) return;
     const expected = profile.user.id;
+    const sequence = ++refreshIndex.current;
     const current = () =>
+      sequence === refreshIndex.current &&
       accountId.current === expected &&
       scope.current.tenant === tenant &&
       scope.current.store === store &&
@@ -319,7 +336,11 @@ export default function Workspace() {
         if (current()) throw reason;
       }
     }
-    if (view === "My wallet") await read<Wallet[]>("/wallet", setWallet);
+    if (view === "My wallet")
+      await read<Wallet[]>(
+        "/wallet?q=" + encodeURIComponent(walletQuery),
+        setWallet,
+      );
     if (view === "Budgets") await read<Budget[]>("/budgets", setBudgets);
     if (
       tenant &&
@@ -334,14 +355,23 @@ export default function Workspace() {
         },
         tenant,
       );
-    if (tenant && ["Invoices", "Overview"].includes(view))
+    if (tenant && ["Invoices", "Overview", "Accounting"].includes(view))
       await read<Invoice[]>("/invoices", setInvoices, tenant);
     if (tenant && ["Customers", "Checkout"].includes(view))
       await read<Customer[]>("/customers", setCustomers, tenant);
     if (tenant && view === "Campaigns")
       await read<Campaign[]>("/campaigns", setCampaigns, tenant);
-    if (tenant && view === "Overview" && canReport)
-      await read<typeof emptySummary>("/reports/summary", setSummary, tenant);
+    if (tenant && view === "Overview" && canReport) {
+      const query = new URLSearchParams();
+      if (reportRange.start) query.set("start", reportRange.start);
+      if (reportRange.end) query.set("end", reportRange.end);
+      if (reportRange.local && store) query.set("store_id", store);
+      await read<typeof emptySummary>(
+        "/reports/summary?" + query,
+        setSummary,
+        tenant,
+      );
+    }
     if (tenant && view === "Accounting")
       await read<{ accounts: typeof accounts }>(
         "/accounting/trial-balance",
@@ -354,7 +384,16 @@ export default function Workspace() {
       const rows = await pending(expected, tenant);
       if (current()) setQueue(rows);
     }
-  }, [profile, view, store, tenant, canReport, offlineRestored]);
+  }, [
+    profile,
+    view,
+    store,
+    tenant,
+    canReport,
+    offlineRestored,
+    walletQuery,
+    reportRange,
+  ]);
   useEffect(() => {
     refresh().catch(tell);
   }, [refresh, tell]);
@@ -370,6 +409,9 @@ export default function Workspace() {
       return;
     }
     const controller = new AbortController();
+    setTotals(null);
+    if (Object.keys(cart).some((id) => !products.some((p) => p.id === id)))
+      return;
     api<Totals>(
       "/pos/preview",
       {
@@ -387,15 +429,32 @@ export default function Workspace() {
         }
       });
     return () => controller.abort();
-  }, [cart, store, tenant, customer, online, offlineRestored]);
+  }, [
+    cart,
+    store,
+    tenant,
+    customer,
+    online,
+    offlineRestored,
+    tender,
+    products,
+  ]);
   function sale(): Sale {
     return {
       store_id: store,
-      lines: Object.entries(cart).map(([product_id, quantity]) => ({
-        product_id,
-        quantity,
-      })),
-      tender: "cash",
+      lines: Object.entries(cart).map(([product_id, quantity]) => {
+        const p = products.find((item) => item.id === product_id)!;
+        return {
+          product_id,
+          quantity,
+          quote: {
+            price_minor: p.price_minor,
+            tax_bps: p.tax_bps,
+            tax_inclusive: p.tax_inclusive === true,
+          },
+        };
+      }),
+      tender,
       place_of_supply: "36",
       ...(customer ? { customer_id: customer } : {}),
     };
@@ -407,6 +466,7 @@ export default function Workspace() {
     if (
       !profile ||
       !Object.keys(cart).length ||
+      Object.keys(cart).some((id) => !products.some((p) => p.id === id)) ||
       busy ||
       (offlineRestored && navigator.onLine)
     )
@@ -423,6 +483,9 @@ export default function Workspace() {
     try {
       await savePending(row);
       setCart({});
+      setTender("cash");
+      setCustomer("");
+      setLastReceipt("");
       if (navigator.onLine) {
         try {
           const issued = await api<Invoice>(
@@ -847,6 +910,60 @@ export default function Workspace() {
             )}
           {view === "Overview" && (
             <>
+              {canReport && (
+                <details className="report-options">
+                  <summary>Filter sales by date or store</summary>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const data = new FormData(e.currentTarget);
+                      const start = value(data, "start"),
+                        end = value(data, "end");
+                      if (start && end && end < start) {
+                        setError("Start must be on or before end.");
+                        return;
+                      }
+                      setReportRange({ start, end, local: data.has("local") });
+                    }}
+                  >
+                    <Field
+                      label="Issued from"
+                      name="start"
+                      type="date"
+                      defaultValue={reportRange.start}
+                      required={false}
+                    />
+                    <Field
+                      label="Issued through"
+                      name="end"
+                      type="date"
+                      defaultValue={reportRange.end}
+                      required={false}
+                    />
+                    <label>
+                      <input
+                        type="checkbox"
+                        name="local"
+                        defaultChecked={reportRange.local}
+                      />{" "}
+                      Current store only
+                    </label>
+                    <button className="button">Apply filters</button>
+                  </form>
+                  <small>
+                    Sales, invoice count and credits use the original issue date
+                    in India and include later returns. Recent sales and stock
+                    stay unfiltered.
+                  </small>
+                </details>
+              )}
+              {(reportRange.start || reportRange.end || reportRange.local) && (
+                <p role="status">
+                  {reportRange.local ? "Current store" : "All assigned stores"}{" "}
+                  · {reportRange.start || "First invoice"} to{" "}
+                  {reportRange.end || "today"}
+                </p>
+              )}
               <div className="metrics">
                 {[
                   [
@@ -857,7 +974,7 @@ export default function Workspace() {
                   [
                     "Invoices",
                     String(summary.invoice_count),
-                    "Issued across your business",
+                    "Issued in this period",
                   ],
                   [
                     "Refunds",
@@ -867,9 +984,11 @@ export default function Workspace() {
                   [
                     "Low stock",
                     String(
-                      products.filter((row) => Number(row.stock) < 5).length,
+                      products.filter(
+                        (row) => Number(row.stock) < row.reorder_level,
+                      ).length,
                     ),
-                    "Below 5 units at this store",
+                    "Below reorder level here",
                   ],
                 ].map(([label, total, note]) => (
                   <section className="metric" key={label}>
@@ -1156,9 +1275,23 @@ export default function Workspace() {
                           : "Server totals will be confirmed on sync."}
                       </p>
                     )}
+                    <label className="field">
+                      Payment
+                      <select
+                        value={tender}
+                        onChange={(e) =>
+                          setTender(e.target.value as Sale["tender"])
+                        }
+                      >
+                        <option value="cash">Cash received</option>
+                        <option value="external_pending">
+                          Unpaid · collect later
+                        </option>
+                      </select>
+                    </label>
                     <p className="fine-print">
-                      Cash recorded by staff. Place of supply is Telangana (36).
-                      Offline sales stay provisional until accepted.
+                      Place of supply is Telangana (36). Offline sales stay
+                      provisional until accepted.
                     </p>
                     <button
                       className="primary full"
@@ -1172,7 +1305,9 @@ export default function Workspace() {
                       {busy
                         ? "Saving…"
                         : online
-                          ? "Record cash sale"
+                          ? tender === "cash"
+                            ? "Record cash sale"
+                            : "Issue unpaid invoice"
                           : "Save provisional sale"}{" "}
                       →
                     </button>
@@ -1229,7 +1364,9 @@ export default function Workspace() {
                           <td>
                             <span
                               className={
-                                Number(row.stock) < 5 ? "low-stock" : ""
+                                Number(row.stock) < row.reorder_level
+                                  ? "low-stock"
+                                  : ""
                               }
                             >
                               {row.stock}
@@ -1500,7 +1637,9 @@ export default function Workspace() {
                         <strong>{row.name}</strong>
                         <small>
                           {row.contact || "No contact details"} ·{" "}
-                          {row.purchases} purchases
+                          {row.purchases} purchases{" "}
+                          {row.segment &&
+                            " · " + row.segment.replaceAll("_", " ")}
                         </small>
                       </div>
                       <div className="right">
@@ -1579,7 +1718,10 @@ export default function Workspace() {
                     <div className="campaign" key={row.id}>
                       <div>
                         <strong>{row.title}</strong>
-                        <small>{row.status.replaceAll("_", " ")}</small>
+                        <small>
+                          {row.status.replaceAll("_", " ")} ·{" "}
+                          {row.audience.replaceAll("_", " ")}
+                        </small>
                       </div>
                       <p>{row.message}</p>
                       <button
@@ -1619,11 +1761,31 @@ export default function Workspace() {
                       title: value(data, "title"),
                       message: value(data, "message"),
                       channel: "local",
+                      audience: value(data, "audience"),
                     });
                     await refresh();
                   }}
                 >
                   <Field label="Campaign title" name="title" />
+                  <label className="field">
+                    Audience
+                    <select name="audience">
+                      <option value="all">All eligible customers</option>
+                      <option value="high_value">
+                        High value · ₹1,000 or more
+                      </option>
+                      <option value="regular">
+                        Regular · 2 or more purchases
+                      </option>
+                      <option value="new">New · 1 purchase</option>
+                      <option value="lapsed">Lapsed · over 90 days</option>
+                      <option value="no_purchase">No purchases</option>
+                    </select>
+                  </label>
+                  <small>
+                    Returns reduce spend. Lapsed takes priority, then high
+                    value, then frequency.
+                  </small>
                   <label className="field">
                     Message
                     <textarea name="message" required maxLength={1000} />
@@ -1643,6 +1805,15 @@ export default function Workspace() {
                 title="Saved receipts"
                 action={<span className="muted">{wallet.length} receipts</span>}
               >
+                <label className="field">
+                  Search your receipts
+                  <input
+                    type="search"
+                    value={walletQuery}
+                    placeholder="Merchant, item, SKU, date or notes"
+                    onChange={(e) => setWalletQuery(e.target.value)}
+                  />
+                </label>
                 <div className="wallet-grid">
                   {wallet.map((row) => (
                     <article className="wallet-card" key={row.id}>
@@ -1653,7 +1824,9 @@ export default function Workspace() {
                         <span className="tag">
                           {row.provenance === "issuer"
                             ? "Merchant issued"
-                            : "Personal entry"}
+                            : row.provenance === "reviewed_scan"
+                              ? "Reviewed scan"
+                              : "Personal entry"}
                         </span>
                       </div>
                       <h3>{row.merchant}</h3>
@@ -1844,40 +2017,50 @@ export default function Workspace() {
             </div>
           )}
           {view === "Accounting" && (
-            <Panel title="Trial balance · INR">
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Account</th>
-                      <th>Debits</th>
-                      <th>Credits</th>
-                      <th>Balance</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {accounts.map((row) => (
-                      <tr key={row.account}>
-                        <td>{row.account.replaceAll("_", " ")}</td>
-                        <td>{money(row.debit_minor)}</td>
-                        <td>{money(row.credit_minor)}</td>
-                        <td>{money(row.balance_minor)}</td>
+            <div className="stack">
+              <Panel title="Trial balance · INR">
+                <div className="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Account</th>
+                        <th>Debits</th>
+                        <th>Credits</th>
+                        <th>Balance</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {!accounts.length && (
-                <Empty>
-                  Checkout and refunds create balanced journal entries.
-                </Empty>
+                    </thead>
+                    <tbody>
+                      {accounts.map((row) => (
+                        <tr key={row.account}>
+                          <td>{row.account.replaceAll("_", " ")}</td>
+                          <td>{money(row.debit_minor)}</td>
+                          <td>{money(row.credit_minor)}</td>
+                          <td>{money(row.balance_minor)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {!accounts.length && (
+                  <Empty>
+                    Checkout and refunds create balanced journal entries.
+                  </Empty>
+                )}
+                <p className="fine-print">
+                  Accrual records include cost of goods sold for costed
+                  products. Supplier invoices and statutory reports require
+                  further implementation and accounting review.
+                </p>
+              </Panel>
+              {["owner", "accountant"].includes(role) && (
+                <FinancialTools
+                  key={tenant}
+                  tenant={tenant}
+                  invoices={invoices}
+                  refresh={refresh}
+                />
               )}
-              <p className="fine-print">
-                Accrual records include cost of goods sold for costed products.
-                Supplier invoices, settlement fees, and statutory reports
-                require further implementation and accounting review.
-              </p>
-            </Panel>
+            </div>
           )}
           {view === "Integrations" && (
             <div className="integration-grid">
@@ -2024,9 +2207,52 @@ function DocumentReview({
           {row.result.suggested_total_minor != null && (
             <p>Suggested total {money(row.result.suggested_total_minor)}</p>
           )}
-          <p className="fine-print">
-            Use the reviewed values in “Add a purchase” to save.
-          </p>
+          {row.state === "review_required" && (
+            <Form
+              onSubmit={async (data) => {
+                await api("/documents/" + row.id + "/review", {
+                  method: "POST",
+                  body: JSON.stringify({
+                    merchant: value(data, "merchant"),
+                    purchased_on: value(data, "date"),
+                    amount_minor: paise(data, "amount"),
+                    category: value(data, "category"),
+                    confirmed: data.has("confirmed"),
+                  }),
+                });
+                await load();
+                await onSaved();
+              }}
+            >
+              <Field label="Scanned merchant" name="merchant" />
+              <Field label="Date on receipt" type="date" name="date" />
+              <Field
+                label="Reviewed total · INR"
+                type="number"
+                name="amount"
+                min="0"
+                step="0.01"
+                defaultValue={
+                  row.result.suggested_total_minor == null
+                    ? ""
+                    : (row.result.suggested_total_minor / 100).toFixed(2)
+                }
+              />
+              <Field
+                label="Expense category"
+                name="category"
+                defaultValue="Other"
+              />
+              <label>
+                <input name="confirmed" type="checkbox" required /> I checked
+                these details against the receipt.
+              </label>
+              <button className="primary full">Save reviewed receipt</button>
+            </Form>
+          )}
+          {row.state === "imported" && (
+            <p role="status">Saved to your wallet.</p>
+          )}
         </div>
       ))}
     </div>

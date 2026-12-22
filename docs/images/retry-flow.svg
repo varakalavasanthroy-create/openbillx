@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="260" viewBox="0 0 880 260" role="img" aria-labelledby="title desc">
+  <title id="title">Retrying a posted checkout</title>
+  <desc id="desc">For an existing merchant key, the same actor and sale receive the original invoice. A changed request returns HTTP 409 without posting another sale.</desc>
+  <defs>
+    <linearGradient id="base" x2="1" y2=".65">
+      <stop stop-color="#0c3028"/><stop offset="1" stop-color="#20583c"/>
+    </linearGradient>
+  </defs>
+  <rect width="880" height="260" rx="20" fill="url(#base)"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="64" y="20" width="752" height="66" rx="16" fill="#174439" stroke="#64af97" stroke-width="1.8"/>
+    <g transform="translate(89 36) scale(0.85)" fill="none" stroke="#b7ecd8" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><path d="M6 9v10h10M7 18a14 14 0 1 1 3 12"/></g>
+    <text x="463" y="62" fill="#ffffff" font-size="28" text-anchor="middle" font-weight="700" letter-spacing="-.5">Does the retry match the original sale?</text>
+    <path d="M440 87v24" stroke="#b7ecd8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <path d="M440 111H238q-14 0 -14 14v9" stroke="#d8f49d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <path d="M224 141l-8-13h16Z" fill="#d8f49d"/>
+    <text x="286" y="139" fill="#d8f49d" font-size="20" text-anchor="middle" font-weight="700" letter-spacing="-.5">YES</text>
+    <rect x="23" y="144" width="402" height="96" rx="16" fill="#234638" stroke="#d8f49d" stroke-width="1.8"/>
+    <text x="224" y="185" fill="#d8f49d" font-size="27" text-anchor="middle" font-weight="700" letter-spacing="-.5">Return the same invoice</text>
+    <text x="224" y="218" fill="#ffffff" font-size="23" text-anchor="middle">No second stock movement</text>
+    <path d="M440 111H642q14 0 14 14v9" stroke="#ffcb90" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+    <path d="M656 141l-8-13h16Z" fill="#ffcb90"/>
+    <text x="594" y="139" fill="#ffcb90" font-size="20" text-anchor="middle" font-weight="700" letter-spacing="-.5">NO</text>
+    <rect x="455" y="144" width="402" height="96" rx="16" fill="#174439" stroke="#ffcb90" stroke-width="1.8"/>
+    <text x="656" y="185" fill="#ffcb90" font-size="27" text-anchor="middle" font-weight="700" letter-spacing="-.5">Reject the retry</text>
+    <text x="656" y="218" fill="#ffffff" font-size="23" text-anchor="middle">HTTP 409 conflict</text>
+    <circle cx="440" cy="111" r="5" fill="#b7ecd8"/>
+  </g>
+</svg>

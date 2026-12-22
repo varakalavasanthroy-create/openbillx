@@ -1,6 +1,8 @@
 # Architecture decision 0003
 
-An offline checkout creates a provisional request. The server validates membership, current product price, stock, totals and period locks before issuance. Invoice numbers are tenant-wide with a fiscal-year prefix and monotonic merchant sequence. Issuance uses Asia/Kolkata. A retry reuses its key and rejects payload changes. Conflicts remain visible. Price-change acknowledgement and per-device legal issuance require further work.
+An offline checkout creates a provisional request. The server validates membership, current product price, stock, totals and period locks before issuance. Invoice numbers are tenant-wide with a fiscal-year prefix and monotonic merchant sequence. Issuance uses Asia/Kolkata. A retry reuses its key and rejects payload changes. Conflicts remain visible. The web and Flutter clients include the unit price, tax rate and inclusion flag on each queued line. Reject a changed quote before writing an invoice. Replaying a completed request returns its original invoice even if the catalog later changes. Older lines without a quote continue to use current prices. Review these before syncing a legacy device.
+
+A replay with a lost response omits the original private token. Rotate the link in Invoices to provide a new buyer copy. If the catalog changed before issuance, keep the conflict visible for operator review. A dedicated re-quote workflow and legal issuance on disconnected devices remain open.
 
 ## Browser storage
 

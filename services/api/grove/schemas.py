@@ -33,7 +33,7 @@ class ProductInput(Input):
     tax_bps: int = Field(default=0, ge=0, le=10000)
     hsn: str = Field(default="", pattern=r"^([0-9]{4}|[0-9]{6}|[0-9]{8})?$")
     unit: str = Field(default="unit", max_length=12)
-    reorder_level: int = Field(default=5, ge=0)
+    reorder_level: int = Field(default=5, ge=0, le=2147483647)
 
 
 class StockInput(Input):
@@ -44,7 +44,14 @@ class StockInput(Input):
     reason: str = Field(min_length=3, max_length=160)
 
 
+class CatalogQuote(Input):
+    price_minor: int = Field(ge=0, le=100000000)
+    tax_bps: int = Field(ge=0, le=10000)
+    tax_inclusive: bool
+
+
 class SaleLine(Input):
+    quote: CatalogQuote | None = None
     product_id: str
     quantity: Decimal = Field(gt=0, le=100000, max_digits=9, decimal_places=3)
     discount_minor: int = Field(default=0, ge=0)
@@ -83,6 +90,7 @@ class ConsentInput(Input):
 
 
 class CampaignInput(Input):
+    audience: Literal["all", "new", "regular", "high_value", "lapsed", "no_purchase"] = "all"
     title: str = Field(min_length=1, max_length=120)
     message: str = Field(min_length=1, max_length=1000)
     channel: Literal["local", "whatsapp", "email", "sms", "push"] = "local"
@@ -97,6 +105,10 @@ class WalletInput(Input):
     notes: str = Field(default="", max_length=2000)
     warranty_until: date | None = None
     return_until: date | None = None
+
+
+class ReviewedReceipt(WalletInput):
+    confirmed: Literal[True]
 
 
 class WalletUpdate(Input):

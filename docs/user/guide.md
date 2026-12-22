@@ -37,3 +37,19 @@ Older returns show a review message because cash was credited immediately by ear
 Managers can see the latest purchase date, purchase count and net spend across permitted stores. Fully returned invoices are excluded. Consent is purpose-specific. Campaigns create local previews only.
 
 In My wallet, claim a receipt or enter a personal purchase. Use **Edit dates and notes** to set a return deadline, warranty date, category and notes. Budgets group spending by category, month and currency after returns. Settings provides an export and a deletion request. Fulfillment and scheduled reminders remain open.
+
+## Repeatable demo
+
+1. Use the [seeded shop](../../README.md) and add a synthetic customer under **Customers**. Pick that customer in Checkout and sell one tea pack. The invoice total is ₹189 and the purchase earns one point. Check stock and sales on Overview.
+2. Open the private link in a second browser profile signed in as a consumer. Save the receipt, search for tea, and add a warranty date and a category. Create a matching monthly budget. Return the item as the merchant, then check net spend, points, the budget and the refund payable. Confirm the cash handover separately.
+3. Enable offline checkout before disconnecting. Save a provisional sale, reconnect and retry. Review the original invoice register before replacing any uncertain transaction. If a quotation was rejected because tax or price changed, verify nothing posted, obtain the buyer’s agreement and re-enter at the current price.
+4. For a separate bank example select **Unpaid · collect later**. An owner or accountant with all stores can record a confirmed transfer in Accounting. Enter the gross amount, fee and statement reference. Compare the net deposit with **Check a statement entry**. The check only reads existing entries. Never enter a bank password, account number, PIN or card number.
+5. For a simulated gateway run `.venv/bin/pytest tests/test_payments.py -k sandbox`. This uses a synthetic local secret and verifies that a simulated capture leaves the invoice pending. It contacts no bank.
+
+## Reports, campaigns and private scans
+
+On Overview, use **Filter sales by date or store**. The first three totals use invoice issue dates including later returns. Recent sales and the selected store’s stock do not change with that date filter. The customer directory excludes fully returned purchases. A customer with no qualifying purchase is in the no-purchase segment. More than 90 days since the last purchase takes precedence over high value (at least ₹1,000 lifetime net spend), followed by regular (two or more purchases) and new (one). These are local product defaults. Campaign previews recalculate membership and check the latest marketing grant. Receipt delivery is a separate purpose.
+
+Run the OCR worker, upload an image in My wallet and choose **Refresh OCR jobs**. Check the text, correct the amount and enter the store and date. Confirm the details once. Subsequent retries with the same values return the same private record. A failed extraction can be entered manually. Search results show up to 100 receipts. A share discloses the merchant, purchase date, amount, currency and deadlines. Private notes remain with the owner.
+
+The receipt language selector changes key browser labels. The PDF remains separate. Select the matching paper size in the printer driver, disable browser headers and footers, and inspect the print preview. No physical printer has been certified. A GSTIN submission goes to the merchant’s Accounting review queue. A decision records review only. It cannot issue a corrected tax document.

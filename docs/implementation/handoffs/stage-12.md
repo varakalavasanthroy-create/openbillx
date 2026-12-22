@@ -8,10 +8,14 @@ An explicit opt-in canonical JSON file agent has a durable local queue and dupli
 
 The canonical POS adapter is covered by a duplicate import and changed-payload test. Real hardware and partner data remain unverified.
 
+## Current revision
+
+The opt-in [file agent](../../../services/pos-agent/README.md) accepts validated CSV batches and guards queue scope on retry. The kitchen API keeps preparation, cancellation and split previews separate from posted stock and invoicing.
+
 ## Remaining work
 
-Restaurant KOT/splits, pharmacy batch/refill consent, electronics serial workflows, apparel exchanges, service recurrence, sponsored offers, signed wallet passes, AA interfaces and authorized OS/vendor/printer integration remain. Generic vertical records are scaffolding.
+Cashier and kitchen screens, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, AA and authorized vendor or printer integrations remain.
 
 ## Reproduction and evidence
 
-See the [acceptance report](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
+See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.

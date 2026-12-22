@@ -126,7 +126,7 @@ Three open issues cover the next checks for this developer build. The [product b
 | --- | --- |
 | [Two offline registers](https://github.com/varakalavasanthroy-create/openbillx/issues/2) | Disconnect two tills, interrupt sync and retry. Confirm distinct invoice numbers, one stock movement per sale and access to the correct receipt from a second device. |
 | [Android and iOS builds](https://github.com/varakalavasanthroy-create/openbillx/issues/1) | Build both apps from a clean checkout. Test checkout and receipt opening on each platform and document any signing requirements. |
-| [Public release review](https://github.com/varakalavasanthroy-create/openbillx/issues/3) | Review source and Git history for credentials, customer data and proprietary assets. Verify dependency licenses before changing repository visibility. |
+| [Release review](https://github.com/varakalavasanthroy-create/openbillx/issues/3) | Review the source and Git history for credentials, customer data and proprietary assets. Confirm that dependency licenses permit redistribution. |
 
 **Product priorities**
 

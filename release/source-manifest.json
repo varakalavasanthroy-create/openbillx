@@ -1,7 +1,7 @@
 [
   {
     "path": ".dockerignore",
-    "sha256": "4447394af4be5ff554df78013b1650ca68750270c72c8623761057168152ce56"
+    "sha256": "88d8f4584fb9bb262c995295027b2b45c7e2c252b87622e7b73624c5166bfcfb"
   },
   {
     "path": ".editorconfig",
@@ -24,12 +24,16 @@
     "sha256": "81e280a859b01810c14031cb65a8dc86473146100e33501bde026711b4d392a4"
   },
   {
+    "path": ".github/workflows/build-artifacts.yml",
+    "sha256": "99974be2e29c2f6d462cb92fac02f7d4df0e49ad6267035df1335d16d7ea90bb"
+  },
+  {
     "path": ".github/workflows/ci.yml",
     "sha256": "1845581998488afea3fc536503c8ebe4a3da516ab131c3b4c739685a5cbc4b95"
   },
   {
     "path": ".gitignore",
-    "sha256": "6f82e0811160fea88e981437a72bbfc745014d02366bc279ad97922ec27cb7b4"
+    "sha256": "8700620a92ffa8ba47650f410131dff5212c783d32614e60950afe6a79753009"
   },
   {
     "path": "AGENTS.md",
@@ -65,7 +69,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "9a920ccc585f791b8e6d60bc71906def99c12ca7c9fe1add304568f7ec2d299c"
+    "sha256": "b1e023f73f2ad25b50f37c8072ca35da7cb120ce885a00a5b90e6540e43a6d98"
   },
   {
     "path": "SECURITY.md",
@@ -633,23 +637,43 @@
   },
   {
     "path": "apps/web/app/globals.css",
-    "sha256": "1f5a33af2cc26d748432b5956b8fdc03e324cbabd6f1841c3e4eaf6f2fbf11c3"
+    "sha256": "eaf1cdc6481958fe81507c369b563eac7566f480114b2d7f3a967c4810f0a7b2"
+  },
+  {
+    "path": "apps/web/app/identity-settings.tsx",
+    "sha256": "91079eb99d4c707acb3c539c55838b9d8a945d484f8356cd465912e56b7c3282"
+  },
+  {
+    "path": "apps/web/app/invoice-returns.tsx",
+    "sha256": "3dffb72a54232a2beca738729602d81ee5b125321d8e8ec93914932b44cd0859"
   },
   {
     "path": "apps/web/app/layout.tsx",
     "sha256": "faa20a987bb1d7b545aaf1f30fb5ae31d5fcb659fcbf909bca681bb51242564a"
   },
   {
+    "path": "apps/web/app/offline-workspace.ts",
+    "sha256": "9e39498c17e6d0583b15653610832f3e27e838f1456b71dda4f75680f818e967"
+  },
+  {
     "path": "apps/web/app/outbox.ts",
-    "sha256": "4073f64666b9b50f0099be4cf7ac5460b378b8a6836edea18eaad705fad73ae5"
+    "sha256": "8a1621c98d3912073a0542e763cac0ff331a6c57bc4b4123aa3b08c82d7cb1af"
   },
   {
     "path": "apps/web/app/page.tsx",
-    "sha256": "458a60401b7ee5f5321ce68eb99e93d2938cdf656f99f1a0fc0558f8e1a3357f"
+    "sha256": "a1f74f67bc5bf271422ad2d13f37fc92a9d858ec1a861b42fb554f034a677618"
   },
   {
     "path": "apps/web/app/r/[token]/page.tsx",
     "sha256": "d8a92802510f75db653f7deb26a078bd0abd83556b7298b7a98c1a8cd37bead6"
+  },
+  {
+    "path": "apps/web/app/store-operations.tsx",
+    "sha256": "0a7659e8f194f1bfc87d5d69d3b1b5a10c5c92ed13c65b529261cab7706ca3c9"
+  },
+  {
+    "path": "apps/web/app/ui.tsx",
+    "sha256": "bacc4a0915dd0de2acbbc6a82d4585cf07f959d9951601196297ec377a7be5e9"
   },
   {
     "path": "apps/web/next-env.d.ts",
@@ -657,7 +681,7 @@
   },
   {
     "path": "apps/web/next.config.ts",
-    "sha256": "3febf9f24c828f1d04590fd9b32a8f5a242d8d3f97b869b267482f244a53d317"
+    "sha256": "cb22ab0a890567345ec286dfb01d7c7f2d6093a0a2b64453b5814e0dff76a9ec"
   },
   {
     "path": "apps/web/package.json",
@@ -670,6 +694,10 @@
   {
     "path": "apps/web/public/manifest.webmanifest",
     "sha256": "94482c4139e8190c54248687e496bef89a844cb4c81e6ac77514c76c1472ca71"
+  },
+  {
+    "path": "apps/web/public/offline-sw.js",
+    "sha256": "0131d45fc6c4052f81e8d38ffbc2c5576b8d20d293d5f3a3a63c8c7c0b588a2b"
   },
   {
     "path": "apps/web/tsconfig.json",
@@ -800,8 +828,12 @@
     "sha256": "a0978cfe37424c89b48b469e12024f4b148ddb71bb9da7b42f4f343ef5339b60"
   },
   {
+    "path": "docs/implementation/recovery-checkpoint.md",
+    "sha256": "c99e056caaecfcffde7bc219e6a6f84214f9e78e703d14a011ee36074aac5135"
+  },
+  {
     "path": "docs/implementation/status.md",
-    "sha256": "27fcfee267c9ad1246be5b0464660243edac3988b7e73dfe85eb3dc596e9c67e"
+    "sha256": "7c84039f931adf4595e52fd0c3f3f2c77b70cda77a48ff7c0f5226e9b4f5862e"
   },
   {
     "path": "docs/integrations/partner-requirements.md",
@@ -841,19 +873,19 @@
   },
   {
     "path": "docs/quality/api-tests.xml",
-    "sha256": "1465805fa1cf0d15a38354d3f8b4e03042c7c8d1b942bd7979ce9a9fab235ba1"
+    "sha256": "a5635e943861102b86e9999a1493fc1116b53f9d37bf16abc107d37ba2b3ed16"
   },
   {
     "path": "docs/quality/browser-results.json",
-    "sha256": "e4523d57ece042ce4e2bb29539e485e1751e2ab5c52a4347d2e6af169d69cc2a"
+    "sha256": "371189dc13c0399118a771a0422bcd52b8df1fd7a4b1654c7a5cb5d18d60ef7c"
   },
   {
     "path": "docs/quality/merchant-desktop.png",
-    "sha256": "df3e3719f8ed5fac6b6ad1e09873c4484b6a6696d62b74f6198c6b776e850dbf"
+    "sha256": "77e1ca8ee303476363ff4009e5e7e907a312c192f2760335d356f17b803167b6"
   },
   {
     "path": "docs/quality/merchant-mobile.png",
-    "sha256": "8eeb90dd3ab9ee289f2376f9d283f63c5514ef2fe984d81c31998a58a805b736"
+    "sha256": "63fb4cc8db759ba2a8ab4c7230112d2408d99aeb2c66ea2135c406673802a912"
   },
   {
     "path": "docs/quality/mobile/android-build-proxy.log",
@@ -897,7 +929,7 @@
   },
   {
     "path": "docs/quality/postgres-tests.xml",
-    "sha256": "bfaed16a10fe184e480296d5cf9d46767f2b221b2c15867add18b7799be3ae90"
+    "sha256": "6b18866a6691a3273b23abb8cacbada658345be8fe624d6e6b4a0782231090f2"
   },
   {
     "path": "docs/quality/python-audit.json",
@@ -924,12 +956,16 @@
     "sha256": "99deaeb48c7a6dbc181cfb14757b26d7a70246ee9811d8301ff02abfacd12ec8"
   },
   {
+    "path": "docs/quality/store-operations-tests.xml",
+    "sha256": "f61948e34703f39e4071487bcab17b2391dcac5115af308b69aab7865f94e95d"
+  },
+  {
     "path": "docs/quality/web-sbom.json",
     "sha256": "34d8f880cee8f058f30b27801a0d2c263860f38478c46caf4baf0851533a91db"
   },
   {
     "path": "docs/release/acceptance-report.md",
-    "sha256": "24068a58a8c45390af23640d653ed02092396f84b45fcb447b950a3a5094e98b"
+    "sha256": "eea20f62bfd05d8be369fe28b29ea21d03602a138832231e34b9d7bfeca81620"
   },
   {
     "path": "docs/release/blockers.md",
@@ -941,11 +977,11 @@
   },
   {
     "path": "docs/requirements/coverage-report.md",
-    "sha256": "91226d1027a16631ad6b1f6adc64ae574d173d5d3b39e7b7e0614a3f46d5c162"
+    "sha256": "79288658aa59a4ec061fa4b80c0d8cb91a61b89728b21ea731f72b75173fb971"
   },
   {
     "path": "docs/requirements/final-coverage.md",
-    "sha256": "91226d1027a16631ad6b1f6adc64ae574d173d5d3b39e7b7e0614a3f46d5c162"
+    "sha256": "79288658aa59a4ec061fa4b80c0d8cb91a61b89728b21ea731f72b75173fb971"
   },
   {
     "path": "docs/requirements/gap-matrix.csv",
@@ -969,7 +1005,7 @@
   },
   {
     "path": "docs/requirements/traceability.csv",
-    "sha256": "f98230d15ac880be7fd7425baee64ba5f7b05e56f604c794568123f87b2f1c38"
+    "sha256": "8c42669e1b2d330cb277cbe9f3aeb74ca1704373463ee61a45d75a833f623fcf"
   },
   {
     "path": "docs/requirements/user-stories/GAP-001.md",
@@ -1408,6 +1444,18 @@
     "sha256": "d57615fdd4a84186135bb6e41215eb1d860d15ffb2494c570dd0046e659b1b95"
   },
   {
+    "path": "docs/research/verification-recovery-sources.json",
+    "sha256": "920ecfb9635600cc18bfeeed3311b84275aca28bc81c48f66dcc03ab0eff1c06"
+  },
+  {
+    "path": "docs/research/verification-recovery.csv",
+    "sha256": "e0831b95cf5638e499fdd68f9a4ff55fae02b15dd228b2f97b41decbc07589f7"
+  },
+  {
+    "path": "docs/research/verification-recovery.md",
+    "sha256": "611342f7b35d62384b471259456a1727c06b0aab1cb68bd915b2688f855fea72"
+  },
+  {
     "path": "docs/security/findings.csv",
     "sha256": "8d86d3843f483114667372cb2d98bbc1a062ee3dd540cf1abaf4701301c59244"
   },
@@ -1445,11 +1493,11 @@
   },
   {
     "path": "packages/api-client/openapi.json",
-    "sha256": "55a79a70d1a331c65a164de0ba1c3878f7f7df58c5c41579ef429b3ba53512ef"
+    "sha256": "427ca969f8c8a65e6e4d0eca6b4c98be25f6d9f58660e7e72f8aadad2a19ffd4"
   },
   {
     "path": "packages/api-client/schema.d.ts",
-    "sha256": "e694058fdae83361724cd0e408e06f6dd210c4f2c150fe598c6d9bb4a32dba26"
+    "sha256": "f145734ff71eab02acaec31a5272f37355343979316a0e2b2bde55c7ba335515"
   },
   {
     "path": "packages/mobile-core/.gitignore",
@@ -1533,7 +1581,7 @@
   },
   {
     "path": "scripts/validate_traceability.py",
-    "sha256": "692454ad9ae6563184df4176f6f5bc00a92621259fc4d7b3bd7335a6a89cd522"
+    "sha256": "0639d1bec67d5282e2c38bfedc87313603d4e590441a6c6538ef20ea755c5f98"
   },
   {
     "path": "scripts/verify_release.py",
@@ -1545,7 +1593,7 @@
   },
   {
     "path": "services/api/grove/auth.py",
-    "sha256": "861e2ee8f5f79c18e2829270dcebb9783f571f93944b5ce824a596c46818b3ab"
+    "sha256": "b8f72a8ceabe72fbdd01e42173b659398ebec8d6218b3455df7c39746ad1f0c0"
   },
   {
     "path": "services/api/grove/db.py",
@@ -1556,8 +1604,12 @@
     "sha256": "12b89ad855ddd1cd49ce87f96e1de97561ecdfd82c9248599783c0ea9d02f724"
   },
   {
+    "path": "services/api/grove/identity_features.py",
+    "sha256": "bebc9bcbe829e7f10652ce4fe936de2e357ffd28f80c762db1c6620ab6808e2f"
+  },
+  {
     "path": "services/api/grove/main.py",
-    "sha256": "d51370ba0577a94bf243eddd27edbca35d19f2a849216bcb854785f5eb3d6779"
+    "sha256": "31d5ca98222cb9339bc686171e8b11e8c28998c73967a7be2afc3739bef52e6b"
   },
   {
     "path": "services/api/grove/ocr.py",
@@ -1566,6 +1618,14 @@
   {
     "path": "services/api/grove/schemas.py",
     "sha256": "729032f76d53ccdcf7a42bd414dc77808b2738633d40eca034199a68fe99ead4"
+  },
+  {
+    "path": "services/api/grove/store_operations.py",
+    "sha256": "f64a6d3d0952b5ed1c7d0622b991fec0c8a78b56c81af5220d6fdfde02eb0b82"
+  },
+  {
+    "path": "services/api/grove/store_operations_models.py",
+    "sha256": "ac917382ef312f05d72c7db313418d013f8b358bd64ed3a2f0fd4e687596294b"
   },
   {
     "path": "services/api/migrations/env.py",
@@ -1592,6 +1652,10 @@
     "sha256": "abe3b40e19bc21b0a70bbd7fa5e3faf8718c719592bd8f4fb64b84770eca688c"
   },
   {
+    "path": "services/api/migrations/versions/0006_store_operations.py",
+    "sha256": "e5b6c3d9757e237b9ddb43a3049eec27ba6970b2118067ad6eda48ec16694365"
+  },
+  {
     "path": "services/pos-agent/README.md",
     "sha256": "3bd8fe93fa8a3b61a9504ec9683931c706dd244913913cce7e27c6e046f7ff97"
   },
@@ -1601,11 +1665,19 @@
   },
   {
     "path": "tests/conftest.py",
-    "sha256": "1e87cb347e5a63c22d6404a2c03caefb491c97b4ffe4aee2f437161eef8599cb"
+    "sha256": "76241431a13f01f7b42db88a7a621346e7f00aaf89255ff9cfa250952a10e50f"
+  },
+  {
+    "path": "tests/e2e/offline-reload.spec.ts",
+    "sha256": "422d5ba7e2c58e7ded679d626ae18368d004fc9ca0afbb49995f5e430d902ad8"
   },
   {
     "path": "tests/e2e/workflow.spec.ts",
     "sha256": "8f90e424e88c9a00079297a327c7aff15d24845ec7aec5c9ae8d0d84c92f045a"
+  },
+  {
+    "path": "tests/test_identity_features.py",
+    "sha256": "57d4ec8a4fc076f385ee7ff230d2c497c51db1a3934141f1434009c8543909c1"
   },
   {
     "path": "tests/test_integrity.py",
@@ -1620,7 +1692,15 @@
     "sha256": "60973d164984d1e800fdd9cfc0939d07a0e6a887a9efada952ad0396bf4719a4"
   },
   {
+    "path": "tests/test_recovered_boundaries.py",
+    "sha256": "f8c41ac808c85b5961fbc7edc28230e8defce33bf4121c0289f14f877c3cac61"
+  },
+  {
+    "path": "tests/test_store_operations.py",
+    "sha256": "73f25520855456d13a3c0582a4b7fc9bf5de7427e3d2f38e17dab89e9ec4c350"
+  },
+  {
     "path": "tests/test_workflows.py",
-    "sha256": "44c98f970fcd24364302f74d77b45199cb9683efc912eaf9b383ffbe4ac5ef9a"
+    "sha256": "104172b17b2daade5436b8b1e30f5036d864db5df0c6ab6bcbbac2dd4307e43e"
   }
 ]

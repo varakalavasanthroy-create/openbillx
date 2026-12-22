@@ -65,6 +65,48 @@
   },
   "suites": [
     {
+      "title": "offline-reload.spec.ts",
+      "file": "offline-reload.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "enabled store catalog survives an offline reload and syncs one provisional sale",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 10981,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-22T21:02:17.903Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6605a7a495ae397e6d10-07e7b20e0e73e3e78b68",
+          "file": "offline-reload.spec.ts",
+          "line": 3,
+          "column": 5
+        }
+      ]
+    },
+    {
       "title": "workflow.spec.ts",
       "file": "workflow.spec.ts",
       "column": 0,
@@ -86,12 +128,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 15883,
+                  "duration": 14718,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-06T13:44:25.318Z",
+                  "startTime": "2026-12-22T21:02:30.373Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -109,9 +151,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-06T13:44:22.180Z",
-    "duration": 20535.746,
-    "expected": 1,
+    "startTime": "2026-12-22T21:02:17.101Z",
+    "duration": 28200.446,
+    "expected": 2,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

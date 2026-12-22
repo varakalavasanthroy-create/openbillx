@@ -64,7 +64,7 @@ export async function syncPending(user: string, tenant: string) {
         {
           method: "POST",
           body: JSON.stringify(row.sale),
-          headers: { "Idempotency-Key": row.id },
+          headers: { "Idempotency-Key": row.id, "X-Checkout-Actor": row.user },
         },
         tenant,
       );

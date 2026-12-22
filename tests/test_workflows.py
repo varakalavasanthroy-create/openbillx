@@ -1,6 +1,7 @@
 import io
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
+from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from conftest import register
 from PIL import Image
@@ -309,7 +310,7 @@ def test_period_lock_blocks_invoice_and_refund(client, shop):
     assert (
         client.post(
             "/api/v1/accounting/lock",
-            params={"through": date.today().isoformat()},
+            params={"through": datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()},
             headers=headers,
         ).status_code
         == 200

@@ -1,0 +1,1221 @@
+{
+  "schema": "openbillx.research-recovery.v1",
+  "input_report_sha256": "db0df49d5b22494455a3716b33cd4e462932febbe47a7fa247d2c804de2c7a10",
+  "method": "Direct HTTPS retrieval of public vendor documentation, publisher pages, store listings, repository metadata and versioned license text. Source timestamps are executor UTC. No private access or product testing.",
+  "independent_product_tests": 0,
+  "sources": [
+    {
+      "source_id": "B000",
+      "url": "https://billbox.co.in/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://billbox.co.in/",
+      "content_type": "text/html",
+      "sha256": "98cca3ec201c00bcba9d04ed6222c849f9d0f59844d0ae8c04660bc083fd8fea",
+      "excerpt": "All your bills. One place. Track, manage, and simplify with Billbox. | Billbox | All your bills. One place. Track, manage, and simplify."
+    },
+    {
+      "source_id": "C001",
+      "url": "https://docs.receipthero.io/receipt-link",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://docs.receipthero.io/receipt-link",
+      "content_type": "text/markdown",
+      "sha256": "207dda314de64934fb1bb1cd4fa7b51374049598e25bb95cdb9d22906d407270",
+      "excerpt": "> For the complete documentation index, see [llms.txt](https://docs.receipthero.io/llms.txt). Markdown versions of documentation pages are available by appending `.md` to page URLs; this page is available as [Markdown](https://docs.receipthero.io/receipt-link.md). Agents can also search and read this documentation through its [MCP server](https://docs.receipthero.io/~gitbook/mcp). # Receipt Link *"
+    },
+    {
+      "source_id": "C002",
+      "url": "https://monzo.com/blog/2019/01/31/flux-monzo-launch",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://monzo.com/blog/2019/01/31/flux-monzo-launch",
+      "content_type": "text/html",
+      "sha256": "255c6795b91c7795f02e8cdef73ecad730f7de1c5be376c0529d565c7532ad32",
+      "excerpt": "See your receipts in Monzo with Flux! | Thanks to our partnership with Flux, you'll now be able to see receipts for purchases at selected retailers in your Monzo app!"
+    },
+    {
+      "source_id": "C003",
+      "url": "https://info.yocuda.com/blog/yocuda-milestone-digital-receipt-solution-live-in-over-50-countries",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://info.yocuda.com/blog/yocuda-milestone-digital-receipt-solution-live-in-over-50-countries",
+      "content_type": "text/html",
+      "sha256": "73b9b0a4e131af3c0fd126fee719c31f594bda30d451f3450a14895199b9fc33",
+      "excerpt": "Discover how Yocuda’s digital receipts help retailers improve customer engagement, sustainability, and data insights across 50+ countries. | Yocuda Milestone: Digital Receipt Solution Live in Over 50 Countries"
+    },
+    {
+      "source_id": "C004",
+      "url": "https://www.anybill.de/en/loesungen/digitaler-kassenbon",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://www.anybill.de/en/loesungen/digitaler-kassenbon",
+      "content_type": "text/html",
+      "sha256": "b4346e2014d2df6ce7fb43c08e2c67f75befd35d1e6b3562c23bc474f6706384",
+      "excerpt": "Digital receipts via QR code, app, or email: anybill connects to your POS system and makes paper receipts the exception well before 2028. | Digital Receipts for Retail | anybill"
+    },
+    {
+      "source_id": "C005",
+      "url": "https://www.slyp.com.au/for-consumers",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://www.slyp.com.au/for-consumers",
+      "content_type": "text/html",
+      "sha256": "ea5c877006e46dd325249ea0f02709715a1c3b021baf2482a9c306a1a6c4e925",
+      "excerpt": "See which of your favourite brands offer receipts. | For Consumers"
+    },
+    {
+      "source_id": "C006",
+      "url": "https://apps.apple.com/us/app/e-pop-digital-receipts/id1539447389",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://apps.apple.com/us/app/e-pop-digital-receipts/id1539447389",
+      "content_type": "text/html",
+      "sha256": "aedcf0b1d12759b5b32865e48a88d4a875fe24efb297efb72fa61ffc8a9b2777",
+      "excerpt": "Download e.pop: Digital Receipts by ePOP AI Inc. on the App Store. See screenshots, ratings and reviews, user tips, and more apps like e.pop: Digital Receipts. | e.pop: Digital Receipts App - App Store"
+    },
+    {
+      "source_id": "C007",
+      "url": "https://www.greenbill.de/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://www.greenbill.de/",
+      "content_type": "text/html",
+      "sha256": "356a77e4e5e3fb687d08087834ff8f597fd1d19ce32d8aeae178ef3f7abe7d14",
+      "excerpt": "Digitale Belege sind nachhaltig, optimieren Arbeitsabläufe und schaffen neue Möglichkeiten für die Interaktion mit Ihren Kunden."
+    },
+    {
+      "source_id": "C008",
+      "url": "https://razorpay.com/digital-billing/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://razorpay.com/digital-billing/",
+      "content_type": "text/html",
+      "sha256": "3fa864c73cef60708f97b93daa0e5df2c9837a35cfec3319f67ef803338c1803",
+      "excerpt": "Switch to Razorpay BillMe for secure, smart digital billing. Cut printing costs, run campaigns, and deliver invoices instantly. |  Razorpay BillMe – Digital Billing & Smart Invoice Software"
+    },
+    {
+      "source_id": "C009",
+      "url": "https://billfree.in/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://billfree.in/",
+      "content_type": "text/html",
+      "sha256": "ec88fc5819103a3f8ca87523caf048e13d9b21dcf78d43bfb23b15a83ee649ac",
+      "excerpt": " Billfree enables retail brands and stores to send bills digitally on WhatsApp and drive customer engagement and marketing via WhatsApp.  | Billfree | WhatsApp-driven Marketing and CRM for Retail "
+    },
+    {
+      "source_id": "C010",
+      "url": "https://www.refive.io/en/receipts/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://www.refive.io/en/receipts/",
+      "content_type": "text/html",
+      "sha256": "431b22667480f5a8cad4ea6933ac9efb42c28509535c1c98a06e6d950b4e30d4",
+      "excerpt": "Transform your receipt from a boring piece of paper into an engaging customer retention tool with refive's digital receipt | Receipts"
+    },
+    {
+      "source_id": "C011",
+      "url": "https://www.fiskaly.com/digital-receipt",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://www.fiskaly.com/digital-receipt",
+      "content_type": "text/html",
+      "sha256": "e6f3a9c7ebea65149dcb9683a9c87e8bce1e8c28cf0cdc7a2396912cc707da3b",
+      "excerpt": "Take your POS to a new level with fiskaly RECEIPT: improve customer experience, optimize your processes, enjoy global compliance with single API. | One digital receipt API, many countries"
+    },
+    {
+      "source_id": "C012",
+      "url": "https://www.mooncard.co/fr/blog/killbills",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": "unavailable",
+      "problem": "HTTP Error 404: Not Found",
+      "excerpt": ""
+    },
+    {
+      "source_id": "C013",
+      "url": "https://squareup.com/ca/en/point-of-sale/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://squareup.com/ca/en/point-of-sale/pricing",
+      "content_type": "text/html",
+      "sha256": "9fa97d3a91d35880a0f16657ff60bd0806ac413d26dffbf42a4921d869532944",
+      "excerpt": "Square’s Point of Sale has no monthly or set up fees. Find out all the information about what you pay when you take a payment and if you qualify for one of our custom rates. | Square POS Pricing and Fees | Square"
+    },
+    {
+      "source_id": "C014",
+      "url": "https://www.shopify.com/pos/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://www.shopify.com/pos/pricing",
+      "content_type": "text/html",
+      "sha256": "0b4e67003af5ecfe907c7342757ee9ee6e3acbd5ba71132bd01542c70222b9e8",
+      "excerpt": "Explore Shopify POS pricing that suits any business at any stage. Learn about monthly and annual rates, processing fees, and transparent pricing. | POS System Pricing - Shopify"
+    },
+    {
+      "source_id": "C015",
+      "url": "https://www.lightspeedhq.com/pos/retail/pricing/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": "unavailable",
+      "problem": "HTTP Error 403: Forbidden",
+      "excerpt": ""
+    },
+    {
+      "source_id": "C016",
+      "url": "https://loyverse.com/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://loyverse.com/pricing",
+      "content_type": "text/html",
+      "sha256": "b7611bfbfc2dca62a6ac4077acb49f669de7d2db907dcf4ec7a457dd0461a4e1",
+      "excerpt": "The basic features of Loyverse POS are free to use, and the add-ons are available for a reasonable fee. | Pricing"
+    },
+    {
+      "source_id": "C017",
+      "url": "https://pos.toasttab.com/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://pos.toasttab.com/pricing",
+      "content_type": "text/html",
+      "sha256": "c9bbcfb896808e5a5181f978c90d626ae31c2442deba84de6d7d775457fcc514",
+      "excerpt": "Explore Toast POS pricing starting at $0/month. Compare flexible plans for restaurants, including hardware kits, flat-rate processing, and payroll bundles. Features 24/7 support and offline mode. Request a custom quote for your business today. | Official Toast Restaurant POS Pricing & Plans (2026)"
+    },
+    {
+      "source_id": "C018",
+      "url": "https://www.clover.com/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://www.clover.com/pricing",
+      "content_type": "text/html",
+      "sha256": "09b0251506a024201e5f48377ce3c342392ab0cd75fbadf5f55d7dae2b4f4e88",
+      "excerpt": "POS System & Credit Card Readers | Clover Ready to work with a small business credit card processor that can save you time, increase sales, and help grow operations? Discover what Clover has to offer - You need to enable JavaScript to run this app."
+    },
+    {
+      "source_id": "C019",
+      "url": "https://www.sumup.com/en-gb/pricing/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://www.sumup.com/en-gb/pricing/",
+      "content_type": "text/html",
+      "sha256": "9a694c496c20344e44358984e8ee6c2d5481056b7fcc56b98175265115097172",
+      "excerpt": "See SumUp pricing, fees and charges for taking payments, POS and business finance plans. Compare rates across pay-as-you-go and monthly options.  | SumUp - a better way to get paid | SumUp empowers businesses around the world to grow their sales by offering lightning-quick card acceptance solutions. "
+    },
+    {
+      "source_id": "C020",
+      "url": "https://www.foodics.com/foodics-pricing-uae/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://www.foodics.com/foodics-pricing-uae/",
+      "content_type": "text/html",
+      "sha256": "7d9900d1e6e45394090088ca141638cf47aa0989a209c35ae6f7fe0a4123dfa2",
+      "excerpt": "Compare Foodics bundles in the UAE, priced in AED: cloud POS, menu and customer management, reports, and add-ons such as inventory, loyalty and delivery apps. | Foodics Pricing UAE"
+    },
+    {
+      "source_id": "C021",
+      "url": "https://play.google.com/store/apps/details?id=com.hq.qashier&hl=en",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://play.google.com/store/apps/details?id=com.hq.qashier&hl=en",
+      "content_type": "text/html",
+      "sha256": "f9dcffda62b6ff79773aa0394a776eb92978947a783ff1f57cce2aac062af2ce",
+      "excerpt": "QashierHQ - Apps on Google Play | Manage your Qashier business — reports, transactions & more"
+    },
+    {
+      "source_id": "C022",
+      "url": "https://vyaparapp.in/use-cases/offline-billing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://vyaparapp.in/use-cases/offline-billing",
+      "content_type": "text/html",
+      "sha256": "8623ed5279e50afff91a1e504707bd55a9317b2a7a0007c729c4297c6ad19103",
+      "excerpt": "Create bills even without internet using Vyapar App. Continue billing smoothly during network issues and sync data automatically when you're back online. | Continue Billing Even Without Internet (Offline Billing)"
+    },
+    {
+      "source_id": "C023",
+      "url": "https://mybillbook.in/pricing-plans",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://mybillbook.in/pricing-plans",
+      "content_type": "text/html",
+      "sha256": "024f0cd301b9807e44a3bdce02bc7a64f2829b0bff02ed49fd71b2f9ede1c56a",
+      "excerpt": "Start with myBillBook’s flexible monthly plans for GST billing, inventory, accounting, and e-invoicing. Compare pricing and choose the right plan for your business. | myBillBook - GST Billing, Invoicing, & Accounting Software | Best Billing Software in India for Small Businesses. 1Cr+ Businesses use myBillBook for their invoicing, inventory management, e-way billing, and e-invoicing needs. Start your free trial today!"
+    },
+    {
+      "source_id": "C024",
+      "url": "https://play.google.com/store/apps/details?id=com.vaibhavkalpe.android.khatabook&hl=en_IN",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://play.google.com/store/apps/details?id=com.vaibhavkalpe.android.khatabook&hl=en_IN",
+      "content_type": "text/html",
+      "sha256": "296a41c753460a6dc6e383ea669f604a264ec4b48346cfada57ebb243e0d19e0",
+      "excerpt": "Khatabook Credit Account Book – Apps on Google Play | Khatabook: Track hisab, send payment reminders & simplify collections."
+    },
+    {
+      "source_id": "C025",
+      "url": "https://www.zoho.com/in/books/pricing/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://www.zoho.com/in/books/pricing/",
+      "content_type": "text/html",
+      "sha256": "388a1138f9207fea83641b39021485a58ae41526b4cf3fe4c8985171c7da950b",
+      "excerpt": "Explore Zoho Books pricing in India. Choose from free and paid accounting software plans with GST, e-invoicing, inventory, banking, and automation."
+    },
+    {
+      "source_id": "C026",
+      "url": "https://www.zoho.com/in/invoice/templates/excel-invoice-template/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:12+00:00",
+      "status": 200,
+      "final_url": "https://www.zoho.com/in/invoice/templates/excel-invoice-template/",
+      "content_type": "text/html",
+      "sha256": "8d5a265c5db9d705e80ea5522ec5dd460b21aac80e5added231d3d8edfb9d84b",
+      "excerpt": "Professional invoice template, perfect for all businesses. Simply open the Excel invoice template, add your data and the total is calculated for you."
+    },
+    {
+      "source_id": "C027",
+      "url": "https://tallysolutions.com/buy-tally/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": 200,
+      "final_url": "https://tallysolutions.com/buy-tally/",
+      "content_type": "text/html",
+      "sha256": "f44f710a358ea1c06b0e4424ffb891152ae5037c8696fd3d2871455de7f0a35a",
+      "excerpt": "Buy TallyPrime with flexible pricing plans. Simplify accounting, GST, billing, and inventory management. Trusted by millions of businesses worldwide. | Buy TallyPrime Silver & Gold – Rental or Lifetime Plans"
+    },
+    {
+      "source_id": "C028",
+      "url": "https://www.petpooja.com/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": 200,
+      "final_url": "https://www.petpooja.com/",
+      "content_type": "text/html",
+      "sha256": "df84840706eff81ed42c86981a32e810c582fd6fd60528e24899fd8e7d47bc44",
+      "excerpt": "Software for Small and Medium Businesses | Petpooja | Petpooja offers powerful and easy-to-use software solutions designed for small and medium enterprises and businesses."
+    },
+    {
+      "source_id": "C029",
+      "url": "https://www.gofrugal.com/plans-pricing.html",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": 200,
+      "final_url": "https://www.gofrugal.com/plans-pricing.html",
+      "content_type": "text/html",
+      "sha256": "bbfe19879edd4d9e9aedea27b4149d5a0e477c65e751f79388aa581ff3f1de61",
+      "excerpt": "GOFRUGAL POS point of sale software solution pricing for retail restaurant and distribution business single and multi stores to desktop version, cloud version, mobile and tablet devices user customization and at affordable price."
+    },
+    {
+      "source_id": "C030",
+      "url": "https://margcompusoft.com/marg-price-list.html",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": "unavailable",
+      "problem": "HTTP Error 503: Service Unavailable",
+      "excerpt": ""
+    },
+    {
+      "source_id": "C031",
+      "url": "https://getswipe.in/pricing-comparison",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": 200,
+      "final_url": "https://getswipe.in/pricing-comparison",
+      "content_type": "text/html",
+      "sha256": "a9860cfe015c6f655c24f2ad9196b1c8414eff5b83d84bc25d255138f98b3f00",
+      "excerpt": "Simple & easy invoicing with Swipe. Trusted by 4 Lakh+ SMEs. Know why Swipe is the best choice for your business with detailed comparison with the best. | Compare Pricing Plans"
+    },
+    {
+      "source_id": "C032",
+      "url": "https://www.refrens.com/refrens-premium",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": 200,
+      "final_url": "https://www.refrens.com/refrens-premium",
+      "content_type": "text/html",
+      "sha256": "b99aab4bf307abc8a4d688be737fc477498c8d937b67be6ff5e10c6ff8312c2f",
+      "excerpt": "Refrens premium features and pricing. Billed monthly. Billed Yearly Save 35% on premium plan. Free plan available to create unlimited invoices. | Refrens Premium Features & Pricing"
+    },
+    {
+      "source_id": "C033",
+      "url": "https://www.dotpe.in/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": 200,
+      "final_url": "https://www.dotpe.in/",
+      "content_type": "text/html",
+      "sha256": "d1e913c4b74b1f659a0105551a10f52995a2856c7ab06621b0cf5fccfc43f9a0",
+      "excerpt": "Dotpe is the one-stop digital solution for restaurants: POS, kitchen display, online ordering, reservations, inventory and delivery integrations for QSRs, dine-in, bars, cloud kitchens and hotels."
+    },
+    {
+      "source_id": "C034",
+      "url": "https://www.pinelabs.com/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": 200,
+      "final_url": "https://www.pinelabs.com/",
+      "content_type": "text/html",
+      "sha256": "71cad494d3be992eaa85a7390078e03f7eaf495c1c2a5714e16e11932621c3ca",
+      "excerpt": "Power your business with Pine Labs POS machines, payment gateways, prepaid solutions, credit processing and AI enabled fintech infrastructure for merchants and enterprises. | POS Machine, Payment Gateway & Fintech Solutions | Pine Labs"
+    },
+    {
+      "source_id": "C035",
+      "url": "https://razorpay.com/blog/pos-machine-charges/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": 200,
+      "final_url": "https://razorpay.com/blog/pos-machine-charges/",
+      "content_type": "text/html",
+      "sha256": "6a99780941c2c5a05e9accef5e62c4c0a12ced7499d2e392d04545487ab7ad00",
+      "excerpt": "Explore POS Machine Charges and Transaction Fees in 2026: Understand how Point of Sale systems impact businesses, including costs, implications, etc. Read on! | POS Machine Charges and Fees in 2026"
+    },
+    {
+      "source_id": "C036",
+      "url": "https://reelo.io/pricing/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": 200,
+      "final_url": "https://reelo.io/pricing/",
+      "content_type": "text/html",
+      "sha256": "63860aa525bf7a12f82fb9fcdc7bcd1e706fc147dfcb4541c736b90b7dafa366",
+      "excerpt": "Start for free & scale your restaurant with flexible, budget-friendly pricing. Growth plan available to help you succeed without breaking the bank! | Reelo Pricing | Discover Reelo Plans"
+    },
+    {
+      "source_id": "C037",
+      "url": "https://www.interakt.shop/pricing/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": 200,
+      "final_url": "https://www.interakt.shop/pricing/",
+      "content_type": "text/html",
+      "sha256": "0ae6c13357ff01f189df7963f5f29c93eaa6cbf7b345d46ecca36f3070c7b93c",
+      "excerpt": "Find the best WhatsApp Business API pricing with official WhatsApp Business Solution Provider- Interakt. Get started with free WhatsApp Business API trial today. | WhatsApp Business API Pricing | Best WhatsApp Solution Provider | Interakt Pricing"
+    },
+    {
+      "source_id": "C038",
+      "url": "https://www.wati.io/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": 200,
+      "final_url": "https://www.wati.io/",
+      "content_type": "text/html",
+      "sha256": "fcf69b0a9d6da031aa8258e45639f8723edbfa7c11b3e36f2d6b3c79d3687434",
+      "excerpt": "Join 16,000+ businesses that sell, support, and market on WhatsApp, Instagram and TikTok with Wati. Send broadcasts, build chatbots, and let AI agents run conversations by your rules. | Wati | AI Platform for WhatsApp Business, Instagram & More"
+    },
+    {
+      "source_id": "C039",
+      "url": "https://aisensy.com/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:13+00:00",
+      "status": 200,
+      "final_url": "https://aisensy.com/pricing",
+      "content_type": "text/html",
+      "sha256": "a56c3c8ada1dccb4fea88a8eabe6b6efa4c2902a411a2c2b481c7e2507687d6f",
+      "excerpt": "WhatsApp Business API Pricing in India (2026) - AiSensy | WhatsApp Business API Pricing in India for AiSensy Platform. Starts at ₹1500/month. Affordable Pricing for the Best WhatsApp Marketing Platform in India"
+    },
+    {
+      "source_id": "C040",
+      "url": "https://docs.gupshup.io/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://docs.gupshup.io/",
+      "content_type": "text/html",
+      "sha256": "e402206ef2e85f20bafc6144a582be064b3f7541545215878b8110cef549f3bc",
+      "excerpt": "Welcome to the Gupshup documentation hub. You'll find comprehensive guides and documentation to help you start working with Gupshup as quickly as possible, as well as support if you get stuck. Let's jump right in! | Gupshup Documentation"
+    },
+    {
+      "source_id": "C041",
+      "url": "https://developer.clevertap.com/docs/getting-started",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://developer.clevertap.com/docs/getting-started",
+      "content_type": "text/html",
+      "sha256": "996665102c9a2fe39bda68a2533f79130f23daeba80b7dd4c25ba1e44d9941e2",
+      "excerpt": "Overview CleverTap is a customer retention platform that provides the functionality to integrate app analytics and marketing. The platform helps customers increase user engagement in three ways: Tracks actions users are taking and analyzes how people use the product Segment users based on their acti… | CleverTap Overview for Developers"
+    },
+    {
+      "source_id": "C042",
+      "url": "https://docs.webengage.com/docs/overview",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://docs.webengage.com/docs/overview",
+      "content_type": "text/html",
+      "sha256": "f8e237851073d210e2a6c4ff342991822eb70cab8cf6a71f947884aaae5fef38",
+      "excerpt": "Welcome to WebEngage's Developer Hub! | Getting Started"
+    },
+    {
+      "source_id": "C043",
+      "url": "https://www.moengage.com/pricing/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://www.moengage.com/plans-and-pricing/",
+      "content_type": "text/html",
+      "sha256": "a42ae82c61207dda49c9083c66bc8816ae8a04c4720c201cf19a8b5f6d5f5311",
+      "excerpt": "Simple, uncomplicated pricing & packaging structure to help teams of all sizes deliver the right omnichannel customer experiences for their business | Plans & Packages"
+    },
+    {
+      "source_id": "C044",
+      "url": "https://gallabox.com/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://gallabox.com/pricing",
+      "content_type": "text/html",
+      "sha256": "175959a85b695a23705fa20f95ad7855ab2f03abec6e377baaecefd242e6dd56",
+      "excerpt": "Find the perfect WhatsApp Business API pricing plan for your growth needs. No hidden costs — know exactly what you're paying for. | WhatsApp Business API Pricing | Gallabox Pricing"
+    },
+    {
+      "source_id": "C045",
+      "url": "https://respond.io/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://respond.io/pricing",
+      "content_type": "text/html",
+      "sha256": "f9f763bcaead23d1fbd2b4325dbc821c2a079094b296796a27235fb2c40240a2",
+      "excerpt": "Respond.io offers 4 plans: Starter ($79/mo), Growth ($159/mo), Advanced ($279/mo) & Enterprise. Pay only for the contacts you talk to. Enjoy a free 7-day trial. | Pricing | Plans Built to Scale Your Business"
+    },
+    {
+      "source_id": "C046",
+      "url": "https://www.expensify.com/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://www.expensify.com/pricing",
+      "content_type": "text/html",
+      "sha256": "0de52461a3e849a72d07d6cd337d1113d39d019f7480de981dc7ea9579bd90b2",
+      "excerpt": "Import expenses directly from a credit card to create free expense reports quickly.  Approve reports online and reimburse directly to a checking account with one click."
+    },
+    {
+      "source_id": "C047",
+      "url": "https://dext.com/en/business/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://dext.com/en/business/pricing",
+      "content_type": "text/html",
+      "sha256": "6ecd3c327542acc7eeea63f734b07a75d08c9afd42dff5603444b7a063265d29",
+      "excerpt": "Dext pricing, plainly. Choose a plan by users and monthly document volume, add what you need as you grow, and try it free before you pay anything. | Dext Pricing | Plans, Costs and Add-ons"
+    },
+    {
+      "source_id": "C048",
+      "url": "https://www.veryfi.com/pricing/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://www.veryfi.com/pricing/",
+      "content_type": "text/html",
+      "sha256": "9e86427c91da51b083a14b580a013360502b7b5fb4f1fb65554a62b40b2dd3da",
+      "excerpt": "Veryfi OCR API pricing: free for 100 documents a month, then $0.08 per receipt and $0.16 per invoice from $500/mo. Billed per document, not per page. | Veryfi Pricing | OCR API from $0.08/receipt"
+    },
+    {
+      "source_id": "C049",
+      "url": "https://www.waveapps.com/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://www.waveapps.com/pricing",
+      "content_type": "text/html",
+      "sha256": "0008258e479c0406f8d8e7d444d1efbeb5239ba19330442036749c85624726b3",
+      "excerpt": "Compare what plans are available when you sign up for Wave's suite of money management tools. Our plans are built for small business owners at every stage! | Wave Pricing - Wave Financial"
+    },
+    {
+      "source_id": "C050",
+      "url": "https://quickbooks.intuit.com/online/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://quickbooks.intuit.com/online/",
+      "content_type": "text/html",
+      "sha256": "5167c55aaed991efe0534709c05686f853a40914554bffff1b2cce0ef198ba6e",
+      "excerpt": "QuickBooks Online is designed to help you manage your business finances with ease. Grow your business effortlessly with the #1 online accounting software. | QuickBooks® Online: All-in-One Business Solutions"
+    },
+    {
+      "source_id": "C051",
+      "url": "https://www.xero.com/pricing-plans/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://www.xero.com/pricing-plans/",
+      "content_type": "text/html",
+      "sha256": "53b33505a8b8fa5b74d4ef953bf22f6f074d1a20fa3864bc48faed6a101ef6e6",
+      "excerpt": "Find a Xero pricing plan to suit your business. All plans cover the accounting essentials and have room to grow. | Pricing Plans"
+    },
+    {
+      "source_id": "C052",
+      "url": "https://www.freshbooks.com/api/start",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://www.freshbooks.com/api/start",
+      "content_type": "text/html",
+      "sha256": "0770672d2fa358bd2756f226c2ce2805169fac7eb2c2a86678d30d0ad15e543c",
+      "excerpt": "Introducing FreshBooks API for invoicing, accounting, expenses & time tracking for small-business owners. Build apps to automate, manage Clients & Projects | Introduction - FreshBooks"
+    },
+    {
+      "source_id": "C053",
+      "url": "https://www.zoho.com/expense/api/v1/introduction/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://www.zoho.com/expense/api/v1/introduction/",
+      "content_type": "text/html",
+      "sha256": "5fc457475b10b9ace870fb607baef97171cad92d1a2ac8c30810a9911ba74772",
+      "excerpt": "Introduction | Zoho Expense | API Documentation API Docs / No Results Found Resources Transition Guide FAQ Help Docs All Resources Access Zoho Expense Sign In API Docs Resources Transition Guide FAQ Help Docs All Resources Access Zoho Expense Sign In Introduction Introduction Overview Organization ID Multiple Data Centers API Call Limit Authentication Overview Response Overview Errors Overview Pag"
+    },
+    {
+      "source_id": "C054",
+      "url": "https://fetch.com/faq",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://fetch.com/faq",
+      "content_type": "text/html",
+      "sha256": "432ae5705b55e134ccca3b5782c0132b4e6456fda014ee57d9a842d69a7081a0",
+      "excerpt": "Fetch FAQs | How Does Fetch Work? | Using the App | Wondering how Fetch works? Here are answers to some of the most commons Fetch FAQs to make your app experience as easy as possible."
+    },
+    {
+      "source_id": "C055",
+      "url": "https://budgetbakers.com/en/products/wallet/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://budgetbakers.com/en/products/wallet/",
+      "content_type": "text/html",
+      "sha256": "bb2162859e1102e5e9f9afaee20e8c92c0ebe775149c8b4374cf897ce527b330",
+      "excerpt": "Take control of your personal finances with Wallet. Smart budgeting, expense tracking, and bank synchronization. | Wallet - Your Finances in One Place | The most comprehensive personal finance app for tracking expenses, budgets, and financial goals"
+    },
+    {
+      "source_id": "C056",
+      "url": "https://dev.splitwise.com/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:14+00:00",
+      "status": 200,
+      "final_url": "https://dev.splitwise.com/",
+      "content_type": "text/html",
+      "sha256": "4128427850fd4655ee3fd67281272381c2862f0d5a0e858fa2bb3474602926a5",
+      "excerpt": "Splitwise API Introduction Third-Party SDKs Terms of Use Overview TERMS OF USE Rate Limits Users get Get information about the current user get Get information about another user post Update a user Groups get List the current user's groups get Get information about a group post Create a group post Delete a group post Restore a group post Add a user to a group post Remove a user from a group Friend"
+    },
+    {
+      "source_id": "C057",
+      "url": "https://www.aboutamazon.in/news/company-news/amazon-acquires-axio",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://www.aboutamazon.in/news/company-news/amazon-acquires-axio",
+      "content_type": "text/html",
+      "sha256": "7b78030bef0885eb732aa5cf464319222439fc4d63a6984b4e97c35f608d2d3e",
+      "excerpt": "Amazon's acquisition of digital lending provider Axio will enhance digital financing services and extend credit opportunities to customers and small businesses in India. | Amazon completes Axio acquisition to enhance digital lending in India | With regulatory approval secured, Amazon deepens its commitment to delivering transparent and innovative credit experiences. The acquisition will enhance Amazon Pay Later and help extend credit access across India."
+    },
+    {
+      "source_id": "C058",
+      "url": "https://fold.money/faq",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://fold.money/faq",
+      "content_type": "text/html",
+      "sha256": "a16d7c9c17399d872a723583a78af18a531960b98c499ffa87746df2bb7d4f89",
+      "excerpt": "Answers to common questions about Fold, the personal finance app for India: how Account Aggregator works, which banks and credit cards it supports, privacy, and what Fold Plus costs. | Fold FAQ: safety, banks, credit cards and pricing"
+    },
+    {
+      "source_id": "C059",
+      "url": "https://ramp.com/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://ramp.com/pricing",
+      "content_type": "text/html",
+      "sha256": "d12c1ba735bbca95c6ddb266bf2ecca6bdf5165ab40caa7fa923aa84b21b244a",
+      "excerpt": "Start for free with plans to help any business save time and money. | Ramp Pricing and Plans"
+    },
+    {
+      "source_id": "C060",
+      "url": "https://www.brex.com/pricing",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://www.brex.com/pricing",
+      "content_type": "text/html",
+      "sha256": "2cdf3a9b5d7c5650614afcbfb0cbc4a100f32dab6970fc6c8e22b003291ee7af",
+      "excerpt": "Scale your business with the pricing plan that makes sense for you. Corporate cards, spend management, and startup banking—all in one platform. Get started. | Brex Pricing Plans | Get Started Today"
+    },
+    {
+      "source_id": "C061",
+      "url": "https://www.spendesk.com/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://www.spendesk.com/",
+      "content_type": "text/html",
+      "sha256": "3b5266ee34db7e4801cf5b2aee3b6584644e71c17ce7b42a3d3f97b8d16e2428",
+      "excerpt": "Spend Smarter, Work Better | Spendesk Spend Management Platform | Automate spend management with one platform for expenses, cards and invoices. Get complete control and visibility while empowering teams to spend effortlessly. Trusted by 5,000+ companies."
+    },
+    {
+      "source_id": "C062",
+      "url": "https://developers.pleo.io/docs/current/getting-started/platform-api-overview",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://developers.pleo.io/docs/current/getting-started/platform-api-overview",
+      "content_type": "text/html",
+      "sha256": "15135004c826c38a4da35e0a26f843974d6d4d1d7a7664db3572c5b1e27a814a",
+      "excerpt": "Overview of the Pleo REST API for partners building multi-customer integrations: the technical conventions and the API areas for exports, dimensions, automation and identity data. For your own company's systems, see Pleo Customers: API Quickstart. | API Overview - Pleo Docs"
+    },
+    {
+      "source_id": "C063",
+      "url": "https://docs.frappe.io/erpnext/immutable-ledger-in-erpnext",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://docs.frappe.io/erpnext/immutable-ledger-in-erpnext",
+      "content_type": "text/html",
+      "sha256": "380bf9c8138c3e234f044838351b817dd5160ba7c456a731ad45189ae37fdc28",
+      "excerpt": "Understand ERPNext immutable ledger behavior, cancellation reversals, backdated stock reposting, audit trails, correction workflows, and closed-period controls. | Immutable Ledger | ERPNext Documentation"
+    },
+    {
+      "source_id": "C064",
+      "url": "https://raw.githubusercontent.com/odoo/odoo/19.0/LICENSE",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/odoo/odoo/19.0/LICENSE",
+      "content_type": "text/plain",
+      "sha256": "abc09dad5f84a76e1b0279237053cae16c03228ab27d8d467677054c2bd17eeb",
+      "excerpt": "For copyright information, please see the COPYRIGHT file. Odoo is published under the GNU LESSER GENERAL PUBLIC LICENSE, Version 3 (LGPLv3), as included below. Since the LGPL is a set of additional permissions on top of the GPL, the text of the GPL is included at the bottom as well. Some external libraries and contribu"
+    },
+    {
+      "source_id": "C065",
+      "url": "https://raw.githubusercontent.com/invoiceninja/invoiceninja/v5-stable/LICENSE",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/invoiceninja/invoiceninja/v5-stable/LICENSE",
+      "content_type": "text/plain",
+      "sha256": "608def7d683e7b536c4dd53e844897d2f659e2460cf448cb05052d7163519024",
+      "excerpt": "Elastic License 2.0 (ELv2) Elastic License Acceptance By using the software, you agree to all of the terms and conditions below. Copyright License The licensor grants you a non-exclusive, royalty-free, worldwide, non-sublicensable, non-transferable license to use, copy, distribute, make available, and prepare derivativ"
+    },
+    {
+      "source_id": "C066",
+      "url": "https://raw.githubusercontent.com/akaunting/akaunting/master/LICENSE.txt",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/akaunting/akaunting/master/LICENSE.txt",
+      "content_type": "text/plain",
+      "sha256": "ba2f38de6dcf808a8434a7ad5c6515f9cd1c1886cf4b3e8ba3a64038c9cd7cb6",
+      "excerpt": "License text copyright (c) 2020 MariaDB Corporation Ab, All Rights Reserved. “Business Source License” is a trademark of MariaDB Corporation Ab. Parameters Licensor: Akaunting, Inc. Licensed Work: Akaunting Additional Use Grant: You may make production use of the Licensed Work, provided you do not use it in any of the "
+    },
+    {
+      "source_id": "C067",
+      "url": "https://raw.githubusercontent.com/Dolibarr/dolibarr/develop/COPYING",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/Dolibarr/dolibarr/develop/COPYING",
+      "content_type": "text/plain",
+      "sha256": "e79e9c8a0c85d735ff98185918ec94ed7d175efc377012787aebcf3b80f0d90b",
+      "excerpt": "GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007 Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/> Everyone is permitted to copy and distribute verbatim copies of this license document, but changing it is not allowed. Preamble The GNU General Public License is a free, copyleft license for software "
+    },
+    {
+      "source_id": "C068",
+      "url": "https://api.github.com/repos/InvoiceShelf/InvoiceShelf",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://api.github.com/repos/InvoiceShelf/InvoiceShelf",
+      "content_type": "application/json",
+      "sha256": "f90afc35faaeaf63582aabcf1904c77692f21b05d1c1fd617e4b86956225585a",
+      "excerpt": "full_name=InvoiceShelf/InvoiceShelf; archived=False; pushed_at=2026-12-21T04:21:48Z; default_branch=3.x"
+    },
+    {
+      "source_id": "C068-2",
+      "url": "https://api.github.com/repos/crater-invoice-inc/crater",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://api.github.com/repos/crater-invoice-inc/crater",
+      "content_type": "application/json",
+      "sha256": "8b488e26eb4014e8127cf76c0606ffdd6dacd805132b8e64fbb27c78f41ef90c",
+      "excerpt": "full_name=crater-invoice-inc/crater; archived=False; pushed_at=2024-08-10T09:32:07Z; default_branch=master"
+    },
+    {
+      "source_id": "L-TESS",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tesseract/5.5.0/LICENSE",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/tesseract-ocr/tesseract/5.5.0/LICENSE",
+      "content_type": "text/plain",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "excerpt": "Apache License Version 2.0, January 2004 http://www.apache.org/licenses/ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION 1. Definitions. \"License\" shall mean the terms and conditions for use, reproduction, and distribution as defined by Sections 1 through 9 of this document. \"Licensor\" shall mean the copyr",
+      "license_observation": "Tesseract 5.5.0 source LICENSE is Apache License 2.0. The system binary and each language pack have their own release provenance."
+    },
+    {
+      "source_id": "L-ERP",
+      "url": "https://raw.githubusercontent.com/frappe/erpnext/v15.0.0/license.txt",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/frappe/erpnext/v15.0.0/license.txt",
+      "content_type": "text/plain",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "excerpt": "GNU GENERAL PUBLIC LICENSE Version 3, 29 June 2007 Copyright (C) 2007 Free Software Foundation, Inc. <https://fsf.org/> Everyone is permitted to copy and distribute verbatim copies of this license document, but changing it is not allowed. Preamble The GNU General Public License is a free, copyleft license for software ",
+      "license_observation": "ERPNext v15.0.0 source license text is GPL version 3. It remains a reference for an independent interoperability approach."
+    },
+    {
+      "source_id": "L-PAD",
+      "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/v3.0.0/LICENSE",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/v3.0.0/LICENSE",
+      "content_type": "text/plain",
+      "sha256": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e",
+      "excerpt": "Apache License Version 2.0, January 2004 http://www.apache.org/licenses/ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION 1. Definitions. \"License\" shall mean the terms and conditions for use, reproduction, and distribution as defined by Sections 1 through 9 of this document. \"Licensor\" shall mean the copyr",
+      "license_observation": "PaddleOCR v3.0.0 source LICENSE is Apache License 2.0. No learned weight or dataset license follows from this source check."
+    },
+    {
+      "source_id": "L-DATA",
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/LICENSE",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/4.1.0/LICENSE",
+      "content_type": "text/plain",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "excerpt": "Apache License Version 2.0, January 2004 http://www.apache.org/licenses/ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION 1. Definitions. \"License\" shall mean the terms and conditions for use, reproduction, and distribution as defined by Sections 1 through 9 of this document. \"Licensor\" shall mean the copyr",
+      "license_observation": "tessdata_fast 4.1.0 LICENSE is Apache License 2.0. OpenBillX bundles no trained data archive in this recovery supplement."
+    },
+    {
+      "source_id": "L-OSPOS",
+      "url": "https://raw.githubusercontent.com/opensourcepos/opensourcepos/3.3.9/LICENSE",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/opensourcepos/opensourcepos/3.3.9/LICENSE",
+      "content_type": "text/plain",
+      "sha256": "26d6366f5d6ab8c6d5d555efc890dfb832bb98b0f70bcf41b38befe4046aa21a",
+      "excerpt": "MIT License Copyright (c) 2013-2021 jekkos Copyright (c) 2015-2021 FrancescoUK (aka daN4cat) Copyright (c) 2017-2021 Steve Ireland Copyright (c) 2017-2021 objecttothis Copyright (c) 2017-2021 odiea Copyright (c) 2017-2021 WebShells Copyright (c) 2020-2021 Andriux1990 Copyright (c) 2021 BudsieBuds Copyright (c) 2019 Loy",
+      "license_observation": "Open Source Point of Sale 3.3.9 LICENSE text uses MIT terms and adds a mandatory visible footer condition, so it cannot be treated as unmodified MIT."
+    },
+    {
+      "source_id": "L-FLUTTER",
+      "url": "https://raw.githubusercontent.com/flutter/flutter/3.50.2/LICENSE",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:15+00:00",
+      "status": 200,
+      "final_url": "https://raw.githubusercontent.com/flutter/flutter/3.50.2/LICENSE",
+      "content_type": "text/plain",
+      "sha256": "a598db94b6290ffbe10b5ecf911057b6a943351c727fdda9e5f2891d68700a20",
+      "excerpt": "Copyright 2014 The Flutter Authors. All rights reserved. Redistribution and use in source and binary forms, with or without modification, are permitted provided that the following conditions are met: * Redistributions of source code must retain the above copyright notice, this list of conditions and the following discl",
+      "license_observation": "Flutter 3.50.2 source LICENSE includes BSD-style preservation and non-endorsement terms. Platform binaries and third-party engine code have separate notices."
+    },
+    {
+      "source_id": "C012-2",
+      "url": "https://www.killbills.com/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": 200,
+      "final_url": "https://killbills.com/",
+      "content_type": "text/html",
+      "sha256": "2ac19e80a579df45ee329592bf01b1c1a7ea3091cf6502d3c31024781c51472d",
+      "excerpt": "KillBills.com - a great premium domain available for sale. | KillBills.com is for sale - Premium  Domain | KillBills.com - a great premium domain available for sale."
+    },
+    {
+      "source_id": "C012-3",
+      "url": "https://www.mooncard.co/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": 200,
+      "final_url": "https://www.mooncard.co/",
+      "content_type": "text/html",
+      "sha256": "d8503d26594e07ebda6f062c1822728202e05fc9d63e6305da0476706b867ec0",
+      "excerpt": "Mooncard : des cartes de paiement et une application de gestion pour les notes de frais et les dépenses pro en temps réel. | Mooncard : des cartes de paiement et une application de gestion pour les notes de frais et les dépenses pro en temps réel. | Mooncard : la solution de gestion des dépenses en entreprise"
+    },
+    {
+      "source_id": "C015-2",
+      "url": "https://www.lightspeedhq.com/pos/retail/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": "unavailable",
+      "problem": "HTTP Error 403: Forbidden",
+      "excerpt": ""
+    },
+    {
+      "source_id": "C015-3",
+      "url": "https://www.lightspeedhq.co.uk/pos/retail/pricing/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": "unavailable",
+      "problem": "HTTP Error 403: Forbidden",
+      "excerpt": ""
+    },
+    {
+      "source_id": "C026-2",
+      "url": "https://www.zoho.com/invoice/api/v3/invoices/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": 200,
+      "final_url": "https://www.zoho.com/invoice/api/v3/invoices/",
+      "content_type": "text/html",
+      "sha256": "bfd1307443e87a52d577e3a762d9d09b916583720ec22a2edbf68aa270a10dce",
+      "excerpt": "Invoices | Zoho Invoice | API Documentation API Docs / No Results Found Resources FAQ Help Docs All Resources Access Zoho Invoice Sign In API Docs Resources FAQ Help Docs All Resources Access Zoho Invoice Sign In Invoices Introduction Overview Organization ID Multiple Data Centers API Call Limit OAuth Overview HTTP Methods Overview Response Overview Errors Overview Pagination Overview Organizations Overview Create an organization List organizations Update an organization Get an organization Item"
+    },
+    {
+      "source_id": "C030-2",
+      "url": "https://margcompusoft.com/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": "unavailable",
+      "problem": "HTTP Error 503: Service Unavailable",
+      "excerpt": ""
+    },
+    {
+      "source_id": "C030-3",
+      "url": "https://www.margerp.com/",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": "unavailable",
+      "problem": "HTTP Error 503: Service Unavailable",
+      "excerpt": ""
+    },
+    {
+      "source_id": "C038-2",
+      "url": "https://docs.wati.io/v2.2/docs/getting-started",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": 200,
+      "final_url": "https://docs.wati.io/v2.2/docs/getting-started",
+      "content_type": "text/html",
+      "sha256": "d2c3653d3bb1c7c0de69e9f234ffe3d067d056e9da8ea99ceaa8d7c89da9b35a",
+      "excerpt": "This guide will walk you through the basics to help you start using the Wati APIs quickly and easily. | Getting started with the Wati APIs | This guide will walk you through the basics to help you start using the Wati APIs quickly and easily."
+    },
+    {
+      "source_id": "C063-2",
+      "url": "https://api.github.com/repos/frappe/erpnext/git/ref/tags/v15.0.0",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": 200,
+      "final_url": "https://api.github.com/repos/frappe/erpnext/git/ref/tags/v15.0.0",
+      "content_type": "application/json",
+      "sha256": "77f4aaa18e4c3ab9883c36934bb47aaf8f6201b95c66e10ecd340d11886f5248",
+      "excerpt": "{'sha': '0925cb28c7ab93b7900dd8f37527482d30b21785', 'type': 'commit', 'url': 'https://api.github.com/repos/frappe/erpnext/git/commits/0925cb28c7ab93b7900dd8f37527482d30b21785'}"
+    },
+    {
+      "source_id": "C065-2",
+      "url": "https://api.github.com/repos/invoiceninja/invoiceninja/commits/v5-stable",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": 200,
+      "final_url": "https://api.github.com/repos/invoiceninja/invoiceninja/commits/v5-stable",
+      "content_type": "application/json",
+      "sha256": "94d763ecff15a16a9ceab73b6ebd9aac3603591928dff0bcd8a9725ab72b87d9",
+      "excerpt": "40a67c46068791a36990b208e1f189a3cf83e392"
+    },
+    {
+      "source_id": "C066-2",
+      "url": "https://api.github.com/repos/akaunting/akaunting/commits/master",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": 200,
+      "final_url": "https://api.github.com/repos/akaunting/akaunting/commits/master",
+      "content_type": "application/json",
+      "sha256": "45681160e3b4d674a7404d57f41ace8af270db7536e76514478a98a29fc38ff5",
+      "excerpt": "3ca1adde3374ab1c761eba3ea5e4c57d762184ab"
+    },
+    {
+      "source_id": "C068-3",
+      "url": "https://api.github.com/repos/InvoiceShelf/InvoiceShelf/license",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": 200,
+      "final_url": "https://api.github.com/repos/InvoiceShelf/InvoiceShelf/license",
+      "content_type": "application/json",
+      "sha256": "f4bb010861921116c72f63a4d2acb9606ba092d881bc13e03a14c4364ef5b787",
+      "excerpt": "0ad25db4bd1d86c452db3f9602ccdbe172438f52"
+    },
+    {
+      "source_id": "C068-4",
+      "url": "https://api.github.com/repos/crater-invoice-inc/crater/license",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": 200,
+      "final_url": "https://api.github.com/repos/crater-invoice-inc/crater/license",
+      "content_type": "application/json",
+      "sha256": "515a6b2087e63b811f64107b21c8f34d552bf0f632678f716b7c159db7ede003",
+      "excerpt": "0ad25db4bd1d86c452db3f9602ccdbe172438f52"
+    },
+    {
+      "source_id": "C013-2",
+      "url": "https://developer.squareup.com/reference/square/objects/payment",
+      "retrieved_at_executor_utc": "2026-12-22T20:57:42+00:00",
+      "status": 200,
+      "final_url": "https://developer.squareup.com/reference/square/objects/payment",
+      "content_type": "text/html",
+      "sha256": "09debcbaab23b99a82deddde67cd326e081cd13f51dc694b470fc22f984f0ac3",
+      "excerpt": "Represents a payment processed by the Square API. | Payment Object - Square API Reference | Represents a payment processed by the Square API."
+    },
+    {
+      "source_id": "B000-2",
+      "url": "https://dev.billboxai.com/products/ebill",
+      "retrieved_at_executor_utc": "2026-12-22T20:58:05+00:00",
+      "status": 200,
+      "final_url": "https://dev.billboxai.com/products/ebill",
+      "content_type": "text/html",
+      "sha256": "9dae882f8bdc5102b876e5da75d9010b689686783bea315c1910bdfd59864f79",
+      "excerpt": "Turn retail transactions into customer relationships with Billbox WhatsApp e-bills, customer analytics, campaigns, and multi-store management. | Retail retention through WhatsApp | Billbox | WhatsApp e-bills, customer analytics, campaigns, and multi-store management for retail teams."
+    },
+    {
+      "source_id": "B000-3",
+      "url": "https://billbox.co.in/privacy-policy",
+      "retrieved_at_executor_utc": "2026-12-22T20:58:05+00:00",
+      "status": 200,
+      "final_url": "https://billbox.co.in/privacy-policy",
+      "content_type": "text/html",
+      "sha256": "98cca3ec201c00bcba9d04ed6222c849f9d0f59844d0ae8c04660bc083fd8fea",
+      "excerpt": "All your bills. One place. Track, manage, and simplify with Billbox. | Billbox | All your bills. One place. Track, manage, and simplify."
+    },
+    {
+      "source_id": "B000-4",
+      "url": "https://www.billbox.co.in/data-deletion-policy",
+      "retrieved_at_executor_utc": "2026-12-22T20:58:05+00:00",
+      "status": 200,
+      "final_url": "https://www.billbox.co.in/data-deletion-policy",
+      "content_type": "text/html",
+      "sha256": "98cca3ec201c00bcba9d04ed6222c849f9d0f59844d0ae8c04660bc083fd8fea",
+      "excerpt": "All your bills. One place. Track, manage, and simplify with Billbox. | Billbox | All your bills. One place. Track, manage, and simplify."
+    },
+    {
+      "source_id": "B000-5",
+      "url": "https://billbox.co.in/signup",
+      "retrieved_at_executor_utc": "2026-12-22T20:58:05+00:00",
+      "status": 200,
+      "final_url": "https://billbox.co.in/signup",
+      "content_type": "text/html",
+      "sha256": "98cca3ec201c00bcba9d04ed6222c849f9d0f59844d0ae8c04660bc083fd8fea",
+      "excerpt": "All your bills. One place. Track, manage, and simplify with Billbox. | Billbox | All your bills. One place. Track, manage, and simplify."
+    },
+    {
+      "source_id": "C015-4",
+      "url": "https://www.lightspeedhq.com/pos/retail/pos-system/",
+      "retrieved_at_executor_utc": "2026-12-22T20:58:05+00:00",
+      "status": "unavailable",
+      "problem": "HTTP Error 403: Forbidden",
+      "excerpt": ""
+    },
+    {
+      "source_id": "C030-4",
+      "url": "https://care.margcompusoft.com/",
+      "retrieved_at_executor_utc": "2026-12-22T20:58:05+00:00",
+      "status": 200,
+      "final_url": "https://care.margcompusoft.com/",
+      "content_type": "text/html",
+      "sha256": "1ad160aa2aa9c336b0162a9b2dbd53d7b97c68ea6da29e944d964e0283b5eba2",
+      "excerpt": "Marg Books"
+    }
+  ],
+  "benchmark_capabilities": [
+    {
+      "area_number": 1,
+      "area": "Product architecture",
+      "report_status_unverified": "Not publicly documented",
+      "related_openbillx_requirement": "REQ-S03-001",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 2,
+      "area": "Business model",
+      "report_status_unverified": "Partially available",
+      "related_openbillx_requirement": "REQ-S14-005",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 3,
+      "area": "Target audience",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-S12-006",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 4,
+      "area": "Website structure",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-S06-001",
+      "verification": "Public metadata or HTTP response only",
+      "source_id": "B000",
+      "observed_scope": "Homepage, signup and two policy routes return HTML client shells. Navigation, consent flows and policy text remain unverified."
+    },
+    {
+      "area_number": 5,
+      "area": "Available features",
+      "report_status_unverified": "Partially available",
+      "related_openbillx_requirement": "REQ-S06-001",
+      "verification": "Public metadata or HTTP response only",
+      "source_id": "B000-2",
+      "observed_scope": "Publisher metadata advertises e-bills, analytics, campaigns and multi-store management."
+    },
+    {
+      "area_number": 6,
+      "area": "Merchant functionality",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-S06-001",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 7,
+      "area": "Customer functionality",
+      "report_status_unverified": "Partially available",
+      "related_openbillx_requirement": "REQ-S08-001",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 8,
+      "area": "Digital receipt generation",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-RECEIPT-001",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 9,
+      "area": "Paperless billing",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-S05-007",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 10,
+      "area": "WhatsApp bill delivery",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-S05-008",
+      "verification": "Public metadata or HTTP response only",
+      "source_id": "B000-2",
+      "observed_scope": "Publisher metadata advertises WhatsApp e-bills. Transport, measured latency, consent and live delivery remain unverified."
+    },
+    {
+      "area_number": 11,
+      "area": "SMS and email integration",
+      "report_status_unverified": "Partially available",
+      "related_openbillx_requirement": "REQ-S07-004",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 12,
+      "area": "Customer data platform (CDP)",
+      "report_status_unverified": "Partially available",
+      "related_openbillx_requirement": "REQ-S07-001",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 13,
+      "area": "CRM",
+      "report_status_unverified": "Partially available",
+      "related_openbillx_requirement": "REQ-S07-001",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 14,
+      "area": "Loyalty and rewards",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-S07-006",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 15,
+      "area": "Coupon management",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-S07-008",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 16,
+      "area": "Marketing automation",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-S07-003",
+      "verification": "Public metadata or HTTP response only",
+      "source_id": "B000-2",
+      "observed_scope": "Campaigns are advertised. Audience rules and automation have not been verified."
+    },
+    {
+      "area_number": 17,
+      "area": "Customer segmentation",
+      "report_status_unverified": "Partially available",
+      "related_openbillx_requirement": "REQ-S07-002",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 18,
+      "area": "Customer engagement",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-S07-005",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 19,
+      "area": "Purchase history",
+      "report_status_unverified": "Partially available",
+      "related_openbillx_requirement": "REQ-S08-003",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 20,
+      "area": "Consumer expense management",
+      "report_status_unverified": "Not publicly documented",
+      "related_openbillx_requirement": "REQ-S08-006",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 21,
+      "area": "Payment integrations",
+      "report_status_unverified": "Partially available",
+      "related_openbillx_requirement": "REQ-S11-001",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 22,
+      "area": "POS integrations",
+      "report_status_unverified": "Partially available",
+      "related_openbillx_requirement": "REQ-S12-005",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 23,
+      "area": "Multi-store management",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-S06-007",
+      "verification": "Public metadata or HTTP response only",
+      "source_id": "B000-2",
+      "observed_scope": "Multi-store management is advertised. Permissions and operational depth have not been verified."
+    },
+    {
+      "area_number": 24,
+      "area": "Business intelligence",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-S06-006",
+      "verification": "Public metadata or HTTP response only",
+      "source_id": "B000-2",
+      "observed_scope": "Customer analytics are advertised. Metric semantics and dashboard contents remain unverified."
+    },
+    {
+      "area_number": 25,
+      "area": "Revenue analytics",
+      "report_status_unverified": "Verified available",
+      "related_openbillx_requirement": "REQ-S06-006",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 26,
+      "area": "Pricing and subscription plans",
+      "report_status_unverified": "Requires additional investigation",
+      "related_openbillx_requirement": "REQ-S14-005",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 27,
+      "area": "Mobile responsiveness",
+      "report_status_unverified": "Requires additional investigation",
+      "related_openbillx_requirement": "REQ-S06-002",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "No specific independent observation in this recovery pass."
+    },
+    {
+      "area_number": 28,
+      "area": "Android and iOS app availability",
+      "report_status_unverified": "Verified unavailable",
+      "related_openbillx_requirement": "REQ-S09-001",
+      "verification": "Report-only assertion",
+      "source_id": null,
+      "observed_scope": "App identity and regional listings remain unverified. This record cannot support the report’s claim of absence."
+    },
+    {
+      "area_number": 29,
+      "area": "Privacy and security",
+      "report_status_unverified": "Partially available",
+      "related_openbillx_requirement": "REQ-S04-007",
+      "verification": "Public metadata or HTTP response only",
+      "source_id": "B000-3",
+      "observed_scope": "The public privacy URL returns a client shell. Policy text and security and retention controls remain unverified."
+    }
+  ]
+}

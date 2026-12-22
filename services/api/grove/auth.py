@@ -1,3 +1,4 @@
+import logging
 import os
 import secrets
 import time
@@ -15,14 +16,26 @@ passwords = PasswordHash.recommended()
 DUMMY_HASH = passwords.hash("timing-only-dummy-password")
 
 
-def database():
-    with Session() as db:
+def transactional_database(factory):
+    with factory() as db:
         try:
             yield db
             db.commit()
+            db.info.pop("uncommitted_uploads", None)
         except Exception:
             db.rollback()
+            for path in db.info.pop("uncommitted_uploads", []):
+                try:
+                    path.unlink(missing_ok=True)
+                except OSError:
+                    logging.getLogger(__name__).error(
+                        "Private upload cleanup needs operator review"
+                    )
             raise
+
+
+def database():
+    yield from transactional_database(Session)
 
 
 def user(request: Request, db: DbSession = Depends(database)):
@@ -41,7 +54,20 @@ def user(request: Request, db: DbSession = Depends(database)):
         )
     )
     account = db.get(User, session.user_id) if session else None
-    if not account or account.disabled:
+    if account and request.method not in ("GET", "HEAD", "OPTIONS"):
+        account = db.scalar(
+            select(User)
+            .where(User.id == account.id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )
+        session = db.scalar(
+            select(LoginSession).where(
+                LoginSession.token_hash == digest(token),
+                LoginSession.expires_at > int(time.time()),
+            )
+        )
+    if not session or not account or account.disabled:
         fail("Session expired or revoked", 401)
     if db.bind.dialect.name == "postgresql":
         db.execute(

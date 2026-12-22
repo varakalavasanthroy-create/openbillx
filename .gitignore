@@ -24,3 +24,5 @@ local.properties
 *.jks
 key.properties
 test-results/
+
+/work/

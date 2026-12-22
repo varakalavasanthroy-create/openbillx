@@ -19,3 +19,7 @@ attachments
 **/.idea
 **/*.log
 **/*.xml
+
+work
+**/__pycache__
+release

@@ -1,0 +1,82 @@
+name: Build test artifacts
+on:
+  push:
+    paths:
+      - ".github/workflows/build-artifacts.yml"
+      - "apps/mobile-*/**"
+      - "packages/mobile-core/**"
+      - "infra/docker/**"
+      - "compose.yaml"
+      - "services/api/**"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build-artifacts-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [mobile-merchant, mobile-consumer]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: "3.50.2"
+          cache: true
+      - working-directory: apps/${{ matrix.app }}
+        run: flutter pub get
+      - working-directory: apps/${{ matrix.app }}
+        run: flutter build apk --debug --target-platform android-arm64
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ matrix.app }}-android-debug
+          path: apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
+  ios-simulator:
+    runs-on: macos-15
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [mobile-merchant, mobile-consumer]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: "3.50.2"
+          cache: true
+      - working-directory: apps/${{ matrix.app }}
+        run: flutter pub get
+      - working-directory: apps/${{ matrix.app }}
+        run: flutter build ios --simulator --debug --no-codesign
+      - working-directory: apps/${{ matrix.app }}
+        run: tar -czf simulator-app.tar.gz -C build/ios/iphonesimulator Runner.app
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ matrix.app }}-ios-simulator
+          path: apps/${{ matrix.app }}/simulator-app.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Start isolated developer containers and check readiness
+        env:
+          POSTGRES_PASSWORD: synthetic-ci-owner-password
+          GROVE_DB_PASSWORD: synthetic-ci-runtime-password
+          PUBLIC_WEB_URL: http://localhost:3000
+          COOKIE_SECURE: "false"
+        run: |
+          trap 'docker compose down -v --remove-orphans' EXIT
+          docker compose up -d --build --wait --wait-timeout 180
+          curl --fail --retry 12 --retry-all-errors --retry-delay 2 http://localhost:3000/
+          test "$(curl -sS -o /dev/null -w '%{http_code}' http://localhost:3000/api/v1/me)" = 401
+          docker compose exec -T api python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/health/ready', timeout=5).close()"

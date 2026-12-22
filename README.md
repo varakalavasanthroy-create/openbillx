@@ -68,3 +68,5 @@ The configuration script generates local database credentials and preserves an e
 Local checkout uses tax-exclusive INR and merchant-entered tax rates. The web default place of supply is Telangana (36), and issuance dates use Asia/Kolkata. GSTIN correction records a merchant review request. Complete statutory invoice fields, effective tax rules, legal applicability and IRP access still require work and review. Live messaging, gateways, wallet issuers and AA connections remain disabled. Local sandbox payment events preserve actual invoice payment state.
 
 The supplied research and all original prompts are preserved under docs/research/input. Most competitor and model claims still require verification. The project uses original branding and is independent of Billbox and other referenced products.
+
+See the [recovery checkpoint](docs/implementation/recovery-checkpoint.md) for current verification and the [research supplement](docs/research/verification-recovery.md) for dated competitor evidence.

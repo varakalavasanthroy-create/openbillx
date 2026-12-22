@@ -28,9 +28,9 @@ The isolated SQLite backup restore preserved every compared invoice, stock and j
 
 The Android SDK installation succeeded after temporary files were cleared. APK assembly encountered Java trust/proxy configuration problems. A retry with the environment CA and proxy settings reached Gradle extraction and exhausted the Cloud disk. Container assembly also exhausted the approximately 8 GB workspace on retry. Temporary caches were cleared to preserve source and test records. No APK, AAB, iOS archive or verified container image is included. iOS needs a Mac/Xcode environment. Release signing, devices and printer hardware are unavailable.
 
-The current repository and Project target is openbillx. Before the rename, creation of receipt-grove was attempted with both GraphQL and REST and rejected by GitHub, including HTTP 403 Resource not accessible by integration. GitHub Project creation was also rejected. A connection recheck and a permitted retry did not resolve this. The browser fallback failed to initialize even after reset. No remote repository or Project was created. ResumeForge-ATS received no changes.
+The current repository target is the private [openbillx repository](https://github.com/varakalavasanthroy-create/openbillx). The previous renamed checkpoint is on GitHub and provided the recovery base. GitHub Projects listing remains forbidden for the connected integration. The [recovery checkpoint](../implementation/recovery-checkpoint.md) records current test results and replaces the earlier local-only delivery status.
 
-The designated /codex output directory is unavailable to the selected Cloud execution user. Normal and escalated directory creation failed with permission denied, and sudo is unavailable. Source and a local archive are preserved inside the writable project workspace. Export into the designated output directory remains blocked by that filesystem constraint.
+The designated /codex output directory is unavailable to the selected Cloud execution user. Normal and escalated directory creation failed with permission denied, and sudo is unavailable. The private GitHub repository is the durable source handoff. Export into the designated output directory remains blocked by that filesystem constraint.
 
 ## Remaining implementation
 

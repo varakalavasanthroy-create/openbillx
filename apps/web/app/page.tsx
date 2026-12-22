@@ -1,5 +1,14 @@
 "use client";
-import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  clearOfflineWorkspace,
+  enableOfflineWorkspace,
+  readOfflineWorkspace,
+} from "./offline-workspace";
+import { StoreOperations } from "./store-operations";
+import { AccountSecurity } from "./identity-settings";
+import { InvoiceReturns } from "./invoice-returns";
+import { Form, Field, Panel, Empty, value, paise } from "./ui";
 import {
   api,
   ApiError,
@@ -29,6 +38,7 @@ type View =
   | "Overview"
   | "Checkout"
   | "Products"
+  | "Inventory"
   | "Invoices"
   | "Customers"
   | "Campaigns"
@@ -41,6 +51,7 @@ const navigation: View[] = [
   "Overview",
   "Checkout",
   "Products",
+  "Inventory",
   "Invoices",
   "Customers",
   "Campaigns",
@@ -50,96 +61,19 @@ const navigation: View[] = [
   "Integrations",
   "Settings",
 ];
-const glyphs = ["◫", "＋", "▦", "≡", "♧", "→", "▤", "◔", "∑", "⌘", "⚙"];
-function Form({
-  children,
-  onSubmit,
-}: {
-  children: ReactNode;
-  onSubmit: (data: FormData) => Promise<void>;
-}) {
-  const [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    setBusy(true);
-    setError("");
-    try {
-      await onSubmit(new FormData(form));
-      form.reset();
-    } catch (error) {
-      setError(error instanceof Error ? error.message : "Please try again.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  return (
-    <form onSubmit={submit}>
-      <fieldset disabled={busy}>{children}</fieldset>
-      {error && (
-        <p role="alert" className="error">
-          {error}
-        </p>
-      )}
-      {busy && <p role="status">Saving…</p>}
-    </form>
-  );
+const glyphs = ["◫", "＋", "▦", "▤", "≡", "♧", "→", "▤", "◔", "∑", "⌘", "⚙"];
+function signalSessionChanged() {
+  if (typeof BroadcastChannel === "undefined") return;
+  const channel = new BroadcastChannel("openbillx-session-v1");
+  channel.postMessage("refresh");
+  channel.close();
 }
-function Field({
-  label,
-  name,
-  type = "text",
-  required = true,
-  ...props
-}: {
-  label: string;
-  name: string;
-  type?: string;
-  required?: boolean;
-  [key: string]: unknown;
-}) {
-  return (
-    <label className="field">
-      {label}
-      <input name={name} type={type} required={required} {...props} />
-    </label>
-  );
-}
-function Empty({ children }: { children: ReactNode }) {
-  return (
-    <div className="empty">
-      <span aria-hidden="true">▤</span>
-      <p>{children}</p>
-    </div>
-  );
-}
-function Panel({
-  title,
-  children,
-  action,
-}: {
-  title: string;
-  children: ReactNode;
-  action?: ReactNode;
-}) {
-  return (
-    <section className="panel">
-      <div className="panel-heading">
-        <h2>{title}</h2>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-const value = (data: FormData, key: string) => String(data.get(key) || "");
-const paise = (data: FormData, key: string) => {
-  const raw = value(data, key);
-  if (!/^\d+(\.\d{1,2})?$/.test(raw))
-    throw new Error("Use a non-negative amount with up to two decimal places.");
-  const [whole, fraction = ""] = raw.split(".");
-  return Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
+
+const emptySummary = {
+  gross_sales_minor: 0,
+  refunds_minor: 0,
+  net_sales_including_tax_minor: 0,
+  invoice_count: 0,
 };
 
 export default function Workspace() {
@@ -166,12 +100,13 @@ export default function Workspace() {
     [search, setSearch] = useState(""),
     [customer, setCustomer] = useState(""),
     [lastReceipt, setLastReceipt] = useState("");
-  const [summary, setSummary] = useState({
-    gross_sales_minor: 0,
-    refunds_minor: 0,
-    net_sales_including_tax_minor: 0,
-    invoice_count: 0,
-  });
+  const [summary, setSummary] = useState(emptySummary);
+  const [offlineRestored, setOfflineRestored] = useState(false);
+  const [catalogStore, setCatalogStore] = useState("");
+  const profileRevision = useRef(0);
+  const accountId = useRef<string | null>(null);
+  const scope = useRef({ tenant, store, view });
+  scope.current = { tenant, store, view };
   const [accounts, setAccounts] = useState<
       {
         account: string;
@@ -195,12 +130,94 @@ export default function Workspace() {
         : "An unexpected error occurred.",
     );
   }, []);
-  const loadProfile = useCallback(async () => {
-    const row = await api<Profile>("/me");
-    setProfile(row);
-    setTenant(row.memberships[0]?.tenant_id || "");
-    if (!row.memberships.length) setView("My wallet");
+  const clearSessionView = useCallback(() => {
+    setStores([]);
+    setStore("");
+    setProducts([]);
+    setCatalogStore("");
+    setInvoices([]);
+    setCustomers([]);
+    setCampaigns([]);
+    setWallet([]);
+    setBudgets([]);
+    setQueue([]);
+    setCart({});
+    setCustomer("");
+    setTotals(null);
+    setLastReceipt("");
+    setNotice("");
+    setError("");
+    setSummary(emptySummary);
+    setAccounts([]);
+    setIntegrations([]);
   }, []);
+  const loadProfile = useCallback(async () => {
+    const revision = ++profileRevision.current;
+    try {
+      const row = await api<Profile>("/me");
+      if (revision !== profileRevision.current) return;
+      if (accountId.current !== row.user.id) {
+        clearSessionView();
+        setView(row.memberships.length ? "Overview" : "My wallet");
+      }
+      accountId.current = row.user.id;
+      const cached = readOfflineWorkspace();
+      if (cached && cached.userId !== row.user.id)
+        void clearOfflineWorkspace().catch(() => {});
+      setOfflineRestored(false);
+      setNotice((previous) =>
+        previous.startsWith("Offline checkout restored")
+          ? "Session verified. Review and sync provisional sales."
+          : previous,
+      );
+      setProfile(row);
+      setTenant((previous) =>
+        row.memberships.some((member) => member.tenant_id === previous)
+          ? previous
+          : row.memberships[0]?.tenant_id || "",
+      );
+    } catch (reason) {
+      if (revision !== profileRevision.current) return;
+      if (reason instanceof ApiError && [401, 403].includes(reason.status)) {
+        accountId.current = null;
+        setOfflineRestored(false);
+        void clearOfflineWorkspace().catch(() => {});
+        clearSessionView();
+        setProfile(null);
+        setTenant("");
+        return;
+      }
+      if (!navigator.onLine) {
+        const cached = readOfflineWorkspace();
+        if (cached) {
+          clearSessionView();
+          accountId.current = cached.userId;
+          setOfflineRestored(true);
+          setProfile({
+            user: { id: cached.userId, name: "Offline checkout", email: "" },
+            memberships: [
+              {
+                tenant_id: cached.tenantId,
+                business: "Saved merchant",
+                role: cached.role,
+              },
+            ],
+          });
+          setTenant(cached.tenantId);
+          setStores([cached.store]);
+          setStore(cached.store.id);
+          setView("Checkout");
+          setProducts(cached.products);
+          setCatalogStore(cached.store.id);
+          setNotice(
+            "Offline checkout restored. Verify the session online before issuing invoices.",
+          );
+          return;
+        }
+      }
+      throw reason;
+    }
+  }, [clearSessionView]);
   useEffect(() => {
     loadProfile()
       .catch(() => {})
@@ -209,60 +226,143 @@ export default function Workspace() {
     const update = () => setOnline(navigator.onLine);
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
+    const channel =
+      typeof BroadcastChannel === "undefined"
+        ? null
+        : new BroadcastChannel("openbillx-session-v1");
+    if (channel)
+      channel.onmessage = (event) => {
+        if (event.data !== "refresh") return;
+        profileRevision.current++;
+        accountId.current = null;
+        setOfflineRestored(false);
+        void clearOfflineWorkspace().catch(() => {});
+        clearSessionView();
+        setProfile(null);
+        setTenant("");
+        loadProfile().catch(tell);
+      };
     return () => {
+      profileRevision.current++;
+      channel?.close();
       window.removeEventListener("online", update);
       window.removeEventListener("offline", update);
     };
-  }, [loadProfile]);
+  }, [loadProfile, clearSessionView, tell]);
   useEffect(() => {
+    if (online && offlineRestored) loadProfile().catch(tell);
+  }, [online, offlineRestored, loadProfile, tell]);
+  useEffect(() => {
+    if (offlineRestored) return;
     setCart({});
     setStore("");
+    setStores([]);
     setProducts([]);
+    setCatalogStore("");
     setInvoices([]);
     setCustomers([]);
     setCampaigns([]);
-    if (!tenant) return;
-    api<Store[]>("/stores", {}, tenant)
+    setQueue([]);
+    setCustomer("");
+    setLastReceipt("");
+    setSummary(emptySummary);
+    setAccounts([]);
+    setIntegrations([]);
+    if (!tenant || !profile) return;
+    const controller = new AbortController();
+    const expected = profile.user.id;
+    api<Store[]>("/stores", { signal: controller.signal }, tenant)
       .then((rows) => {
+        if (
+          controller.signal.aborted ||
+          accountId.current !== expected ||
+          scope.current.tenant !== tenant
+        )
+          return;
         setStores(rows);
         setStore(rows[0]?.id || "");
       })
-      .catch(tell);
-  }, [tenant, tell]);
+      .catch((reason) => {
+        if (!controller.signal.aborted) tell(reason);
+      });
+    return () => controller.abort();
+  }, [tenant, profile?.user.id, offlineRestored, tell]);
   const refresh = useCallback(async () => {
     if (!profile) return;
+    const expected = profile.user.id;
+    const current = () =>
+      accountId.current === expected &&
+      scope.current.tenant === tenant &&
+      scope.current.store === store &&
+      scope.current.view === view;
+    if (!current()) return;
+    if (offlineRestored || !navigator.onLine) {
+      if (tenant) {
+        const rows = await pending(expected, tenant);
+        if (current()) setQueue(rows);
+      }
+      return;
+    }
     setError("");
-    if (view === "My wallet") setWallet(await api<Wallet[]>("/wallet"));
-    if (view === "Budgets") setBudgets(await api<Budget[]>("/budgets"));
-    if (tenant && store && ["Products", "Checkout", "Overview"].includes(view))
-      setProducts(
-        await api<Product[]>("/products?store_id=" + store, {}, tenant),
-      );
-    if (tenant && ["Invoices", "Overview"].includes(view))
-      setInvoices(await api<Invoice[]>("/invoices", {}, tenant));
-    if (tenant && ["Customers", "Checkout"].includes(view))
-      setCustomers(await api<Customer[]>("/customers", {}, tenant));
-    if (tenant && view === "Campaigns")
-      setCampaigns(await api<Campaign[]>("/campaigns", {}, tenant));
-    if (tenant && view === "Overview" && canReport)
-      setSummary(await api("/reports/summary", {}, tenant));
-    if (tenant && view === "Accounting") {
-      const result = await api<{ accounts: typeof accounts }>(
-        "/accounting/trial-balance",
-        {},
+    async function read<T>(
+      path: string,
+      update: (data: T) => void,
+      merchantScope?: string,
+    ) {
+      try {
+        const data = await api<T>(path, {}, merchantScope);
+        if (current()) update(data);
+      } catch (reason) {
+        if (current()) throw reason;
+      }
+    }
+    if (view === "My wallet") await read<Wallet[]>("/wallet", setWallet);
+    if (view === "Budgets") await read<Budget[]>("/budgets", setBudgets);
+    if (
+      tenant &&
+      store &&
+      ["Products", "Checkout", "Overview", "Inventory"].includes(view)
+    )
+      await read<Product[]>(
+        "/products?store_id=" + store,
+        (rows) => {
+          setProducts(rows);
+          setCatalogStore(store);
+        },
         tenant,
       );
-      setAccounts(result.accounts);
-    }
+    if (tenant && ["Invoices", "Overview"].includes(view))
+      await read<Invoice[]>("/invoices", setInvoices, tenant);
+    if (tenant && ["Customers", "Checkout"].includes(view))
+      await read<Customer[]>("/customers", setCustomers, tenant);
+    if (tenant && view === "Campaigns")
+      await read<Campaign[]>("/campaigns", setCampaigns, tenant);
+    if (tenant && view === "Overview" && canReport)
+      await read<typeof emptySummary>("/reports/summary", setSummary, tenant);
+    if (tenant && view === "Accounting")
+      await read<{ accounts: typeof accounts }>(
+        "/accounting/trial-balance",
+        (result) => setAccounts(result.accounts),
+        tenant,
+      );
     if (tenant && view === "Integrations")
-      setIntegrations(await api("/integrations", {}, tenant));
-    if (tenant) setQueue(await pending(profile.user.id, tenant));
-  }, [profile, view, store, tenant, canReport]);
+      await read<typeof integrations>("/integrations", setIntegrations, tenant);
+    if (tenant) {
+      const rows = await pending(expected, tenant);
+      if (current()) setQueue(rows);
+    }
+  }, [profile, view, store, tenant, canReport, offlineRestored]);
   useEffect(() => {
     refresh().catch(tell);
   }, [refresh, tell]);
   useEffect(() => {
-    if (!tenant || !store || !Object.keys(cart).length) {
+    if (
+      !online ||
+      offlineRestored ||
+      !tenant ||
+      !store ||
+      !Object.keys(cart).length
+    ) {
       setTotals(null);
       return;
     }
@@ -284,7 +384,7 @@ export default function Workspace() {
         }
       });
     return () => controller.abort();
-  }, [cart, store, tenant]);
+  }, [cart, store, tenant, customer, online, offlineRestored]);
   function sale(): Sale {
     return {
       store_id: store,
@@ -301,7 +401,13 @@ export default function Workspace() {
     return api(path, { method, body: JSON.stringify(data) }, tenant);
   }
   async function finishSale() {
-    if (!profile || !Object.keys(cart).length || busy) return;
+    if (
+      !profile ||
+      !Object.keys(cart).length ||
+      busy ||
+      (offlineRestored && navigator.onLine)
+    )
+      return;
     setBusy(true);
     setError("");
     const row: Pending = {
@@ -321,7 +427,10 @@ export default function Workspace() {
             {
               method: "POST",
               body: JSON.stringify(row.sale),
-              headers: { "Idempotency-Key": row.id },
+              headers: {
+                "Idempotency-Key": row.id,
+                "X-Checkout-Actor": row.user,
+              },
             },
             tenant,
           );
@@ -349,7 +458,7 @@ export default function Workspace() {
     }
   }
   async function sync() {
-    if (!profile) return;
+    if (!profile || offlineRestored || !navigator.onLine) return;
     setBusy(true);
     try {
       await syncPending(profile.user.id, tenant);
@@ -374,9 +483,14 @@ export default function Workspace() {
     try {
       await api("/auth/logout", { method: "POST" });
       if (profile) await clearPending(profile.user.id);
+      await clearOfflineWorkspace().catch(() => {});
+      setOfflineRestored(false);
+      profileRevision.current++;
+      accountId.current = null;
+      clearSessionView();
       setProfile(null);
       setTenant("");
-      setQueue([]);
+      signalSessionChanged();
       setCart({});
       setLastReceipt("");
     } catch (reason) {
@@ -443,6 +557,7 @@ export default function Workspace() {
                   }),
                 });
                 await loadProfile();
+                signalSessionChanged();
               }}
             >
               {registering && (
@@ -492,8 +607,11 @@ export default function Workspace() {
       </main>
     );
   const visible = navigation.filter((item) => {
+    if (offlineRestored) return item === "Checkout";
     if (["My wallet", "Budgets", "Settings"].includes(item)) return true;
     if (!merchant) return false;
+    if (item === "Inventory")
+      return ["owner", "manager", "inventory"].includes(role);
     if (["Campaigns", "Integrations"].includes(item)) return canManage;
     if (item === "Accounting" || item === "Overview") return canReport;
     return true;
@@ -561,6 +679,8 @@ export default function Workspace() {
                 aria-label="Store"
                 value={store}
                 onChange={(event) => {
+                  setProducts([]);
+                  setCatalogStore("");
                   setStore(event.target.value);
                   setCart({});
                 }}
@@ -572,6 +692,9 @@ export default function Workspace() {
                 ))}
               </select>
             )}
+            <button className="mobile-signout" onClick={signOut}>
+              Sign out
+            </button>
             <span className={"connection " + (!online ? "offline" : "")}>
               <i />
               {online ? "Online" : "Offline"}
@@ -600,6 +723,8 @@ export default function Workspace() {
                       "A simple checkout, from first item to final receipt.",
                     Products:
                       "Your shelves, organised. Keep an eye on what’s running low.",
+                    Inventory:
+                      "Manage purchase receipts, transfers and stock counts.",
                     Invoices: "A clear record of every sale and return.",
                     Customers: "Familiar faces. Thoughtful relationships.",
                     Campaigns:
@@ -653,7 +778,10 @@ export default function Workspace() {
                   totals.
                 </p>
               </div>
-              <button disabled={busy || !online} onClick={sync}>
+              <button
+                disabled={busy || !online || offlineRestored}
+                onClick={sync}
+              >
                 Sync now
               </button>
               {queue.map((row) => (
@@ -676,6 +804,19 @@ export default function Workspace() {
               ))}
             </section>
           )}
+          {view === "Inventory" &&
+            store &&
+            ["owner", "manager", "inventory"].includes(role) && (
+              <StoreOperations
+                key={tenant + ":" + store}
+                tenant={tenant}
+                store={store}
+                stores={stores}
+                products={products}
+                role={role}
+                onChange={refresh}
+              />
+            )}
           {view === "Overview" && (
             <>
               <div className="metrics">
@@ -741,7 +882,9 @@ export default function Workspace() {
                             <strong>{money(row.total_minor)}</strong>
                             <small>
                               {row.refunded_minor
-                                ? "Refunded"
+                                ? row.refunded_minor === row.total_minor
+                                  ? "Fully returned"
+                                  : "Partially returned"
                                 : row.payment_status.replaceAll("_", " ")}
                             </small>
                           </div>
@@ -805,6 +948,51 @@ export default function Workspace() {
               </Panel>
             </>
           )}
+          {view === "Checkout" &&
+            online &&
+            !offlineRestored &&
+            ["owner", "manager", "cashier"].includes(role) && (
+              <Panel title="Offline checkout">
+                <p>
+                  Save this store catalog on this device for 24 hours. Sales
+                  saved offline stay provisional until you reconnect.
+                </p>
+                <button
+                  disabled={catalogStore !== store || !products.length}
+                  onClick={async () => {
+                    const selected = stores.find((row) => row.id === store);
+                    if (!selected) return;
+                    const current = profileRevision.current;
+                    try {
+                      await enableOfflineWorkspace(
+                        profile,
+                        tenant,
+                        selected,
+                        products,
+                      );
+                      if (current !== profileRevision.current) {
+                        await clearOfflineWorkspace();
+                        return;
+                      }
+                      setNotice("Offline checkout enabled on this device.");
+                    } catch (reason) {
+                      tell(reason);
+                    }
+                  }}
+                >
+                  Enable offline checkout
+                </button>
+                <button
+                  onClick={() =>
+                    clearOfflineWorkspace()
+                      .then(() => setNotice("Offline catalog removed."))
+                      .catch(tell)
+                  }
+                >
+                  Remove offline catalog
+                </button>
+              </Panel>
+            )}
           {view === "Checkout" && (
             <div className="pos-layout">
               <Panel title="Choose your items">
@@ -939,7 +1127,11 @@ export default function Workspace() {
                     </p>
                     <button
                       className="primary full"
-                      disabled={busy || !store || (online && !totals)}
+                      disabled={
+                        busy ||
+                        !store ||
+                        (online && (!totals || offlineRestored))
+                      }
                       onClick={finishSale}
                     >
                       {busy
@@ -1143,7 +1335,9 @@ export default function Workspace() {
                         <td>{money(row.total_minor)}</td>
                         <td>
                           {row.refunded_minor
-                            ? "Refunded"
+                            ? row.refunded_minor === row.total_minor
+                              ? "Fully returned"
+                              : "Partially returned"
                             : row.payment_status.replaceAll("_", " ")}
                         </td>
                         <td className="table-actions">
@@ -1168,6 +1362,14 @@ export default function Workspace() {
                           >
                             Receipt
                           </button>
+                          {canManage && (
+                            <InvoiceReturns
+                              key={tenant + row.id}
+                              invoice={row}
+                              tenant={tenant}
+                              onChanged={refresh}
+                            />
+                          )}
                           {canManage && !row.refunded_minor && (
                             <button
                               onClick={async () => {
@@ -1594,6 +1796,7 @@ export default function Workspace() {
               ))}
             </div>
           )}
+          {view === "Settings" && <AccountSecurity key={profile.user.id} />}
           {view === "Settings" && (
             <div className="split-layout">
               <Panel title="Account & privacy">

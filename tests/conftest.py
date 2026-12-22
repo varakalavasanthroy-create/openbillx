@@ -8,7 +8,7 @@ from sqlalchemy.orm import sessionmaker
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "services/api"))
 from grove import db as m
-from grove.auth import database
+from grove.auth import database, transactional_database
 from grove.main import app, login_attempts
 
 
@@ -28,13 +28,7 @@ def client(tmp_path, monkeypatch):
     factory = sessionmaker(engine, expire_on_commit=False)
 
     def override():
-        with factory() as db:
-            try:
-                yield db
-                db.commit()
-            except Exception:
-                db.rollback()
-                raise
+        yield from transactional_database(factory)
 
     app.dependency_overrides[database] = override
     login_attempts.clear()

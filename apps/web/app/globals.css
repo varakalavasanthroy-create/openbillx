@@ -154,6 +154,7 @@ small {
   min-height: 100vh;
 }
 .sidebar {
+  overflow-y: auto;
   width: 226px;
   background: #fff;
   border-right: 1px solid var(--border);
@@ -176,6 +177,7 @@ small {
   margin-bottom: 13px;
 }
 .sidebar nav {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -205,6 +207,7 @@ small {
   color: var(--green);
 }
 .sidebar-bottom {
+  flex-shrink: 0;
   margin-top: auto;
   display: flex;
   gap: 10px;
@@ -1300,5 +1303,14 @@ progress::-webkit-progress-value {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+  }
+}
+
+.mobile-signout {
+  display: none;
+}
+@media (max-width: 800px) {
+  .mobile-signout {
+    display: inline-flex;
   }
 }

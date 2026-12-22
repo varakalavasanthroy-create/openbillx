@@ -1,11 +1,12 @@
 import csv
+import hashlib
 import io
 import json
 import os
 import secrets
 import time
 from collections import defaultdict, deque
-from datetime import UTC, date, datetime
+from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -35,15 +36,26 @@ from .domain import (
     stock_balance,
     valid_gstin,
 )
+from .identity_features import router as identity_router
+from .store_operations import create_order, receive_order
+from .store_operations import router as store_operations_router
 
-app = FastAPI(title="OpenBillX API", version="0.1.0")
+app = FastAPI(title="OpenBillX API", version="0.1.0", max_body_size=6 * 1024 * 1024)
+app.include_router(identity_router)
+app.include_router(store_operations_router)
 origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
-    allow_headers=["Content-Type", "Authorization", "X-Tenant", "Idempotency-Key"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=[
+        "Content-Type",
+        "Authorization",
+        "X-Tenant",
+        "Idempotency-Key",
+        "X-Checkout-Actor",
+    ],
 )
 login_attempts = defaultdict(deque)
 FILES = Path(os.getenv("DOCUMENT_DIR", "./data/documents"))
@@ -53,7 +65,7 @@ FILES = Path(os.getenv("DOCUMENT_DIR", "./data/documents"))
 async def security(request: Request, call_next):
     request_id = secrets.token_hex(12)
     if (
-        request.method in ("POST", "PATCH", "DELETE")
+        request.method in ("POST", "PUT", "PATCH", "DELETE")
         and request.cookies.get("grove_session")
         and not request.headers.get("authorization")
     ):
@@ -192,7 +204,7 @@ def register(data: s.Register, response: Response, db: DbSession = Depends(datab
 
 @app.post("/api/v1/auth/login")
 def login(data: s.Credentials, response: Response, db: DbSession = Depends(database)):
-    account = db.scalar(select(m.User).where(m.User.email == data.email.lower()))
+    account = db.scalar(select(m.User).where(m.User.email == data.email.lower()).with_for_update())
     valid = passwords.verify(data.password, account.password_hash if account else DUMMY_HASH)
     if not valid or not account or account.disabled:
         fail("Email or password is incorrect", 401)
@@ -408,10 +420,13 @@ def preview(data: s.Sale, ctx=Depends(context), db: DbSession = Depends(database
 def checkout(
     data: s.Sale,
     idempotency_key: str = Header(min_length=8, max_length=100),
+    x_checkout_actor: str | None = Header(default=None, max_length=32),
     ctx=Depends(context),
     db: DbSession = Depends(database),
 ):
     permit(ctx, "owner", "manager", "cashier")
+    if x_checkout_actor is not None and x_checkout_actor != ctx.user.id:
+        fail("This queued sale belongs to a different account", 403)
     previous = db.scalar(
         select(m.Invoice).where(
             m.Invoice.tenant_id == ctx.tenant.id,
@@ -430,7 +445,7 @@ def checkout(
         if stock_balance(db, ctx.tenant.id, data.store_id, line.product_id) < line.quantity:
             fail("Insufficient stock. Review this provisional sale.", 409)
     ctx.tenant.sequence += 1
-    today = datetime.now(UTC).date()
+    today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
     year = today.year if today.month >= 4 else today.year - 1
     number = f"{year % 100:02d}{(year + 1) % 100:02d}/{ctx.tenant.sequence:010d}"
     if len(number) > 16:
@@ -545,6 +560,57 @@ def revoke_receipt(invoice_id: str, ctx=Depends(context), db: DbSession = Depend
     return {"status": "revoked"}
 
 
+def invoice_return_history(db, invoice):
+    history = list(
+        db.scalars(
+            select(m.Refund)
+            .where(
+                m.Refund.tenant_id == invoice.tenant_id,
+                m.Refund.invoice_id == invoice.id,
+            )
+            .order_by(m.Refund.created_at, m.Refund.id)
+        )
+    )
+    returned = defaultdict(lambda: Decimal(0))
+    for record in history:
+        for line in record.lines or invoice.snapshot["lines"]:
+            returned[line["product_id"]] += Decimal(line["quantity"])
+    return history, returned
+
+
+@app.get("/api/v1/invoices/{invoice_id}/returns")
+def invoice_returns(invoice_id: str, ctx=Depends(context), db: DbSession = Depends(database)):
+    permit(ctx, "owner", "manager", "cashier", "accountant")
+    invoice = owned(db, m.Invoice, invoice_id, ctx)
+    history, returned = invoice_return_history(db, invoice)
+    lines = []
+    for item in invoice.snapshot["lines"]:
+        quantity = Decimal(item["quantity"])
+        already_returned = returned[item["product_id"]]
+        lines.append(
+            {
+                "product_id": item["product_id"],
+                "name": item["name"],
+                "quantity": str(quantity),
+                "returned_quantity": str(already_returned),
+                "remaining_quantity": str(quantity - already_returned),
+            }
+        )
+    public_history = [
+        {
+            key: value
+            for key, value in output(record).items()
+            if key != "request_key" and (ctx.role != "cashier" or key != "reason")
+        }
+        for record in history
+    ]
+    return {
+        "lines": lines,
+        "history": public_history,
+        "remaining_minor": invoice.total_minor - invoice.refunded_minor,
+    }
+
+
 @app.post("/api/v1/invoices/{invoice_id}/refund")
 def refund(
     invoice_id: str,
@@ -574,17 +640,7 @@ def refund(
         return output(previous)
     if datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat() <= ctx.tenant.locked_through:
         fail("Accounting period is locked", 409)
-    returns = list(
-        db.scalars(
-            select(m.Refund).where(
-                m.Refund.tenant_id == ctx.tenant.id, m.Refund.invoice_id == row.id
-            )
-        )
-    )
-    returned = defaultdict(lambda: Decimal(0))
-    for record in returns:
-        for line in record.lines or row.snapshot["lines"]:
-            returned[line["product_id"]] += Decimal(line["quantity"])
+    _, returned = invoice_return_history(db, row)
     originals = {line["product_id"]: line for line in row.snapshot["lines"]}
     requested = (
         {line.product_id: line.quantity for line in data.lines}
@@ -952,6 +1008,7 @@ def claim(data: s.Claim, account=Depends(user), db: DbSession = Depends(database
         purchased_on=invoice.snapshot["issued_on"],
         amount_minor=invoice.total_minor,
         provenance="issuer",
+        currency=invoice.snapshot.get("currency", "INR"),
     )
     db.add(row)
     db.flush()
@@ -971,6 +1028,12 @@ def wallet_update(
     return output(row)
 
 
+def net_wallet_amount(receipt, invoice):
+    if not invoice or invoice.claimed_by != receipt.user_id:
+        return receipt.amount_minor
+    return max(0, receipt.amount_minor - invoice.refunded_minor)
+
+
 @app.post("/api/v1/wallet/{receipt_id}/split")
 def split(
     receipt_id: str,
@@ -979,7 +1042,10 @@ def split(
     db: DbSession = Depends(database),
 ):
     row = wallet_owned(db, receipt_id, account)
-    share, remainder = divmod(row.amount_minor, len(data.participants))
+    share, remainder = divmod(
+        net_wallet_amount(row, db.get(m.Invoice, row.invoice_id) if row.invoice_id else None),
+        len(data.participants),
+    )
     return {
         "currency": row.currency,
         "obligations": [
@@ -1041,19 +1107,22 @@ def unshare(share_id: str, account=Depends(user), db: DbSession = Depends(databa
 
 @app.get("/api/v1/budgets")
 def budgets(account=Depends(user), db: DbSession = Depends(database)):
-    rows = db.scalars(select(m.Budget).where(m.Budget.user_id == account.id).limit(100))
-    result = []
-    for row in rows:
-        spent = db.scalar(
-            select(func.coalesce(func.sum(m.WalletReceipt.amount_minor), 0)).where(
-                m.WalletReceipt.user_id == account.id,
-                m.WalletReceipt.category == row.category,
-                m.WalletReceipt.currency == row.currency,
-                m.WalletReceipt.purchased_on.startswith(row.month),
-            )
-        )
-        result.append({**output(row), "spent_minor": spent})
-    return result
+    rows = list(db.scalars(select(m.Budget).where(m.Budget.user_id == account.id).limit(100)))
+    if not rows:
+        return []
+    spending = defaultdict(int)
+    receipts = db.execute(
+        select(m.WalletReceipt, m.Invoice)
+        .outerjoin(m.Invoice, m.Invoice.id == m.WalletReceipt.invoice_id)
+        .where(m.WalletReceipt.user_id == account.id)
+    )
+    for receipt, invoice in receipts:
+        key = (receipt.purchased_on[:7], receipt.category, receipt.currency)
+        spending[key] += net_wallet_amount(receipt, invoice)
+    return [
+        {**output(row), "spent_minor": spending[(row.month, row.category, row.currency)]}
+        for row in rows
+    ]
 
 
 @app.post("/api/v1/budgets")
@@ -1127,7 +1196,7 @@ async def upload(file: UploadFile, account=Depends(user), db: DbSession = Depend
         ValueError,
     ):
         fail("Invalid image")
-    checksum = __import__("hashlib").sha256(raw).hexdigest()
+    checksum = hashlib.sha256(raw).hexdigest()
     existing = db.scalar(
         select(m.Document).where(m.Document.user_id == account.id, m.Document.checksum == checksum)
     )
@@ -1142,8 +1211,10 @@ async def upload(file: UploadFile, account=Depends(user), db: DbSession = Depend
     db.flush()
     FILES.mkdir(parents=True, exist_ok=True, mode=0o700)
     target = FILES / row.id
-    target.write_bytes(raw)
-    target.chmod(0o600)
+    descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    db.info.setdefault("uncommitted_uploads", []).append(target)
+    with os.fdopen(descriptor, "wb") as document_file:
+        document_file.write(raw)
     return output(row)
 
 
@@ -1276,38 +1347,18 @@ def purchases(ctx=Depends(context), db: DbSession = Depends(database)):
 
 
 @app.post("/api/v1/purchases", status_code=201)
-def purchase_create(data: s.PurchaseInput, ctx=Depends(context), db: DbSession = Depends(database)):
-    permit(ctx, "owner", "manager", "inventory")
-    owned(db, m.Supplier, data.supplier_id, ctx)
-    owned(db, m.Store, data.store_id, ctx)
-    for line in data.lines:
-        owned(db, m.Product, line.product_id, ctx)
-    row = m.Purchase(tenant_id=ctx.tenant.id, **data.model_dump(mode="json"))
-    db.add(row)
-    db.flush()
-    return output(row)
+def purchase_create(
+    data: s.PurchaseInput,
+    idempotency_key: str | None = Header(default=None, min_length=8, max_length=100),
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+):
+    return create_order(db, ctx, data, idempotency_key)
 
 
 @app.post("/api/v1/purchases/{purchase_id}/receive")
 def receive_purchase(purchase_id: str, ctx=Depends(context), db: DbSession = Depends(database)):
-    permit(ctx, "owner", "manager", "inventory")
-    row = owned(db, m.Purchase, purchase_id, ctx)
-    if row.status == "received":
-        return output(row)
-    for line in row.lines:
-        db.add(
-            m.Stock(
-                tenant_id=ctx.tenant.id,
-                store_id=row.store_id,
-                product_id=line["product_id"],
-                quantity=Decimal(line["quantity"]),
-                reason="purchase_receipt",
-                reference=row.id,
-            )
-        )
-    row.status = "received"
-    audit(db, ctx, "purchase.received", row.id)
-    return output(row)
+    return receive_order(db, ctx, purchase_id)
 
 
 @app.get("/api/v1/verticals")

@@ -1,8 +1,9 @@
 """Validate research coverage, requirement references and passing test evidence."""
 
 import csv
-import xml.etree.ElementTree as ET
 from pathlib import Path
+
+from defusedxml import ElementTree as ET
 
 root = Path(__file__).resolve().parents[1]
 

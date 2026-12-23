@@ -2,6 +2,7 @@ import csv
 import hashlib
 import io
 import json
+import logging
 import os
 import secrets
 import time
@@ -22,7 +23,17 @@ from sqlalchemy import func, select, text, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
 
-from . import catalog, costing, kitchen, protection, settlements, wallet_features
+from . import (
+    catalog,
+    costing,
+    events,
+    insights,
+    kitchen,
+    portable,
+    protection,
+    settlements,
+    wallet_features,
+)
 from . import db as m
 from . import schemas as s
 from .auth import (
@@ -54,6 +65,9 @@ from .store_operations import create_order, receive_order
 from .store_operations import router as store_operations_router
 
 app = FastAPI(title="OpenBillX API", version="0.1.0", max_body_size=6 * 1024 * 1024)
+app.include_router(events.router)
+app.include_router(portable.router)
+app.include_router(insights.router)
 app.include_router(identity_router)
 app.include_router(protection.router)
 app.include_router(wallet_features.router)
@@ -76,6 +90,9 @@ app.add_middleware(
         "X-Checkout-Actor",
     ],
 )
+RECEIPT_TTL = int(os.getenv("RECEIPT_TTL_SECONDS", "2592000"))
+if not 60 <= RECEIPT_TTL <= 90 * 86400:
+    raise ValueError("RECEIPT_TTL_SECONDS must be between 60 and 7776000")
 login_attempts = defaultdict(deque)
 FILES = Path(os.getenv("DOCUMENT_DIR", "./data/documents"))
 
@@ -83,6 +100,37 @@ FILES = Path(os.getenv("DOCUMENT_DIR", "./data/documents"))
 @app.middleware("http")
 async def security(request: Request, call_next):
     request_id = secrets.token_hex(12)
+    start = time.monotonic()
+    response = None
+    try:
+        response = await dispatch(request, call_next)
+    finally:
+        # Log route templates only. Never log query strings, headers, bodies or credentials.
+        if os.getenv("APP_ENV") == "production":
+            logging.getLogger("uvicorn.error").info(
+                json.dumps(
+                    {
+                        "request_id": request_id,
+                        "route": getattr(request.scope.get("route"), "path", "unmatched"),
+                        "status": response.status_code if response else 500,
+                        "elapsed_ms": round((time.monotonic() - start) * 1000),
+                    },
+                    separators=(",", ":"),
+                )
+            )
+    response.headers.update(
+        {
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
+            "Cache-Control": "no-store",
+            "X-Request-ID": request_id,
+            "X-Frame-Options": "DENY",
+        }
+    )
+    return response
+
+
+async def dispatch(request, call_next):
     if (
         request.method in ("POST", "PUT", "PATCH", "DELETE")
         and request.cookies.get("grove_session")
@@ -101,17 +149,7 @@ async def security(request: Request, call_next):
                 {"detail": "Too many attempts. Retry in one minute."}, status_code=429
             )
         attempts.append(time.time())
-    response = await call_next(request)
-    response.headers.update(
-        {
-            "X-Content-Type-Options": "nosniff",
-            "Referrer-Policy": "no-referrer",
-            "Cache-Control": "no-store",
-            "X-Request-ID": request_id,
-            "X-Frame-Options": "DENY",
-        }
-    )
-    return response
+    return await call_next(request)
 
 
 @app.exception_handler(RequestValidationError)
@@ -228,6 +266,7 @@ def register(data: s.Register, response: Response, db: DbSession = Depends(datab
             db.execute(
                 text("SELECT set_config('grove.tenant_id', :tenant, true)"), {"tenant": tenant.id}
             )
+        events.enqueue(db, tenant.id, "tenant.created", tenant.id)
         db.add_all(
             [
                 m.Membership(tenant_id=tenant.id, user_id=account.id, role="owner"),
@@ -331,7 +370,11 @@ def assign_stores(
     member = owned(db, m.Membership, membership_id, ctx)
     if member.role == "owner":
         fail("Owners manage every store", 409)
+    revoked = member.store_ids != [] and data.store_ids == []
     member.store_ids = assigned_stores(db, ctx, data.store_ids)
+    if revoked:
+        events.enqueue(db, ctx.tenant.id, "membership.revoked", member.id)
+        audit(db, ctx, "membership.revoked", member.id)
     audit(db, ctx, "membership.stores_changed", member.id)
     return output(member)
 
@@ -644,7 +687,7 @@ def checkout(
         total_minor=totals["total_minor"],
         payment_status="cash_recorded" if data.tender == "cash" else "pending",
         receipt_token_hash=digest(token),
-        receipt_expires=int(time.time()) + 30 * 86400,
+        receipt_expires=int(time.time()) + RECEIPT_TTL,
     )
     db.add(invoice)
     db.flush()
@@ -757,7 +800,7 @@ def renew_receipt(invoice_id: str, ctx=Depends(context), db: DbSession = Depends
     token = secrets.token_urlsafe(32)
     row.receipt_token_hash, row.receipt_expires, row.revoked = (
         digest(token),
-        int(time.time()) + 30 * 86400,
+        int(time.time()) + RECEIPT_TTL,
         False,
     )
     audit(db, ctx, "receipt.link_rotated", row.id)
@@ -1187,6 +1230,7 @@ def consent(data: s.ConsentInput, ctx=Depends(context), db: DbSession = Depends(
     row = m.Consent(tenant_id=ctx.tenant.id, actor_id=ctx.user.id, **data.model_dump())
     db.add(row)
     db.flush()
+    events.enqueue(db, ctx.tenant.id, "consent.changed", row.id)
     audit(db, ctx, "consent.recorded", row.id)
     return output(row)
 
@@ -1797,9 +1841,37 @@ def audits(offset: int = 0, ctx=Depends(context), db: DbSession = Depends(databa
 
 
 @app.get("/api/v1/integrations")
-def integrations(ctx=Depends(context)):
+def integrations(ctx=Depends(context), db: DbSession = Depends(database)):
+    permit(ctx, "owner", "manager")
+    secret = os.getenv("SANDBOX_WEBHOOK_SECRET", "")
+    mode = "disabled" if not secret else "sandbox" if len(secret) >= 32 else "error"
+    latest = (
+        db.scalar(
+            select(func.max(m.ProviderEvent.created_at)).where(
+                scope(ctx, m.ProviderEvent), m.ProviderEvent.provider == "sandbox"
+            )
+        )
+        if ctx.stores is None
+        else None
+    )
     return [
-        {"name": name, "state": "disabled", "requires": requirement}
+        {
+            "name": "Local payment simulator",
+            "state": mode,
+            "requires": "Synthetic callbacks only. No fees or live collection.",
+            "last_sync": encoded(latest),
+            "setup": "Operator can rotate the test webhook key and restart the API."
+            if mode == "sandbox"
+            else "Operator must configure a separate test webhook key of at least 32 characters and restart the API.",
+        }
+    ] + [
+        {
+            "name": name,
+            "state": "disabled",
+            "requires": requirement,
+            "last_sync": None,
+            "setup": "No connected account. Review provider fees and approval before connecting.",
+        }
         for name, requirement in [
             (
                 "WhatsApp",
@@ -1859,7 +1931,10 @@ def verticals(ctx=Depends(context), db: DbSession = Depends(database)):
         output(row)
         for row in db.scalars(
             select(m.VerticalRecord)
-            .where(scope(ctx, m.VerticalRecord), m.VerticalRecord.kind != "kitchen_ticket")
+            .where(
+                scope(ctx, m.VerticalRecord),
+                m.VerticalRecord.kind.notin_(["kitchen_ticket", "rfm_segment"]),
+            )
             .order_by(m.VerticalRecord.created_at.desc())
             .limit(100)
         )

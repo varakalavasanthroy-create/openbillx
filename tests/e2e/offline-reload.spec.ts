@@ -80,6 +80,16 @@ test("enabled store catalog survives an offline reload and syncs one provisional
   await expect(
     page.getByText("1 provisional sale on this device"),
   ).toBeVisible();
+  const pendingCopy = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download provisional copy" }).click();
+  const download = await pendingCopy;
+  expect(download.suggestedFilename()).toBe("provisional-sale.txt");
+  const stream = await download.createReadStream();
+  let copy = "";
+  for await (const chunk of stream) copy += chunk.toString();
+  expect(copy).toContain("PROVISIONAL SALE");
+  expect(copy).toContain("Waiting for server confirmation");
+  expect(copy).not.toMatch(/example.test|receipt_token|customer_id|store_id/);
   await context.setOffline(false);
   const sync = page.getByRole("button", { name: "Sync now" });
   await expect(sync).toBeEnabled({ timeout: 15000 });

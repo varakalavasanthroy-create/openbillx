@@ -145,6 +145,8 @@ def work(poll=run_once, sleep=time.sleep):
     while True:
         try:
             busy = poll()
+            if heartbeat := os.getenv("WORKER_HEARTBEAT"):
+                Path(heartbeat).touch()
         except OperationalError:
             logging.getLogger(__name__).warning(
                 "Database unavailable. Retrying in %d seconds", delay

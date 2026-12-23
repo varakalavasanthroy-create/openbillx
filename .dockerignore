@@ -23,3 +23,13 @@ attachments
 work
 **/__pycache__
 release
+**/.env*
+**/*.db-*
+**/*.sqlite-*
+**/*.pem
+**/*.key
+**/*.jks
+**/*.keystore
+**/key.properties
+**/data/
+**/.secrets/

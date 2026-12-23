@@ -7,6 +7,7 @@ import {
 } from "./offline-workspace";
 import { StoreAccess } from "./store-access";
 import { StoreOperations } from "./store-operations";
+import { Ask, Segments } from "./insights";
 import { Kitchen } from "./kitchen";
 import { WalletActions, ReminderFeed } from "./wallet-actions";
 import { CodeField, Recover, Protection } from "./protection";
@@ -129,7 +130,13 @@ export default function Workspace() {
       }[]
     >([]),
     [integrations, setIntegrations] = useState<
-      { name: string; state: string; requires: string }[]
+      {
+        name: string;
+        state: string;
+        requires: string;
+        last_sync: string | null;
+        setup: string;
+      }[]
     >([]);
   const current = profile?.memberships.find((row) => row.tenant_id === tenant),
     role = current?.role || "consumer";
@@ -888,6 +895,46 @@ export default function Workspace() {
                         : "Waiting to sync"}
                   </span>
                   <button
+                    onClick={() => {
+                      const lines = row.sale.lines.map((item, index) => {
+                        const name =
+                          products.find(
+                            (product) => product.id === item.product_id,
+                          )?.name || "Item " + (index + 1);
+                        const price = item.quote
+                          ? " at " + money(item.quote.price_minor) + " per unit"
+                          : "";
+                        return (
+                          name.replace(/[\r\n]/g, " ") +
+                          " × " +
+                          item.quantity +
+                          price +
+                          " · discount " +
+                          money(item.discount_minor || 0)
+                        );
+                      });
+                      const summary = [
+                        "PROVISIONAL SALE",
+                        "Waiting for server confirmation. No receipt or payment confirmation is available yet.",
+                        new Date(row.created).toISOString(),
+                        ...lines,
+                        "Final stock, taxes and totals require sync.",
+                      ].join("\n");
+                      const link = document.createElement("a");
+                      const url = URL.createObjectURL(
+                        new Blob([summary], {
+                          type: "text/plain;charset=utf-8",
+                        }),
+                      );
+                      link.download = "provisional-sale.txt";
+                      link.href = url;
+                      link.click();
+                      setTimeout(() => URL.revokeObjectURL(url), 30000);
+                    }}
+                  >
+                    Download provisional copy
+                  </button>
+                  <button
                     onClick={async () => {
                       if (window.confirm("Discard this provisional sale?")) {
                         await removePending(row.id);
@@ -1004,6 +1051,7 @@ export default function Workspace() {
                   </section>
                 ))}
               </div>
+              <Ask key={tenant} tenant={tenant} />
               <div className="overview-grid">
                 <Panel
                   title="Recent sales"
@@ -1697,6 +1745,7 @@ export default function Workspace() {
                     </div>
                   ))}
                 </div>
+                {canManage && <Segments key={tenant} tenant={tenant} />}
                 {!customers.length && (
                   <Empty>
                     Add customers when they choose to share their details.
@@ -1895,6 +1944,13 @@ export default function Workspace() {
                         </span>
                       </div>
                       <h3>{row.merchant}</h3>
+                      <a
+                        className="text-button"
+                        href={"/api/v1/wallet/" + row.id + "/portable"}
+                        download
+                      >
+                        Download JSON with private notes
+                      </a>
                       <p>
                         {row.purchased_on} · {row.category}
                       </p>
@@ -1979,13 +2035,47 @@ export default function Workspace() {
                 <Panel title="Add a purchase">
                   <Form
                     onSubmit={async (data) => {
+                      const purchase = {
+                        merchant: value(data, "merchant"),
+                        purchased_on: value(data, "date"),
+                        amount_minor: paise(data, "amount"),
+                      };
+                      const suggestion = await api<{
+                        duplicates: string[];
+                        category: string;
+                        truncated: boolean;
+                      }>("/wallet/suggestions", {
+                        method: "POST",
+                        body: JSON.stringify(purchase),
+                      });
+                      if (
+                        (suggestion.duplicates.length ||
+                          suggestion.truncated) &&
+                        !window.confirm(
+                          suggestion.duplicates.length
+                            ? "This merchant, date and amount match another purchase in your wallet. Save a separate purchase?"
+                            : "Could not check every matching purchase. Save anyway?",
+                        )
+                      )
+                        throw new Error(
+                          "No purchase was added. You can review your entries above.",
+                        );
+                      let category = value(data, "category");
+                      if (
+                        category === "Other" &&
+                        suggestion.category !== "Other" &&
+                        window.confirm(
+                          "Use the suggested category “" +
+                            suggestion.category +
+                            "”? Cancel to keep Other.",
+                        )
+                      )
+                        category = suggestion.category;
                       await api("/wallet", {
                         method: "POST",
                         body: JSON.stringify({
-                          merchant: value(data, "merchant"),
-                          purchased_on: value(data, "date"),
-                          amount_minor: paise(data, "amount"),
-                          category: value(data, "category"),
+                          ...purchase,
+                          category,
                           notes: value(data, "notes"),
                         }),
                       });
@@ -2148,6 +2238,13 @@ export default function Workspace() {
                   action={<span className="tag">{row.state}</span>}
                 >
                   <p>{row.requires}</p>
+                  <small>
+                    Last sync ·{" "}
+                    {row.last_sync
+                      ? new Date(row.last_sync).toLocaleString()
+                      : "Never"}
+                  </small>
+                  <p>{row.setup}</p>
                 </Panel>
               ))}
             </div>

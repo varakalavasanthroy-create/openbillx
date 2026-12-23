@@ -1,0 +1,167 @@
+"""Exercise an isolated local deployment over its real web-to-API route.
+
+Uses fresh, unreachable example.test users and retains synthetic financial history.
+Never supply real credentials or a remote target.
+"""
+
+import argparse
+import io
+import ipaddress
+import json
+import secrets
+import time
+from datetime import UTC, datetime
+from urllib.parse import urlsplit
+
+import cairocffi as cairo
+import httpx
+
+
+def sample():
+    surface = cairo.ImageSurface(cairo.FORMAT_RGB24, 840, 300)
+    ctx = cairo.Context(surface)
+    ctx.set_source_rgb(1, 1, 1)
+    ctx.paint()
+    ctx.set_source_rgb(0, 0, 0)
+    ctx.set_font_size(44)
+    for i, line in enumerate(("SAMPLE STORE", "2026-01-01", "TOTAL INR 118.01")):
+        ctx.move_to(48, 80 + i * 70)
+        ctx.show_text(line)
+    stream = io.BytesIO()
+    surface.write_to_png(stream)
+    return stream.getvalue()
+
+
+def local(url):
+    target = urlsplit(url)
+    address = ipaddress.ip_address(target.hostname)
+    if (
+        target.scheme != "http"
+        or not address.is_private
+        or target.port != 3000
+        or target.username
+        or target.path
+        or target.query
+        or target.fragment
+    ):
+        raise ValueError("Use the private staging IP with HTTP on port 3000")
+    return url
+
+
+def verify(base, origin, secure=True):
+    with httpx.Client(
+        base_url=base, timeout=60, trust_env=False, headers={"Origin": origin}
+    ) as client:
+        checks = []
+
+        def request(method, path, h=None, code=200, **kwargs):
+            response = client.request(method, "/api/v1" + path, headers=h, **kwargs)
+            if response.status_code != code:
+                raise RuntimeError(
+                    f"{method} {path.split('/')[1]} returned {response.status_code}, expected {code}"
+                )
+            if code != 401 and "no-store" not in response.headers.get("cache-control", ""):
+                raise RuntimeError("Private response lacks no-store")
+            return response
+
+        def register(business):
+            user = {
+                "name": "Staging verifier",
+                "email": secrets.token_hex(12) + "@example.test",
+                "password": secrets.token_urlsafe(32),
+                "business": business,
+            }
+            resp = request("POST", "/auth/register", json=user, code=201)
+            flags = resp.headers["set-cookie"].lower()
+            assert "httponly" in flags and "samesite" in flags and ("secure" in flags or not secure)
+            client.cookies.clear()
+            return {"Authorization": "Bearer " + resp.json()["access_token"]}
+
+        home = client.get("/")
+        assert home.status_code == 200 and "openbillx" in home.text.lower()
+        request("GET", "/me", code=401)
+        shop = register("Synthetic validation store")
+        consumer = register(None)
+        checks.extend(["web", "anonymous rejection", "session flags", "registration"])
+        store = request("GET", "/stores", shop).json()[0]
+        product = request(
+            "POST",
+            "/products",
+            shop,
+            201,
+            json=dict(sku="SAMPLE", name="Tea", price_minor=10001, tax_bps=1800),
+        ).json()
+        line = {"product_id": product["id"], "quantity": "1"}
+        request(
+            "POST",
+            "/inventory/adjust",
+            shop,
+            201,
+            json={**line, "store_id": store["id"], "quantity": "2", "reason": "Synthetic opening"},
+        )
+        data = {"store_id": store["id"], "lines": [line]}
+        headers = {**shop, "Idempotency-Key": secrets.token_hex(14)}
+        invoice = request("POST", "/pos/checkout", headers, 201, json=data).json()
+        replay = request("POST", "/pos/checkout", headers, 201, json=data).json()
+        assert (
+            invoice["id"] == replay["id"] and replay["replayed"] and invoice["total_minor"] == 11801
+        )
+        assert request("GET", "/accounting/trial-balance", shop).json()["balanced"]
+        checks.extend(["inventory", "tax and idempotency", "balanced journals"])
+        token = invoice["receipt_token"]
+        for suffix, signature in [("qr", b"\x89PNG"), ("pdf", b"%PDF")]:
+            assert request("GET", f"/receipts/{token}/{suffix}").content.startswith(signature)
+        row = request("POST", "/wallet/claim", consumer, 201, json={"token": token}).json()
+        url = "/wallet/" + row["id"] + "/portable"
+        request("GET", url, shop, 404)
+        receipt = request("GET", url, consumer).json()
+        proof = {"token": token, "sha256": receipt["verification"]["sha256"]}
+        assert request("POST", "/receipts/verify", json=proof).json() == {"matches": True}
+        request("DELETE", "/invoices/" + invoice["id"] + "/receipt-link", shop)
+        request("POST", "/receipts/verify", code=404, json=proof)
+        checks.extend(
+            ["QR and PDF", "consumer claim", "owner isolation", "verification and revocation"]
+        )
+        assert request("GET", "/analytics/ask", shop, params={"question": "sales today"}, code=422)
+        assert (
+            request("GET", "/analytics/ask", shop, params={"question": "net sales today"}).json()[
+                "value"
+            ]
+            == 11801
+        )
+        assert request("GET", "/analytics/trading", shop).json()["gross_minor"] == 11801
+        assert request("POST", "/events/pull", shop).json()[0]["topic"] == "tenant.created"
+        checks.extend(["bounded analytics", "store metrics", "event delivery"])
+        doc = request(
+            "POST",
+            "/documents",
+            consumer,
+            201,
+            files={"file": ("synthetic.png", sample(), "image/png")},
+        ).json()
+        path = "/documents/" + doc["id"]
+        request("GET", path, shop, 404)
+        for _ in range(60):
+            result = request("GET", path, consumer).json()
+            if result["state"] != "pending":
+                break
+            time.sleep(2)
+        assert result["state"] == "review_required" and result["result"]["text"]
+        checks.extend(["private upload", "OCR worker and review"])
+        return {
+            "checked_utc": datetime.now(UTC).isoformat(),
+            "passed": checks,
+            "synthetic": True,
+            "secure_cookie_required": secure,
+        }
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--base", type=local, default="http://127.0.0.1:3000")
+    cli.add_argument("--origin", required=True)
+    cli.add_argument("--development", action="store_true")
+    args = cli.parse_args()
+    if not __debug__:
+        raise SystemExit("Checks require Python assertions")
+    print(json.dumps(verify(args.base, args.origin, not args.development), indent=2))

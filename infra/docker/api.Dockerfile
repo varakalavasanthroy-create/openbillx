@@ -1,8 +1,12 @@
-FROM python:3.12.14-slim-bookworm
+FROM python:3.12.14-slim-bookworm@sha256:392307d22300de8b5986851a12d9176dfc0fc073e65bf6523ebd7dcbeb23564e
 WORKDIR /app
-COPY . ./
-RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin tesseract-ocr-tel tesseract-ocr-tam fonts-noto-core fonts-dejavu-core libcairo2 && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir -r requirements.lock && useradd --uid 10001 --create-home grove && mkdir -p /app/data/documents && chown -R grove:grove /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/app/services/api DOCUMENT_DIR=/app/data/documents
+COPY requirements.lock ./
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng tesseract-ocr-hin tesseract-ocr-tel tesseract-ocr-tam fonts-noto-core fonts-dejavu-core libcairo2 \
+    && rm -rf /var/lib/apt/lists/* && pip install --no-cache-dir -r requirements.lock \
+    && useradd --uid 10001 --create-home grove && install -d -m 0700 -o grove -g grove /app/data/documents
+COPY alembic.ini ./
+COPY services/api ./services/api
 USER grove
-ENV PYTHONPATH=/app/services/api DOCUMENT_DIR=/app/data/documents
 EXPOSE 8004
 CMD ["uvicorn", "grove.main:app", "--host", "0.0.0.0", "--port", "8004", "--no-access-log"]

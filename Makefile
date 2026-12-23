@@ -30,3 +30,19 @@ restart-dev:
 	docker compose up --no-build -d --wait --wait-timeout 240
 production-check: verify
 	.venv/bin/python scripts/release_readiness.py
+
+.PHONY: up down health seed reset-dev backup-dev restore-dev
+up:
+	docker compose up -d --build --wait --wait-timeout 300
+down:
+	docker compose down
+health:
+	docker compose exec -T api python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/health/ready',timeout=10).close()"
+	curl --fail --silent --output /dev/null http://localhost:3000/
+	docker compose ps
+seed reset-dev:
+	.venv/bin/python scripts/dev_fixture.py
+backup-dev:
+	.venv/bin/python scripts/recovery.py snapshot "$(FIXTURE)/grove.db" "$(FIXTURE)/documents" "$(DESTINATION)"
+restore-dev:
+	.venv/bin/python scripts/recovery.py restore "$(BACKUP)" "$(DESTINATION)"

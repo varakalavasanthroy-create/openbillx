@@ -1,7 +1,7 @@
 [
   {
     "path": ".dockerignore",
-    "sha256": "88d8f4584fb9bb262c995295027b2b45c7e2c252b87622e7b73624c5166bfcfb"
+    "sha256": "9d23ac1972fdbfc2b24c53b6c4ec3555b442905c2d5cf800d83f400fcdd09ac3"
   },
   {
     "path": ".editorconfig",
@@ -9,7 +9,7 @@
   },
   {
     "path": ".env.example",
-    "sha256": "da78ee4ac63bf9e1a7d610ad7ad9555fedfa643ab3bd589a7f86be36f2e3d1dd"
+    "sha256": "e47d1afece24c17b82820e8b34031702962b12c80f1fca9a6149c78e22eb6fe4"
   },
   {
     "path": ".github/ISSUE_TEMPLATE/bug.md",
@@ -33,7 +33,7 @@
   },
   {
     "path": ".gitignore",
-    "sha256": "8700620a92ffa8ba47650f410131dff5212c783d32614e60950afe6a79753009"
+    "sha256": "75f920f70a47ba1f7f0ac7af9c04930ad87ce8b5f13e46fbbc595c98f8f24573"
   },
   {
     "path": "AGENTS.md",
@@ -61,7 +61,7 @@
   },
   {
     "path": "Makefile",
-    "sha256": "bee087f3104fd419c7d170979396d361565a87fae55c2c270e0f5ceed2d8a198"
+    "sha256": "9da4d355dd0cf3c7585cba640b7b1a5f3b3666b317bc8301ed8c23c7b46b195a"
   },
   {
     "path": "NOTICE",
@@ -648,6 +648,10 @@
     "sha256": "4907b95d5d134b85dd368ae5a7f239c1f872cd2ea56aa187adb710c8a4eddcbb"
   },
   {
+    "path": "apps/web/app/insights.tsx",
+    "sha256": "f127677ea09e3c3703d878e815d2c88463e77c919c2f13e04dc99d88538cc293"
+  },
+  {
     "path": "apps/web/app/invoice-returns.tsx",
     "sha256": "a28c30373f8b24c3201f12676de19a6589f759fc84e0d4dc22197e23319f960c"
   },
@@ -673,7 +677,7 @@
   },
   {
     "path": "apps/web/app/page.tsx",
-    "sha256": "c39122676448bb086978a7f14e14b3fdd23e3d75cd2e166254198a930851c336"
+    "sha256": "00bbafc51f145b8a00ba4be3de0117764b2f3780667924608634f9c81aca0262"
   },
   {
     "path": "apps/web/app/protection.tsx",
@@ -733,7 +737,7 @@
   },
   {
     "path": "compose.yaml",
-    "sha256": "c18fe34a2fc1bb2172869c9e282d9945cd0d5266ecd49504bdb2f427c9bb722c"
+    "sha256": "eb85c2adcfe75ce510ebea680c34b5e0fd9e126eccbd3e30caddc34bbb6a387c"
   },
   {
     "path": "docs/architecture/accounting-posting-rules.md",
@@ -778,6 +782,10 @@
   {
     "path": "docs/architecture/permissions-matrix.csv",
     "sha256": "e4ac9de81846567297d9446c2fb1cc1adf1bb172688132378349f04ccc21939d"
+  },
+  {
+    "path": "docs/architecture/receipt-and-insights.md",
+    "sha256": "834082f32355c6bf98827ba26033ddd92dcf6d59d271f706d8b0ca903cdb0869"
   },
   {
     "path": "docs/architecture/webhook-contract.md",
@@ -1641,11 +1649,11 @@
   },
   {
     "path": "infra/docker/api.Dockerfile",
-    "sha256": "d9a068203639cc2ed8482d20845b8a67784548819366aedbc8318ecd07945688"
+    "sha256": "43a348996ac1af05ac9f76114192139d6633e5ea92aa2ca866cdff7018d6e14f"
   },
   {
     "path": "infra/docker/web.Dockerfile",
-    "sha256": "c1058b09bb6ba4ae6156eab33c32cc13cf3eea2e9a6b1576bfd61b3306c0240c"
+    "sha256": "f4850b2c68d29823ef5a79a241f62a1e5cad3830328f50c4dd811da25cd21643"
   },
   {
     "path": "infra/postgres/01-runtime.sh",
@@ -1661,11 +1669,11 @@
   },
   {
     "path": "packages/api-client/openapi.json",
-    "sha256": "4e4d158fa2be7f2efe9da65c675db6cc3e1f4730bdd3af379c22348148ac0a97"
+    "sha256": "d4e4552622717167dadda98fc77b975e90cf306102b319ad487add51cfcdfc35"
   },
   {
     "path": "packages/api-client/schema.d.ts",
-    "sha256": "826ccc1e400e9a6b9e7dc1a8093ba03329e298f489aade2a7428f2b6d0e07cb9"
+    "sha256": "0b25fcfbca48bb41dec54bb229f32697863fdd7dbb28e6161db8b40611de9c1a"
   },
   {
     "path": "packages/mobile-core/.gitignore",
@@ -1748,6 +1756,10 @@
     "sha256": "54696c4f8c5b478f39019b702be9ef3cb6ea6987997b8b9f362ca68a0087dc24"
   },
   {
+    "path": "scripts/dev_fixture.py",
+    "sha256": "bf2ac84e5c045545232096b5bfc47141524d150e01933ad2e756dcf49a9aba47"
+  },
+  {
     "path": "scripts/generate_schema.py",
     "sha256": "bd75f125101da449a7200b3f19b1dc6198688b56f579ea41e22877d16beeaea1"
   },
@@ -1778,6 +1790,10 @@
   {
     "path": "scripts/seed.py",
     "sha256": "e51d56f795abb08d4e0ce95c8d95e5b17d960f4a49da711ec00901de992bab66"
+  },
+  {
+    "path": "scripts/staging_check.py",
+    "sha256": "65f64d7d490261bbf0d3db49e45cf7666e065428b6f79f5552f015738e659e81"
   },
   {
     "path": "scripts/validate_traceability.py",
@@ -1812,8 +1828,16 @@
     "sha256": "629fbf42cef5cecce62bc56ac011ab119744c706c5c34727b10e35db6b1d7c5a"
   },
   {
+    "path": "services/api/grove/events.py",
+    "sha256": "8a9fa6d6dc83fac3bb30a81993c2827310cf04b08e53b2952cbbb64ae3a9635b"
+  },
+  {
     "path": "services/api/grove/identity_features.py",
     "sha256": "447f48df4c1c24f9d5b024fe181de4c3568db011e6fce97dfbbb0b12555aa18d"
+  },
+  {
+    "path": "services/api/grove/insights.py",
+    "sha256": "30975ffe1a3d85bcb3e755d554dbcb8f8c65adce7fbc3bace0ad0533e608f7d4"
   },
   {
     "path": "services/api/grove/kitchen.py",
@@ -1821,7 +1845,7 @@
   },
   {
     "path": "services/api/grove/main.py",
-    "sha256": "6f2c4f00411369e5b048d0d3aa8404be9d9150059dfcbb6d4cc837392001bfaf"
+    "sha256": "604e402089b7fe060426c5da4220c04154ab306318747671a14045e59e3d90d4"
   },
   {
     "path": "services/api/grove/media.py",
@@ -1829,7 +1853,11 @@
   },
   {
     "path": "services/api/grove/ocr.py",
-    "sha256": "6aa504a016b7f286f7a3a890c1f8d3a79b81f7e400598622716c9e82ddc018e5"
+    "sha256": "da90af80506740f70fb1a9d493b92246d47693bb8b7128a7aa2b0fd2a28fbc0a"
+  },
+  {
+    "path": "services/api/grove/portable.py",
+    "sha256": "dfbbeed2606ab71e9c4741ae523a132f4cbb2c4537793b46e91f11523ace7dc5"
   },
   {
     "path": "services/api/grove/protection.py",
@@ -1925,7 +1953,7 @@
   },
   {
     "path": "tests/e2e/offline-reload.spec.ts",
-    "sha256": "6efe5062665db988e45db7be6f3df725d0ab2bda778e839500865bf6df494618"
+    "sha256": "ff8e9f1331618a9eb6e38d48ea5dab387315d084d7ec56c61ffb6ccefa3a6221"
   },
   {
     "path": "tests/e2e/registers.spec.ts",
@@ -1954,6 +1982,10 @@
   {
     "path": "tests/test_payments.py",
     "sha256": "2d4ed91fdbf5b997765365162dd2a817304e2f327b8698952715b5f833a9b1ea"
+  },
+  {
+    "path": "tests/test_portability.py",
+    "sha256": "2ff6e641bd25453d24a75fb1fd1dd1e06bb135681704ed0323ff229be3c2b378"
   },
   {
     "path": "tests/test_production_controls.py",

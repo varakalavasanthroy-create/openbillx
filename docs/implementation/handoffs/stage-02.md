@@ -10,11 +10,15 @@ Pillow and ReportLab were removed. PNG and JPEG decoding uses libvips, receipt p
 
 ## Current revision
 
-The [weighted comparison](../../architecture/component-matrix.csv) documents selected tradeoffs and the [dependency review](../../architecture/dependency-audit.md) distinguishes candidate tools from installed dependencies. No new runtime package was added. The [lockfile review](../../compliance/mobile-lock-review.csv) covers both mobile apps. See the [local measurements](../../../experiments/component-spikes/README.md).
+The dependency preflight matches each Python pin to a notice record. Missing wheel notices now refer to versioned upstream evidence. The printed-receipt [language trial](../../quality/ocr-language-trial.json) includes actual CPU measurements, model hashes and exact matches for totals, dates and items.
+
+## Earlier work
+
+The [weighted comparison](../../architecture/component-matrix.csv) documents selected tradeoffs and the [dependency review](../../architecture/dependency-audit.md) distinguishes candidate tools from installed dependencies. The earlier inventory predates the addition of PyOTP and cryptography. The [lockfile review](../../compliance/mobile-lock-review.csv) covers both mobile apps. See the [local measurements](../../../experiments/component-spikes/README.md).
 
 ## Remaining work
 
-Finish implementation spikes and review individual model and dataset terms, redistribution of native libraries, platform SDK terms and multilingual accuracy and footprint trials. No third-party model weights or datasets are bundled.
+Finish implementation spikes and review individual model and dataset terms, redistribution of native libraries, platform SDK terms and representative device and multilingual trials. The API image installs Debian Tesseract language packs. The repository contains no trained weights or external training data.
 
 ## Reproduction and evidence
 

@@ -184,6 +184,8 @@ class Points(TenantRecord):
 
 
 class Campaign(TenantRecord):
+    scheduled_at: Mapped[int | None] = mapped_column(BigInteger)
+    recipient_cap: Mapped[int] = mapped_column(Integer, default=1000)
     __tablename__ = "campaigns"
     audience: Mapped[str] = mapped_column(String(20), default="all")
     title: Mapped[str] = mapped_column(String(120))
@@ -366,3 +368,45 @@ class BankEntry(TenantRecord):
     amount_minor: Mapped[int] = mapped_column(BigInteger)
     fee_minor: Mapped[int] = mapped_column(BigInteger)
     request_key: Mapped[str] = mapped_column(String(100))
+
+
+class AccountSecurity(Record):
+    __tablename__ = "account_security"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), unique=True)
+    encrypted_seed: Mapped[str | None] = mapped_column(Text)
+    enrollment_expires: Mapped[int | None] = mapped_column(BigInteger)
+    last_step: Mapped[int | None] = mapped_column(BigInteger)
+    backup_hashes: Mapped[list] = mapped_column(JSON, default=list)
+    recovery_hash: Mapped[str | None] = mapped_column(String(64))
+    recovery_expires: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class Reminder(Record):
+    __tablename__ = "reminders"
+    __table_args__ = (UniqueConstraint("user_id", "receipt_id", "kind"),)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    receipt_id: Mapped[str] = mapped_column(ForeignKey("wallet_receipts.id"))
+    kind: Mapped[str] = mapped_column(String(16))
+    timezone: Mapped[str] = mapped_column(String(64))
+    days_before: Mapped[int] = mapped_column(Integer)
+
+
+class SplitPlan(Record):
+    __tablename__ = "split_plans"
+    __table_args__ = (UniqueConstraint("user_id", "request_key"),)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    receipt_id: Mapped[str] = mapped_column(ForeignKey("wallet_receipts.id"), index=True)
+    request_key: Mapped[str] = mapped_column(String(100))
+    request_hash: Mapped[str] = mapped_column(String(64))
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    obligations: Mapped[list] = mapped_column(JSON)
+
+
+class SplitEvent(Record):
+    __tablename__ = "split_events"
+    __table_args__ = (UniqueConstraint("user_id", "request_key"),)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    plan_id: Mapped[str] = mapped_column(ForeignKey("split_plans.id"), index=True)
+    request_key: Mapped[str] = mapped_column(String(100))
+    participant: Mapped[str] = mapped_column(String(60))
+    action: Mapped[str] = mapped_column(String(16))

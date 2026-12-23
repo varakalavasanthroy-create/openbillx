@@ -10,11 +10,15 @@ Flutter labels distinguish inclusive products. CI builds debug APKs and macOS 26
 
 ## Current revision
 
+Both clients accept authenticator or backup codes and block API redirects. Switching a merchant workspace isolates the store, catalog and provisional queue. Sign-out checks every business. The consumer client restricts pasted receipt links to the configured web origin. Release builds require operator-supplied Android signing credentials.
+
+## Earlier work
+
 The Flutter client sends quoted prices and uses integer minor units for inclusive and exclusive previews. The merchant selects a store. Offline sales retain user and tenant scope. A lost session clears credentials. The consumer view supports search and deadlines. See the [build guide](../../mobile/build.md).
 
 ## Remaining work
 
-Full mobile workflows, scanner and camera, printers, verified deep links, push, translations, airplane-mode device tests and production signing remain. Native build results are separate from physical device acceptance.
+Full mobile workflows, barcode and camera integration, printers, verified deep links, push, translations, airplane-mode device tests and production signing remain. Native build results are separate from physical device acceptance.
 
 ## Reproduction and evidence
 

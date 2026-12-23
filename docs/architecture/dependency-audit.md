@@ -6,7 +6,7 @@ See the [server](../compliance/python-dependencies.csv), [browser](../compliance
 
 ## Local baseline
 
-One API owns sessions, authorization, tax arithmetic, journal posting and validation. Alembic owns schema changes. SQL queues avoid another service for OCR and local previews. Private files stay outside the web root. Cairo renders PDFs and Segno creates receipt QR codes. Search uses the existing database. No research model weights or external datasets enter the build. Server cost depends on volume and hosting. The synthetic checkout path incurs no message or payment provider fees.
+One API owns sessions, authorization, tax arithmetic, journal posting and validation. Alembic owns schema changes. SQL queues avoid another service for OCR and local previews. Private files stay outside the web root. Cairo renders PDFs and Segno creates receipt QR codes. Search uses the existing database. The API image installs four Debian Tesseract language packs. No external training dataset enters the build. Server cost depends on volume and hosting. The synthetic checkout path incurs no message or payment provider fees.
 
 Reproduce the decisions with the [developer checks](../../README.md), including PostgreSQL role isolation, invoice retries, OCR, receipt downloads and Flutter queue tests. Review fresh advisory output and update the inventory whenever a pin changes. Prioritize Playwright and axe for observable local UI, then Lighthouse for local performance. Reserve mobile analyzers for authorized in-house builds.
 
@@ -14,6 +14,14 @@ Reproduce the decisions with the [developer checks](../../README.md), including 
 
 After resolving the two applications using Flutter 3.50.2, run `.venv/bin/python scripts/mobile_inventory.py` to produce the [lockfile review](../compliance/mobile-lock-review.csv). It joins the app lockfiles, package configuration and earlier license records. The archive digest is from the lockfile. The license digest is measured from the installed file. A digest match means the file matches the prior inventory.
 
-The two application locks contain 77 distinct versions. Seventy-three license digests match the previous notice inventory. The shared mobile core is project code. The SDK packages flutter_localizations, flutter_test and flutter_web_plugins lacked a package-level license in their installed directories. Review the pinned Flutter SDK license and all binary engine and native plugin notices before redistributing apps. See [mobile package notices](../../THIRD_PARTY_MOBILE_LICENSES.md).
+The two application locks contain 77 distinct versions. Seventy-three license digests match the previous notice inventory. The shared mobile core is project code. The SDK packages flutter_localizations, flutter_test and flutter_web_plugins lacked a package-level license in their installed directories. Their entry points name the Flutter authors and BSD terms. The inventory checks those headers and the Flutter 3.50.2 root LICENSE against the existing Flutter notice digest. This establishes the SDK source notice. Binary engine and native plugin distribution rights still require review. See [mobile package notices](../../THIRD_PARTY_MOBILE_LICENSES.md).
 
 A maintenance-only Gitleaks 8.28.0 binary was checked against the upstream release checksum and used outside the app dependency tree. See the [MIT license at the pin](https://github.com/gitleaks/gitleaks/blob/v8.28.0/LICENSE) and [review results](../security/remediation.md).
+
+## Versioned component decisions
+
+Use PyOTP 2.12.5 under MIT for time-based codes and cryptography 51.0.1 under Apache-2.0 or BSD-3-Clause for Fernet authenticated encryption. The [installed notices](../../THIRD_PARTY_LICENSES.md) preserve the license choices. A randomly generated key remains outside the database. Password recovery uses a separately generated high-entropy secret with a stored digest. Authenticator codes remain susceptible to phishing. A future identity provider needs a separate review.
+
+The installed wheels for two audit tools omitted standalone notices. The [packageurl-python notice](../compliance/notices/packageurl-python-0.17.6.txt) records the tagged upstream source and Git blob. The [pip-requirements-parser notice](../compliance/notices/pip-requirements-parser-32.0.1.txt) includes MIT and Apache texts from the hash-verified PyPI source archive. Run `.venv/bin/python scripts/license_inventory.py` in the locked environment. The release preflight detects missing pins, version drift and changes to these notice files.
+
+The Hindi, Telugu and Tamil trial packs came from Debian tesseract-lang 4.1.0-2. Their packaged copyright records identify [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast) under Apache-2.0. Review the exact OS packages, font rights, codecs, bundled OpenSSL, operating system notices and mobile SDK obligations before binary redistribution. The new preflight checks evidence completeness and does not grant rights.

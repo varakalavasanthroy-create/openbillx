@@ -14,3 +14,7 @@ On a Linux host with a restrictive umask, check `ls -l infra/postgres/01-runtime
 ## Planned restarts
 
 From a previously built development stack, use `make restart-dev`. It stops the clients and worker before PostgreSQL and then waits for dependencies and migration readiness. Restarting the database alone can interrupt a polling OCR worker. The default development stack does not automatically restart stopped processes. Use `docker compose up --no-build -d --wait` to recover them and check `docker compose ps`. The production override sets an automatic restart policy. Test unplanned database failover separately in staging.
+
+## Migration 0012
+
+Follow [account security](account-security.md) before starting the production profile. Check the exact web origin, ingress routing and TLS termination. Configure the server to discard untrusted forwarded headers. Apply per-client and account throttling at trusted ingress. The in-process limit resets on restart and is local to each API process. Run the migration as the owner, then start the limited role. The readiness probe checks revision 0012 and tenant reads. The worker retries database connection failures after 1, 2, 4, 8, 16 and at most 30 seconds. A successful poll resets the delay. Check actual failover and alarms in staging. A failed file integrity check requires investigating private storage before a retry.

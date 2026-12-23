@@ -10,11 +10,15 @@ Allowlisted PNG and JPEG decoders force decoding with a 16 MP limit. Both format
 
 ## Current revision
 
+The [trial](../../quality/ocr-language-trial.json) measures exact field and line matches using Tesseract and four installed language packs. The parser recognizes date labels and checks quantity times unit price. Human review requires typing the amount. Hindi numeric errors remain a release risk.
+
+## Earlier work
+
 The parser handles Indic decimal characters, ISO dates, GSTIN checksums and conflicting values. Tesseract language selection is allowlisted. Only English image recognition was exercised. The forecast measures absolute and weighted percentage errors on prior observed days without using future observations.
 
 ## Remaining work
 
-Evaluate installed Indic language packs against labeled images, handwriting and item extraction. Model and dataset trials, calibrated quality metrics, voice billing, on-device runtimes and native translation reviews remain.
+Extend the synthetic language trial to representative receipts, handwriting and item extraction. Model and dataset trials, calibrated quality metrics, voice billing, on-device runtimes and native translation reviews remain.
 
 ## Reproduction and evidence
 

@@ -10,11 +10,15 @@ The SQLite recovery test compares ledger, stock, refund and document rows. It re
 
 ## Current revision
 
+Production startup requires secure cookies, an exact HTTPS site origin, PostgreSQL and a persistent key. Readiness checks migration 0012. The OCR worker rejects substituted files and retries database outages with capped delays. See [deployment](../../ops/deploy.md).
+
+## Earlier work
+
 The isolated PostgreSQL drill upgraded a seeded 0009 database, posted a sale and a fee-bearing collection, restored a custom dump to another database and compared row counts and checksums across five tables. See [recovery](../../ops/backup-restore.md) and [scan review](../../security/findings.csv).
 
 ## Remaining work
 
-Complete mobile and container security review, broader application-role testing, load and recovery objectives, TLS ingress, offsite encrypted backups and monitoring remain. Production deployment requires operator approval.
+Complete mobile and container security review, independent application-role review, load and recovery objectives, TLS ingress, offsite encrypted backups and monitoring remain. Production deployment requires operator approval.
 
 ## Reproduction and evidence
 

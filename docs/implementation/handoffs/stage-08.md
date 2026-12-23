@@ -10,11 +10,15 @@ Wallet edits preserve omitted fields. Return and warranty deadlines, notes and c
 
 ## Current revision
 
+The private wallet supports in-app deadline reminders with IANA time zones and split histories with integer allocation. A refund blocks new settlement confirmations until review. Account exports include reminders, plans and corrections. There is no money transfer.
+
+## Earlier work
+
 Owners can search claimed items, invoice numbers and dates. Confirmation of a reviewed scan creates one wallet record, retains provenance and rejects conflicting repeats. Sharing gives the recipient a restricted summary.
 
 ## Remaining work
 
-Subscriptions, scheduled reminders, full groups, split settlement history, offline wallet startup and full privacy request fulfillment remain.
+Subscriptions, background delivery, shared group reconciliation, offline wallet startup and full privacy request fulfillment remain.
 
 ## Reproduction and evidence
 

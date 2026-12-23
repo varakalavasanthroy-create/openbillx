@@ -1,0 +1,363 @@
+{
+  "engine": "tesseract 5.5.0",
+  "scope": "Clean synthetic print. Compare single language with an English fallback. No sensitivity, handwriting or production conclusions.",
+  "languages": {
+    "eng": {
+      "font": "Noto Sans",
+      "bytes": 4113088,
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2",
+      "matches": {
+        "date_exact": 3,
+        "total_exact": 3,
+        "line_exact": 3
+      },
+      "cases": [
+        {
+          "font_size": 32,
+          "source": [
+            "Date 2026-03-01",
+            "Tea 2 x 10.50 = 21.00",
+            "Total 21.00"
+          ],
+          "recognized": "Date 2026-03-01\nTea 2 x 10.50 = 21.00\nTotal 21.00",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": true,
+          "latency_ms": 677
+        },
+        {
+          "font_size": 42,
+          "source": [
+            "Date 2026-03-02",
+            "Tea 2 x 46.00 = 92.00",
+            "Total 92.00"
+          ],
+          "recognized": "Date 2026-03-02\nTea 2 x 46.00 = 92.00\nTotal 92.00",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": true,
+          "latency_ms": 898
+        },
+        {
+          "font_size": 54,
+          "source": [
+            "Date 2026-03-03",
+            "Tea 2 x 60.25 = 120.50",
+            "Total 120.50"
+          ],
+          "recognized": "Date 2026-03-03\nTea 2 x 60.25 = 120.50\nTotal 120.50",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": true,
+          "latency_ms": 464
+        }
+      ]
+    },
+    "hin": {
+      "font": "Noto Sans Devanagari",
+      "bytes": 1122751,
+      "sha256": "4c73ffc59d497c186b19d1e90f5d721d678ea6b2e277b719bee4e2af12271825",
+      "matches": {
+        "date_exact": 2,
+        "total_exact": 1,
+        "line_exact": 0
+      },
+      "cases": [
+        {
+          "font_size": 32,
+          "source": [
+            "दिनांक 2026-03-01",
+            "चाय 2 x 10.50 = 21.00",
+            "कुल 21.00"
+          ],
+          "recognized": "दिनांक 2026-03-0॥\nचाय 2 ५ 40.50 5 2.00\nकुल 2.00",
+          "total_exact": false,
+          "date_exact": false,
+          "line_exact": false,
+          "latency_ms": 179
+        },
+        {
+          "font_size": 42,
+          "source": [
+            "दिनांक 2026-03-02",
+            "चाय 2 x 46.00 = 92.00",
+            "कुल 92.00"
+          ],
+          "recognized": "दिनांक 2026-03-02\nचाय 2 % 46.00 - 92.00\nकुल 92.00",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": false,
+          "latency_ms": 277
+        },
+        {
+          "font_size": 54,
+          "source": [
+            "दिनांक 2026-03-03",
+            "चाय 2 x 60.25 = 120.50",
+            "कुल 120.50"
+          ],
+          "recognized": "दिनांक 2026-03-03\nचाय 2 ५ 60.25 - 20.50\nकुल 20.50",
+          "total_exact": false,
+          "date_exact": true,
+          "line_exact": false,
+          "latency_ms": 329
+        }
+      ]
+    },
+    "hin+eng": {
+      "font": "Noto Sans Devanagari",
+      "bytes": 1122751,
+      "sha256": "4c73ffc59d497c186b19d1e90f5d721d678ea6b2e277b719bee4e2af12271825",
+      "matches": {
+        "date_exact": 2,
+        "total_exact": 1,
+        "line_exact": 1
+      },
+      "cases": [
+        {
+          "font_size": 32,
+          "source": [
+            "दिनांक 2026-03-01",
+            "चाय 2 x 10.50 = 21.00",
+            "कुल 21.00"
+          ],
+          "recognized": "दिनांक 2026-03-0॥\nचाय 2 x 0.50 = 27.00\nकुल 27.00",
+          "total_exact": false,
+          "date_exact": false,
+          "line_exact": false,
+          "latency_ms": 720
+        },
+        {
+          "font_size": 42,
+          "source": [
+            "दिनांक 2026-03-02",
+            "चाय 2 x 46.00 = 92.00",
+            "कुल 92.00"
+          ],
+          "recognized": "दिनांक 2026-03-02\nचाय 2 x 46.00 = 92.00\nकुल 92.00",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": true,
+          "latency_ms": 590
+        },
+        {
+          "font_size": 54,
+          "source": [
+            "दिनांक 2026-03-03",
+            "चाय 2 x 60.25 = 120.50",
+            "कुल 120.50"
+          ],
+          "recognized": "दिनांक 2026-03-03\nचाय 2 x 60.25 = 20.50\nकुल 720.50",
+          "total_exact": false,
+          "date_exact": true,
+          "line_exact": false,
+          "latency_ms": 716
+        }
+      ]
+    },
+    "tel": {
+      "font": "Noto Sans Telugu",
+      "bytes": 2769654,
+      "sha256": "d10691fddd5b67802e1c12800ebb321d3b8bcd8d24a2ac3ff206f93188c04ab5",
+      "matches": {
+        "date_exact": 2,
+        "total_exact": 3,
+        "line_exact": 0
+      },
+      "cases": [
+        {
+          "font_size": 32,
+          "source": [
+            "తేదీ 2026-03-01",
+            "టీ 2 x 10.50 = 21.00",
+            "మొత్తం 21.00"
+          ],
+          "recognized": "తేదీ 2026-03-01\nటీ2౫ 10.50 = 21.00\nమొత్తం 21.00",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": false,
+          "latency_ms": 512
+        },
+        {
+          "font_size": 42,
+          "source": [
+            "తేదీ 2026-03-02",
+            "టీ 2 x 46.00 = 92.00",
+            "మొత్తం 92.00"
+          ],
+          "recognized": "తేదీ 2026-03-02\nటీ 2 ౫ 46.00 = 92.00\nమొత్తం 92.00",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": false,
+          "latency_ms": 327
+        },
+        {
+          "font_size": 54,
+          "source": [
+            "తేదీ 2026-03-03",
+            "టీ 2 x 60.25 = 120.50",
+            "మొత్తం 120.50"
+          ],
+          "recognized": "తేద్‌ 2026-03-03\nటీ 2 ౫60.25 = 120.50\nమొత్తం 120.50",
+          "total_exact": true,
+          "date_exact": false,
+          "line_exact": false,
+          "latency_ms": 157
+        }
+      ]
+    },
+    "tel+eng": {
+      "font": "Noto Sans Telugu",
+      "bytes": 2769654,
+      "sha256": "d10691fddd5b67802e1c12800ebb321d3b8bcd8d24a2ac3ff206f93188c04ab5",
+      "matches": {
+        "date_exact": 2,
+        "total_exact": 3,
+        "line_exact": 1
+      },
+      "cases": [
+        {
+          "font_size": 32,
+          "source": [
+            "తేదీ 2026-03-01",
+            "టీ 2 x 10.50 = 21.00",
+            "మొత్తం 21.00"
+          ],
+          "recognized": "తేదీ 2026-03-01\n6 2 x 10.50 = 21.00\nమొత్తం 21.00",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": false,
+          "latency_ms": 759
+        },
+        {
+          "font_size": 42,
+          "source": [
+            "తేదీ 2026-03-02",
+            "టీ 2 x 46.00 = 92.00",
+            "మొత్తం 92.00"
+          ],
+          "recognized": "తేదీ 2026-03-02\nటీ 2 ౫ 46.00 = 92.00\nమొత్తం 92.00",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": false,
+          "latency_ms": 1203
+        },
+        {
+          "font_size": 54,
+          "source": [
+            "తేదీ 2026-03-03",
+            "టీ 2 x 60.25 = 120.50",
+            "మొత్తం 120.50"
+          ],
+          "recognized": "తేద్‌ 2026-03-03\nటీ 2 x 60.25 = 120.50\nమొత్తం 120.50",
+          "total_exact": true,
+          "date_exact": false,
+          "line_exact": true,
+          "latency_ms": 1035
+        }
+      ]
+    },
+    "tam": {
+      "font": "Noto Sans Tamil",
+      "bytes": 3237963,
+      "sha256": "d02fbec24be4b07e32e80d0ccfc3b6b67a3c5d61c9d0a7c8532677990912c6ec",
+      "matches": {
+        "date_exact": 3,
+        "total_exact": 3,
+        "line_exact": 0
+      },
+      "cases": [
+        {
+          "font_size": 32,
+          "source": [
+            "தேதி 2026-03-01",
+            "தேநீர் 2 x 10.50 = 21.00",
+            "மொத்தம் 21.00"
+          ],
+          "recognized": "தேதி 2026-03-01\nதேநீர்‌ 2% 10.50 - 21.00\nமொத்தம்‌ 21.00",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": false,
+          "latency_ms": 251
+        },
+        {
+          "font_size": 42,
+          "source": [
+            "தேதி 2026-03-02",
+            "தேநீர் 2 x 46.00 = 92.00",
+            "மொத்தம் 92.00"
+          ],
+          "recognized": "தேதி 2026-03-02\nதேநீர்‌ 2 % 46.00 - 92.00\nமொத்தம்‌ 92.00",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": false,
+          "latency_ms": 389
+        },
+        {
+          "font_size": 54,
+          "source": [
+            "தேதி 2026-03-03",
+            "தேநீர் 2 x 60.25 = 120.50",
+            "மொத்தம் 120.50"
+          ],
+          "recognized": "தேதி 2026-03-03\nதேநீர்‌ 2 % 60.25 - 120.50\nமொத்தம்‌ 120.50",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": false,
+          "latency_ms": 382
+        }
+      ]
+    },
+    "tam+eng": {
+      "font": "Noto Sans Tamil",
+      "bytes": 3237963,
+      "sha256": "d02fbec24be4b07e32e80d0ccfc3b6b67a3c5d61c9d0a7c8532677990912c6ec",
+      "matches": {
+        "date_exact": 3,
+        "total_exact": 3,
+        "line_exact": 2
+      },
+      "cases": [
+        {
+          "font_size": 32,
+          "source": [
+            "தேதி 2026-03-01",
+            "தேநீர் 2 x 10.50 = 21.00",
+            "மொத்தம் 21.00"
+          ],
+          "recognized": "தேதி 2026-03-01\nதேநீர்‌ 2% 10.50 - 21.00\nமொத்தம்‌ 21.00",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": false,
+          "latency_ms": 1828
+        },
+        {
+          "font_size": 42,
+          "source": [
+            "தேதி 2026-03-02",
+            "தேநீர் 2 x 46.00 = 92.00",
+            "மொத்தம் 92.00"
+          ],
+          "recognized": "தேதி 2026-03-02\nதேநீர்‌ 2 x 46.00 = 92.00\nமொத்தம்‌ 92.00",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": true,
+          "latency_ms": 2403
+        },
+        {
+          "font_size": 54,
+          "source": [
+            "தேதி 2026-03-03",
+            "தேநீர் 2 x 60.25 = 120.50",
+            "மொத்தம் 120.50"
+          ],
+          "recognized": "தேதி 2026-03-03\nதேநீர்‌ 2 x 60.25 = 120.50\nமொத்தம்‌ 120.50",
+          "total_exact": true,
+          "date_exact": true,
+          "line_exact": true,
+          "latency_ms": 2553
+        }
+      ]
+    }
+  }
+}

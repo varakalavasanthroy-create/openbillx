@@ -111,6 +111,8 @@ export type Customer = {
   segment?: string;
 };
 export type Campaign = {
+  scheduled_at: number | null;
+  recipient_cap: number;
   id: string;
   title: string;
   message: string;

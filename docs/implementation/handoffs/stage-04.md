@@ -10,11 +10,15 @@ Migration 0007 adds staff store lists, invitation scope, provider events and ref
 
 ## Current revision
 
+Migration 0012 adds encrypted TOTP enrollment, replay protection, one-use backup codes, password recovery and owner-scoped policies. An existing account can accept a matching invitation to a second business. The [operator guide](../../ops/account-security.md) covers the key and revocation rules.
+
+## Earlier work
+
 Mutation requests using a session cookie check the browser origin. Validation errors omit raw submitted values. Migration 0010 adds PostgreSQL wallet, share, budget, request and import policies. Recipient summaries omit private annotations. See the [permission matrix](../../architecture/permissions-matrix.csv).
 
 ## Remaining work
 
-OIDC with PKCE, MFA, account recovery, privacy fulfillment, broader ownership constraints, upload scanning and platform administration remain. Directories are tenant-wide. Review the complete runtime role and storage boundary.
+OIDC with PKCE, lost-factor support, privacy fulfillment, broader ownership constraints, upload scanning and platform administration remain. Directories are tenant-wide. Review the complete runtime role and storage boundary.
 
 ## Reproduction and evidence
 

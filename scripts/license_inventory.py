@@ -23,6 +23,10 @@ for package in sorted(metadata.distributions(), key=lambda d: d.metadata["Name"]
             raw = path.read_bytes()
             hashes.append(hashlib.sha256(raw).hexdigest())
             texts.append(raw.decode(errors="replace"))
+    fallback = Path("docs/compliance/notices") / f"{name}-{package.version}.txt"
+    if not texts and fallback.is_file():
+        texts.append(fallback.read_text())
+        hashes.append(hashlib.sha256(fallback.read_bytes()).hexdigest())
     rows.append(
         dict(
             name=name,
@@ -32,12 +36,16 @@ for package in sorted(metadata.distributions(), key=lambda d: d.metadata["Name"]
             source=package.metadata.get("Home-page", ""),
             license_file_count=len(files),
             license_sha256=" ".join(hashes),
-            status="bundled_files_read" if texts else "manual_verification_needed",
+            status="bundled_files_read"
+            if files and texts
+            else "upstream_notice"
+            if texts
+            else "manual_verification_needed",
         )
     )
     notices.append(f"\n## {name} {package.version}\n\n" + "\n\n".join(texts))
 with open("docs/compliance/python-dependencies.csv", "w", newline="") as f:
-    writer = csv.DictWriter(f, fieldnames=list(rows[0]))
+    writer = csv.DictWriter(f, fieldnames=list(rows[0]), lineterminator="\n")
     writer.writeheader()
     writer.writerows(rows)
 Path("THIRD_PARTY_LICENSES.md").write_text(

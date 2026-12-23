@@ -90,6 +90,8 @@ class ConsentInput(Input):
 
 
 class CampaignInput(Input):
+    scheduled_at: int | None = Field(default=None, ge=0, le=4102444800, strict=True)
+    recipient_cap: int = Field(default=1000, ge=1, le=10000, strict=True)
     audience: Literal["all", "new", "regular", "high_value", "lapsed", "no_purchase"] = "all"
     title: str = Field(min_length=1, max_length=120)
     message: str = Field(min_length=1, max_length=1000)

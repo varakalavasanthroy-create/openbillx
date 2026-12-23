@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
@@ -8,6 +9,37 @@ import 'package:sqflite/sqflite.dart';
 import 'package:uuid/uuid.dart';
 
 typedef Json = Map<String, dynamic>;
+
+String defaultApi() {
+  const url = String.fromEnvironment('API_URL');
+  if (url.isNotEmpty || kReleaseMode) return url;
+  return Platform.isAndroid ? 'http://10.0.2.2:8004' : 'http://127.0.0.1:8004';
+}
+
+String receiptToken(String input, String webOrigin) {
+  final tokenPattern = RegExp(r'^[A-Za-z0-9_-]{43}$');
+  if (tokenPattern.hasMatch(input)) return input;
+  final link = Uri.tryParse(input);
+  final trusted = Uri.tryParse(webOrigin);
+  if (link != null &&
+      trusted != null &&
+      link.hasAuthority &&
+      trusted.hasAuthority &&
+      ['https', 'http'].contains(link.scheme) &&
+      (!kReleaseMode || link.scheme == 'https') &&
+      trusted.scheme == link.scheme &&
+      trusted.host == link.host &&
+      trusted.port == link.port &&
+      link.userInfo.isEmpty &&
+      !link.hasQuery &&
+      !link.hasFragment &&
+      link.pathSegments.length == 2 &&
+      link.pathSegments.first == 'r' &&
+      tokenPattern.hasMatch(link.pathSegments.last)) {
+    return link.pathSegments.last;
+  }
+  throw const FormatException('Enter a valid private receipt link or token.');
+}
 
 class GroveApi {
   GroveApi(this.baseUrl, {http.Client? client})
@@ -24,12 +56,16 @@ class GroveApi {
     String? actor,
   }) async {
     final uri = Uri.parse('$baseUrl/api/v1$path');
-    if (!uri.hasScheme ||
+    if (!uri.hasAuthority ||
+        uri.userInfo.isNotEmpty ||
+        uri.host.isEmpty ||
         (!uri.isScheme('https') &&
-            !['localhost', '127.0.0.1', '10.0.2.2'].contains(uri.host))) {
+            (kReleaseMode ||
+                !uri.isScheme('http') ||
+                !['localhost', '127.0.0.1', '10.0.2.2'].contains(uri.host)))) {
       throw StateError('Use HTTPS for remote APIs.');
     }
-    final request = http.Request(method, uri);
+    final request = http.Request(method, uri)..followRedirects = false;
     request.headers.addAll({
       'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Bearer $token',
@@ -40,7 +76,10 @@ class GroveApi {
     if (body != null) request.body = jsonEncode(body);
     final response = await http.Response.fromStream(
       await client.send(request).timeout(const Duration(seconds: 15)),
-    );
+    ).timeout(const Duration(seconds: 30));
+    if (response.statusCode >= 300 && response.statusCode < 400) {
+      throw StateError('API redirects are disabled. Check API_URL.');
+    }
     final data = jsonDecode(response.body);
     if (response.statusCode >= 400) {
       throw ApiFailure(
@@ -131,6 +170,14 @@ class ProvisionalOutbox {
     _database = null;
   }
 
+  Future<bool> hasPending(String user) async => (await (await database).query(
+    'sales',
+    columns: ['id'],
+    where: 'user_id=?',
+    whereArgs: [user],
+    limit: 1,
+  )).isNotEmpty;
+
   Future<void> clear(String user) async {
     await (await database).delete(
       'sales',
@@ -179,12 +226,9 @@ class GroveHome extends StatefulWidget {
 
 class _GroveHomeState extends State<GroveHome> {
   static const storage = FlutterSecureStorage();
-  final api = GroveApi(
-    const String.fromEnvironment(
-      'API_URL',
-      defaultValue: 'http://10.0.2.2:8004',
-    ),
-  );
+  final api = GroveApi(defaultApi());
+  final oneTimeCode = TextEditingController();
+  List<Json> memberships = [];
   final outbox = ProvisionalOutbox();
   final email = TextEditingController();
   final password = TextEditingController();
@@ -206,6 +250,7 @@ class _GroveHomeState extends State<GroveHome> {
   void dispose() {
     api.close();
     email.dispose();
+    oneTimeCode.dispose();
     password.dispose();
     super.dispose();
   }
@@ -247,12 +292,18 @@ class _GroveHomeState extends State<GroveHome> {
         await api.request(
               '/auth/login',
               method: 'POST',
-              body: {'email': email.text.trim(), 'password': password.text},
+              body: {
+                'email': email.text.trim(),
+                'password': password.text,
+                if (oneTimeCode.text.trim().isNotEmpty)
+                  'code': oneTimeCode.text.trim(),
+              },
             )
             as Json;
     api.token = response['access_token'] as String;
     await storage.write(key: 'session', value: api.token);
     password.clear();
+    oneTimeCode.clear();
     await load();
   }
 
@@ -260,11 +311,13 @@ class _GroveHomeState extends State<GroveHome> {
     final profile = await api.request('/me') as Json;
     userId = (profile['user'] as Json)['id'] as String;
     if (widget.merchant) {
-      final memberships = profile['memberships'] as List;
+      memberships = (profile['memberships'] as List).cast<Json>();
       if (memberships.isEmpty) {
         throw StateError('Create a merchant workspace on the web first.');
       }
-      api.tenant = (memberships.first as Json)['tenant_id'] as String;
+      if (!memberships.any((m) => m['tenant_id'] == api.tenant)) {
+        selectTenant(memberships.first['tenant_id'] as String);
+      }
       stores = (await api.request('/stores') as List).cast<Json>();
       if (!stores.any((store) => store['id'] == storeId)) {
         storeId = stores.first['id'] as String;
@@ -320,14 +373,25 @@ class _GroveHomeState extends State<GroveHome> {
     }
   }
 
+  void selectTenant(String tenantId) {
+    api.tenant = tenantId;
+    storeId = null;
+    stores = [];
+    products = [];
+    cart = {};
+    queued = [];
+    filter = '';
+  }
+
   Future<void> logout() async {
-    if (widget.merchant && queued.isNotEmpty) {
+    if (widget.merchant && userId != null && await outbox.hasPending(userId!)) {
+      if (!mounted) return;
       final discard = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
           title: const Text('Clear provisional sales?'),
           content: const Text(
-            'Signing out clears this account’s local sale queue. Sync before signing out to keep these sales.',
+            'Signing out clears this account’s local sale queues across every business. Sync before signing out to keep these sales.',
           ),
           actions: [
             TextButton(
@@ -356,6 +420,7 @@ class _GroveHomeState extends State<GroveHome> {
     receiptSearch = '';
     api.token = null;
     api.tenant = null;
+    memberships = [];
     userId = null;
     products = [];
     receipts = [];
@@ -389,10 +454,15 @@ class _GroveHomeState extends State<GroveHome> {
     );
     controller.dispose();
     if (token == null || token.isEmpty) return;
-    final parsed = Uri.tryParse(token);
-    final value = parsed != null && parsed.hasScheme
-        ? parsed.pathSegments.last
-        : token;
+    const webOrigin = String.fromEnvironment('WEB_URL');
+    final value = receiptToken(
+      token,
+      webOrigin.isNotEmpty
+          ? webOrigin
+          : kReleaseMode
+          ? api.baseUrl
+          : 'http://localhost:3000',
+    );
     await api.request('/wallet/claim', method: 'POST', body: {'token': value});
     await load();
   }
@@ -453,6 +523,14 @@ class _GroveHomeState extends State<GroveHome> {
                     decoration: const InputDecoration(labelText: 'Password'),
                   ),
                   const SizedBox(height: 20),
+                  TextField(
+                    controller: oneTimeCode,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    obscureText: true,
+                    decoration: const InputDecoration(
+                      labelText: 'Authenticator or backup code (if enabled)',
+                    ),
+                  ),
                   FilledButton(
                     onPressed: busy ? null : () => perform(login),
                     child: const Text('Sign in'),
@@ -461,6 +539,24 @@ class _GroveHomeState extends State<GroveHome> {
                     'Create your account through the web workspace. Use API_URL to configure your server.',
                   ),
                 ] else if (widget.merchant) ...[
+                  if (memberships.length > 1)
+                    DropdownButton<String>(
+                      value: api.tenant,
+                      isExpanded: true,
+                      items: [
+                        for (final m in memberships)
+                          DropdownMenuItem(
+                            value: m['tenant_id'] as String,
+                            child: Text(m['business'] as String),
+                          ),
+                      ],
+                      onChanged: busy || cart.isNotEmpty
+                          ? null
+                          : (id) => perform(() async {
+                              selectTenant(id!);
+                              await load();
+                            }),
+                    ),
                   if (stores.length > 1)
                     DropdownButton<String>(
                       value: storeId,

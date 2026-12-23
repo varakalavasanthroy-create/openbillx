@@ -26,6 +26,8 @@ void main() {
       outbox = ProvisionalOutbox(path: path);
       expect((await outbox.list('user-a', 'tenant-a')).single['id'], key);
       expect(await outbox.list('user-b', 'tenant-a'), isEmpty);
+      expect(await outbox.hasPending('user-b'), isFalse);
+      await outbox.enqueue('user-a', 'tenant-b', {'store_id': 'store-b'});
       var attempts = 0;
       final api = GroveApi(
         'https://example.test',
@@ -52,6 +54,9 @@ void main() {
       );
       await outbox.sync(api, 'user-a', 'tenant-a');
       expect(await outbox.list('user-a', 'tenant-a'), isEmpty);
+      expect(await outbox.hasPending('user-a'), isTrue);
+      await outbox.clear('user-a');
+      expect(await outbox.hasPending('user-a'), isFalse);
       api.close();
       await outbox.close();
       await directory.delete(recursive: true);

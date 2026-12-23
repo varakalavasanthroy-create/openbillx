@@ -10,6 +10,10 @@ PR #4 records the upgrade, dependency and regression evidence. The existing GitH
 
 ## Current revision
 
+Run `make production-check` for a fail-closed checklist. The [release guide](../../quality/release-gates.md) describes the review evidence and the difference between checks and approval.
+
+## Earlier work
+
 The [coverage reports](../../requirements/coverage-report.md) distinguish tested scenarios from compound obligations. Run `make verify` in a clean checkout after bootstrap. This checks local documentation targets, evidence references, API and generated client drift, and every tracked source checksum. Release notes describe the 0010 and 0011 upgrade and rollback path.
 
 ## Remaining work

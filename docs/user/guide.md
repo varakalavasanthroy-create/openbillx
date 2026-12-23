@@ -53,3 +53,23 @@ On Overview, use **Filter sales by date or store**. The first three totals use i
 Run the OCR worker, upload an image in My wallet and choose **Refresh OCR jobs**. Check the text, correct the amount and enter the store and date. Confirm the details once. Subsequent retries with the same values return the same private record. A failed extraction can be entered manually. Search results show up to 100 receipts. A share discloses the merchant, purchase date, amount, currency and deadlines. Private notes remain with the owner.
 
 The receipt language selector changes key browser labels. The PDF remains separate. Select the matching paper size in the printer driver, disable browser headers and footers, and inspect the print preview. No physical printer has been certified. A GSTIN submission goes to the merchant’s Accounting review queue. A decision records review only. It cannot issue a corrected tax document.
+
+## Sign-in and business access
+
+Open Settings to configure a time-based authenticator. Verify the current password, copy the setup key to your authenticator and enter its six-digit code within ten minutes. Save the eight single-use backup codes separately. Sign-in requires a fresh code or one unused backup code. If you lose your password, use the independently saved recovery key on the sign-in page. Creating a replacement invalidates the previous key. A reset still requires your second factor when enabled. Password resets end all sessions.
+
+To accept a second merchant invitation, sign in to the matching email and choose Settings → Join another business. Select the business before choosing a store. Finish the current cart before switching. On mobile, synchronize every provisional queue before clearing local data at sign-out.
+
+## Campaign controls and kitchen tickets
+
+In Campaigns, set an optional local start time and a maximum number of recipients. Pause to block further previews. Resume and run the preview manually after the scheduled time. Each run checks current marketing consent and counts earlier previews toward the cap. No message leaves the workspace.
+
+In Checkout, add items, expand Table tickets and split checks, enter the table name and send the cart. Refresh tickets, preview guest shares and advance the ticket through preparing, ready and served. Cancellation closes an open ticket. Final billing is separate. Check the cart before issuing the invoice.
+
+## Reminders, splits and reviewed scans
+
+Open My wallet. Edit a receipt to save return or warranty dates, then choose the reminder lead time. The deadline list follows the saved time zone and updates when you edit the date or return to the page. Remove a reminder to opt out. This is an in-app list without background notifications.
+
+Choose Split this expense and enter names separated by commas. Leave weights empty for equal shares, or enter whole numbers such as 1, 2 for one-third and two-thirds. A settlement records your own confirmation. Reopen it for a correction. A refund flags the old plan and blocks new confirmations. Reopen settled shares and review the net total before making a new plan. The account export includes earlier plans and corrections. The ledger cannot transfer funds.
+
+Inspect extracted text, line suggestions and warnings beside the original receipt. Re-enter the total from the original even if the suggested amount looks plausible. A confirmed import saves a personal record.

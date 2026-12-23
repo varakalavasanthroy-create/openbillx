@@ -10,11 +10,15 @@ The canonical POS adapter is covered by a duplicate import and changed-payload t
 
 ## Current revision
 
+The checkout kitchen panel sends a cart to a table, lists active tickets by store, advances their state and previews integer guest shares. Tickets do not reserve inventory. A cashier must complete the sale independently.
+
+## Earlier work
+
 The opt-in [file agent](../../../services/pos-agent/README.md) accepts validated CSV batches and guards queue scope on retry. The kitchen API keeps preparation, cancellation and split previews separate from posted stock and invoicing.
 
 ## Remaining work
 
-Cashier and kitchen screens, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, AA and authorized vendor or printer integrations remain.
+Kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, AA and authorized vendor or printer integrations remain.
 
 ## Reproduction and evidence
 

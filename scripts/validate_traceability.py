@@ -39,7 +39,7 @@ assert {int(row["stage"]) for row in requirements} == set(range(1, 15))
 ids = {row["requirement_id"] for row in requirements}
 assert len(ids) == len(requirements)
 passed = set()
-for name in ("api-tests.xml", "postgres-tests.xml"):
+for name in ("api-tests.xml", "postgres-tests.xml", "release-tests.xml"):
     suite = ET.parse(root / "docs/quality" / name)
     assert not list(suite.iter("failure")) and not list(suite.iter("error")), name
     for case in suite.iter("testcase"):

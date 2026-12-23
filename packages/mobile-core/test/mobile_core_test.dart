@@ -4,6 +4,35 @@ import 'package:http/testing.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 void main() {
+  test(
+    'only private tokens and links for the configured site are accepted',
+    () {
+      final token = 'a' * 43;
+      const web = 'https://receipts.example.test';
+      expect(receiptToken(token, web), token);
+      expect(receiptToken('$web/r/$token', web), token);
+      for (final invalid in [
+        '$web/r/',
+        '$web/other/$token',
+        'https://evil.test/r/$token',
+        '$web/r/$token?foo=bar',
+        'short',
+      ]) {
+        expect(() => receiptToken(invalid, web), throwsFormatException);
+      }
+    },
+  );
+  test('credentials never follow API redirects', () async {
+    final api = GroveApi(
+      'https://api.example.test',
+      client: MockClient((request) async {
+        expect(request.followRedirects, isFalse);
+        return http.Response('', 307);
+      }),
+    );
+    await expectLater(api.request('/me'), throwsStateError);
+    api.close();
+  });
   test('catalog quotes preserve exact inclusive and exclusive totals', () {
     final product = {
       'price_minor': 10001,

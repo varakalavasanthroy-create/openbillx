@@ -7,6 +7,9 @@ import {
 } from "./offline-workspace";
 import { StoreAccess } from "./store-access";
 import { StoreOperations } from "./store-operations";
+import { Kitchen } from "./kitchen";
+import { WalletActions, ReminderFeed } from "./wallet-actions";
+import { CodeField, Recover, Protection } from "./protection";
 import { AccountSecurity } from "./identity-settings";
 import { InvoiceReturns } from "./invoice-returns";
 import { FinancialTools } from "./financial-tools";
@@ -626,6 +629,7 @@ export default function Workspace() {
                     body: JSON.stringify({
                       email: value(data, "email"),
                       password: value(data, "password"),
+                      ...(!registering ? { code: value(data, "code") } : {}),
                       ...(registering
                         ? {
                             name: value(data, "name"),
@@ -671,11 +675,13 @@ export default function Workspace() {
                 maxLength={128}
                 autoComplete={registering ? "new-password" : "current-password"}
               />
+              {!registering && <CodeField />}
               <button className="primary full">
                 {registering ? "Create account" : "Sign in"}{" "}
                 <span aria-hidden="true">→</span>
               </button>
             </Form>
+            {!registering && <Recover />}
             <button
               className="text-button"
               onClick={() => setRegistering(!registering)}
@@ -1139,6 +1145,19 @@ export default function Workspace() {
                   Remove offline catalog
                 </button>
               </Panel>
+            )}
+          {view === "Checkout" &&
+            online &&
+            !offlineRestored &&
+            store &&
+            ["owner", "manager", "cashier"].includes(role) && (
+              <Kitchen
+                key={tenant + store}
+                store={store}
+                tenant={tenant}
+                sale={sale}
+                hasCart={catalogStore === store && Object.keys(cart).length > 0}
+              />
             )}
           {view === "Checkout" && (
             <div className="pos-layout">
@@ -1724,6 +1743,32 @@ export default function Workspace() {
                         </small>
                       </div>
                       <p>{row.message}</p>
+                      <p>
+                        Up to {row.recipient_cap} recipients
+                        {row.scheduled_at
+                          ? " · Available from " +
+                            new Date(row.scheduled_at * 1000).toLocaleString()
+                          : ""}
+                      </p>
+                      <Form
+                        onSubmit={async () => {
+                          await api(
+                            "/campaigns/" +
+                              row.id +
+                              "/state?state=" +
+                              (row.status === "paused" ? "resume" : "pause"),
+                            { method: "POST" },
+                            tenant,
+                          );
+                          await refresh();
+                        }}
+                      >
+                        <button>
+                          {row.status === "paused"
+                            ? "Resume previews"
+                            : "Pause previews"}
+                        </button>
+                      </Form>
                       <button
                         className="button"
                         onClick={async () => {
@@ -1762,11 +1807,31 @@ export default function Workspace() {
                       message: value(data, "message"),
                       channel: "local",
                       audience: value(data, "audience"),
+                      scheduled_at: value(data, "scheduled")
+                        ? Math.floor(
+                            new Date(value(data, "scheduled")).getTime() / 1000,
+                          )
+                        : null,
+                      recipient_cap: Number(value(data, "cap")),
                     });
                     await refresh();
                   }}
                 >
                   <Field label="Campaign title" name="title" />
+                  <Field
+                    label="Recipient limit"
+                    name="cap"
+                    type="number"
+                    min={1}
+                    max={10000}
+                    defaultValue={1000}
+                  />
+                  <Field
+                    label="Allow manual previews from · local time"
+                    name="scheduled"
+                    type="datetime-local"
+                    required={false}
+                  />
                   <label className="field">
                     Audience
                     <select name="audience">
@@ -1889,6 +1954,12 @@ export default function Workspace() {
                           <button type="submit">Save receipt details</button>
                         </Form>
                       </details>
+                      <WalletActions
+                        id={row.id}
+                        currency={row.currency}
+                        warranty={!!row.warranty_until}
+                        deadline={!!row.return_until}
+                      />
                     </article>
                   ))}
                 </div>
@@ -1899,6 +1970,12 @@ export default function Workspace() {
                 )}
               </Panel>
               <div className="stack">
+                <ReminderFeed
+                  key={profile.user.id}
+                  revision={JSON.stringify(
+                    wallet.map((r) => [r.id, r.return_until, r.warranty_until]),
+                  )}
+                />
                 <Panel title="Add a purchase">
                   <Form
                     onSubmit={async (data) => {
@@ -2078,10 +2155,36 @@ export default function Workspace() {
           {view === "Settings" && role === "owner" && (
             <StoreAccess key={tenant} stores={stores} tenant={tenant} />
           )}
+          {view === "Settings" && (
+            <Protection key={"protection" + profile.user.id} />
+          )}
           {view === "Settings" && <AccountSecurity key={profile.user.id} />}
           {view === "Settings" && (
             <div className="split-layout">
               <Panel title="Account & privacy">
+                <details>
+                  <summary>Join another business</summary>
+                  <Form
+                    onSubmit={async (data) => {
+                      await api("/memberships/join", {
+                        method: "POST",
+                        body: JSON.stringify({ token: value(data, "token") }),
+                      });
+                      await loadProfile();
+                      setNotice(
+                        "Business added. Choose it from the business menu.",
+                      );
+                    }}
+                  >
+                    <Field
+                      name="token"
+                      label="Private code for this account"
+                      type="password"
+                      autoComplete="off"
+                    />
+                    <button>Accept invitation</button>
+                  </Form>
+                </details>
                 <dl className="details">
                   <dt>Name</dt>
                   <dd>{profile.user.name}</dd>
@@ -2180,7 +2283,17 @@ function DocumentReview({
     {
       id: string;
       state: string;
-      result: { text?: string; suggested_total_minor?: number | null };
+      result: {
+        text?: string;
+        suggested_total_minor?: number | null;
+        suggested_purchased_on?: string | null;
+        suggested_items?: {
+          name: string;
+          quantity: number;
+          total_minor: number;
+        }[];
+        warnings?: string[];
+      };
     }[]
   >([]);
   async function load() {
@@ -2207,6 +2320,24 @@ function DocumentReview({
           {row.result.suggested_total_minor != null && (
             <p>Suggested total {money(row.result.suggested_total_minor)}</p>
           )}
+          {row.result.suggested_purchased_on && (
+            <p>Suggested date {row.result.suggested_purchased_on}</p>
+          )}
+          {(row.result.suggested_items?.length ?? 0) > 0 && (
+            <details>
+              <summary>Suggested items</summary>
+              <ul>
+                {row.result.suggested_items?.map((item, i) => (
+                  <li key={i}>
+                    {item.quantity} × {item.name} · {money(item.total_minor)}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {row.result.warnings?.includes("line_arithmetic_mismatch") && (
+            <p>One or more lines did not add up. Check the original.</p>
+          )}
           {row.state === "review_required" && (
             <Form
               onSubmit={async (data) => {
@@ -2232,11 +2363,7 @@ function DocumentReview({
                 name="amount"
                 min="0"
                 step="0.01"
-                defaultValue={
-                  row.result.suggested_total_minor == null
-                    ? ""
-                    : (row.result.suggested_total_minor / 100).toFixed(2)
-                }
+                placeholder="Enter the printed total"
               />
               <Field
                 label="Expense category"

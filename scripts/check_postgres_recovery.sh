@@ -22,7 +22,8 @@ from fastapi.testclient import TestClient
 from grove.main import app
 import secrets
 with TestClient(app) as client:
-    response=client.post("/api/v1/auth/register",json={"name":"Test","email":"demo@example.test","business":"Recovery","password":secrets.token_urlsafe(24)})
+    password=secrets.token_urlsafe(24)
+    response=client.post("/api/v1/auth/register",json={"name":"Test","email":"demo@example.test","business":"Recovery","password":password})
     h={"Authorization":"Bearer "+response.json()["access_token"]}
     store=client.get("/api/v1/stores",headers=h).json()[0]["id"]
     p=client.post("/api/v1/products",headers=h,json={"sku":"DEMO","name":"Test","price_minor":10000,"tax_bps":500}).json()["id"]
@@ -31,9 +32,18 @@ with TestClient(app) as client:
     bank=client.post("/api/v1/accounting/bank-entries",headers={**h,"Idempotency-Key":"recovery-002"},json={"invoice_id":inv["id"],"reference":"bank-test","kind":"collection","amount_minor":10500,"fee_minor":10,"currency":"INR","confirmed":True})
     assert bank.status_code==201,bank.text
     assert client.get("/api/v1/accounting/trial-balance",headers=h).json()["balanced"]
+    assert client.post("/api/v1/auth/recovery-key",headers=h,json={"current_password":password}).is_success
+    receipt=client.post("/api/v1/wallet/claim",headers=h,json={"token":inv["receipt_token"]}).json()
+    url="/api/v1/wallet/"+receipt["id"]
+    assert client.patch(url,headers=h,json={"return_until":"2030-12-01"}).is_success
+    assert client.put(url+"/reminders/return",headers=h,json={"days_before":5,"timezone":"Asia/Kolkata"}).is_success
+    plan=client.post(url+"/plan",headers={**h,"Idempotency-Key":"recovery-003"},
+        json={"expected_minor":10500,"people":[{"name":"A"},{"name":"B"}]}).json()
+    assert client.post(url+"/plan/"+plan["id"]+"/events",headers={**h,"Idempotency-Key":"recovery-004"},
+        json={"participant":"A","action":"settled"}).is_success
 PY
 docker exec "$container" pg_dump -U grove -Fc recovery_source | docker exec -i "$container" pg_restore --exit-on-error -U grove -d recovery_restored
-for table in products invoices journals stock_movements bank_entries; do
+for table in products invoices journals stock_movements bank_entries account_security wallet_receipts reminders split_plans split_events; do
 
   snapshot() {
     docker exec "$container" psql -U grove -d "$1" -At -v ON_ERROR_STOP=1 -c \

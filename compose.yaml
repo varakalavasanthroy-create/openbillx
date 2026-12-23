@@ -32,6 +32,7 @@ services:
       DATABASE_URL: postgresql+psycopg://grove_runtime:${GROVE_DB_PASSWORD}@db:5432/grove
       ALLOWED_ORIGINS: ${PUBLIC_WEB_URL:-http://localhost:3000}
       PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:-http://localhost:3000}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
     volumes:
       - documents:/app/data/documents
@@ -50,6 +51,7 @@ services:
       dockerfile: infra/docker/api.Dockerfile
     environment:
       DATABASE_URL: postgresql+psycopg://grove_runtime:${GROVE_DB_PASSWORD}@db:5432/grove
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-eng}
     command: [python, -m, grove.ocr]
     volumes:
       - documents:/app/data/documents

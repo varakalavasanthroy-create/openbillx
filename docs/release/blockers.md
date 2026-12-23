@@ -8,7 +8,7 @@ Several prices, app identities, product limitations and complaint claims remain 
 
 ## Stage 02 · Component selection
 
-Finish implementation spikes and review individual model and dataset terms, redistribution of native libraries, platform SDK terms and multilingual accuracy and footprint trials. No third-party model weights or datasets are bundled.
+Finish implementation spikes and review individual model and dataset terms, redistribution of native libraries, platform SDK terms and representative device and multilingual trials. The API image installs Debian Tesseract language packs. The repository contains no trained weights or external training data.
 
 ## Stage 03 · Development environment
 
@@ -16,7 +16,7 @@ Verify first-run behavior on other developer platforms and unattended failover. 
 
 ## Stage 04 · Identity and APIs
 
-OIDC with PKCE, MFA, account recovery, privacy fulfillment, broader ownership constraints, upload scanning and platform administration remain. Directories are tenant-wide. Review the complete runtime role and storage boundary.
+OIDC with PKCE, lost-factor support, privacy fulfillment, broader ownership constraints, upload scanning and platform administration remain. Directories are tenant-wide. Review the complete runtime role and storage boundary.
 
 ## Stage 05 · Billing and receipts
 
@@ -32,15 +32,15 @@ Contact merge review, omnichannel inbox, provider callbacks, live dispatch, coup
 
 ## Stage 08 · Consumer wallet
 
-Subscriptions, scheduled reminders, full groups, split settlement history, offline wallet startup and full privacy request fulfillment remain.
+Subscriptions, background delivery, shared group reconciliation, offline wallet startup and full privacy request fulfillment remain.
 
 ## Stage 09 · Android and iOS
 
-Full mobile workflows, scanner and camera, printers, verified deep links, push, translations, airplane-mode device tests and production signing remain. Native build results are separate from physical device acceptance.
+Full mobile workflows, barcode and camera integration, printers, verified deep links, push, translations, airplane-mode device tests and production signing remain. Native build results are separate from physical device acceptance.
 
 ## Stage 10 · OCR and AI
 
-Evaluate installed Indic language packs against labeled images, handwriting and item extraction. Model and dataset trials, calibrated quality metrics, voice billing, on-device runtimes and native translation reviews remain.
+Extend the synthetic language trial to representative receipts, handwriting and item extraction. Model and dataset trials, calibrated quality metrics, voice billing, on-device runtimes and native translation reviews remain.
 
 ## Stage 11 · Payments and accounting
 
@@ -48,11 +48,11 @@ Live gateway, IRP and bank access, external refunds, supplier invoice matching, 
 
 ## Stage 12 · Advanced integrations and verticals
 
-Cashier and kitchen screens, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, AA and authorized vendor or printer integrations remain.
+Kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, AA and authorized vendor or printer integrations remain.
 
 ## Stage 13 · Security and deployment
 
-Complete mobile and container security review, broader application-role testing, load and recovery objectives, TLS ingress, offsite encrypted backups and monitoring remain. Production deployment requires operator approval.
+Complete mobile and container security review, independent application-role review, load and recovery objectives, TLS ingress, offsite encrypted backups and monitoring remain. Production deployment requires operator approval.
 
 ## Stage 14 · Documentation and release
 

@@ -98,7 +98,7 @@ The web and mobile apps share a [FastAPI service](services/api/grove/main.py) th
 | Flutter apps for [merchants](apps/mobile-merchant) and [shoppers](apps/mobile-consumer) | Both apps use a [shared Dart client](packages/mobile-core/lib/mobile_core.dart). Merchants queue sales in SQLite. Shoppers claim receipts and browse their wallets. |
 | [API and accounting](services/api/grove/domain.py) | The API accepts quantities as decimal strings and requires an idempotency key for checkout and refunds. The accounting code calculates amounts in paise and posts balanced entries. |
 | [Database](services/api/migrations) | Use SQLite for local development or PostgreSQL in Compose. PostgreSQL separates migration and runtime roles and applies row-level security to core records. |
-| [Local OCR worker](services/api/grove/ocr.py) | Reads private uploads with Tesseract and suggests a total from printed English text for human review. |
+| [Local OCR worker](services/api/grove/ocr.py) | Reads private uploads with Tesseract and suggests printed totals, dates and checked item lines for human review. |
 
 The API also supports purchasing, partial returns, loyalty points, budgets, receipt sharing, reviewed scan imports and trial balances. See the [workflow guide](docs/user/guide.md) for store reports, local campaigns and bank reconciliation.
 
@@ -202,3 +202,7 @@ Start with [contributing](CONTRIBUTING.md), the [requirements tracker](docs/requ
 OpenBillX is an independent project with no affiliation to Billbox or other products in the [research inputs](docs/research/input). Consult the [verification notes](docs/research/verification-recovery.md) for source limitations.
 
 Original code uses the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) and the [server](THIRD_PARTY_LICENSES.md), [web](THIRD_PARTY_WEB_LICENSES.md) and [mobile](THIRD_PARTY_MOBILE_LICENSES.md) dependency licenses.
+
+## Production review
+
+Use `make verify` for source, contract and evidence checks. Run `make production-check` for the [release gate](docs/quality/release-gates.md). It currently blocks release. Review [authentication and recovery](docs/ops/account-security.md), [mobile configuration](docs/mobile/build.md) and the [OCR trial](experiments/component-spikes/README.md) before testing this revision with synthetic records. The [user guide](docs/user/guide.md) covers kitchen tickets, campaign controls, deadline reminders and private split settlements.

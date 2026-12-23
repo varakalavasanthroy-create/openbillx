@@ -10,6 +10,10 @@ Customer activity uses the latest qualifying invoice date, net spend and frequen
 
 ## Current revision
 
+Owners and managers with access to all stores can set an earliest preview time and a campaign-wide recipient cap. A preview rechecks the latest consent for each customer and deduplicates recipients across runs. Starting a preview is manual. No sender is enabled.
+
+## Earlier work
+
 Campaign audiences use purchase recency, frequency and net spend. Previewing a receipt requires separate receipt-delivery permission. The API checks the latest grant before generating a local preview. Withdrawal leaves the QR route usable. Live sends remain disabled.
 
 ## Remaining work

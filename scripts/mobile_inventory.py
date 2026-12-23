@@ -43,9 +43,32 @@ for name in ("merchant", "consumer"):
         license_file = next(
             (path for path in sorted(folder.glob("LICENSE*")) if path.is_file()), None
         )
+        sdk_notice = False
+        if (
+            source == "sdk"
+            and not license_file
+            and key in ("flutter_localizations", "flutter_test", "flutter_web_plugins")
+        ):
+            sdk = folder.parent.parent
+            entry = folder / "lib" / (key + ".dart")
+            header = entry.read_text().splitlines()[:3]
+            version_info = json.loads((sdk / "bin/cache/flutter.version.json").read_text())
+            if (
+                folder.name != key
+                or folder.parent.name != "packages"
+                or version_info["frameworkVersion"] != "3.50.2"
+                or "Copyright 2014 The Flutter Authors" not in header[0]
+                or "BSD-style license" not in header[1]
+                or "LICENSE file" not in header[2]
+            ):
+                raise ValueError(f"Recheck Flutter SDK notice for {key}")
+            license_file = sdk / "LICENSE"
+            sdk_notice = True
         digest = hashlib.sha256(license_file.read_bytes()).hexdigest() if license_file else ""
         if source == "path":
             status = "project_license"
+        elif sdk_notice and digest == notices.get("flutter"):
+            status = "sdk_root_notice"
         elif digest and digest == notices.get(key):
             status = "matches_notice_inventory"
         elif digest:

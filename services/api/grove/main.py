@@ -22,7 +22,7 @@ from sqlalchemy import func, select, text, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
 
-from . import catalog, costing, kitchen, settlements
+from . import catalog, costing, kitchen, protection, settlements, wallet_features
 from . import db as m
 from . import schemas as s
 from .auth import (
@@ -55,11 +55,14 @@ from .store_operations import router as store_operations_router
 
 app = FastAPI(title="OpenBillX API", version="0.1.0", max_body_size=6 * 1024 * 1024)
 app.include_router(identity_router)
+app.include_router(protection.router)
+app.include_router(wallet_features.router)
 app.include_router(settlements.router)
 app.include_router(kitchen.router)
 app.include_router(catalog.router)
 app.include_router(store_operations_router)
 origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
+protection.validate_production(origins)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
@@ -197,7 +200,8 @@ def live():
 
 @app.get("/health/ready")
 def ready(db: DbSession = Depends(database)):
-    db.execute(text("SELECT 1"))
+    if db.scalar(text("SELECT version_num FROM alembic_version")) != "0012":
+        fail("Database migration required", 503)
     db.scalar(select(m.Tenant.id).limit(1))
     return {"status": "ready", "mode": "local_core", "version": "0.1.0"}
 
@@ -235,11 +239,12 @@ def register(data: s.Register, response: Response, db: DbSession = Depends(datab
 
 
 @app.post("/api/v1/auth/login")
-def login(data: s.Credentials, response: Response, db: DbSession = Depends(database)):
+def login(data: protection.Login, response: Response, db: DbSession = Depends(database)):
     account = db.scalar(select(m.User).where(m.User.email == data.email.lower()).with_for_update())
     valid = passwords.verify(data.password, account.password_hash if account else DUMMY_HASH)
     if not valid or not account or account.disabled:
         fail("Email or password is incorrect", 401)
+    protection.second_factor(protection.settings(db, account), data.code)
     return {
         "user": output(account),
         "access_token": session_for(db, account, response),
@@ -374,6 +379,49 @@ def accept_invitation(
         )
     )
     return {"access_token": session_for(db, account, response)}
+
+
+@app.post("/api/v1/memberships/join", status_code=201)
+def join_business(data: s.Claim, account=Depends(user), db: DbSession = Depends(database)):
+    invitation = db.scalar(
+        select(m.Invitation).where(m.Invitation.token_hash == digest(data.token)).with_for_update()
+    )
+    if (
+        not invitation
+        or invitation.email != account.email
+        or invitation.accepted
+        or invitation.expires_at <= time.time()
+    ):
+        fail("Invalid invitation", 400)
+    if db.scalar(
+        select(m.Membership.id).where(
+            m.Membership.user_id == account.id, m.Membership.tenant_id == invitation.tenant_id
+        )
+    ):
+        fail("Already a member. Ask the owner to change store access.", 409)
+    member = m.Membership(
+        tenant_id=invitation.tenant_id,
+        user_id=account.id,
+        role=invitation.role,
+        store_ids=invitation.store_ids,
+    )
+    db.add(member)
+    invitation.accepted = True
+    if db.bind.dialect.name == "postgresql":
+        db.execute(
+            text("SELECT set_config('grove.tenant_id', :tenant, true)"),
+            {"tenant": invitation.tenant_id},
+        )
+    db.flush()
+    db.add(
+        m.Audit(
+            tenant_id=member.tenant_id,
+            actor_id=account.id,
+            action="membership.joined",
+            resource_id=member.id,
+        )
+    )
+    return output(member)
 
 
 @app.get("/api/v1/products")
@@ -1196,10 +1244,34 @@ def campaigns(ctx=Depends(context), db: DbSession = Depends(database)):
 @app.post("/api/v1/campaigns", status_code=201)
 def campaign_create(data: s.CampaignInput, ctx=Depends(context), db: DbSession = Depends(database)):
     permit(ctx, "owner", "manager")
-    row = m.Campaign(tenant_id=ctx.tenant.id, **data.model_dump())
+    require_all_stores(ctx)
+    row = m.Campaign(
+        tenant_id=ctx.tenant.id,
+        status="scheduled" if data.scheduled_at else "draft",
+        **data.model_dump(),
+    )
     db.add(row)
     db.flush()
     audit(db, ctx, "campaign.created", row.id)
+    return output(row)
+
+
+@app.post("/api/v1/campaigns/{campaign_id}/state")
+def campaign_state(
+    campaign_id: str,
+    state: Literal["pause", "resume"],
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+):
+    require_all_stores(ctx)
+    permit(ctx, "owner", "manager")
+    row = owned(db, m.Campaign, campaign_id, ctx)
+    if state == "pause" and row.status != "paused":
+        row.status = "paused"
+        audit(db, ctx, "campaign.paused", row.id)
+    elif state == "resume" and row.status == "paused":
+        row.status = "scheduled" if row.scheduled_at and row.scheduled_at > time.time() else "draft"
+        audit(db, ctx, "campaign.resumed", row.id)
     return output(row)
 
 
@@ -1210,36 +1282,61 @@ def campaign_send(campaign_id: str, ctx=Depends(context), db: DbSession = Depend
     campaign = owned(db, m.Campaign, campaign_id, ctx)
     if campaign.channel != "local":
         fail("Provider credentials and authorized live dispatch are required", 409)
-    customers = db.scalars(select(m.Customer).where(m.Customer.tenant_id == ctx.tenant.id))
+    if campaign.status == "paused" or (
+        campaign.scheduled_at and campaign.scheduled_at > time.time()
+    ):
+        fail("Preview is paused or scheduled for later", 409)
+    # Rank before filtering. A withdrawal must supersede an older grant.
+    grants = (
+        select(
+            m.Consent.customer_id,
+            m.Consent.granted,
+            func.row_number()
+            .over(
+                partition_by=m.Consent.customer_id,
+                order_by=(m.Consent.created_at.desc(), m.Consent.id.desc()),
+            )
+            .label("position"),
+        )
+        .where(m.Consent.tenant_id == ctx.tenant.id, m.Consent.purpose == "marketing")
+        .subquery()
+    )
+    customers = db.scalars(
+        select(m.Customer.id)
+        .join(grants, grants.c.customer_id == m.Customer.id)
+        .where(
+            m.Customer.tenant_id == ctx.tenant.id,
+            grants.c.position == 1,
+            grants.c.granted.is_(True),
+        )
+        .order_by(m.Customer.created_at, m.Customer.id)
+    )
+    prefix = f"campaign:{campaign.id}:"
+    recorded = set(
+        db.scalars(
+            select(m.Outbox.dedup_key).where(
+                m.Outbox.tenant_id == ctx.tenant.id, m.Outbox.dedup_key.startswith(prefix)
+            )
+        )
+    )
     metrics = purchase_metrics(db, ctx) if campaign.audience != "all" else {}
     today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
     sent = 0
-    for customer in customers:
+    for customer_id in customers:
+        if len(recorded) + sent >= campaign.recipient_cap:
+            break
         if (
             campaign.audience != "all"
-            and segment(*metrics.get(customer.id, (0, None, 0)), today) != campaign.audience
+            and segment(*metrics.get(customer_id, (0, None, 0)), today) != campaign.audience
         ):
             continue
-        consent = db.scalar(
-            select(m.Consent)
-            .where(
-                m.Consent.tenant_id == ctx.tenant.id,
-                m.Consent.customer_id == customer.id,
-                m.Consent.purpose == "marketing",
-            )
-            .order_by(m.Consent.created_at.desc(), m.Consent.id.desc())
-        )
-        key = f"campaign:{campaign.id}:{customer.id}"
-        exists = db.scalar(
-            select(m.Outbox).where(m.Outbox.tenant_id == ctx.tenant.id, m.Outbox.dedup_key == key)
-        )
-        if consent and consent.granted and not exists:
+        if prefix + customer_id not in recorded:
             db.add(
                 m.Outbox(
                     tenant_id=ctx.tenant.id,
                     topic="campaign.local_preview",
-                    payload={"campaign_id": campaign.id, "customer_id": customer.id},
-                    dedup_key=key,
+                    payload={"campaign_id": campaign.id, "customer_id": customer_id},
+                    dedup_key=prefix + customer_id,
                     state="local_preview",
                 )
             )

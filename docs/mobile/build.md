@@ -15,3 +15,9 @@ On macOS with Xcode, run `flutter build ios --simulator --debug --no-codesign` i
 ## Release boundary
 
 See the [verification report](../release/acceptance-report.md) for native outcomes. For a separate authorized remote API, use `flutter run --dart-define=API_URL=https://YOUR_AUTHORIZED_API`. Keep signing keys out of the repository. Replace the template's Android debug signing before release and configure Apple provisioning separately. The app manifests use version 1.0.0+1 for development. The API and web package version is 0.1.0. Agree on a release version and verify the upgrade route before distribution. Check camera, printers, links, push, locale coverage, secure storage, physical airplane-mode recovery, account deletion and current store rules on signed builds.
+
+## Configuration and release safety
+
+Android debug uses the emulator host alias. The iOS simulator defaults to http://127.0.0.1:8004. Set `--dart-define=API_URL=https://api.example.test` and `--dart-define=WEB_URL=https://receipts.example.test` to match the authorized deployment. Release transport requires HTTPS. The app rejects API redirects. A pasted receipt URL must have the exact web origin and a single private token under /r/. Pasting a raw token is also supported. OS-level association remains a separate test.
+
+Set ANDROID_KEYSTORE_PATH, ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD only in a protected signing environment. Use separate distribution identities for each app. The release task fails when these settings are missing. The debug builds use the normal development signing path. Never upload a debug build or share signing credentials in a ticket. Verify the resulting certificate, application ID and store ownership independently before submission.

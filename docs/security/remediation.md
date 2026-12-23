@@ -4,7 +4,7 @@ The file agent uses parsed HTTPS/local origins, disables redirects and retains s
 
 ## Developer build review
 
-Bandit scanned the services tree and found eight low-severity warnings. Five refer to response labels, booleans or an absent receipt token. The other three concern calling Tesseract. Arguments are bounded and selected from a fixed language list. The path is restricted to system directories. Protect the OCR executable, isolate the worker and install only reviewed language data. The SQL expression in the wallet share policy now uses a literal session-setting expression.
+Bandit scanned the services tree and found nine low-severity warnings. Six refer to response labels, booleans or an absent receipt token. The other three concern calling Tesseract. Arguments are bounded and selected from a fixed language list. The path is restricted to system directories. Protect the OCR executable, isolate the worker and install only reviewed language data. The SQL expression in the wallet share policy now uses a literal session-setting expression.
 
 On the public history through dc73f07, `gitleaks git --redact=100 --log-opts='--all' .` with Gitleaks 8.28.0 reported two generic key matches. Both occur in test-only password fixtures used to create synthetic accounts in disposable databases. The matches were in tests/test_identity_features.py at 8e89593d and tests/conftest.py at 1df58541. The scanner returned a nonzero status. No suppression was added. This scan covers recognized patterns in Git diffs and cannot establish that no sensitive data or third-party assets exist. Review binary assets and provenance separately.
 

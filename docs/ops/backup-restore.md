@@ -21,6 +21,18 @@ Freeze writes and use pg_dump and pg_restore with restricted backup credentials.
 
 ## Practice a PostgreSQL upgrade and restore
 
-Run `bash scripts/check_postgres_recovery.sh` from a bootstrapped Linux checkout with Docker. It starts its own disposable PostgreSQL 17 container with a random password and loopback port. The check uses a synthetic database at migration 0009, seeds it, upgrades to head, posts a receivable sale and a bank collection with a fee, checks trial balance, and streams a custom dump into a second database. It compares ordered row digests across products, invoices, journals, stock movements and bank entries. These digests detect differences in the exercise only. Authenticate actual backups, protect keys separately and restore private files alongside the database.
+Run `bash scripts/check_postgres_recovery.sh` from a bootstrapped Linux checkout with Docker. It starts its own disposable PostgreSQL 17 container with a random password and loopback port. The check uses a synthetic database at migration 0009, seeds it, upgrades to head, posts a receivable sale and a bank collection with a fee, checks trial balance, and streams a custom dump into a second database. It compares ordered row digests across products, invoices, journals, stock movements, bank entries, account protection, wallet receipts, reminders, split plans and settlement events. These digests detect differences in the exercise only. Authenticate actual backups, protect keys separately and restore private files alongside the database.
 
-Stop application and worker writes before an upgrade. Save a matched database, document tree and application revision. To roll back 0010 or 0011, restore that set into an isolated environment and verify the ledger before switching traffic. Account for all later transactions before reopening writes.
+Stop application and worker writes before an upgrade. Save a matched database, document tree and application revision. To roll back 0010, 0011 or 0012, preserve the separate MFA key and restore that set into an isolated environment and verify the ledger before switching traffic. Account for all later transactions before reopening writes.
+
+## Seal a completed backup file on Linux
+
+Use a dedicated backup key created in a secret manager. Mount it as one operator-owned file containing 32 to 256 random printable ASCII characters with no spaces and at most one trailing newline. Limit access to its owner. Use an independent key for MFA. Keep plaintext and temporary files on encrypted operator storage. The utility uses system GnuPG with symmetric encryption, no symmetric key cache, private staging and integrity checks. The cleartext source stays in place.
+
+```sh
+python3 scripts/backup_envelope.py seal /secure/site.dump /secure/site.dump.gpg --key-file /run/secrets/backup
+python3 scripts/backup_envelope.py open /secure/site.dump.gpg /secure/verification.dump --key-file /run/secrets/backup
+cmp /secure/site.dump /secure/verification.dump
+```
+
+Both destinations must be new. The operator needs a filesystem supporting hard links. Use only trusted, access-controlled directories. The utility does not create a snapshot, transfer files offsite or verify the origin of an archive. Freeze writes, protect private uploads and preserve the matching database dump, document manifest and application version. Maintain independent custody of the key and backup inventory. Restore on an isolated host before relying on a backup. The [synthetic database drill](../quality/postgres-restore.txt) and the file encryption test are separate. Offsite recovery objectives and disaster exercises remain open.

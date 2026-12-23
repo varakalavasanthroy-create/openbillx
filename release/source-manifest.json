@@ -913,7 +913,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-13.md",
-    "sha256": "617677cc7e2ad0933c1a8feb4de14d64b7e3e5a94cd917fe09145304d4e763a1"
+    "sha256": "190f77eab123fb5e167570d14b5e037ed1c4440b9aa151e7a7ed42733f4aed50"
   },
   {
     "path": "docs/implementation/handoffs/stage-14.md",
@@ -953,7 +953,7 @@
   },
   {
     "path": "docs/ops/backup-restore.md",
-    "sha256": "ae1ad7cdb86c52e9785a07264e233d65cd1920873f29f23f989607ce4a88d544"
+    "sha256": "6919ee53d0bb17d97a40cbcceae9ba92ad9c25a2a96b3761805c78d76cb3c235"
   },
   {
     "path": "docs/ops/deploy.md",
@@ -977,15 +977,15 @@
   },
   {
     "path": "docs/quality/browser-results.json",
-    "sha256": "d7a24ddceca3bde73dcc65f858d34abd23aad55111d2a5e567a80cf106381e6b"
+    "sha256": "a83a1377d860d90ee704e5393f3c1394e68b84c16f08c14061afc51bd45c7e8d"
   },
   {
     "path": "docs/quality/merchant-desktop.png",
-    "sha256": "98cffcf3e1bfafdf4864bb03465646c8943c6d03229267143b24317b639993d5"
+    "sha256": "70e5f3dcd357b5a2559bc6d14c9f559793b4f49b910f9a5933301672e01df10f"
   },
   {
     "path": "docs/quality/merchant-mobile.png",
-    "sha256": "5bf37e982b3cdf6f42352fc80fe8859b20bf797a3e85b618704e8bc9aefc9b2b"
+    "sha256": "a208ca2d1ba1b18acf131062c119a63e736c7f72fdb0e04308c608fd438988d1"
   },
   {
     "path": "docs/quality/mobile/android-build-proxy.log",
@@ -993,7 +993,7 @@
   },
   {
     "path": "docs/quality/mobile/build-artifacts.json",
-    "sha256": "8a0f7cdfb46e88350c375f43223b4081b33ac329c9484e09d02ee6dafeb5494c"
+    "sha256": "3cc7fb406bb444e45976c7ad661e537f804599b8b412ecf222e2f6466f6fa309"
   },
   {
     "path": "docs/quality/mobile/consumer-analysis.log",
@@ -1028,6 +1028,10 @@
     "sha256": "d31d1a2154c88d47e4f639adf7b8a5aefdaaa5b6c4dc8abbfc69144da0f2c889"
   },
   {
+    "path": "docs/quality/ocr-scores.md",
+    "sha256": "a8827d06a4657ffaebcbc10966925a76dc36f94d43a42e06a269a1e8eec045e2"
+  },
+  {
     "path": "docs/quality/performance-results.md",
     "sha256": "1a8bf77c4da5a9cae363a5c5fdaaa6dbe99e060bf5f47b67e3e8e948f602fb01"
   },
@@ -1036,8 +1040,12 @@
     "sha256": "ef175fc0900b445a52c4f2de004a9fef9ad4395919985aa1b2e19cb84ea7d6ef"
   },
   {
+    "path": "docs/quality/postgres-restore.txt",
+    "sha256": "8b2376b90d410fbd7899d6c5b949ce05f1a0100233fa4a1af475aa63103a452c"
+  },
+  {
     "path": "docs/quality/postgres-tests.xml",
-    "sha256": "2667b691cb265b7a3a592bd354f1328b8d0f2f3adc4f66ba5da71162647360df"
+    "sha256": "f21c0c85a624dcd1e46bc57c01e73ac282a75a156b7995f0f2f7ff12892b0eb6"
   },
   {
     "path": "docs/quality/python-audit.json",
@@ -1053,7 +1061,7 @@
   },
   {
     "path": "docs/quality/release-tests.xml",
-    "sha256": "35b2da6a57fe6cf5f4186eebe243448b8022e29dd86b6fea005ad308b99e94db"
+    "sha256": "c61543fef5c6a9ce09380b80196a360d1f09908af46b4265e82ceef5ac7d0486"
   },
   {
     "path": "docs/quality/restore-drill.json",
@@ -1077,7 +1085,7 @@
   },
   {
     "path": "docs/release/acceptance-report.md",
-    "sha256": "4ca4bf02a3581dd2867f1bc07a858ba29d5b4dda06560c18e6dc5a13b2fa91e8"
+    "sha256": "cf9dadcff8aa70c39b2d50b26b8bc610091f13981bda98f81ef81c6b7783bf10"
   },
   {
     "path": "docs/release/blockers.md",
@@ -1093,7 +1101,7 @@
   },
   {
     "path": "docs/requirements/coverage-report.md",
-    "sha256": "ebbc79ac34228f4d679c735fc7b21b33956204fef7c02519d5409244df21c733"
+    "sha256": "f89a680d811a36c4561479d15d276b1b1a78638502b97a8557207d65386ea4b6"
   },
   {
     "path": "docs/requirements/final-coverage.md",
@@ -1121,7 +1129,7 @@
   },
   {
     "path": "docs/requirements/traceability.csv",
-    "sha256": "8f8351d68f116ef3d552788a92cae70dadeaaaced084f4cf4399c658a212e45d"
+    "sha256": "90083d944bb6b856beab976c16f236be25fadde78ab8e9d5b648ae8ca15fa490"
   },
   {
     "path": "docs/requirements/user-stories/GAP-001.md",
@@ -1597,7 +1605,7 @@
   },
   {
     "path": "docs/security/remediation.md",
-    "sha256": "2eac735d9236f0af103f6311513fa6874d37ac5cbdb7fbe6a64c4094123bf793"
+    "sha256": "3a89e12343db5fd996b0303245c268f135c00d92570e05119fea19aaf8fef081"
   },
   {
     "path": "docs/security/threat-model.md",
@@ -1626,6 +1634,10 @@
   {
     "path": "experiments/component-spikes/receipt_check.py",
     "sha256": "7e17070f5d6d8e5cf83852c65232e36ae57c63e63b9c9da9a5f2418524c5c2a5"
+  },
+  {
+    "path": "experiments/component-spikes/score_ocr.py",
+    "sha256": "608d979b16c991136017204df4aa55865120d5582badde7606b7ffad042ce21f"
   },
   {
     "path": "infra/docker/api.Dockerfile",
@@ -1710,6 +1722,10 @@
   {
     "path": "scripts/backup.py",
     "sha256": "7aab900d4b30cc5981a28777fb72723c2dbb0f0bb2b8ec1f5e6dbdd002308116"
+  },
+  {
+    "path": "scripts/backup_envelope.py",
+    "sha256": "bf4c5082b7212e3d7fec4f509edabd0df68efccdeb2445bae7ba46a71fa987c7"
   },
   {
     "path": "scripts/benchmark.py",
@@ -1921,7 +1937,7 @@
   },
   {
     "path": "tests/e2e/workflow.spec.ts",
-    "sha256": "1b14932534cecb911beb6e0f58c4a33cc870279b65f3bd44e49b43b7c3c213f1"
+    "sha256": "2283c5e3234909ff47ca5cd97d614992d534404d74d2a1ef3ff154b5dd430cb0"
   },
   {
     "path": "tests/test_identity_features.py",
@@ -1953,7 +1969,7 @@
   },
   {
     "path": "tests/test_release_readiness.py",
-    "sha256": "81346325616da1e83dc1041984ff14bbfc6755f533340c9cabbfb4898d8fbd1d"
+    "sha256": "8d1ce115f069a2e665d8ad425ac00460cb9616f59668723c477c2edd5990df74"
   },
   {
     "path": "tests/test_stage_workflows.py",

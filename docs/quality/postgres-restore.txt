@@ -1,0 +1,13 @@
+Isolated PostgreSQL 17 upgrade and restore from a synthetic database
+products 6 rows matched
+invoices 1 rows matched
+journals 2 rows matched
+stock_movements 7 rows matched
+bank_entries 1 rows matched
+account_security 1 rows matched
+wallet_receipts 1 rows matched
+reminders 1 rows matched
+split_plans 1 rows matched
+split_events 1 rows matched
+Migration 0012
+34 public schema policies

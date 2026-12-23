@@ -1,65 +1,65 @@
 {
-  "commit": "dc73f076f45cb6f093424f2a21fb0f1734c3cffe",
-  "run": "https://github.com/varakalavasanthroy-create/openbillx/actions/runs/51185280915",
-  "verification": "Archive SHA-256 matched GitHub and nested package contents were inspected. Build evidence only. No physical device tests.",
+  "commit": "89701d3d135438a277042dceda369dd119a7e56e",
+  "run": "https://github.com/varakalavasanthroy-create/openbillx/actions/runs/51249010574",
+  "verification": "Archive sizes and SHA-256 matched GitHub. Inspected nested APK files and simulator bundle properties. No device or production signing claims.",
   "files": [
     {
       "filename": "openbillx-consumer-android-debug.zip",
-      "archive_sha256": "48fc6e0bef205d2ddae860625c6fb14b74d19a5c9687e519ba33165e3082201f",
+      "archive_sha256": "28ce3ae273ef1ba46c99db1e2d268f928240867addb9f1f6ab72a8cf0d474242",
       "member": "app-debug.apk",
-      "member_sha256": "3bc6639261c399cebc94fae89f02df453f924425830d4148ebf970d7c655cbac",
-      "bytes": 95554895,
+      "member_sha256": "56bff5d90e5da9e25298a81311b6e65518adc944838195208f96b38227df4df9",
+      "bytes": 95558291,
       "verified_members": [
         "AndroidManifest.xml",
         "classes.dex",
         "lib/arm64-v8a/libflutter.so",
         "assets/flutter_assets/kernel_blob.bin"
       ],
-      "artifact_id": 17601580714,
+      "artifact_id": 17628235636,
       "artifact_name": "mobile-consumer-android-debug",
-      "github_bytes": 60335540
+      "github_bytes": 60339974
     },
     {
       "filename": "openbillx-consumer-ios-simulator.zip",
-      "archive_sha256": "d8bc03dde027b99ad22c49fef746f34957d73d87ed28e8e6fe0895bc0e85c9d1",
+      "archive_sha256": "1705b609a1698e96e5b7a86a98be5fda32feddb9cdd7dbd72c6ea05da14dac78",
       "member": "simulator-app.tar.gz",
-      "member_sha256": "025d264ea306ed1536e176ff5350780bbdd3d98a573f45d3c10ecdcd0596eff5",
-      "bytes": 61982625,
+      "member_sha256": "cf95798b54544ff99184b8d597fbf2e06da2196f279469fa00a02d5fe633cb27",
+      "bytes": 61985204,
       "bundle_id": "dev.openbillx.consumer",
       "platform": "iphonesimulator",
       "version": "1.0.0",
-      "artifact_id": 17599184285,
+      "artifact_id": 17626809472,
       "artifact_name": "mobile-consumer-ios-simulator",
-      "github_bytes": 61332522
+      "github_bytes": 61338294
     },
     {
       "filename": "openbillx-merchant-android-debug.zip",
-      "archive_sha256": "89fc3c667190ae2da4b490b3b7fcf50044851d6629b65159587eab05e9656bd6",
+      "archive_sha256": "4e6e89a0145ba0dfb3b24b7e3d3976cfbe35165aabd1356ad0f3a3fbe6b5d07f",
       "member": "app-debug.apk",
-      "member_sha256": "51a5ffbb9f4e44ca9949d090995abfaf4fab042d9581e0cecbd774cfb7f49df3",
-      "bytes": 95554974,
+      "member_sha256": "068cc248236bfbc47d857605348a49591ec37d5abfebb7618d576e6258359784",
+      "bytes": 95558366,
       "verified_members": [
         "AndroidManifest.xml",
         "classes.dex",
         "lib/arm64-v8a/libflutter.so",
         "assets/flutter_assets/kernel_blob.bin"
       ],
-      "artifact_id": 17601336652,
+      "artifact_id": 17628036488,
       "artifact_name": "mobile-merchant-android-debug",
-      "github_bytes": 60334711
+      "github_bytes": 60338652
     },
     {
       "filename": "openbillx-merchant-ios-simulator.zip",
-      "archive_sha256": "76bc0f3520fae82bcfd9369c830df39ef0616bb534a5bf5394eb8d3e56f144d4",
+      "archive_sha256": "dce5545b497141c615d7caf2db091b718e5dd0db492f16d12eb466fb5f82244a",
       "member": "simulator-app.tar.gz",
-      "member_sha256": "49ac77ee2361036393080410f996bcb5c4984f0ae580c0d433e06b280e9d6695",
-      "bytes": 61982736,
+      "member_sha256": "4b8841263c67a3cd0412aebaa739eaa1c0195cd5b4287641aa911ea098ac9cc1",
+      "bytes": 61985198,
       "bundle_id": "dev.openbillx.merchant",
       "platform": "iphonesimulator",
       "version": "1.0.0",
-      "artifact_id": 17603004238,
+      "artifact_id": 17626628491,
       "artifact_name": "mobile-merchant-ios-simulator",
-      "github_bytes": 61331589
+      "github_bytes": 61338166
     }
   ]
 }

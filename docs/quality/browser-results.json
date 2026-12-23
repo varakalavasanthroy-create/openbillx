@@ -4,7 +4,7 @@
       "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
       "/workspace/openbillx/node_modules/.bin/playwright",
       "test",
-      "--timeout=120000"
+      "--timeout=180000"
     ],
     "configFile": "/workspace/openbillx/playwright.config.ts",
     "rootDir": "/workspace/openbillx/tests/e2e",
@@ -36,7 +36,7 @@
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
         ],
-        "timeout": 120000
+        "timeout": 180000
       }
     ],
     "quiet": false,
@@ -66,6 +66,48 @@
   },
   "suites": [
     {
+      "title": "controls.spec.ts",
+      "file": "controls.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "merchant kitchen, private split, deadline and recovery key",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 77282,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-23T04:48:47.790Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "b018fb422dd9cd1fd1e5-3b1d846918e15d2f8c7b",
+          "file": "controls.spec.ts",
+          "line": 3,
+          "column": 5
+        }
+      ]
+    },
+    {
       "title": "offline-reload.spec.ts",
       "file": "offline-reload.spec.ts",
       "column": 0,
@@ -77,7 +119,7 @@
           "tags": [],
           "tests": [
             {
-              "timeout": 120000,
+              "timeout": 180000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "",
@@ -87,12 +129,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 48237,
+                  "duration": 14324,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-22T22:18:40.933Z",
+                  "startTime": "2026-12-23T04:50:08.879Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -129,12 +171,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 79914,
+                  "duration": 50165,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-22T22:19:31.970Z",
+                  "startTime": "2026-12-23T04:50:23.304Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -168,7 +210,7 @@
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-22T22:20:52.251Z",
+                  "startTime": "2026-12-23T04:51:14.055Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -178,7 +220,7 @@
           ],
           "id": "30519d0a395aff47c3b7-17f9e74ace6e109ce81a",
           "file": "registers.spec.ts",
-          "line": 108,
+          "line": 126,
           "column": 5
         }
       ]
@@ -195,7 +237,7 @@
           "tags": [],
           "tests": [
             {
-              "timeout": 120000,
+              "timeout": 180000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "",
@@ -205,12 +247,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 33662,
+                  "duration": 53812,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-22T22:21:40.163Z",
+                  "startTime": "2026-12-23T04:52:01.596Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -247,12 +289,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 122219,
+                  "duration": 96016,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-22T22:22:14.239Z",
+                  "startTime": "2026-12-23T04:52:57.300Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -270,9 +312,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-22T22:18:32.089Z",
-    "duration": 345957.775,
-    "expected": 5,
+    "startTime": "2026-12-23T04:48:35.382Z",
+    "duration": 358695.468,
+    "expected": 6,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

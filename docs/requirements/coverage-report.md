@@ -16,9 +16,9 @@ Compound instructions and individually tested behaviors overlap. These counts do
 | [10](../implementation/handoffs/stage-10.md) | 5 | 11 | 0 |
 | [11](../implementation/handoffs/stage-11.md) | 6 | 10 | 0 |
 | [12](../implementation/handoffs/stage-12.md) | 3 | 12 | 0 |
-| [13](../implementation/handoffs/stage-13.md) | 4 | 11 | 0 |
+| [13](../implementation/handoffs/stage-13.md) | 5 | 11 | 0 |
 | [14](../implementation/handoffs/stage-14.md) | 1 | 12 | 0 |
 
 Test IDs refer to the [SQLite](../quality/api-tests.xml) and [PostgreSQL](../quality/postgres-tests.xml) reports. The same test may run on both databases.
 
-The [Chromium run](../quality/browser-results.json) recorded 5 expected outcomes, 0 unexpected, 0 flaky and 0 skipped. Browser results apply to the web app only. [Mobile checks](../release/acceptance-report.md) distinguish package tests, native builds and physical device coverage.
+The [Chromium run](../quality/browser-results.json) recorded 6 expected outcomes, 0 unexpected, 0 flaky and 0 skipped. Browser results apply to the web app only. [Mobile checks](../release/acceptance-report.md) distinguish package tests, native builds and physical device coverage.

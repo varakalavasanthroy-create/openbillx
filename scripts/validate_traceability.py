@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 
 from defusedxml import ElementTree as ET
+from review_matrix import check
 
 root = Path(__file__).resolve().parents[1]
 
@@ -39,7 +40,15 @@ assert {int(row["stage"]) for row in requirements} == set(range(1, 15))
 ids = {row["requirement_id"] for row in requirements}
 assert len(ids) == len(requirements)
 passed = set()
-for name in ("api-tests.xml", "postgres-tests.xml", "release-tests.xml"):
+for name in (
+    "api-tests.xml",
+    "postgres-tests.xml",
+    "release-tests.xml",
+    "feature-tests.xml",
+    "trading-tests.xml",
+    "pg-features.xml",
+    "requirements-tests.xml",
+):
     suite = ET.parse(root / "docs/quality" / name)
     assert not list(suite.iter("failure")) and not list(suite.iter("error")), name
     for case in suite.iter("testcase"):
@@ -70,7 +79,9 @@ for row in requirements:
         "blocked",
         "not_applicable",
     }
-    if row["status"] == "tested":
+    if row["status"] == "not_applicable":
+        assert row["blocker"].strip(), "Explain each exclusion"
+    if row["status"] == "tested" or row["test_ids"]:
         assert row["implementation_paths"] and row["test_ids"]
         for path in row["implementation_paths"].split(";"):
             assert (root / path).exists(), path
@@ -152,3 +163,5 @@ for component in read("docs/architecture/component-matrix.csv"):
         for k in ("license", "fit", "security", "maintainability", "portability", "cost")
     )
 print(f"Matched all 69 source profiles to {len(sources)} retrieval records and the stage tracker.")
+
+check()

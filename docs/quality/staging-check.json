@@ -1,0 +1,45 @@
+{
+  "checked_utc": "2026-12-23T05:25:54.282473+00:00",
+  "passed": [
+    "web",
+    "anonymous rejection",
+    "session flags",
+    "registration",
+    "inventory",
+    "tax and idempotency",
+    "balanced journals",
+    "QR and PDF",
+    "consumer claim",
+    "owner isolation",
+    "verification and revocation",
+    "bounded analytics",
+    "store metrics",
+    "event delivery",
+    "warranty and expense budget",
+    "loyalty reversal",
+    "full return and balanced journals",
+    "private upload",
+    "OCR worker and review"
+  ],
+  "synthetic": true,
+  "secure_cookie_required": true,
+  "application_commit": "88ffd3d59db13364c976dd8bf3415f9cf7df0783",
+  "repeated_utc": "2026-12-26T05:05:53.175737+00:00",
+  "scope": "Private staging via non-loopback HTTP on the web port. Issuer links and cookie attributes use the configured HTTPS origin. No external provider calls.",
+  "restart": {
+    "retained_counts": {
+      "invoices": 1,
+      "refunds": 1,
+      "journals": 2,
+      "stock_movements": 3,
+      "documents_awaiting_review": 1,
+      "wallet_receipts": 1,
+      "rls_policies": 34
+    },
+    "schema": "0012",
+    "runtime_restricted": true,
+    "responsive_after_restart": true,
+    "anonymous_me_status": 401,
+    "homepage_status": 200
+  }
+}

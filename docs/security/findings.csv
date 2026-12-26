@@ -1,9 +1,9 @@
 scanner_id,severity,path,line,review,status
 B105,LOW,services/api/grove/identity_features.py,157,Response field label or null token. No embedded credential.,reviewed_low
 B105,LOW,services/api/grove/identity_features.py,159,Response field label or null token. No embedded credential.,reviewed_low
-B105,LOW,services/api/grove/main.py,238,Response field label or null token. No embedded credential.,reviewed_low
-B105,LOW,services/api/grove/main.py,251,Response field label or null token. No embedded credential.,reviewed_low
-B105,LOW,services/api/grove/main.py,606,Response field label or null token. No embedded credential.,reviewed_low
+B105,LOW,services/api/grove/main.py,277,Response field label or null token. No embedded credential.,reviewed_low
+B105,LOW,services/api/grove/main.py,290,Response field label or null token. No embedded credential.,reviewed_low
+B105,LOW,services/api/grove/main.py,649,Response field label or null token. No embedded credential.,reviewed_low
 B404,LOW,services/api/grove/ocr.py,7,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low
 B607,LOW,services/api/grove/ocr.py,85,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low
 B603,LOW,services/api/grove/ocr.py,85,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low

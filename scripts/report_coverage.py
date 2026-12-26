@@ -34,7 +34,7 @@ for stage in range(1, 15):
 text.extend(
     [
         "",
-        "Test IDs refer to the [SQLite](../quality/api-tests.xml) and [PostgreSQL](../quality/postgres-tests.xml) reports. The same test may run on both databases.",
+        "See the [deployment evidence](evidence-summary.md) for stage, platform and source counts. Test IDs include [feature checks](../quality/pg-features.xml), [requirement checks](../quality/requirements-tests.xml), [SQLite](../quality/api-tests.xml) and [PostgreSQL](../quality/postgres-tests.xml) reports. The same test may run on both databases.",
         "",
         f"The [Chromium run](../quality/browser-results.json) recorded {browser['expected']} expected outcomes, {browser['unexpected']} unexpected, {browser['flaky']} flaky and {browser['skipped']} skipped. Browser results apply to the web app only. [Mobile checks](../release/acceptance-report.md) distinguish package tests, native builds and physical device coverage.",
     ]
@@ -45,6 +45,8 @@ ledger = [
     "# Coverage by source",
     "",
     "Each row links a research input to a design decision and its primary requirement. The implementation status applies only to that requirement. It establishes neither feature parity nor verification of the original market claim. Read the [observation log](../research/verification-recovery.csv) for retrieval limits and the [tracker](traceability.csv) for the complete obligation, tests and open work.",
+    "",
+    "See the [joined source matrix](source-matrix.csv) for feature scope, code, test references, live status and unresolved evidence. The [platform breakdown](evidence-summary.md) reconciles actual source counts and the [complete register](review-matrix.csv) lists each requirement.",
     "",
     "## Priorities",
     "",

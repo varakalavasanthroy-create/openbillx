@@ -73,3 +73,27 @@ Open My wallet. Edit a receipt to save return or warranty dates, then choose the
 Choose Split this expense and enter names separated by commas. Leave weights empty for equal shares, or enter whole numbers such as 1, 2 for one-third and two-thirds. A settlement records your own confirmation. Reopen it for a correction. A refund flags the old plan and blocks new confirmations. Reopen settled shares and review the net total before making a new plan. The account export includes earlier plans and corrections. The ledger cannot transfer funds.
 
 Inspect extracted text, line suggestions and warnings beside the original receipt. Re-enter the total from the original even if the suggested amount looks plausible. A confirmed import saves a personal record.
+
+## Role walkthroughs
+
+Start with the [staging exercise](staging-demo.md). Compare the [dashboard](../images/tea-dashboard.png) and [buyer receipt](../images/tea-receipt.png) for a separate ₹189 example. The invoice number and total should agree. Personal notes belong only to the consumer.
+
+### Staff, campaigns and loyalty
+
+An owner assigns stores in Settings. To remove access for a departing cashier, clear all store assignments, sign out the device and confirm its next request is refused. Reconcile any queued sales with the original cashier before revoking access. Never switch to another person's login to clear a queue. There is no global administrator dashboard.
+
+Owners and managers with all stores can use Customers to preview frequent visitors. Select purchase count, at least two, over 30 days. Choose preview to inspect the sample or save the definition to refresh later. A match alone gives no marketing permission. Record a purpose-specific grant before a campaign preview. A withdrawal, daily cap or disallowed time can suppress an entry. Pausing a campaign stops further previews. No real message is sent.
+
+For loyalty, select the customer before checkout. A ₹250 eligible invoice earns two points under the current whole-hundreds rule. Recheck the balance after a return. If a redemption fails, check the current account, available balance and earlier transaction before retrying. Expiry, gift cards and tiers are outside this preview.
+
+### Mobile and offline recovery
+
+Use the merchant app for the assigned store and the consumer app for personal receipts. Check the configured test origin before signing in. Keep a provisional cart on the same device until its authenticated operator sees a server invoice. If the connection drops during submission, refresh and retry the original item. Never create a second payment merely because a receipt is missing. Review a stale quotation with the buyer. Reconcile outstanding work before uninstalling or clearing app storage. Do not use these debug or simulator packages with real data.
+
+### Accounting and exceptions
+
+The owner or accountant compares bank deposits and fees with actual records in Accounting. With a synthetic ₹100 outstanding sale and ₹30 gross collection including a ₹1 fee, record the ₹30 collection and ₹1 fee once. Expect ₹29 in bank and ₹70 still due. Investigate a duplicate statement match before making another entry. The simulator cannot settle a real invoice. Reconcile cash refunds with the person handing over the cash and consult the [posting rules](../architecture/accounting-posting-rules.md) before locking a period.
+
+### Accessibility and language
+
+Use Tab and Shift+Tab to move between labeled fields, Enter to submit and a screen reader to check status text. Review the item table, units and tax lines before issuing. Increase text size on a narrow screen and verify all amounts remain visible. If focus gets stuck or a currency symbol is missing, stop before confirmation and report the device and language with a synthetic example. The interface is primarily English. Hindi, Tamil and Telugu OCR suggestions need manual review. Verify every date, number and currency. Complete translated screens and printer fonts remain unverified.

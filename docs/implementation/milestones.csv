@@ -1,0 +1,15 @@
+stage,priority,depends,owner,exit
+1,P0,,Research,Verify all benchmark identifiers and document uncertainty for every claim
+2,P0,1,Architecture,Record license decisions and isolate unapproved components
+3,P0,2,Platform,Reproduce install with migrations and a persistent restart on clean infrastructure
+4,P0,3,Identity,Exercise staff and consumer permission boundaries including revocation
+5,P0,4,Billing,Reconcile a concurrent sale and return with immutable stock tax and journals
+6,P0,5,Retail,Accept catalog counts purchase receipts and store comparisons with a merchant
+7,P0,4;5,CRM,Demonstrate consent withdrawal and loyalty reversals with authorized delivery
+8,P1,4;5,Wallet,Claim and correct a receipt and verify private sharing revocation
+9,P1,5;8,Mobile,Pass offline reconnect and device accessibility on signed builds
+10,P1,6;8,Data,Meet agreed field metrics on a licensed multilingual holdout
+11,P1,5;6,Finance,Reconcile external settlement and reversals against approved test statements
+12,P0,5;6;7;8;9;10;11,Integrations,Validate each enabled adapter on its approved device and account
+13,P0,3;4;5;6;7;8;9;10;11;12,Operations,Prove restoration alerting and incident response with severity review
+14,P0,1;2;3;4;5;6;7;8;9;10;11;12;13,Release,Reproduce signed artifacts and collect independent release approval

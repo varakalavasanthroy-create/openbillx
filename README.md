@@ -206,3 +206,7 @@ Original code uses the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) and t
 ## Production review
 
 Use `make verify` for source, contract and evidence checks. Run `make production-check` for the [release gate](docs/quality/release-gates.md). It currently blocks release. Review [authentication and recovery](docs/ops/account-security.md), [mobile configuration](docs/mobile/build.md) and the [OCR trial](experiments/component-spikes/README.md) before testing this revision with synthetic records. The [user guide](docs/user/guide.md) covers kitchen tickets, campaign controls, deadline reminders and private split settlements.
+
+### Private staging and review
+
+For synthetic testing use the [staging checklist](docs/ops/deploy.md). Review the [receipt format, sales questions and customer segments](docs/architecture/receipt-and-insights.md) and [POS compatibility](docs/integrations/pos-compatibility.md) before importing any data. The local simulator records only synthetic callbacks. The [stage dependencies](docs/implementation/milestones.csv) and [requirement evidence](docs/requirements/traceability.csv) identify work that remains before a public rollout.

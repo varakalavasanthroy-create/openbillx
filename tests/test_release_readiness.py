@@ -76,3 +76,55 @@ def test_backup_envelope_integrity_and_no_overwrite(tmp_path):
     key.chmod(0o644)
     with pytest.raises(ValueError):
         envelope.process("seal", archive, output, key)
+
+
+def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monkeypatch):
+    import json
+    import shutil
+
+    quality = tmp_path / "docs/quality"
+    quality.mkdir(parents=True)
+    pins = release.check_licenses()
+    for name in (
+        "web-sbom.json",
+        "python-sbom.json",
+        "sast.json",
+        "api-tests.xml",
+        "postgres-tests.xml",
+        "restore-drill.json",
+        "postgres-restore.txt",
+    ):
+        shutil.copyfile(release.ROOT / "docs/quality" / name, quality / name)
+    shutil.copyfile(release.ROOT / "package-lock.json", tmp_path / "package-lock.json")
+    (tmp_path / "docs/security").mkdir()
+    shutil.copyfile(
+        release.ROOT / "docs/security/findings.csv", tmp_path / "docs/security/findings.csv"
+    )
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+    assert not release.quality_checks(pins)
+    for name in ("web", "python"):
+        target = quality / (name + "-sbom.json")
+        report = json.loads(target.read_text())
+        report["components"].pop()
+        target.write_text(json.dumps(report))
+    target = quality / "sast.json"
+    data = json.loads(target.read_text())
+    data["results"].append({"test_id": "synthetic", "issue_severity": "HIGH"})
+    target.write_text(json.dumps(data))
+    (quality / "restore-drill.json").write_text("{}")
+    (quality / "postgres-restore.txt").write_text("Migration 0012")
+    (quality / "api-tests.xml").write_text("<testsuite/>")
+    (quality / "postgres-tests.xml").write_text(
+        "<testsuite><testcase><skipped/></testcase></testsuite>"
+    )
+    errors = " ".join(release.quality_checks(pins))
+    for reason in (
+        "Web SBOM",
+        "Python SBOM",
+        "synthetic",
+        "SQLite restore",
+        "PostgreSQL restore",
+        "api correctness",
+        "postgres correctness",
+    ):
+        assert reason in errors

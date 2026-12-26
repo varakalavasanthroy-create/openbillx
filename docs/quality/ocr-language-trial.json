@@ -1,4 +1,13 @@
 {
+  "host": {
+    "architecture": "x86_64",
+    "os": "Linux",
+    "python": "3.12.14",
+    "logical_cpus_visible": 5,
+    "threads_per_recognizer": 1,
+    "cpu_quota": "400000 100000"
+  },
+  "unique_images": 12,
   "engine": "tesseract 5.5.0",
   "scope": "Clean synthetic print. Compare single language with an English fallback. No sensitivity, handwriting or production conclusions.",
   "languages": {
@@ -14,6 +23,8 @@
       "cases": [
         {
           "font_size": 32,
+          "image_sha256": "3a67ab7f6faf5008b03c89db605b31e0143bfd1ef4329f88b6795adf4e4bc917",
+          "last_token_confidence": 0.9676885199999999,
           "source": [
             "Date 2026-03-01",
             "Tea 2 x 10.50 = 21.00",
@@ -23,10 +34,12 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": true,
-          "latency_ms": 677
+          "latency_ms": 263
         },
         {
           "font_size": 42,
+          "image_sha256": "c0d90e6010c15918f9913298ecba0f4139e3e83780449617eaedaa91115be165",
+          "last_token_confidence": 0.95863289,
           "source": [
             "Date 2026-03-02",
             "Tea 2 x 46.00 = 92.00",
@@ -36,10 +49,12 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": true,
-          "latency_ms": 898
+          "latency_ms": 319
         },
         {
           "font_size": 54,
+          "image_sha256": "e22100dba0bedd3d7bf53de7909f180a0f646ac6d6a1adcfadae098ec35372c5",
+          "last_token_confidence": 0.9611949900000001,
           "source": [
             "Date 2026-03-03",
             "Tea 2 x 60.25 = 120.50",
@@ -49,7 +64,7 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": true,
-          "latency_ms": 464
+          "latency_ms": 232
         }
       ]
     },
@@ -65,6 +80,8 @@
       "cases": [
         {
           "font_size": 32,
+          "image_sha256": "46080b1f094ddd1e1755b9f89a392bdd6efa595871bd9fc72fca9e60534cf76d",
+          "last_token_confidence": 0.0,
           "source": [
             "दिनांक 2026-03-01",
             "चाय 2 x 10.50 = 21.00",
@@ -74,10 +91,12 @@
           "total_exact": false,
           "date_exact": false,
           "line_exact": false,
-          "latency_ms": 179
+          "latency_ms": 111
         },
         {
           "font_size": 42,
+          "image_sha256": "8b7b78d847f8f678c17d924237beeeb98ab05bb0c61df9588c2455a429dc6390",
+          "last_token_confidence": 0.95573212,
           "source": [
             "दिनांक 2026-03-02",
             "चाय 2 x 46.00 = 92.00",
@@ -87,10 +106,12 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": false,
-          "latency_ms": 277
+          "latency_ms": 135
         },
         {
           "font_size": 54,
+          "image_sha256": "896596aa4a98a97359ef0202890c141b489653a6e017679e709ab4657db3e87e",
+          "last_token_confidence": 0.0,
           "source": [
             "दिनांक 2026-03-03",
             "चाय 2 x 60.25 = 120.50",
@@ -100,7 +121,7 @@
           "total_exact": false,
           "date_exact": true,
           "line_exact": false,
-          "latency_ms": 329
+          "latency_ms": 162
         }
       ]
     },
@@ -116,6 +137,8 @@
       "cases": [
         {
           "font_size": 32,
+          "image_sha256": "46080b1f094ddd1e1755b9f89a392bdd6efa595871bd9fc72fca9e60534cf76d",
+          "last_token_confidence": 0.0,
           "source": [
             "दिनांक 2026-03-01",
             "चाय 2 x 10.50 = 21.00",
@@ -125,10 +148,12 @@
           "total_exact": false,
           "date_exact": false,
           "line_exact": false,
-          "latency_ms": 720
+          "latency_ms": 319
         },
         {
           "font_size": 42,
+          "image_sha256": "8b7b78d847f8f678c17d924237beeeb98ab05bb0c61df9588c2455a429dc6390",
+          "last_token_confidence": 0.92560036,
           "source": [
             "दिनांक 2026-03-02",
             "चाय 2 x 46.00 = 92.00",
@@ -138,10 +163,12 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": true,
-          "latency_ms": 590
+          "latency_ms": 274
         },
         {
           "font_size": 54,
+          "image_sha256": "896596aa4a98a97359ef0202890c141b489653a6e017679e709ab4657db3e87e",
+          "last_token_confidence": 0.0,
           "source": [
             "दिनांक 2026-03-03",
             "चाय 2 x 60.25 = 120.50",
@@ -151,7 +178,7 @@
           "total_exact": false,
           "date_exact": true,
           "line_exact": false,
-          "latency_ms": 716
+          "latency_ms": 444
         }
       ]
     },
@@ -167,6 +194,8 @@
       "cases": [
         {
           "font_size": 32,
+          "image_sha256": "a6848df579b859ebf8ade66e134d21ab7bf14e27c5c7da220b505975a646086d",
+          "last_token_confidence": 0.96468513,
           "source": [
             "తేదీ 2026-03-01",
             "టీ 2 x 10.50 = 21.00",
@@ -176,10 +205,12 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": false,
-          "latency_ms": 512
+          "latency_ms": 178
         },
         {
           "font_size": 42,
+          "image_sha256": "116eb17c7b879a9da8b4988a22e9022180980c9b5aeda649267c1a8a5b2d46ee",
+          "last_token_confidence": 0.96683838,
           "source": [
             "తేదీ 2026-03-02",
             "టీ 2 x 46.00 = 92.00",
@@ -189,10 +220,12 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": false,
-          "latency_ms": 327
+          "latency_ms": 131
         },
         {
           "font_size": 54,
+          "image_sha256": "6a08e80133c95e3129eb1607141934215117296b3c741de018a8cedffed187ad",
+          "last_token_confidence": 0.95386391,
           "source": [
             "తేదీ 2026-03-03",
             "టీ 2 x 60.25 = 120.50",
@@ -202,7 +235,7 @@
           "total_exact": true,
           "date_exact": false,
           "line_exact": false,
-          "latency_ms": 157
+          "latency_ms": 144
         }
       ]
     },
@@ -218,6 +251,8 @@
       "cases": [
         {
           "font_size": 32,
+          "image_sha256": "a6848df579b859ebf8ade66e134d21ab7bf14e27c5c7da220b505975a646086d",
+          "last_token_confidence": 0.96466476,
           "source": [
             "తేదీ 2026-03-01",
             "టీ 2 x 10.50 = 21.00",
@@ -227,10 +262,12 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": false,
-          "latency_ms": 759
+          "latency_ms": 329
         },
         {
           "font_size": 42,
+          "image_sha256": "116eb17c7b879a9da8b4988a22e9022180980c9b5aeda649267c1a8a5b2d46ee",
+          "last_token_confidence": 0.9627188099999999,
           "source": [
             "తేదీ 2026-03-02",
             "టీ 2 x 46.00 = 92.00",
@@ -240,10 +277,12 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": false,
-          "latency_ms": 1203
+          "latency_ms": 363
         },
         {
           "font_size": 54,
+          "image_sha256": "6a08e80133c95e3129eb1607141934215117296b3c741de018a8cedffed187ad",
+          "last_token_confidence": 0.96643562,
           "source": [
             "తేదీ 2026-03-03",
             "టీ 2 x 60.25 = 120.50",
@@ -253,7 +292,7 @@
           "total_exact": true,
           "date_exact": false,
           "line_exact": true,
-          "latency_ms": 1035
+          "latency_ms": 348
         }
       ]
     },
@@ -269,6 +308,8 @@
       "cases": [
         {
           "font_size": 32,
+          "image_sha256": "5f0f7033755d7418715b47c22d15817308ddfe7e6bbd7cd767ee6751b608437a",
+          "last_token_confidence": 0.96733582,
           "source": [
             "தேதி 2026-03-01",
             "தேநீர் 2 x 10.50 = 21.00",
@@ -278,10 +319,12 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": false,
-          "latency_ms": 251
+          "latency_ms": 115
         },
         {
           "font_size": 42,
+          "image_sha256": "e3b4552d12eba8cf0b7230c30d1324b3815b23d62694dcb50f85bec1aa2f27a0",
+          "last_token_confidence": 0.9648191799999999,
           "source": [
             "தேதி 2026-03-02",
             "தேநீர் 2 x 46.00 = 92.00",
@@ -291,10 +334,12 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": false,
-          "latency_ms": 389
+          "latency_ms": 92
         },
         {
           "font_size": 54,
+          "image_sha256": "a9adae4dcb01df776df19702c21e6b43438f4dd3da10f221d09cf6a697fd83df",
+          "last_token_confidence": 0.92424438,
           "source": [
             "தேதி 2026-03-03",
             "தேநீர் 2 x 60.25 = 120.50",
@@ -304,7 +349,7 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": false,
-          "latency_ms": 382
+          "latency_ms": 102
         }
       ]
     },
@@ -320,6 +365,8 @@
       "cases": [
         {
           "font_size": 32,
+          "image_sha256": "5f0f7033755d7418715b47c22d15817308ddfe7e6bbd7cd767ee6751b608437a",
+          "last_token_confidence": 0.96733582,
           "source": [
             "தேதி 2026-03-01",
             "தேநீர் 2 x 10.50 = 21.00",
@@ -329,10 +376,12 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": false,
-          "latency_ms": 1828
+          "latency_ms": 225
         },
         {
           "font_size": 42,
+          "image_sha256": "e3b4552d12eba8cf0b7230c30d1324b3815b23d62694dcb50f85bec1aa2f27a0",
+          "last_token_confidence": 0.9446273,
           "source": [
             "தேதி 2026-03-02",
             "தேநீர் 2 x 46.00 = 92.00",
@@ -342,10 +391,12 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": true,
-          "latency_ms": 2403
+          "latency_ms": 270
         },
         {
           "font_size": 54,
+          "image_sha256": "a9adae4dcb01df776df19702c21e6b43438f4dd3da10f221d09cf6a697fd83df",
+          "last_token_confidence": 0.95927017,
           "source": [
             "தேதி 2026-03-03",
             "தேநீர் 2 x 60.25 = 120.50",
@@ -355,9 +406,11 @@
           "total_exact": true,
           "date_exact": true,
           "line_exact": true,
-          "latency_ms": 2553
+          "latency_ms": 309
         }
       ]
     }
-  }
+  },
+  "peak_child_mib": 88.0,
+  "peak_driver_mib": 88.0
 }

@@ -17,3 +17,5 @@ A recovery key replaces the previous key, expires in one year and is consumed on
 ## Operating limits
 
 TOTP is vulnerable to phishing. The app cannot recover a lost encryption key or independently adjudicate identity when all recovery material is lost. Do not bypass the second factor. A reviewed key-rotation process, recovery support, OIDC, backup custody, trusted ingress rate limiting and independent security tests remain release requirements. No live email or SMS delivery is enabled.
+
+Platform administration has no application role or cross-tenant route. Never add a support user to the owner role to troubleshoot another business. An exceptional database operation requires separately authorized, time-limited administrative access outside the app, a recorded reason and scope, audit capture and independent review. Record revocation and verify the account cannot reconnect. Production access remains disabled until this operational process has been provisioned and verified.

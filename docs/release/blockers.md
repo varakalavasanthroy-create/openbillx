@@ -2,6 +2,8 @@
 
 Read the [acceptance report](acceptance-report.md) alongside the full [stage backlog](../implementation/backlog.md).
 
+The [94 outstanding instructions](../requirements/review-matrix.csv) each identify their next action. Filter the status column for in_progress. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on 49 web license inventory entries awaiting manual review.
+
 ## Stage 01 · Research and requirements
 
 Several prices, app identities, product limitations and complaint claims remain unverified. Recheck the observation log before relying on them. Confirm country and plan restrictions. These are research limits after the inventory gate.

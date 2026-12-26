@@ -98,6 +98,90 @@ def blockers(rows, evidence):
     return results
 
 
+def quality_checks(pins):
+    """Fail closed on missing evidence, known findings or a changed dependency graph."""
+    from urllib.parse import unquote
+
+    from defusedxml import ElementTree
+
+    base = ROOT / "docs/quality"
+
+    def load(name):
+        return json.loads((base / name).read_text())
+
+    issues = []
+    scan = load("sast.json")
+    if scan.get("errors") or not scan.get("metrics", {}).get("_totals", {}).get("loc"):
+        issues.append("Static scan missing or incomplete")
+    for result in scan["results"]:
+        if result["issue_severity"] not in {"LOW", "MEDIUM"}:
+            issues.append("Unresolved high or unknown static finding: " + result["test_id"])
+    if any(
+        row["severity"].upper() in {"HIGH", "CRITICAL"} and row["status"] != "fixed_and_retested"
+        for row in read("docs/security/findings.csv")
+    ):
+        issues.append("A high or critical finding still needs remediation and retesting")
+    components = load("python-sbom.json")["components"]
+    observed = {(canonical(item["name"]), item["version"]) for item in components}
+    if set(pins.items()) != observed:
+        issues.append("Python SBOM does not match pinned dependencies")
+    lock = json.loads((ROOT / "package-lock.json").read_text())["packages"]
+    expected = set()
+    for path, package in lock.items():
+        if path and not package.get("link"):
+            name = package.get("name") or path.split("node_modules/")[-1]
+            expected.add(f"pkg:npm/{name}@{package['version']}")
+    actual = {unquote(c.get("purl", "")) for c in load("web-sbom.json")["components"]}
+    if not expected or expected != actual:
+        issues.append("Web SBOM does not match the dependency lock")
+    for db in ["api", "postgres"]:
+        xml = ElementTree.parse(base / (db + "-tests.xml"))
+        required = {
+            "test_checkout_replay_refund_balanced",
+            "test_last_unit_concurrency_and_no_duplicates",
+            "test_tenant_boundary_every_lookup",
+            "test_database_blocks_issued_invoice_tampering",
+            "test_concurrent_receipt_claim_has_one_owner",
+            "test_interstate_fractional_rounding_and_discount",
+        }
+        if db == "postgres":
+            required.add("test_postgres_rls_without_owner_bypass")
+        else:
+            required.add("test_recovery_preserves_ledger_and_private_files")
+        passed = {
+            case.get("name")
+            for case in xml.iter("testcase")
+            if case.find("failure") is None
+            and case.find("error") is None
+            and case.find("skipped") is None
+        }
+        if not required <= passed or list(xml.iter("failure")) or list(xml.iter("error")):
+            issues.append(db + " correctness and isolation evidence is incomplete")
+    restore = load("restore-drill.json")
+    if not all(
+        restore.get(k, {}).get("identical") is True and restore[k]["rows"] > 0
+        for k in ("invoices", "stock_movements", "journals")
+    ):
+        issues.append("SQLite restore comparison failed")
+    postgres = (base / "postgres-restore.txt").read_text()
+    restored = set(re.findall(r"^(\w+) [1-9]\d* rows matched$", postgres, re.MULTILINE))
+    if (
+        not {
+            "invoices",
+            "stock_movements",
+            "journals",
+            "bank_entries",
+            "wallet_receipts",
+            "account_security",
+        }
+        <= restored
+        or "Migration 0012" not in postgres
+        or "34 public schema policies" not in postgres
+    ):
+        issues.append("PostgreSQL restore must cover the reviewed schema and private tables")
+    return issues
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -108,7 +192,12 @@ def main():
     pins = check_licenses()
     evidence = json.loads((ROOT / "docs/release/reviews.json").read_text())
     gaps = blockers(read("docs/requirements/traceability.csv"), evidence)
-    issues = []
+    issues = quality_checks(pins)
+    pending_notices = sum(
+        r["status"] == "manual_review_pending" for r in read("docs/compliance/web-dependencies.csv")
+    )
+    if pending_notices:
+        issues.append(f"Web license inventory contains {pending_notices} entries awaiting review")
     audit = json.loads((ROOT / "docs/quality/python-audit.json").read_text())
     scanned = {canonical(d["name"]): d.get("version") for d in audit["dependencies"]}
     if any(scanned.get(k) != v for k, v in pins.items()):

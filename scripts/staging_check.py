@@ -99,7 +99,10 @@ def verify(base, origin, secure=True):
             201,
             json={**line, "store_id": store["id"], "quantity": "2", "reason": "Synthetic opening"},
         )
-        data = {"store_id": store["id"], "lines": [line]}
+        customer = request(
+            "POST", "/customers", shop, 201, json={"name": "Synthetic customer"}
+        ).json()
+        data = {"store_id": store["id"], "lines": [line], "customer_id": customer["id"]}
         headers = {**shop, "Idempotency-Key": secrets.token_hex(14)}
         invoice = request("POST", "/pos/checkout", headers, 201, json=data).json()
         replay = request("POST", "/pos/checkout", headers, 201, json=data).json()
@@ -132,6 +135,35 @@ def verify(base, origin, secure=True):
         assert request("GET", "/analytics/trading", shop).json()["gross_minor"] == 11801
         assert request("POST", "/events/pull", shop).json()[0]["topic"] == "tenant.created"
         checks.extend(["bounded analytics", "store metrics", "event delivery"])
+        request(
+            "PATCH",
+            "/wallet/" + row["id"],
+            consumer,
+            json={"category": "Food", "warranty_until": "2030-12-31"},
+        )
+        request(
+            "POST",
+            "/budgets",
+            consumer,
+            json={"category": "Food", "month": row["purchased_on"][:7], "limit_minor": 20000},
+        )
+        assert request("GET", "/budgets", consumer).json()[0]["spent_minor"] == 11801
+        assert request("GET", url, consumer).json()["personal"]["warranty_until"] == "2030-12-31"
+        assert request("GET", "/customers", shop).json()[0]["points"] == 1
+        credit = request(
+            "POST",
+            "/invoices/" + invoice["id"] + "/refund",
+            {**shop, "Idempotency-Key": secrets.token_hex(14)},
+            json={"reason": "Synthetic return", "restock": True},
+        ).json()
+        assert credit["amount_minor"] == 11801
+        assert request("GET", "/customers", shop).json()[0]["points"] == 0
+        assert request("GET", "/budgets", consumer).json()[0]["spent_minor"] == 0
+        assert request("GET", "/analytics/trading", shop).json()["net_minor"] == 0
+        assert request("GET", "/accounting/trial-balance", shop).json()["balanced"]
+        checks.extend(
+            ["warranty and expense budget", "loyalty reversal", "full return and balanced journals"]
+        )
         doc = request(
             "POST",
             "/documents",

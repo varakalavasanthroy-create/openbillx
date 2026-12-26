@@ -2,6 +2,8 @@
 
 Each row links a research input to a design decision and its primary requirement. The implementation status applies only to that requirement. It establishes neither feature parity nor verification of the original market claim. Read the [observation log](../research/verification-recovery.csv) for retrieval limits and the [tracker](traceability.csv) for the complete obligation, tests and open work.
 
+See the [joined source matrix](source-matrix.csv) for feature scope, code, test references, live status and unresolved evidence. The [platform breakdown](evidence-summary.md) reconciles actual source counts and the [complete register](review-matrix.csv) lists each requirement.
+
 ## Priorities
 
 | Opportunity | Priority | Platforms | Stage | Related requirement | Scope |
@@ -30,17 +32,17 @@ The [benchmark](../research/benchmark.csv) covers 29 separate areas. Source line
 |---|---|---|---|---|---|
 | [B000 · Billbox](../research/competitors/B000.md) | 4 | B000-2 · publisher_metadata | parity | REQ-RECEIPT-001 | [grove](../../services/api/grove) · `test_receipt_claim_revocation_privacy_and_pdf`, `test_concurrent_receipt_claim_has_one_owner` |
 | [C001 · ReceiptHero](../research/competitors/C001.md) | 77 | C001 · official_documentation | adopt | REQ-RECEIPT-001 | [grove](../../services/api/grove) · `test_receipt_claim_revocation_privacy_and_pdf`, `test_concurrent_receipt_claim_has_one_owner` |
-| [C002 · Flux (tryflux.com)](../research/competitors/C002.md) | 78 | C002 · historical_partner | lesson | REQ-S05-006 | [Stage 05 · in_progress](../implementation/handoffs/stage-05.md) |
+| [C002 · Flux (tryflux.com)](../research/competitors/C002.md) | 78 | C002 · historical_partner | lesson | REQ-S05-006 | [main.py](../../services/api/grove/main.py) · `test_link_expiry_and_rotation`, `test_receipt_claim_revocation_privacy_and_pdf`, `test_concurrent_receipt_claim_has_one_owner` |
 | [C003 · Yocuda](../research/competitors/C003.md) | 79 | C003 · publisher_announcement | adopt | REQ-RECEIPT-001 | [grove](../../services/api/grove) · `test_receipt_claim_revocation_privacy_and_pdf`, `test_concurrent_receipt_claim_has_one_owner` |
-| [C004 · anybill](../research/competitors/C004.md) | 80 | C004 · publisher_marketing | adopt | REQ-S05-006 | [Stage 05 · in_progress](../implementation/handoffs/stage-05.md) |
+| [C004 · anybill](../research/competitors/C004.md) | 80 | C004 · publisher_marketing | adopt | REQ-S05-006 | [main.py](../../services/api/grove/main.py) · `test_link_expiry_and_rotation`, `test_receipt_claim_revocation_privacy_and_pdf`, `test_concurrent_receipt_claim_has_one_owner` |
 | [C005 · Slyp](../research/competitors/C005.md) | 81 | C005 · publisher_marketing | adopt | REQ-WAL-001 | [grove](../../services/api/grove) · `test_wallet_budget_split_and_share_revocation` |
 | [C006 · e.pop (ePOP AI)](../research/competitors/C006.md) | 82 | C006 · store_listing | lesson | REQ-WAL-001 | [grove](../../services/api/grove) · `test_wallet_budget_split_and_share_revocation` |
 | [C007 · GreenBill](../research/competitors/C007.md) | 83 | C007 · publisher_marketing | adopt | REQ-S05-009 | [Stage 05 · in_progress](../implementation/handoffs/stage-05.md) |
 | [C008 · Razorpay BillMe](../research/competitors/C008.md) | 84 | C008 · publisher_marketing | adopt | REQ-S05-008 | [Stage 05 · in_progress](../implementation/handoffs/stage-05.md) |
 | [C009 · Billfree](../research/competitors/C009.md) | 85 | C009 · publisher_marketing | adopt | REQ-CRM-001 | [main.py](../../services/api/grove/main.py) · `test_mixed_pricing_discount_and_customer_net_spend` |
-| [C010 · refive](../research/competitors/C010.md) | 86 | C010 · publisher_marketing | adopt | REQ-S05-006 | [Stage 05 · in_progress](../implementation/handoffs/stage-05.md) |
+| [C010 · refive](../research/competitors/C010.md) | 86 | C010 · publisher_marketing | adopt | REQ-S05-006 | [main.py](../../services/api/grove/main.py) · `test_link_expiry_and_rotation`, `test_receipt_claim_revocation_privacy_and_pdf`, `test_concurrent_receipt_claim_has_one_owner` |
 | [C011 · fiskaly](../research/competitors/C011.md) | 87 | C011 · publisher_marketing | adopt | REQ-BILL-001 | [grove](../../services/api/grove) · `test_checkout_replay_refund_balanced` |
-| [C012 · KillBills](../research/competitors/C012.md) | 88 | C012 · unresolved_identity | adopt | REQ-S05-006 | [Stage 05 · in_progress](../implementation/handoffs/stage-05.md) |
+| [C012 · KillBills](../research/competitors/C012.md) | 88 | C012 · unresolved_identity | adopt | REQ-S05-006 | [main.py](../../services/api/grove/main.py) · `test_link_expiry_and_rotation`, `test_receipt_claim_revocation_privacy_and_pdf`, `test_concurrent_receipt_claim_has_one_owner` |
 | [C013 · Square](../research/competitors/C013.md) | 94 | C013-2 · official_documentation | adopt | REQ-POS-001 | [grove](../../services/api/grove) · `test_last_unit_concurrency_and_no_duplicates` |
 | [C014 · Shopify POS](../research/competitors/C014.md) | 95 | C014 · regional_pricing | adopt | REQ-INT-001 | [grove](../../services/api/grove) · `test_agent_canonical_duplicate_and_invalid_input` |
 | [C015 · Lightspeed](../research/competitors/C015.md) | 96 | C015 · retrieval_limited | adopt | REQ-INV-003 | [store_operations.py](../../services/api/grove/store_operations.py) · `test_transfer_moves_stock_only_at_dispatch_and_receipt` |
@@ -69,9 +71,9 @@ The [benchmark](../research/benchmark.csv) covers 29 separate areas. Source line
 | [C038 · WATI](../research/competitors/C038.md) | 124 | C038-2 · official_documentation | adopt | REQ-MKT-001 | [grove](../../services/api/grove) · `test_consent_at_dispatch_and_dedup` |
 | [C039 · AiSensy](../research/competitors/C039.md) | 125 | C039 · regional_pricing | adopt | REQ-S07-004 | [Stage 07 · in_progress](../implementation/handoffs/stage-07.md) |
 | [C040 · Gupshup](../research/competitors/C040.md) | 126 | C040 · official_documentation | adopt | REQ-S07-004 | [Stage 07 · in_progress](../implementation/handoffs/stage-07.md) |
-| [C041 · CleverTap](../research/competitors/C041.md) | 127 | C041 · official_documentation | adopt | REQ-S07-002 | [Stage 07 · in_progress](../implementation/handoffs/stage-07.md) |
-| [C042 · WebEngage](../research/competitors/C042.md) | 128 | C042 · official_documentation | adopt | REQ-S07-002 | [Stage 07 · in_progress](../implementation/handoffs/stage-07.md) |
-| [C043 · MoEngage](../research/competitors/C043.md) | 129 | C043 · official_pricing | adopt | REQ-S07-002 | [Stage 07 · in_progress](../implementation/handoffs/stage-07.md) |
+| [C041 · CleverTap](../research/competitors/C041.md) | 127 | C041 · official_documentation | adopt | REQ-S07-002 | [insights.py](../../services/api/grove/insights.py) · `test_rfm_segmentation_recomputes_and_excludes_refunds`, `test_segment_refresh_job_scope_and_audit` |
+| [C042 · WebEngage](../research/competitors/C042.md) | 128 | C042 · official_documentation | adopt | REQ-S07-002 | [insights.py](../../services/api/grove/insights.py) · `test_rfm_segmentation_recomputes_and_excludes_refunds`, `test_segment_refresh_job_scope_and_audit` |
+| [C043 · MoEngage](../research/competitors/C043.md) | 129 | C043 · official_pricing | adopt | REQ-S07-002 | [insights.py](../../services/api/grove/insights.py) · `test_rfm_segmentation_recomputes_and_excludes_refunds`, `test_segment_refresh_job_scope_and_audit` |
 | [C044 · Gallabox](../research/competitors/C044.md) | 130 | C044 · official_pricing | adopt | REQ-S07-005 | [Stage 07 · in_progress](../implementation/handoffs/stage-07.md) |
 | [C045 · Respond.io](../research/competitors/C045.md) | 131 | C045 · official_pricing | adopt | REQ-S07-005 | [Stage 07 · in_progress](../implementation/handoffs/stage-07.md) |
 | [C046 · Expensify](../research/competitors/C046.md) | 132 | C046 · official_pricing | adopt | REQ-AI-001 | [grove](../../services/api/grove) · `test_cpu_ocr_synthetic_total[png]`, `test_cpu_ocr_synthetic_total[jpeg]` |

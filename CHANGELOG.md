@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Export issuer purchases separately from personal notes, check a presented purchase digest and review possible duplicate expenses.
+- Ask bounded sales questions and compare trading, margin and customer activity within the authorized store scope.
+- Preview customer groups and refresh saved rules. Repeated event delivery is safe with durable acknowledgements.
+- Save a provisional copy offline. Rotate QR capabilities and set a bounded receipt lifetime.
+- Verify schema and client drift, software inventories, restore evidence, synthetic OCR metrics and private deployment health before release.
+
 ## 0.1.0 developer build
 
 Added original merchant and consumer web interfaces, tenant-aware APIs, versioned migrations, exact checkout, private receipts, inventory history, full and item-level returns, local campaign consent checks, wallet, budgets, basic journals, English OCR review, canonical POS file import and shared Flutter clients. Added stage tracking, verification and operational guidance. Full requested scope remains in development.

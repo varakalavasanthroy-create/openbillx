@@ -25,3 +25,11 @@ Use the generated [OpenAPI](../../packages/api-client/openapi.json) for request 
 | GET /kitchen/tickets/{id}/split | Pass guests from 2 through 30 for an equal provisional split. Earlier shares receive remaining paise. |
 
 The API accepts older checkout payloads without quotes so enrolled registers can retry. These use current prices at issuance. Review legacy pending sales before reconnecting. New web and Flutter checkouts supply quotes. Stale prices never authorize automatic repricing in these new checkouts.
+
+## Versions and errors
+
+The URL major version is v1. An incompatible request, response or authentication change needs a new major route and a documented migration period. Additive properties retain v1. Keep the root manifest, web manifest and OpenAPI release version equal. Run `make schema` and inspect the resulting [typed client declarations](../../packages/api-client/schema.d.ts). The API suite compares the running schema to the recorded JSON. The web type check regenerates declarations in a temporary directory and fails on drift.
+
+For a handled application error, read the HTTP status first. The JSON envelope contains a detail string for a domain error or a detail array of objects with loc and type for field validation. A field location is a path of strings or integer indices. Never echo submitted values in errors. Treat 401 as an expired or absent session, 403 as denied scope, 404 as unavailable, 409 as a conflict for review and 422 as a validation failure. Preserve the original idempotency key on a transport retry. A proxy or network failure may produce no JSON at all. Give support the X-Request-ID value only. Never copy authentication headers, capability URLs or receipt text into diagnostics.
+
+The [shared message catalog](../../packages/locales/README.md) contains initial fallback keys. The web theme uses CSS custom properties and reusable labeled controls. Require focus visibility, a text status for each save and an accessible error announcement when extending a form.

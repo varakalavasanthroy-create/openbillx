@@ -17,14 +17,14 @@ import cairocffi as cairo
 import httpx
 
 
-def sample():
+def sample(merchant="SAMPLE STORE"):
     surface = cairo.ImageSurface(cairo.FORMAT_RGB24, 840, 300)
     ctx = cairo.Context(surface)
     ctx.set_source_rgb(1, 1, 1)
     ctx.paint()
     ctx.set_source_rgb(0, 0, 0)
     ctx.set_font_size(44)
-    for i, line in enumerate(("SAMPLE STORE", "2026-01-01", "TOTAL INR 118.01")):
+    for i, line in enumerate((merchant, "2026-01-01", "TOTAL INR 118.01")):
         ctx.move_to(48, 80 + i * 70)
         ctx.show_text(line)
     stream = io.BytesIO()

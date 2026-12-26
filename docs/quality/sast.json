@@ -1,6 +1,6 @@
 {
   "errors": [],
-  "generated_at": "2026-12-23T05:26:54Z",
+  "generated_at": "2026-12-26T05:25:23Z",
   "metrics": {
     "_totals": {
       "CONFIDENCE.HIGH": 3,
@@ -11,7 +11,7 @@
       "SEVERITY.LOW": 9,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 6065,
+      "loc": 6101,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -24,7 +24,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 139,
+      "loc": 141,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -76,7 +76,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 94,
+      "loc": 113,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -141,7 +141,7 @@
       "SEVERITY.LOW": 3,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 1926,
+      "loc": 1937,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -193,7 +193,7 @@
       "SEVERITY.LOW": 1,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 161,
+      "loc": 163,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -232,7 +232,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 464,
+      "loc": 466,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -495,7 +495,7 @@
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "276     token = session_for(db, account, response)\n277     return {\"user\": output(account), \"access_token\": token, \"token_type\": \"bearer\"}\n278 \n",
+      "code": "277     token = session_for(db, account, response)\n278     return {\"user\": output(account), \"access_token\": token, \"token_type\": \"bearer\"}\n279 \n",
       "col_offset": 60,
       "end_col_offset": 72,
       "filename": "services/api/grove/main.py",
@@ -506,16 +506,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'bearer'",
-      "line_number": 277,
+      "line_number": 278,
       "line_range": [
-        277
+        278
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "289         \"access_token\": session_for(db, account, response),\n290         \"token_type\": \"bearer\",\n291     }\n292 \n293 \n294 @app.post(\"/api/v1/auth/logout\")\n295 def logout(\n",
+      "code": "290         \"access_token\": session_for(db, account, response),\n291         \"token_type\": \"bearer\",\n292     }\n293 \n294 \n295 @app.post(\"/api/v1/auth/logout\")\n296 def logout(\n",
       "col_offset": 8,
       "end_col_offset": 20,
       "filename": "services/api/grove/main.py",
@@ -526,20 +526,20 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'bearer'",
-      "line_number": 290,
+      "line_number": 291,
       "line_range": [
-        287,
         288,
         289,
         290,
-        291
+        291,
+        292
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "648             fail(\"Idempotency key used with a different request\", 409)\n649         return {**output(previous), \"replayed\": True, \"receipt_token\": None}\n650     if datetime.now(ZoneInfo(\"Asia/Kolkata\")).date().isoformat() <= ctx.tenant.locked_through:\n",
+      "code": "660             fail(\"Idempotency key used with a different request\", 409)\n661         return {**output(previous), \"replayed\": True, \"receipt_token\": None}\n662     if datetime.now(ZoneInfo(\"Asia/Kolkata\")).date().isoformat() <= ctx.tenant.locked_through:\n",
       "col_offset": 54,
       "end_col_offset": 69,
       "filename": "services/api/grove/main.py",
@@ -550,9 +550,9 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'None'",
-      "line_number": 649,
+      "line_number": 661,
       "line_range": [
-        649
+        661
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
@@ -649,7 +649,7 @@
       "test_name": "subprocess_without_shell_equals_true"
     },
     {
-      "code": "198     db.execute(delete(m.LoginSession).where(m.LoginSession.user_id == account.id))\n199     return {\"password_reset\": True}\n",
+      "code": "200     db.execute(delete(m.LoginSession).where(m.LoginSession.user_id == account.id))\n201     return {\"password_reset\": True}\n",
       "col_offset": 12,
       "end_col_offset": 28,
       "filename": "services/api/grove/protection.py",
@@ -660,9 +660,9 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'True'",
-      "line_number": 199,
+      "line_number": 201,
       "line_range": [
-        199
+        201
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",

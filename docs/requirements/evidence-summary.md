@@ -2,7 +2,7 @@
 
 Use the [complete matrix](review-matrix.csv) to filter by owner, prerequisite, target, test or remaining work. The [source matrix](source-matrix.csv) joins the benchmark, every competitor and all priority stories to a specific requirement and its evidence. The [milestones](../implementation/milestones.csv) describe stage exits. A milestone priority applies to the exit, while individual opportunity priorities come from the research report.
 
-The tracker has 203 rows. Of the 141 original instructions, 47 have complete local evidence. Separately, 62 narrower behaviors have their own tests. These overlap and do not add up to product coverage. There are 94 open rows. No live integration has been verified.
+The tracker has 203 rows. Of the 141 original instructions, 48 have complete local evidence. Separately, 62 narrower behaviors have their own tests. These overlap and do not add up to product coverage. There are 93 open rows. No live integration has been verified.
 
 ## Platform scopes
 
@@ -15,7 +15,7 @@ Each row retains the original target label. Shared contracts, documents and loca
 | POS agent | 1 | 0 | 0 | 0 |
 | api | 57 | 0 | 0 | 0 |
 | release | 2 | 0 | 0 | 0 |
-| shared | 47 | 0 | 94 | 0 |
+| shared | 48 | 0 | 93 | 0 |
 
 ## Stage dependencies by target
 
@@ -23,17 +23,17 @@ This view groups stages touching each target. A single requirement can belong to
 
 | Target | Stages | Open instructions in those stages |
 |---|---|---:|
-| API | 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14 | 76 |
-| Android | 3, 4, 5, 8, 9, 10, 12, 13, 14 | 64 |
+| API | 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14 | 75 |
+| Android | 3, 4, 5, 8, 9, 10, 12, 13, 14 | 63 |
 | Dependencies | 2 | 6 |
 | Documentation | 14 | 3 |
-| Linux | 3, 13, 14 | 13 |
+| Linux | 3, 13, 14 | 12 |
 | POS | 5, 12 | 17 |
 | Providers | 7, 11, 12 | 24 |
 | Research | 1 | 2 |
-| Web | 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14 | 76 |
+| Web | 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14 | 75 |
 | Worker | 10, 13 | 15 |
-| iOS | 3, 4, 5, 8, 9, 10, 12, 13, 14 | 64 |
+| iOS | 3, 4, 5, 8, 9, 10, 12, 13, 14 | 63 |
 
 ## Source reconciliation
 

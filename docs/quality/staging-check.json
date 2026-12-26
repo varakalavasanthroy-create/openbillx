@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-12-23T05:25:54.282473+00:00",
+  "checked_utc": "2026-12-26T05:20:38.210260+00:00",
   "passed": [
     "web",
     "anonymous rejection",
@@ -23,10 +23,15 @@
   ],
   "synthetic": true,
   "secure_cookie_required": true,
-  "application_commit": "88ffd3d59db13364c976dd8bf3415f9cf7df0783",
-  "repeated_utc": "2026-12-26T05:05:53.175737+00:00",
+  "application_commit": "849069330b4d056089ed30aa7e3982c5bfb6aa00",
   "scope": "Private staging via non-loopback HTTP on the web port. Issuer links and cookie attributes use the configured HTTPS origin. No external provider calls.",
+  "earlier_runs": {
+    "application_commit": "88ffd3d59db13364c976dd8bf3415f9cf7df0783",
+    "checked_utc": "2026-12-23T05:25:54.282473+00:00",
+    "repeated_utc": "2026-12-26T05:05:53.175737+00:00"
+  },
   "restart": {
+    "application_commit": "88ffd3d59db13364c976dd8bf3415f9cf7df0783",
     "retained_counts": {
       "invoices": 1,
       "refunds": 1,

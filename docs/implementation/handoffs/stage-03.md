@@ -10,7 +10,11 @@ Clean bootstrap, Alembic upgrade, generated API contracts and Next.js build ran 
 
 ## Current revision
 
-The local environment used Python 3.12.14, Node 24.22.3 and Flutter 3.50.2. Alembic upgrades new and seeded databases through 0011. The production Compose override parses with synthetic settings. See the [deployment guide](../../ops/deploy.md) for runtime evidence.
+The local environment used Python 3.12.14, Node 24.22.3 and Flutter 3.50.2. Alembic upgrades new and seeded databases through 0012. The production Compose override parses with synthetic settings. See the [deployment guide](../../ops/deploy.md) for runtime evidence.
+
+The [hosted checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/51902064362) now lint the web source, test the client without a server, compare the API schema and TypeScript output, and check types across the API and scripts. They scan the tracked tree with a digest-verified Gitleaks binary and compare Python, web and mobile dependency records to lockfiles. The [client setup](../../mobile/build.md) covers emulator and simulator launch. The workflows use read-only repository access and omit stored checkout credentials.
+
+Run `npm run lint:web`, `npm run test:web` and `.venv/bin/python scripts/release_readiness.py --ci` locally. On Linux x86-64 install the pinned checker in a separate tool directory with `.venv/bin/pip install --only-binary=:all: --require-hashes --target .venv/ci-tools -r scripts/ci-tools.txt`. Use `.venv/ci-tools/bin/ty check --python .venv --extra-search-path services/api services/api/grove scripts`. The CI mode checks dependency coverage and test evidence. The production check additionally rejects open reviews and pending notices.
 
 ## Remaining work
 

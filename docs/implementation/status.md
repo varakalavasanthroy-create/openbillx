@@ -2,7 +2,7 @@
 
 OpenBillX is a developer build. The table records the work verified or documented in each stage. PASS applies only to the named local acceptance scope in that handoff. Each stage retains its full backlog. PARTIAL means that checks or features in the acceptance gate remain open. See the [acceptance report](../release/acceptance-report.md), [open requirements](../release/blockers.md), [risk register](risk-register.md) and [historical checkpoint](recovery-checkpoint.md).
 
-The [private staging exercise](../quality/staging-check.json) passed twice. The [source and platform summary](../requirements/evidence-summary.md) covers 47 locally evidenced instructions and 94 open ones. Use the [complete register](../requirements/review-matrix.csv) for the next verification step in each row.
+The [private staging exercise](../quality/staging-check.json) passed three times across two application revisions. The [source and platform summary](../requirements/evidence-summary.md) covers 48 locally evidenced instructions and 93 open ones. Use the [complete register](../requirements/review-matrix.csv) for the next verification step in each row.
 
 | Stage | Area | Latest work | Local acceptance |
 |---|---|---|---|

@@ -5,9 +5,15 @@ import {
   enableOfflineWorkspace,
   readOfflineWorkspace,
 } from "./offline-workspace";
+import { StoreAccess } from "./store-access";
 import { StoreOperations } from "./store-operations";
+import { Ask, Segments } from "./insights";
+import { Kitchen } from "./kitchen";
+import { WalletActions, ReminderFeed } from "./wallet-actions";
+import { CodeField, Recover, Protection } from "./protection";
 import { AccountSecurity } from "./identity-settings";
 import { InvoiceReturns } from "./invoice-returns";
+import { FinancialTools } from "./financial-tools";
 import { Form, Field, Panel, Empty, value, paise } from "./ui";
 import {
   api,
@@ -100,6 +106,14 @@ export default function Workspace() {
     [search, setSearch] = useState(""),
     [customer, setCustomer] = useState(""),
     [lastReceipt, setLastReceipt] = useState("");
+  const [walletQuery, setWalletQuery] = useState("");
+  const [tender, setTender] = useState<Sale["tender"]>("cash");
+  const [reportRange, setReportRange] = useState({
+    start: "",
+    end: "",
+    local: false,
+  });
+  const refreshIndex = useRef(0);
   const [summary, setSummary] = useState(emptySummary);
   const [offlineRestored, setOfflineRestored] = useState(false);
   const [catalogStore, setCatalogStore] = useState("");
@@ -116,7 +130,13 @@ export default function Workspace() {
       }[]
     >([]),
     [integrations, setIntegrations] = useState<
-      { name: string; state: string; requires: string }[]
+      {
+        name: string;
+        state: string;
+        requires: string;
+        last_sync: string | null;
+        setup: string;
+      }[]
     >([]);
   const current = profile?.memberships.find((row) => row.tenant_id === tenant),
     role = current?.role || "consumer";
@@ -148,6 +168,9 @@ export default function Workspace() {
     setNotice("");
     setError("");
     setSummary(emptySummary);
+    setWalletQuery("");
+    setReportRange({ start: "", end: "", local: false });
+    setTender("cash");
     setAccounts([]);
     setIntegrations([]);
   }, []);
@@ -161,7 +184,8 @@ export default function Workspace() {
         setView(row.memberships.length ? "Overview" : "My wallet");
       }
       accountId.current = row.user.id;
-      const cached = readOfflineWorkspace();
+      const cached = await readOfflineWorkspace();
+      if (revision !== profileRevision.current) return;
       if (cached && cached.userId !== row.user.id)
         void clearOfflineWorkspace().catch(() => {});
       setOfflineRestored(false);
@@ -188,7 +212,8 @@ export default function Workspace() {
         return;
       }
       if (!navigator.onLine) {
-        const cached = readOfflineWorkspace();
+        const cached = await readOfflineWorkspace();
+        if (revision !== profileRevision.current) return;
         if (cached) {
           clearSessionView();
           accountId.current = cached.userId;
@@ -266,6 +291,9 @@ export default function Workspace() {
     setCustomer("");
     setLastReceipt("");
     setSummary(emptySummary);
+    setWalletQuery("");
+    setReportRange({ start: "", end: "", local: false });
+    setTender("cash");
     setAccounts([]);
     setIntegrations([]);
     if (!tenant || !profile) return;
@@ -290,7 +318,9 @@ export default function Workspace() {
   const refresh = useCallback(async () => {
     if (!profile) return;
     const expected = profile.user.id;
+    const sequence = ++refreshIndex.current;
     const current = () =>
+      sequence === refreshIndex.current &&
       accountId.current === expected &&
       scope.current.tenant === tenant &&
       scope.current.store === store &&
@@ -316,7 +346,11 @@ export default function Workspace() {
         if (current()) throw reason;
       }
     }
-    if (view === "My wallet") await read<Wallet[]>("/wallet", setWallet);
+    if (view === "My wallet")
+      await read<Wallet[]>(
+        "/wallet?q=" + encodeURIComponent(walletQuery),
+        setWallet,
+      );
     if (view === "Budgets") await read<Budget[]>("/budgets", setBudgets);
     if (
       tenant &&
@@ -331,14 +365,23 @@ export default function Workspace() {
         },
         tenant,
       );
-    if (tenant && ["Invoices", "Overview"].includes(view))
+    if (tenant && ["Invoices", "Overview", "Accounting"].includes(view))
       await read<Invoice[]>("/invoices", setInvoices, tenant);
     if (tenant && ["Customers", "Checkout"].includes(view))
       await read<Customer[]>("/customers", setCustomers, tenant);
     if (tenant && view === "Campaigns")
       await read<Campaign[]>("/campaigns", setCampaigns, tenant);
-    if (tenant && view === "Overview" && canReport)
-      await read<typeof emptySummary>("/reports/summary", setSummary, tenant);
+    if (tenant && view === "Overview" && canReport) {
+      const query = new URLSearchParams();
+      if (reportRange.start) query.set("start", reportRange.start);
+      if (reportRange.end) query.set("end", reportRange.end);
+      if (reportRange.local && store) query.set("store_id", store);
+      await read<typeof emptySummary>(
+        "/reports/summary?" + query,
+        setSummary,
+        tenant,
+      );
+    }
     if (tenant && view === "Accounting")
       await read<{ accounts: typeof accounts }>(
         "/accounting/trial-balance",
@@ -351,7 +394,16 @@ export default function Workspace() {
       const rows = await pending(expected, tenant);
       if (current()) setQueue(rows);
     }
-  }, [profile, view, store, tenant, canReport, offlineRestored]);
+  }, [
+    profile,
+    view,
+    store,
+    tenant,
+    canReport,
+    offlineRestored,
+    walletQuery,
+    reportRange,
+  ]);
   useEffect(() => {
     refresh().catch(tell);
   }, [refresh, tell]);
@@ -367,6 +419,9 @@ export default function Workspace() {
       return;
     }
     const controller = new AbortController();
+    setTotals(null);
+    if (Object.keys(cart).some((id) => !products.some((p) => p.id === id)))
+      return;
     api<Totals>(
       "/pos/preview",
       {
@@ -384,15 +439,32 @@ export default function Workspace() {
         }
       });
     return () => controller.abort();
-  }, [cart, store, tenant, customer, online, offlineRestored]);
+  }, [
+    cart,
+    store,
+    tenant,
+    customer,
+    online,
+    offlineRestored,
+    tender,
+    products,
+  ]);
   function sale(): Sale {
     return {
       store_id: store,
-      lines: Object.entries(cart).map(([product_id, quantity]) => ({
-        product_id,
-        quantity,
-      })),
-      tender: "cash",
+      lines: Object.entries(cart).map(([product_id, quantity]) => {
+        const p = products.find((item) => item.id === product_id)!;
+        return {
+          product_id,
+          quantity,
+          quote: {
+            price_minor: p.price_minor,
+            tax_bps: p.tax_bps,
+            tax_inclusive: p.tax_inclusive === true,
+          },
+        };
+      }),
+      tender,
       place_of_supply: "36",
       ...(customer ? { customer_id: customer } : {}),
     };
@@ -404,6 +476,7 @@ export default function Workspace() {
     if (
       !profile ||
       !Object.keys(cart).length ||
+      Object.keys(cart).some((id) => !products.some((p) => p.id === id)) ||
       busy ||
       (offlineRestored && navigator.onLine)
     )
@@ -420,6 +493,9 @@ export default function Workspace() {
     try {
       await savePending(row);
       setCart({});
+      setTender("cash");
+      setCustomer("");
+      setLastReceipt("");
       if (navigator.onLine) {
         try {
           const issued = await api<Invoice>(
@@ -543,19 +619,34 @@ export default function Workspace() {
             </p>
             <Form
               onSubmit={async (data) => {
-                await api("/auth/" + (registering ? "register" : "login"), {
-                  method: "POST",
-                  body: JSON.stringify({
-                    email: value(data, "email"),
-                    password: value(data, "password"),
-                    ...(registering
-                      ? {
-                          name: value(data, "name"),
-                          business: value(data, "business") || null,
-                        }
-                      : {}),
-                  }),
-                });
+                const token = registering ? value(data, "invite").trim() : "";
+                if (token && value(data, "business"))
+                  throw new Error(
+                    "Leave the business name empty when joining an existing store.",
+                  );
+                await api(
+                  "/auth/" +
+                    (token
+                      ? "accept-invitation"
+                      : registering
+                        ? "register"
+                        : "login"),
+                  {
+                    method: "POST",
+                    body: JSON.stringify({
+                      email: value(data, "email"),
+                      password: value(data, "password"),
+                      ...(!registering ? { code: value(data, "code") } : {}),
+                      ...(registering
+                        ? {
+                            name: value(data, "name"),
+                            ...(token ? { token } : {}),
+                            business: value(data, "business") || null,
+                          }
+                        : {}),
+                    }),
+                  },
+                );
                 await loadProfile();
                 signalSessionChanged();
               }}
@@ -563,6 +654,13 @@ export default function Workspace() {
               {registering && (
                 <>
                   <Field label="Your name" name="name" autoComplete="name" />
+                  <Field
+                    label="Staff invitation code · optional"
+                    name="invite"
+                    type="password"
+                    required={false}
+                    autoComplete="off"
+                  />
                   <Field
                     label="Business name · optional for shoppers"
                     name="business"
@@ -584,11 +682,13 @@ export default function Workspace() {
                 maxLength={128}
                 autoComplete={registering ? "new-password" : "current-password"}
               />
+              {!registering && <CodeField />}
               <button className="primary full">
                 {registering ? "Create account" : "Sign in"}{" "}
                 <span aria-hidden="true">→</span>
               </button>
             </Form>
+            {!registering && <Recover />}
             <button
               className="text-button"
               onClick={() => setRegistering(!registering)}
@@ -788,8 +888,52 @@ export default function Workspace() {
                 <div className="queue-row" key={row.id}>
                   <span>
                     {new Date(row.created).toLocaleString()} ·{" "}
-                    {row.error || "Waiting to sync"}
+                    {row.error
+                      ? "Needs review · " + row.error
+                      : busy && online
+                        ? "Syncing…"
+                        : "Waiting to sync"}
                   </span>
+                  <button
+                    onClick={() => {
+                      const lines = row.sale.lines.map((item, index) => {
+                        const name =
+                          products.find(
+                            (product) => product.id === item.product_id,
+                          )?.name || "Item " + (index + 1);
+                        const price = item.quote
+                          ? " at " + money(item.quote.price_minor) + " per unit"
+                          : "";
+                        return (
+                          name.replace(/[\r\n]/g, " ") +
+                          " × " +
+                          item.quantity +
+                          price +
+                          " · discount " +
+                          money(item.discount_minor || 0)
+                        );
+                      });
+                      const summary = [
+                        "PROVISIONAL SALE",
+                        "Waiting for server confirmation. No receipt or payment confirmation is available yet.",
+                        new Date(row.created).toISOString(),
+                        ...lines,
+                        "Final stock, taxes and totals require sync.",
+                      ].join("\n");
+                      const link = document.createElement("a");
+                      const url = URL.createObjectURL(
+                        new Blob([summary], {
+                          type: "text/plain;charset=utf-8",
+                        }),
+                      );
+                      link.download = "provisional-sale.txt";
+                      link.href = url;
+                      link.click();
+                      setTimeout(() => URL.revokeObjectURL(url), 30000);
+                    }}
+                  >
+                    Download provisional copy
+                  </button>
                   <button
                     onClick={async () => {
                       if (window.confirm("Discard this provisional sale?")) {
@@ -819,6 +963,60 @@ export default function Workspace() {
             )}
           {view === "Overview" && (
             <>
+              {canReport && (
+                <details className="report-options">
+                  <summary>Filter sales by date or store</summary>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const data = new FormData(e.currentTarget);
+                      const start = value(data, "start"),
+                        end = value(data, "end");
+                      if (start && end && end < start) {
+                        setError("Start must be on or before end.");
+                        return;
+                      }
+                      setReportRange({ start, end, local: data.has("local") });
+                    }}
+                  >
+                    <Field
+                      label="Issued from"
+                      name="start"
+                      type="date"
+                      defaultValue={reportRange.start}
+                      required={false}
+                    />
+                    <Field
+                      label="Issued through"
+                      name="end"
+                      type="date"
+                      defaultValue={reportRange.end}
+                      required={false}
+                    />
+                    <label>
+                      <input
+                        type="checkbox"
+                        name="local"
+                        defaultChecked={reportRange.local}
+                      />{" "}
+                      Current store only
+                    </label>
+                    <button className="button">Apply filters</button>
+                  </form>
+                  <small>
+                    Sales, invoice count and credits use the original issue date
+                    in India and include later returns. Recent sales and stock
+                    stay unfiltered.
+                  </small>
+                </details>
+              )}
+              {(reportRange.start || reportRange.end || reportRange.local) && (
+                <p role="status">
+                  {reportRange.local ? "Current store" : "All assigned stores"}{" "}
+                  · {reportRange.start || "First invoice"} to{" "}
+                  {reportRange.end || "today"}
+                </p>
+              )}
               <div className="metrics">
                 {[
                   [
@@ -829,7 +1027,7 @@ export default function Workspace() {
                   [
                     "Invoices",
                     String(summary.invoice_count),
-                    "Issued across your business",
+                    "Issued in this period",
                   ],
                   [
                     "Refunds",
@@ -839,9 +1037,11 @@ export default function Workspace() {
                   [
                     "Low stock",
                     String(
-                      products.filter((row) => Number(row.stock) < 5).length,
+                      products.filter(
+                        (row) => Number(row.stock) < row.reorder_level,
+                      ).length,
                     ),
-                    "Below 5 units at this store",
+                    "Below reorder level here",
                   ],
                 ].map(([label, total, note]) => (
                   <section className="metric" key={label}>
@@ -851,6 +1051,7 @@ export default function Workspace() {
                   </section>
                 ))}
               </div>
+              <Ask key={tenant} tenant={tenant} />
               <div className="overview-grid">
                 <Panel
                   title="Recent sales"
@@ -993,6 +1194,19 @@ export default function Workspace() {
                 </button>
               </Panel>
             )}
+          {view === "Checkout" &&
+            online &&
+            !offlineRestored &&
+            store &&
+            ["owner", "manager", "cashier"].includes(role) && (
+              <Kitchen
+                key={tenant + store}
+                store={store}
+                tenant={tenant}
+                sale={sale}
+                hasCart={catalogStore === store && Object.keys(cart).length > 0}
+              />
+            )}
           {view === "Checkout" && (
             <div className="pos-layout">
               <Panel title="Choose your items">
@@ -1032,7 +1246,10 @@ export default function Workspace() {
                         </small>
                         <span>
                           {money(row.price_minor)}{" "}
-                          <small>+ {row.tax_bps / 100}% tax</small>
+                          <small>
+                            {row.tax_inclusive ? "includes" : "+"}{" "}
+                            {row.tax_bps / 100}% tax
+                          </small>
                         </span>
                       </button>
                     ))}
@@ -1070,7 +1287,11 @@ export default function Workspace() {
                                 products.find((row) => row.id === id)
                                   ?.price_minor || 0,
                               )}{" "}
-                              each, before tax
+                              each,{" "}
+                              {products.find((row) => row.id === id)
+                                ?.tax_inclusive
+                                ? "including tax"
+                                : "before tax"}
                             </small>
                           </div>
                           <input
@@ -1121,9 +1342,23 @@ export default function Workspace() {
                           : "Server totals will be confirmed on sync."}
                       </p>
                     )}
+                    <label className="field">
+                      Payment
+                      <select
+                        value={tender}
+                        onChange={(e) =>
+                          setTender(e.target.value as Sale["tender"])
+                        }
+                      >
+                        <option value="cash">Cash received</option>
+                        <option value="external_pending">
+                          Unpaid · collect later
+                        </option>
+                      </select>
+                    </label>
                     <p className="fine-print">
-                      Cash recorded by staff. Place of supply is Telangana (36).
-                      Offline sales stay provisional until accepted.
+                      Place of supply is Telangana (36). Offline sales stay
+                      provisional until accepted.
                     </p>
                     <button
                       className="primary full"
@@ -1137,7 +1372,9 @@ export default function Workspace() {
                       {busy
                         ? "Saving…"
                         : online
-                          ? "Record cash sale"
+                          ? tender === "cash"
+                            ? "Record cash sale"
+                            : "Issue unpaid invoice"
                           : "Save provisional sale"}{" "}
                       →
                     </button>
@@ -1187,11 +1424,16 @@ export default function Workspace() {
                           </td>
                           <td>{row.sku}</td>
                           <td>{money(row.price_minor)}</td>
-                          <td>{row.tax_bps / 100}%</td>
+                          <td>
+                            {row.tax_bps / 100}%{" "}
+                            {row.tax_inclusive ? "included" : "extra"}
+                          </td>
                           <td>
                             <span
                               className={
-                                Number(row.stock) < 5 ? "low-stock" : ""
+                                Number(row.stock) < row.reorder_level
+                                  ? "low-stock"
+                                  : ""
                               }
                             >
                               {row.stock}
@@ -1215,6 +1457,8 @@ export default function Workspace() {
                           name: value(data, "name"),
                           sku: value(data, "sku"),
                           price_minor: paise(data, "price"),
+                          track_cost: data.has("track_cost"),
+                          tax_inclusive: data.has("tax_inclusive"),
                           tax_bps: Math.round(Number(value(data, "tax")) * 100),
                           unit: value(data, "unit"),
                         });
@@ -1226,7 +1470,7 @@ export default function Workspace() {
                       <Field label="SKU or barcode" name="sku" />
                       <div className="form-pair">
                         <Field
-                          label="Price · INR, before tax"
+                          label="Unit price · INR"
                           name="price"
                           type="number"
                           min="0"
@@ -1242,7 +1486,19 @@ export default function Workspace() {
                           defaultValue="0"
                         />
                       </div>
+                      <label>
+                        <input type="checkbox" name="tax_inclusive" /> Price
+                        includes GST
+                      </label>
                       <Field label="Unit" name="unit" defaultValue="unit" />
+                      <label>
+                        <input name="track_cost" type="checkbox" /> Track
+                        average cost per store
+                      </label>
+                      <p className="fine-print">
+                        Choose at creation. Costed products require a cost for
+                        opening stock and purchases.
+                      </p>
                       <button className="primary full">Add product</button>
                     </Form>
                   </Panel>
@@ -1253,6 +1509,9 @@ export default function Workspace() {
                           store_id: store,
                           product_id: value(data, "product"),
                           quantity: value(data, "quantity"),
+                          ...(value(data, "unit_cost")
+                            ? { unit_cost_minor: paise(data, "unit_cost") }
+                            : {}),
                           reason: value(data, "reason"),
                         });
                         await refresh();
@@ -1275,6 +1534,14 @@ export default function Workspace() {
                         name="quantity"
                         type="number"
                         step="0.001"
+                      />
+                      <Field
+                        label="Unit cost · INR for costed additions"
+                        name="unit_cost"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        required={false}
                       />
                       <Field label="Reason" name="reason" minLength={3} />
                       <button className="button full">Record adjustment</button>
@@ -1364,7 +1631,7 @@ export default function Workspace() {
                           </button>
                           {canManage && (
                             <InvoiceReturns
-                              key={tenant + row.id}
+                              key={tenant + row.id + row.refunded_minor}
                               invoice={row}
                               tenant={tenant}
                               onChanged={refresh}
@@ -1374,7 +1641,7 @@ export default function Workspace() {
                             <button
                               onClick={async () => {
                                 const reason = window.prompt(
-                                  "Reason for full refund. Returned stock will be restored.",
+                                  "Reason for full return. Sellable stock will be restored. Record any cash payout separately.",
                                 );
                                 if (!reason) return;
                                 try {
@@ -1394,7 +1661,7 @@ export default function Workspace() {
                                   );
                                   await refresh();
                                   setNotice(
-                                    "Full refund and stock return recorded.",
+                                    "Return recorded and stock restored. Check payout status under Returns.",
                                   );
                                 } catch (reason) {
                                   tell(reason);
@@ -1437,11 +1704,22 @@ export default function Workspace() {
                         <strong>{row.name}</strong>
                         <small>
                           {row.contact || "No contact details"} ·{" "}
-                          {row.purchases} purchases
+                          {row.purchases} purchases{" "}
+                          {row.segment &&
+                            " · " + row.segment.replaceAll("_", " ")}
                         </small>
                       </div>
                       <div className="right">
-                        <strong>{row.points} pts</strong>
+                        {row.points !== null && (
+                          <strong>{row.points} pts</strong>
+                        )}
+                        {row.net_spend_minor !== undefined && (
+                          <small>
+                            Net spend {money(row.net_spend_minor)}
+                            {row.last_purchase_on &&
+                              " · Last purchase " + row.last_purchase_on}
+                          </small>
+                        )}
                         {canManage && (
                           <button
                             onClick={async () => {
@@ -1467,6 +1745,7 @@ export default function Workspace() {
                     </div>
                   ))}
                 </div>
+                {canManage && <Segments key={tenant} tenant={tenant} />}
                 {!customers.length && (
                   <Empty>
                     Add customers when they choose to share their details.
@@ -1507,9 +1786,38 @@ export default function Workspace() {
                     <div className="campaign" key={row.id}>
                       <div>
                         <strong>{row.title}</strong>
-                        <small>{row.status.replaceAll("_", " ")}</small>
+                        <small>
+                          {row.status.replaceAll("_", " ")} ·{" "}
+                          {row.audience.replaceAll("_", " ")}
+                        </small>
                       </div>
                       <p>{row.message}</p>
+                      <p>
+                        Up to {row.recipient_cap} recipients
+                        {row.scheduled_at
+                          ? " · Available from " +
+                            new Date(row.scheduled_at * 1000).toLocaleString()
+                          : ""}
+                      </p>
+                      <Form
+                        onSubmit={async () => {
+                          await api(
+                            "/campaigns/" +
+                              row.id +
+                              "/state?state=" +
+                              (row.status === "paused" ? "resume" : "pause"),
+                            { method: "POST" },
+                            tenant,
+                          );
+                          await refresh();
+                        }}
+                      >
+                        <button>
+                          {row.status === "paused"
+                            ? "Resume previews"
+                            : "Pause previews"}
+                        </button>
+                      </Form>
                       <button
                         className="button"
                         onClick={async () => {
@@ -1547,11 +1855,51 @@ export default function Workspace() {
                       title: value(data, "title"),
                       message: value(data, "message"),
                       channel: "local",
+                      audience: value(data, "audience"),
+                      scheduled_at: value(data, "scheduled")
+                        ? Math.floor(
+                            new Date(value(data, "scheduled")).getTime() / 1000,
+                          )
+                        : null,
+                      recipient_cap: Number(value(data, "cap")),
                     });
                     await refresh();
                   }}
                 >
                   <Field label="Campaign title" name="title" />
+                  <Field
+                    label="Recipient limit"
+                    name="cap"
+                    type="number"
+                    min={1}
+                    max={10000}
+                    defaultValue={1000}
+                  />
+                  <Field
+                    label="Allow manual previews from · local time"
+                    name="scheduled"
+                    type="datetime-local"
+                    required={false}
+                  />
+                  <label className="field">
+                    Audience
+                    <select name="audience">
+                      <option value="all">All eligible customers</option>
+                      <option value="high_value">
+                        High value · ₹1,000 or more
+                      </option>
+                      <option value="regular">
+                        Regular · 2 or more purchases
+                      </option>
+                      <option value="new">New · 1 purchase</option>
+                      <option value="lapsed">Lapsed · over 90 days</option>
+                      <option value="no_purchase">No purchases</option>
+                    </select>
+                  </label>
+                  <small>
+                    Returns reduce spend. Lapsed takes priority, then high
+                    value, then frequency.
+                  </small>
                   <label className="field">
                     Message
                     <textarea name="message" required maxLength={1000} />
@@ -1571,6 +1919,15 @@ export default function Workspace() {
                 title="Saved receipts"
                 action={<span className="muted">{wallet.length} receipts</span>}
               >
+                <label className="field">
+                  Search your receipts
+                  <input
+                    type="search"
+                    value={walletQuery}
+                    placeholder="Merchant, item, SKU, date or notes"
+                    onChange={(e) => setWalletQuery(e.target.value)}
+                  />
+                </label>
                 <div className="wallet-grid">
                   {wallet.map((row) => (
                     <article className="wallet-card" key={row.id}>
@@ -1581,10 +1938,19 @@ export default function Workspace() {
                         <span className="tag">
                           {row.provenance === "issuer"
                             ? "Merchant issued"
-                            : "Personal entry"}
+                            : row.provenance === "reviewed_scan"
+                              ? "Reviewed scan"
+                              : "Personal entry"}
                         </span>
                       </div>
                       <h3>{row.merchant}</h3>
+                      <a
+                        className="text-button"
+                        href={"/api/v1/wallet/" + row.id + "/portable"}
+                        download
+                      >
+                        Download JSON with private notes
+                      </a>
                       <p>
                         {row.purchased_on} · {row.category}
                       </p>
@@ -1595,31 +1961,61 @@ export default function Workspace() {
                         </p>
                       )}
                       {row.notes && <p>{row.notes}</p>}
-                      <button
-                        className="text-button"
-                        onClick={async () => {
-                          const until = window.prompt(
-                            "Warranty end date · YYYY-MM-DD",
-                            row.warranty_until || "",
-                          );
-                          if (until === null) return;
-                          try {
+                      {row.return_until && <p>Return by {row.return_until}</p>}
+                      <details>
+                        <summary>Edit dates and notes</summary>
+                        <Form
+                          key={JSON.stringify(row)}
+                          onSubmit={async (data) => {
                             await api("/wallet/" + row.id, {
                               method: "PATCH",
                               body: JSON.stringify({
-                                category: row.category,
-                                notes: row.notes,
-                                warranty_until: until || null,
+                                warranty_until: value(data, "warranty") || null,
+                                return_until: value(data, "deadline") || null,
+                                category: value(data, "category"),
+                                notes: value(data, "notes"),
                               }),
                             });
                             await refresh();
-                          } catch (reason) {
-                            tell(reason);
-                          }
-                        }}
-                      >
-                        Set warranty date →
-                      </button>
+                          }}
+                        >
+                          <Field
+                            label="Return by"
+                            name="deadline"
+                            type="date"
+                            required={false}
+                            defaultValue={row.return_until || ""}
+                          />
+                          <Field
+                            label="Warranty through"
+                            name="warranty"
+                            type="date"
+                            required={false}
+                            defaultValue={row.warranty_until || ""}
+                          />
+                          <Field
+                            label="Expense category"
+                            name="category"
+                            maxLength={60}
+                            defaultValue={row.category}
+                          />
+                          <label className="field">
+                            Receipt notes
+                            <textarea
+                              name="notes"
+                              maxLength={2000}
+                              defaultValue={row.notes}
+                            />
+                          </label>
+                          <button type="submit">Save receipt details</button>
+                        </Form>
+                      </details>
+                      <WalletActions
+                        id={row.id}
+                        currency={row.currency}
+                        warranty={!!row.warranty_until}
+                        deadline={!!row.return_until}
+                      />
                     </article>
                   ))}
                 </div>
@@ -1630,16 +2026,56 @@ export default function Workspace() {
                 )}
               </Panel>
               <div className="stack">
+                <ReminderFeed
+                  key={profile.user.id}
+                  revision={JSON.stringify(
+                    wallet.map((r) => [r.id, r.return_until, r.warranty_until]),
+                  )}
+                />
                 <Panel title="Add a purchase">
                   <Form
                     onSubmit={async (data) => {
+                      const purchase = {
+                        merchant: value(data, "merchant"),
+                        purchased_on: value(data, "date"),
+                        amount_minor: paise(data, "amount"),
+                      };
+                      const suggestion = await api<{
+                        duplicates: string[];
+                        category: string;
+                        truncated: boolean;
+                      }>("/wallet/suggestions", {
+                        method: "POST",
+                        body: JSON.stringify(purchase),
+                      });
+                      if (
+                        (suggestion.duplicates.length ||
+                          suggestion.truncated) &&
+                        !window.confirm(
+                          suggestion.duplicates.length
+                            ? "This merchant, date and amount match another purchase in your wallet. Save a separate purchase?"
+                            : "Could not check every matching purchase. Save anyway?",
+                        )
+                      )
+                        throw new Error(
+                          "No purchase was added. You can review your entries above.",
+                        );
+                      let category = value(data, "category");
+                      if (
+                        category === "Other" &&
+                        suggestion.category !== "Other" &&
+                        window.confirm(
+                          "Use the suggested category “" +
+                            suggestion.category +
+                            "”? Cancel to keep Other.",
+                        )
+                      )
+                        category = suggestion.category;
                       await api("/wallet", {
                         method: "POST",
                         body: JSON.stringify({
-                          merchant: value(data, "merchant"),
-                          purchased_on: value(data, "date"),
-                          amount_minor: paise(data, "amount"),
-                          category: value(data, "category"),
+                          ...purchase,
+                          category,
                           notes: value(data, "notes"),
                         }),
                       });
@@ -1748,40 +2184,50 @@ export default function Workspace() {
             </div>
           )}
           {view === "Accounting" && (
-            <Panel title="Trial balance · INR">
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Account</th>
-                      <th>Debits</th>
-                      <th>Credits</th>
-                      <th>Balance</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {accounts.map((row) => (
-                      <tr key={row.account}>
-                        <td>{row.account.replaceAll("_", " ")}</td>
-                        <td>{money(row.debit_minor)}</td>
-                        <td>{money(row.credit_minor)}</td>
-                        <td>{money(row.balance_minor)}</td>
+            <div className="stack">
+              <Panel title="Trial balance · INR">
+                <div className="table-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Account</th>
+                        <th>Debits</th>
+                        <th>Credits</th>
+                        <th>Balance</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {!accounts.length && (
-                <Empty>
-                  Checkout and refunds create balanced journal entries.
-                </Empty>
+                    </thead>
+                    <tbody>
+                      {accounts.map((row) => (
+                        <tr key={row.account}>
+                          <td>{row.account.replaceAll("_", " ")}</td>
+                          <td>{money(row.debit_minor)}</td>
+                          <td>{money(row.credit_minor)}</td>
+                          <td>{money(row.balance_minor)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {!accounts.length && (
+                  <Empty>
+                    Checkout and refunds create balanced journal entries.
+                  </Empty>
+                )}
+                <p className="fine-print">
+                  Accrual records include cost of goods sold for costed
+                  products. Supplier invoices and statutory reports require
+                  further implementation and accounting review.
+                </p>
+              </Panel>
+              {["owner", "accountant"].includes(role) && (
+                <FinancialTools
+                  key={tenant}
+                  tenant={tenant}
+                  invoices={invoices}
+                  refresh={refresh}
+                />
               )}
-              <p className="fine-print">
-                Accrual records for sales and refunds. Inventory costing,
-                settlement fees, and statutory reports require further
-                implementation and accounting review.
-              </p>
-            </Panel>
+            </div>
           )}
           {view === "Integrations" && (
             <div className="integration-grid">
@@ -1792,14 +2238,50 @@ export default function Workspace() {
                   action={<span className="tag">{row.state}</span>}
                 >
                   <p>{row.requires}</p>
+                  <small>
+                    Last sync ·{" "}
+                    {row.last_sync
+                      ? new Date(row.last_sync).toLocaleString()
+                      : "Never"}
+                  </small>
+                  <p>{row.setup}</p>
                 </Panel>
               ))}
             </div>
+          )}
+          {view === "Settings" && role === "owner" && (
+            <StoreAccess key={tenant} stores={stores} tenant={tenant} />
+          )}
+          {view === "Settings" && (
+            <Protection key={"protection" + profile.user.id} />
           )}
           {view === "Settings" && <AccountSecurity key={profile.user.id} />}
           {view === "Settings" && (
             <div className="split-layout">
               <Panel title="Account & privacy">
+                <details>
+                  <summary>Join another business</summary>
+                  <Form
+                    onSubmit={async (data) => {
+                      await api("/memberships/join", {
+                        method: "POST",
+                        body: JSON.stringify({ token: value(data, "token") }),
+                      });
+                      await loadProfile();
+                      setNotice(
+                        "Business added. Choose it from the business menu.",
+                      );
+                    }}
+                  >
+                    <Field
+                      name="token"
+                      label="Private code for this account"
+                      type="password"
+                      autoComplete="off"
+                    />
+                    <button>Accept invitation</button>
+                  </Form>
+                </details>
                 <dl className="details">
                   <dt>Name</dt>
                   <dd>{profile.user.name}</dd>
@@ -1898,7 +2380,17 @@ function DocumentReview({
     {
       id: string;
       state: string;
-      result: { text?: string; suggested_total_minor?: number | null };
+      result: {
+        text?: string;
+        suggested_total_minor?: number | null;
+        suggested_purchased_on?: string | null;
+        suggested_items?: {
+          name: string;
+          quantity: number;
+          total_minor: number;
+        }[];
+        warnings?: string[];
+      };
     }[]
   >([]);
   async function load() {
@@ -1925,9 +2417,66 @@ function DocumentReview({
           {row.result.suggested_total_minor != null && (
             <p>Suggested total {money(row.result.suggested_total_minor)}</p>
           )}
-          <p className="fine-print">
-            Use the reviewed values in “Add a purchase” to save.
-          </p>
+          {row.result.suggested_purchased_on && (
+            <p>Suggested date {row.result.suggested_purchased_on}</p>
+          )}
+          {(row.result.suggested_items?.length ?? 0) > 0 && (
+            <details>
+              <summary>Suggested items</summary>
+              <ul>
+                {row.result.suggested_items?.map((item, i) => (
+                  <li key={i}>
+                    {item.quantity} × {item.name} · {money(item.total_minor)}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          {row.result.warnings?.includes("line_arithmetic_mismatch") && (
+            <p>One or more lines did not add up. Check the original.</p>
+          )}
+          {row.state === "review_required" && (
+            <Form
+              onSubmit={async (data) => {
+                await api("/documents/" + row.id + "/review", {
+                  method: "POST",
+                  body: JSON.stringify({
+                    merchant: value(data, "merchant"),
+                    purchased_on: value(data, "date"),
+                    amount_minor: paise(data, "amount"),
+                    category: value(data, "category"),
+                    confirmed: data.has("confirmed"),
+                  }),
+                });
+                await load();
+                await onSaved();
+              }}
+            >
+              <Field label="Scanned merchant" name="merchant" />
+              <Field label="Date on receipt" type="date" name="date" />
+              <Field
+                label="Reviewed total · INR"
+                type="number"
+                name="amount"
+                min="0"
+                step="0.01"
+                placeholder="Enter the printed total"
+              />
+              <Field
+                label="Expense category"
+                name="category"
+                defaultValue="Other"
+              />
+              <label>
+                <input name="confirmed" type="checkbox" required /> I checked
+                these details against the receipt.
+              </label>
+              <button className="primary full">Save reviewed receipt</button>
+            </Form>
+          )}
+          {row.state === "imported" && (
+            <p role="status">Saved to your wallet.</p>
+          )}
         </div>
       ))}
     </div>

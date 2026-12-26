@@ -8,6 +8,9 @@ on:
       - "infra/docker/**"
       - "compose.yaml"
       - "services/api/**"
+      - "apps/web/**"
+      - "requirements.lock"
+      - "package-lock.json"
   workflow_dispatch:
 permissions:
   contents: read
@@ -24,6 +27,8 @@ jobs:
         app: [mobile-merchant, mobile-consumer]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           flutter-version: "3.50.2"
@@ -31,7 +36,18 @@ jobs:
       - working-directory: apps/${{ matrix.app }}
         run: flutter pub get
       - working-directory: apps/${{ matrix.app }}
-        run: flutter build apk --debug --target-platform android-arm64
+        name: Build Android debug APK with bounded dependency retries
+        shell: bash
+        run: |
+          set -o pipefail
+          for delay in 0 30 90; do
+            sleep "$delay"
+            if flutter build apk --debug --target-platform android-arm64 2>&1 | tee "$RUNNER_TEMP/gradle.log"; then
+              exit 0
+            fi
+            grep -Eq 'status code (429|50[0234])|Read timed out|Connection reset' "$RUNNER_TEMP/gradle.log" || exit 1
+          done
+          exit 1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: ${{ matrix.app }}-android-debug
@@ -39,7 +55,8 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   ios-simulator:
-    runs-on: macos-15
+    if: vars.ENABLE_MACOS_BUILDS != 'false'
+    runs-on: macos-26
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -47,6 +64,8 @@ jobs:
         app: [mobile-merchant, mobile-consumer]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           flutter-version: "3.50.2"
@@ -68,6 +87,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - name: Start isolated developer containers and check readiness
         env:
           POSTGRES_PASSWORD: synthetic-ci-owner-password

@@ -1,0 +1,11 @@
+{
+  "checkout.save_offline": "Save provisional sale",
+  "checkout.sync": "Sync now",
+  "checkout.copy": "Download provisional copy",
+  "wallet.claim": "Save to my wallet",
+  "wallet.private_export": "Download JSON with private notes",
+  "wallet.duplicate": "This merchant, date and amount match another purchase in your wallet. Save a separate purchase?",
+  "account.sign_in": "Sign in",
+  "validation.invalid": "Please check the form fields.",
+  "validation.offline": "Check your connection and try again."
+}

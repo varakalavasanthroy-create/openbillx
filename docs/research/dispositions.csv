@@ -1,0 +1,70 @@
+competitor_id,name,source_line,evidence_id,classification,relationship,requirement_id
+B000,Billbox,4,B000-2,publisher_metadata,parity,REQ-RECEIPT-001
+C001,ReceiptHero,77,C001,official_documentation,adopt,REQ-RECEIPT-001
+C002,Flux (tryflux.com),78,C002,historical_partner,lesson,REQ-S05-006
+C003,Yocuda,79,C003,publisher_announcement,adopt,REQ-RECEIPT-001
+C004,anybill,80,C004,publisher_marketing,adopt,REQ-S05-006
+C005,Slyp,81,C005,publisher_marketing,adopt,REQ-WAL-001
+C006,e.pop (ePOP AI),82,C006,store_listing,lesson,REQ-WAL-001
+C007,GreenBill,83,C007,publisher_marketing,adopt,REQ-S05-009
+C008,Razorpay BillMe,84,C008,publisher_marketing,adopt,REQ-S05-008
+C009,Billfree,85,C009,publisher_marketing,adopt,REQ-CRM-001
+C010,refive,86,C010,publisher_marketing,adopt,REQ-S05-006
+C011,fiskaly,87,C011,publisher_marketing,adopt,REQ-BILL-001
+C012,KillBills,88,C012,unresolved_identity,adopt,REQ-S05-006
+C013,Square,94,C013-2,official_documentation,adopt,REQ-POS-001
+C014,Shopify POS,95,C014,regional_pricing,adopt,REQ-INT-001
+C015,Lightspeed,96,C015,retrieval_limited,adopt,REQ-INV-003
+C016,Loyverse,97,C016,official_pricing,adopt,REQ-INV-004
+C017,Toast,98,C017,official_pricing,adopt,REQ-VERT-001
+C018,Clover (Fiserv),99,C018,publisher_metadata,adopt,REQ-PAY-001
+C019,SumUp,100,C019,regional_pricing,adopt,REQ-PAY-001
+C020,Foodics,101,C020,regional_pricing,adopt,REQ-VERT-001
+C021,Qashier,102,C021,store_listing,adopt,REQ-POS-001
+C022,Vyapar,103,C022,publisher_marketing,adopt,REQ-POS-001
+C023,myBillBook,104,C023,official_pricing,adopt,REQ-GST-001
+C024,Khatabook,105,C024,store_listing,adopt,REQ-S10-011
+C025,Zoho Books,106,C025,regional_pricing,adopt,REQ-ACC-001
+C026,Zoho Invoice,107,C026-2,official_documentation,adopt,REQ-S05-009
+C027,TallyPrime,108,C027,official_pricing,adopt,REQ-S11-008
+C028,Petpooja,109,C028,publisher_marketing,adopt,REQ-VERT-001
+C029,GoFrugal,110,C029,official_pricing,adopt,REQ-INV-003
+C030,Marg ERP,111,C030-4,publisher_metadata,adopt,REQ-S12-006
+C031,Swipe,112,C031,official_pricing,adopt,REQ-S05-009
+C032,Refrens,113,C032,official_pricing,adopt,REQ-S11-009
+C033,DotPe / Rista,114,C033,publisher_marketing,adopt,REQ-VERT-001
+C034,Pine Labs / Qwikcilver,115,C034,publisher_marketing,adopt,REQ-S07-007
+C035,Razorpay POS (Ezetap),116,C035,publisher_article,adopt,REQ-PAY-001
+C036,Reelo,117,C036,official_pricing,adopt,REQ-S07-006
+C037,Interakt (interakt.shop),123,C037,official_pricing,adopt,REQ-MKT-001
+C038,WATI,124,C038-2,official_documentation,adopt,REQ-MKT-001
+C039,AiSensy,125,C039,regional_pricing,adopt,REQ-S07-004
+C040,Gupshup,126,C040,official_documentation,adopt,REQ-S07-004
+C041,CleverTap,127,C041,official_documentation,adopt,REQ-S07-002
+C042,WebEngage,128,C042,official_documentation,adopt,REQ-S07-002
+C043,MoEngage,129,C043,official_pricing,adopt,REQ-S07-002
+C044,Gallabox,130,C044,official_pricing,adopt,REQ-S07-005
+C045,Respond.io,131,C045,official_pricing,adopt,REQ-S07-005
+C046,Expensify,132,C046,official_pricing,adopt,REQ-AI-001
+C047,Dext,133,C047,official_pricing,adopt,REQ-AI-001
+C048,Veryfi,134,C048,official_pricing,adopt,REQ-AI-001
+C049,Wave,135,C049,official_pricing,adopt,REQ-ACC-001
+C050,QuickBooks Online,136,C050,publisher_marketing,adopt,REQ-S11-008
+C051,Xero,137,C051,official_pricing,adopt,REQ-S11-008
+C052,FreshBooks,138,C052,official_documentation,adopt,REQ-ACC-002
+C053,Zoho Expense,139,C053,official_documentation,adopt,REQ-WAL-001
+C054,Fetch,140,C054,publisher_faq,adopt,REQ-S12-008
+C055,Wallet (BudgetBakers),141,C055,publisher_marketing,adopt,REQ-WAL-002
+C056,Splitwise,142,C056,official_documentation,adopt,REQ-WAL-001
+C057,Axio (ex-Walnut),143,C057,publisher_announcement,adopt,REQ-S08-001
+C058,Fold Money,144,C058,publisher_faq,adopt,REQ-WAL-001
+C059,Ramp,145,C059,official_pricing,adopt,REQ-S11-008
+C060,Brex,146,C060,official_pricing,adopt,REQ-S11-008
+C061,Spendesk,147,C061,publisher_marketing,adopt,REQ-S11-008
+C062,Pleo,148,C062,official_documentation,adopt,REQ-S11-008
+C063,ERPNext,149,C063,official_documentation,adopt,REQ-ACC-001
+C064,Odoo,150,C064,license_text,adopt,REQ-S11-008
+C065,Invoice Ninja,151,C065,license_text,adopt,REQ-BILL-001
+C066,Akaunting,152,C066,license_text,adopt,REQ-ACC-001
+C067,Dolibarr,153,C067,license_text,adopt,REQ-INV-001
+C068,Crater / InvoiceShelf,154,C068,repository_metadata,lesson,REQ-SEC-005

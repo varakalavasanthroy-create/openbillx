@@ -55,6 +55,7 @@ class User(Record):
 
 class Membership(Record):
     __tablename__ = "memberships"
+    store_ids: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True))
     __table_args__ = (UniqueConstraint("tenant_id", "user_id"),)
     tenant_id: Mapped[str] = mapped_column(ForeignKey("tenants.id"), index=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
@@ -81,6 +82,7 @@ class Store(TenantRecord):
 
 class Invitation(TenantRecord):
     __tablename__ = "invitations"
+    store_ids: Mapped[list[str] | None] = mapped_column(JSON(none_as_null=True))
     email: Mapped[str] = mapped_column(String(254))
     role: Mapped[str] = mapped_column(String(20))
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
@@ -90,6 +92,8 @@ class Invitation(TenantRecord):
 
 class Product(TenantRecord):
     __tablename__ = "products"
+    track_cost: Mapped[bool] = mapped_column(default=False)
+    tax_inclusive: Mapped[bool] = mapped_column(default=False)
     __table_args__ = (UniqueConstraint("tenant_id", "sku"),)
     sku: Mapped[str] = mapped_column(String(80))
     name: Mapped[str] = mapped_column(String(200))
@@ -103,6 +107,7 @@ class Product(TenantRecord):
 
 class Stock(TenantRecord):
     __tablename__ = "stock_movements"
+    value_minor: Mapped[int | None] = mapped_column(BigInteger)
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id"), index=True)
     store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), index=True)
     quantity: Mapped[object] = mapped_column(Numeric(18, 3))
@@ -179,7 +184,10 @@ class Points(TenantRecord):
 
 
 class Campaign(TenantRecord):
+    scheduled_at: Mapped[int | None] = mapped_column(BigInteger)
+    recipient_cap: Mapped[int] = mapped_column(Integer, default=1000)
     __tablename__ = "campaigns"
+    audience: Mapped[str] = mapped_column(String(20), default="all")
     title: Mapped[str] = mapped_column(String(120))
     message: Mapped[str] = mapped_column(String(1000))
     channel: Mapped[str] = mapped_column(String(20), default="local")
@@ -318,3 +326,87 @@ class SandboxPayment(TenantRecord):
     amount_minor: Mapped[int] = mapped_column(BigInteger)
     state: Mapped[str] = mapped_column(String(30), default="sandbox_pending")
     event_hash: Mapped[str | None] = mapped_column(String(64))
+
+
+class ProviderEvent(TenantRecord):
+    __tablename__ = "provider_events"
+    __table_args__ = (UniqueConstraint("provider", "event_hash"),)
+    provider: Mapped[str] = mapped_column(String(30))
+    event_hash: Mapped[str] = mapped_column(String(64))
+    payload_hash: Mapped[str] = mapped_column(String(64))
+    payment_id: Mapped[str] = mapped_column(ForeignKey("sandbox_payments.id"))
+    outcome: Mapped[str] = mapped_column(String(32))
+
+
+class RefundEvent(TenantRecord):
+    __tablename__ = "refund_events"
+    __table_args__ = (UniqueConstraint("refund_id", "state"),)
+    refund_id: Mapped[str] = mapped_column(ForeignKey("refunds.id"))
+    actor_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    state: Mapped[str] = mapped_column(String(32))
+    reference: Mapped[str | None] = mapped_column(String(100))
+
+
+class DocumentImport(Record):
+    __tablename__ = "document_imports"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.id"), unique=True)
+    receipt_id: Mapped[str] = mapped_column(ForeignKey("wallet_receipts.id"), unique=True)
+    request_hash: Mapped[str] = mapped_column(String(64))
+
+
+class BankEntry(TenantRecord):
+    __tablename__ = "bank_entries"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "request_key"),
+        UniqueConstraint("tenant_id", "reference"),
+    )
+    invoice_id: Mapped[str] = mapped_column(ForeignKey("invoices.id"), index=True)
+    actor_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    reference: Mapped[str] = mapped_column(String(80))
+    kind: Mapped[str] = mapped_column(String(16))
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    fee_minor: Mapped[int] = mapped_column(BigInteger)
+    request_key: Mapped[str] = mapped_column(String(100))
+
+
+class AccountSecurity(Record):
+    __tablename__ = "account_security"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), unique=True)
+    encrypted_seed: Mapped[str | None] = mapped_column(Text)
+    enrollment_expires: Mapped[int | None] = mapped_column(BigInteger)
+    last_step: Mapped[int | None] = mapped_column(BigInteger)
+    backup_hashes: Mapped[list] = mapped_column(JSON, default=list)
+    recovery_hash: Mapped[str | None] = mapped_column(String(64))
+    recovery_expires: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class Reminder(Record):
+    __tablename__ = "reminders"
+    __table_args__ = (UniqueConstraint("user_id", "receipt_id", "kind"),)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    receipt_id: Mapped[str] = mapped_column(ForeignKey("wallet_receipts.id"))
+    kind: Mapped[str] = mapped_column(String(16))
+    timezone: Mapped[str] = mapped_column(String(64))
+    days_before: Mapped[int] = mapped_column(Integer)
+
+
+class SplitPlan(Record):
+    __tablename__ = "split_plans"
+    __table_args__ = (UniqueConstraint("user_id", "request_key"),)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    receipt_id: Mapped[str] = mapped_column(ForeignKey("wallet_receipts.id"), index=True)
+    request_key: Mapped[str] = mapped_column(String(100))
+    request_hash: Mapped[str] = mapped_column(String(64))
+    amount_minor: Mapped[int] = mapped_column(BigInteger)
+    obligations: Mapped[list] = mapped_column(JSON)
+
+
+class SplitEvent(Record):
+    __tablename__ = "split_events"
+    __table_args__ = (UniqueConstraint("user_id", "request_key"),)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    plan_id: Mapped[str] = mapped_column(ForeignKey("split_plans.id"), index=True)
+    request_key: Mapped[str] = mapped_column(String(100))
+    participant: Mapped[str] = mapped_column(String(60))
+    action: Mapped[str] = mapped_column(String(16))

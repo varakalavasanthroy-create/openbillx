@@ -25,23 +25,33 @@ class StoreInput(Input):
 
 
 class ProductInput(Input):
+    track_cost: bool = False
+    tax_inclusive: bool = False
     sku: str = Field(min_length=1, max_length=80)
     name: str = Field(min_length=1, max_length=200)
     price_minor: int = Field(ge=0, le=100000000)
     tax_bps: int = Field(default=0, ge=0, le=10000)
     hsn: str = Field(default="", pattern=r"^([0-9]{4}|[0-9]{6}|[0-9]{8})?$")
     unit: str = Field(default="unit", max_length=12)
-    reorder_level: int = Field(default=5, ge=0)
+    reorder_level: int = Field(default=5, ge=0, le=2147483647)
 
 
 class StockInput(Input):
+    unit_cost_minor: int | None = Field(default=None, ge=0, le=100000000)
     store_id: str
     product_id: str
     quantity: Decimal = Field(max_digits=15, decimal_places=3)
     reason: str = Field(min_length=3, max_length=160)
 
 
+class CatalogQuote(Input):
+    price_minor: int = Field(ge=0, le=100000000)
+    tax_bps: int = Field(ge=0, le=10000)
+    tax_inclusive: bool
+
+
 class SaleLine(Input):
+    quote: CatalogQuote | None = None
     product_id: str
     quantity: Decimal = Field(gt=0, le=100000, max_digits=9, decimal_places=3)
     discount_minor: int = Field(default=0, ge=0)
@@ -80,6 +90,9 @@ class ConsentInput(Input):
 
 
 class CampaignInput(Input):
+    scheduled_at: int | None = Field(default=None, ge=0, le=4102444800, strict=True)
+    recipient_cap: int = Field(default=1000, ge=1, le=10000, strict=True)
+    audience: Literal["all", "new", "regular", "high_value", "lapsed", "no_purchase"] = "all"
     title: str = Field(min_length=1, max_length=120)
     message: str = Field(min_length=1, max_length=1000)
     channel: Literal["local", "whatsapp", "email", "sms", "push"] = "local"
@@ -96,6 +109,10 @@ class WalletInput(Input):
     return_until: date | None = None
 
 
+class ReviewedReceipt(WalletInput):
+    confirmed: Literal[True]
+
+
 class WalletUpdate(Input):
     category: str = Field(default="Other", max_length=60)
     notes: str = Field(default="", max_length=2000)
@@ -110,7 +127,12 @@ class BudgetInput(Input):
     limit_minor: int = Field(ge=0)
 
 
+class StoreAccess(Input):
+    store_ids: list[str] = Field(max_length=500)
+
+
 class InvitationInput(Input):
+    store_ids: list[str] | None = Field(default=None, min_length=1, max_length=500)
     email: str = Field(min_length=5, max_length=254, pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
     role: Literal["manager", "cashier", "inventory", "accountant", "support"]
 
@@ -152,10 +174,14 @@ class PurchaseLine(Input):
     quantity: Decimal = Field(gt=0, max_digits=12, decimal_places=3)
 
 
+class OrderLine(PurchaseLine):
+    unit_cost_minor: int | None = Field(default=None, ge=0, le=100000000)
+
+
 class PurchaseInput(Input):
     supplier_id: str
     store_id: str
-    lines: list[PurchaseLine] = Field(min_length=1, max_length=100)
+    lines: list[OrderLine] = Field(min_length=1, max_length=100)
 
 
 class VerticalInput(Input):
@@ -174,3 +200,9 @@ class SandboxEvent(Input):
     state: Literal["captured", "failed"]
     event_id: str = Field(min_length=8, max_length=80)
     timestamp: int
+
+
+class CashPayout(Input):
+    state: Literal["initiated", "settled"]
+    amount_minor: int = Field(gt=0)
+    reference: str = Field(min_length=3, max_length=100)

@@ -1,5 +1,5 @@
 import pytest
-from conftest import register
+from conftest import PASSWORD, register
 from grove.auth import database
 from grove.main import app
 from sqlalchemy import text
@@ -129,5 +129,39 @@ def test_runtime_role_checkout_and_consumer_claim(client, shop):
         assert client.get("/api/v1/receipts/" + token).status_code == 200
         claim = client.post("/api/v1/wallet/claim", headers=consumer, json={"token": token})
         assert claim.status_code == 201, claim.text
+        path = "/api/v1/wallet/" + claim.json()["id"] + "/plan"
+        plan = client.post(
+            path,
+            headers={**consumer, "Idempotency-Key": "runtime-plan"},
+            json={
+                "expected_minor": invoice["total_minor"],
+                "people": [{"name": "One"}, {"name": "Two"}],
+            },
+        )
+        assert plan.status_code == 201, plan.text
+        assert client.get(path, headers=headers).status_code == 404
+        key = client.post(
+            "/api/v1/auth/recovery-key",
+            headers=consumer,
+            json={"current_password": PASSWORD},
+        )
+        assert key.status_code == 200, key.text
+        assert client.post(
+            "/api/v1/auth/recover",
+            headers={"Origin": "http://localhost:3000"},
+            json={
+                "recovery_key": key.json()["recovery_key"],
+                "email": "runtime-consumer@example.test",
+                "password": "Synthetic-new-passphrase",
+            },
+        ).is_success
+        assert client.get(path, headers=consumer).status_code == 401
+        restricted_session = restricted()
+        try:
+            db = next(restricted_session)
+            assert db.scalar(text("SELECT count(*) FROM account_security")) == 0
+            assert db.scalar(text("SELECT count(*) FROM split_plans")) == 0
+        finally:
+            restricted_session.close()
     finally:
         app.dependency_overrides[database] = factory

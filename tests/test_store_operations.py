@@ -143,3 +143,137 @@ def test_purchase_creation_stable_retry_and_cross_tenant_supplier(client, shop):
     other = register(client, email="other-supplier-tenant@example.test")
     assert operation(client, other, path, "new-order-001", data).status_code == 404
     assert len(client.get(path, headers=headers).json()) == 1
+
+
+def test_store_assignment_limits_sales_reports_stock_and_replay(client, shop):
+    from test_workflows import checkout
+
+    owner, store, product, sale = shop
+    second = client.post("/api/v1/stores", headers=owner, json={"name": "Second"}).json()
+    hidden = checkout(client, owner, sale)
+    email = "branch-manager@example.test"
+    token = client.post(
+        "/api/v1/invitations",
+        headers=owner,
+        json={"email": email, "role": "manager", "store_ids": [second["id"]]},
+    ).json()["token"]
+    accepted = client.post(
+        "/api/v1/auth/accept-invitation",
+        headers={"Origin": "http://localhost:3000"},
+        json={"email": email, "name": "Manager", "password": "ExamplePassword123", "token": token},
+    )
+    branch = {"Authorization": "Bearer " + accepted.json()["access_token"]}
+
+    def get(path):
+        return client.get("/api/v1/" + path, headers=branch)
+
+    assert [row["id"] for row in get("stores").json()] == [second["id"]]
+    assert get("invoices").json() == get("inventory/history").json() == []
+    assert get("invoices/" + hidden["id"]).status_code == 404
+    assert get("reports/summary").json()["invoice_count"] == 0
+    assert hidden["number"] not in get("export/invoices.csv").text
+    assert get("accounting/journals").status_code == 403
+    assert (
+        client.post(
+            "/api/v1/inventory/transfers",
+            headers={**branch, "Idempotency-Key": "transfer-check"},
+            json={
+                "source_store_id": store["id"],
+                "destination_store_id": second["id"],
+                "lines": sale["lines"],
+            },
+        ).status_code
+        == 404
+    )
+    members = client.get("/api/v1/memberships", headers=owner).json()
+    member = next(m for m in members if m["role"] == "manager")
+    path = "/api/v1/memberships/" + member["id"] + "/stores"
+    assert client.put(path, headers=owner, json={"store_ids": [store["id"]]}).status_code == 200
+    checkout(client, branch, sale, "branch-sale-1")
+    assert client.put(path, headers=owner, json={"store_ids": [second["id"]]}).status_code == 200
+    assert (
+        client.post(
+            "/api/v1/pos/checkout",
+            headers={**branch, "Idempotency-Key": "branch-sale-1"},
+            json=sale,
+        ).status_code
+        == 404
+    )
+    assert client.put(path, headers=owner, json={"store_ids": []}).status_code == 200
+    assert get("stores").status_code == 403
+
+
+def test_perpetual_cost_receipts_sale_return_and_transfer(client, shop):
+    from test_workflows import checkout
+
+    headers, location, _, _ = shop
+    store = location["id"]
+
+    def post(path, body):
+        return client.post("/api/v1/" + path, headers=headers, json=body)
+
+    product = post(
+        "products", {"sku": "COST", "name": "Beans", "price_minor": 500, "track_cost": True}
+    ).json()["id"]
+
+    def value(key):
+        result = client.get(
+            "/api/v1/inventory/valuation", params={"store_id": key}, headers=headers
+        ).json()
+        return result["costed_value_minor"]
+
+    def accounts():
+        result = client.get("/api/v1/accounting/trial-balance", headers=headers).json()
+        assert result["balanced"]
+        return {line["account"]: line["balance_minor"] for line in result["accounts"]}
+
+    stock = {"product_id": product, "store_id": store, "quantity": "2", "reason": "Opening"}
+    assert post("inventory/adjust", stock).status_code == 409
+    assert post("inventory/adjust", {**stock, "unit_cost_minor": 101}).status_code == 201
+    supplier = post("suppliers", {"name": "Farm"}).json()["id"]
+    line = {"product_id": product, "quantity": "2"}
+    order = post(
+        "purchases",
+        {"supplier_id": supplier, "store_id": store, "lines": [{**line, "unit_cost_minor": 200}]},
+    ).json()
+    path = "/api/v1/purchases/" + order["id"]
+    assert client.post(path + "/approve", headers=headers).status_code == 200
+    for _ in range(2):
+        assert (
+            operation(
+                client, headers, path + "/receipts", "costed-receipt", {"lines": [line]}
+            ).status_code
+            == 201
+        )
+    assert value(store) == 602
+    assert accounts()["goods_received_not_invoiced"] == -400
+    invoice = checkout(client, headers, {"store_id": store, "lines": [line]})
+    assert value(store) == accounts()["cost_of_goods_sold"] == 301
+    assert "value_minor" not in str(invoice["snapshot"])
+    one = {"product_id": product, "quantity": "1"}
+    for index in range(2):
+        result = operation(
+            client,
+            headers,
+            "/api/v1/invoices/" + invoice["id"] + "/refund",
+            f"cost-return-{index}",
+            {"reason": "Sellable", "restock": True, "lines": [one]},
+        )
+        assert result.status_code == 200, result.text
+    assert accounts()["cost_of_goods_sold"] == 0
+    assert value(store) == 602
+    target = post("stores", {"name": "Other"}).json()["id"]
+    transfer = operation(
+        client,
+        headers,
+        "/api/v1/inventory/transfers",
+        "cost-transfer",
+        {"source_store_id": store, "destination_store_id": target, "lines": [one]},
+    ).json()
+    path = "/api/v1/inventory/transfers/" + transfer["id"]
+    assert operation(client, headers, path + "/dispatch", "cost-dispatch").status_code == 200
+    assert accounts()["inventory_in_transit"] == 151
+    assert operation(client, headers, path + "/receive", "cost-arrival").status_code == 200
+    assert value(target) == 151
+    assert value(store) + value(target) == accounts()["inventory"] == 602
+    assert accounts()["inventory_in_transit"] == 0

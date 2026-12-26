@@ -1,57 +1,61 @@
-# Remaining implementation and external blockers
+# Open release requirements
+
+Read the [acceptance report](acceptance-report.md) alongside the full [stage backlog](../implementation/backlog.md).
+
+The [93 outstanding instructions](../requirements/review-matrix.csv) each identify their next action. Filter the status column for in_progress. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on 49 web license inventory entries awaiting manual review.
 
 ## Stage 01 · Research and requirements
 
-Most pricing, customer complaints, app identities and feature limitations still need individual verification. User stories need refinement and full acceptance examples.
+Several prices, app identities, product limitations and complaint claims remain unverified. Recheck the observation log before relying on them. Confirm country and plan restrictions. These are research limits after the inventory gate.
 
 ## Stage 02 · Component selection
 
-Complete candidate license and security review, grouped tool/model expansion, weighted comparison and multilingual model benchmarking remain. No third-party models or external datasets are bundled.
+Finish implementation spikes and review individual model and dataset terms, redistribution of native libraries, platform SDK terms and representative device and multilingual trials. The API image installs Debian Tesseract language packs. The repository contains no trained weights or external training data.
 
 ## Stage 03 · Development environment
 
-Container clean-install verification and native artifact builds require successful build evidence. The environment hit disk capacity during container and Android setup. App-store signing and macOS are unavailable.
+Verify first-run behavior on other developer platforms and unattended failover. Confirm the SDK and runner setup before device work.
 
 ## Stage 04 · Identity and APIs
 
-OIDC/PKCE, MFA, account recovery, store-scoped permissions, complete database ownership constraints, encrypted storage, privacy request fulfillment, malware scanning and platform-admin tooling remain. RLS is verified for core product scope only.
+OIDC with PKCE, lost-factor support, privacy fulfillment, broader ownership constraints, upload scanning and platform administration remain. Directories are tenant-wide. Review the complete runtime role and storage boundary.
 
 ## Stage 05 · Billing and receipts
 
-Effective-dated tax rules, inclusive tax, cess/reverse charge, complete statutory invoice fields, correction-document issuance, 58/80 mm layouts, Indic PDF shaping and IRP integration remain. Legal applicability requires review. Offline reload and conflict editing require additional UI work.
+Effective-dated tax rules, cess, reverse charge, full statutory particulars, correction documents, printer tests, Indic shaping and conflict resolution UI remain. IRP access and qualified tax review are required for statutory use.
 
 ## Stage 06 · Merchant and inventory
 
-Purchasing UI, partial receiving, stocktakes, dispatch/receive transfer lifecycle, batch/serial/expiry, inventory valuation, date-filtered analytics, shifts, settings breadth and admin workflows remain.
+Legacy cost conversion, purchase invoice matching, batch, serial and expiry tracking, shifts, advanced reporting and broader administration remain.
 
 ## Stage 07 · CRM and loyalty
 
-RFM segments, merge review, omnichannel inbox, provider callbacks, durable live dispatch, coupons, tiers, referrals, gift-card accounting and promotion UI remain. All live delivery channels require merchant credentials and authorization.
+Contact merge review, omnichannel inbox, provider callbacks, live dispatch, coupons, tiers, referrals and gift-card accounting remain. All live channels need credentials and authorization.
 
 ## Stage 08 · Consumer wallet
 
-Subscriptions, durable reminders, return management, complete group invitations, split settlement history, refund-aware wallet budgets, detailed item search, reviewed OCR import and full PWA offline reload remain.
+Subscriptions, background delivery, shared group reconciliation, offline wallet startup and full privacy request fulfillment remain.
 
 ## Stage 09 · Android and iOS
 
-Full mobile feature parity, scanner/camera, printer, deep-link verification, notifications, locale coverage, airplane-mode device tests and production native signing remain. iOS builds require macOS/Xcode and authorized signing. Native artifact outcomes are recorded in acceptance-report.md.
+Full mobile workflows, barcode and camera integration, printers, verified deep links, push, translations, airplane-mode device tests and production signing remain. Native build results are separate from physical device acceptance.
 
 ## Stage 10 · OCR and AI
 
-Indic/handwriting OCR, item/schema extraction, model/dataset trials, image quality corpus, calibrated metrics, embeddings, voice billing, on-device runtimes, forecast holdouts and native-reviewed translations remain.
+Extend the synthetic language trial to representative receipts, handwriting and item extraction. Model and dataset trials, calibrated quality metrics, voice billing, on-device runtimes and native translation reviews remain.
 
 ## Stage 11 · Payments and accounting
 
-Official provider sandbox/live adapters, settlement fees, partial payment allocations, payment refunds, supplier/COGS postings, financial statements, outbound webhooks, scoped API credentials and vendor ERP adapters remain. Merchant gateway and IRP credentials are absent.
+Live gateway, IRP and bank access, external refunds, supplier invoice matching, full period statements, automated settlement feeds, outbound webhooks and ERP adapters remain. Manual recording cannot move funds.
 
 ## Stage 12 · Advanced integrations and verticals
 
-Restaurant KOT/splits, pharmacy batch/refill consent, electronics serial workflows, apparel exchanges, service recurrence, sponsored offers, signed wallet passes, AA interfaces and authorized OS/vendor/printer integration remain. Generic vertical records are scaffolding.
+Kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, AA and authorized vendor or printer integrations remain.
 
 ## Stage 13 · Security and deployment
 
-Full OWASP/mobile/container scanning, production load and recovery SLOs, TLS ingress, encrypted offsite backup automation, observability, full RLS/app-role integration and complete production Compose verification remain. Actual production deployment is pending.
+Complete mobile and container security review, independent application-role review, load and recovery objectives, TLS ingress, offsite encrypted backups and monitoring remain. Production deployment requires operator approval.
 
 ## Stage 14 · Documentation and release
 
-The requested full product remains incomplete. GitHub repository and Project creation returned permission errors through the connected integration. Public publication, store acceptance and signing remain pending. A browser fallback failed to initialize.
+Full acceptance depends on the other gates, verified redistribution rights, signing, device and store review, support ownership and production evidence. No release or deployment has been authorized.

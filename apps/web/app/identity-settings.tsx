@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import { CodeField } from "./protection";
 import { api } from "./api";
 import { Field, Panel } from "./ui";
 
@@ -73,6 +74,7 @@ export function AccountSecurity() {
         body: JSON.stringify({
           current_password: data.get("current_password"),
           new_password: next,
+          code: data.get("code"),
         }),
       });
       form.reset();
@@ -111,6 +113,7 @@ export function AccountSecurity() {
               minLength={12}
               maxLength={128}
             />
+            <CodeField />
             <button type="submit" className="button">
               Change password
             </button>

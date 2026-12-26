@@ -1,24 +1,24 @@
 # Requirements coverage
 
-This report distinguishes recorded obligations from verified implemented behaviors. The full 14-stage product remains in development. No stage has full acceptance.
+Compound instructions and individually tested behaviors overlap. These counts do not measure a percentage of the product. See [stage gates](../implementation/status.md) for review decisions and [coverage by source](final-coverage.md) for the evidence trail.
 
-| Stage | Tested API behaviors | In progress | Not started |
+| Stage | Tested behaviors | In progress | Other |
 |---|---|---|---|
-| 01 | 0 | 13 | 0 |
-| 02 | 0 | 9 | 0 |
-| 03 | 0 | 9 | 0 |
-| 04 | 6 | 10 | 0 |
-| 05 | 8 | 9 | 0 |
-| 06 | 4 | 8 | 0 |
-| 07 | 1 | 8 | 0 |
-| 08 | 2 | 9 | 0 |
-| 09 | 0 | 10 | 0 |
-| 10 | 2 | 11 | 0 |
-| 11 | 3 | 10 | 0 |
-| 12 | 1 | 12 | 0 |
-| 13 | 1 | 11 | 0 |
-| 14 | 0 | 12 | 0 |
+| [01](../implementation/handoffs/stage-01.md) | 11 | 2 | 0 |
+| [02](../implementation/handoffs/stage-02.md) | 4 | 6 | 0 |
+| [03](../implementation/handoffs/stage-03.md) | 7 | 2 | 0 |
+| [04](../implementation/handoffs/stage-04.md) | 13 | 8 | 0 |
+| [05](../implementation/handoffs/stage-05.md) | 12 | 8 | 0 |
+| [06](../implementation/handoffs/stage-06.md) | 8 | 7 | 0 |
+| [07](../implementation/handoffs/stage-07.md) | 6 | 7 | 0 |
+| [08](../implementation/handoffs/stage-08.md) | 8 | 8 | 0 |
+| [09](../implementation/handoffs/stage-09.md) | 0 | 10 | 0 |
+| [10](../implementation/handoffs/stage-10.md) | 8 | 8 | 0 |
+| [11](../implementation/handoffs/stage-11.md) | 8 | 8 | 0 |
+| [12](../implementation/handoffs/stage-12.md) | 6 | 9 | 0 |
+| [13](../implementation/handoffs/stage-13.md) | 9 | 7 | 0 |
+| [14](../implementation/handoffs/stage-14.md) | 10 | 3 | 0 |
 
-Web evidence is the recorded Playwright walkthrough and accessibility check. Mobile evidence covers shared client and outbox unit tests and signed-out widget tests. Native builds, device tests, full feature parity and live provider behavior require separate evidence.
+See the [deployment evidence](evidence-summary.md) for stage, platform and source counts. Test IDs include [feature checks](../quality/pg-features.xml), [requirement checks](../quality/requirements-tests.xml), [SQLite](../quality/api-tests.xml) and [PostgreSQL](../quality/postgres-tests.xml) reports. The same test may run on both databases.
 
-Every compound instruction in the original stage prompts remains an obligation. A tested atomic behavior contributes to that obligation and does not close every feature within it.
+The [Chromium run](../quality/browser-results.json) recorded 6 expected outcomes, 0 unexpected, 0 flaky and 0 skipped. Browser results apply to the web app only. [Mobile checks](../release/acceptance-report.md) distinguish package tests, native builds and physical device coverage.

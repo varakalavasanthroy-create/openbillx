@@ -25,7 +25,7 @@
 </p>
 
 > [!IMPORTANT]
-> **Developer build.** Use synthetic data. All 14 stages have [remaining work](docs/release/blockers.md), including tax compliance, security and device testing. Local checkout runs without paid providers. Live payments and message delivery are disabled.
+> **Developer build.** Use synthetic data. The [14-stage plan](docs/implementation/status.md) has [remaining work](docs/release/blockers.md), including tax compliance, security and device testing. Local checkout runs without paid providers. Live payments and message delivery are disabled.
 
 ## Quick start
 
@@ -82,7 +82,7 @@ Open [OpenBillX](http://localhost:3000) or the [interactive API docs](http://loc
 
 While online, select **Enable offline checkout** to cache one store’s catalog on this device for 24 hours. Disconnect, add an item and choose **Save provisional sale**. Reload in the same browser profile to see the queue.
 
-Reconnect and select **Sync now**. The server verifies the session and stock before issuing an invoice. Each retry keeps the same request identity. Review any conflicts and sync before signing out, since sign-out clears pending local requests after confirmation. [Offline reload test](tests/e2e/offline-reload.spec.ts)
+Reconnect and select **Sync now**. The server verifies the session, store access, quoted prices, tax settings and stock before issuing an invoice. Each retry keeps the same request identity. Review any conflicts and sync before signing out, since sign-out clears pending local requests after confirmation. [Offline reload test](tests/e2e/offline-reload.spec.ts)
 
 </details>
 
@@ -98,9 +98,9 @@ The web and mobile apps share a [FastAPI service](services/api/grove/main.py) th
 | Flutter apps for [merchants](apps/mobile-merchant) and [shoppers](apps/mobile-consumer) | Both apps use a [shared Dart client](packages/mobile-core/lib/mobile_core.dart). Merchants queue sales in SQLite. Shoppers claim receipts and browse their wallets. |
 | [API and accounting](services/api/grove/domain.py) | The API accepts quantities as decimal strings and requires an idempotency key for checkout and refunds. The accounting code calculates amounts in paise and posts balanced entries. |
 | [Database](services/api/migrations) | Use SQLite for local development or PostgreSQL in Compose. PostgreSQL separates migration and runtime roles and applies row-level security to core records. |
-| [Local OCR worker](services/api/grove/ocr.py) | Reads private uploads with Tesseract and suggests a total from printed English text for human review. |
+| [Local OCR worker](services/api/grove/ocr.py) | Reads private uploads with Tesseract and suggests printed totals, dates and checked item lines for human review. |
 
-The API also supports purchasing, partial returns, loyalty points, budgets, receipt sharing and trial balances.
+The API also supports purchasing, partial returns, loyalty points, budgets, receipt sharing, reviewed scan imports and trial balances. See the [workflow guide](docs/user/guide.md) for store reports, local campaigns and bank reconciliation.
 
 [Data model](docs/architecture/erd.md) · [API conventions](docs/architecture/api-contracts.md) · [OpenAPI schema](packages/api-client/openapi.json)
 
@@ -118,6 +118,8 @@ Suppose the server records the ₹189 tea sale but the register misses the respo
 
 The shop still has **49 packs** after a successful retry. The API returns the existing invoice without a new receipt token. To replace a lost link, open **Invoices** and select **Receipt**. This invalidates the previous link. [Checkout and refund tests](tests/test_workflows.py) · [Offline sync design](docs/architecture/adr/0003-offline-sync.md)
 
+Owners and accountants can [record confirmed bank transfers](docs/architecture/accounting-posting-rules.md) against unpaid invoices, compare statement entries and review GSTIN requests. These actions record or review existing events. No funds or external messages are sent. See the [operator walkthrough](docs/user/guide.md) and [upgrade notes](docs/release/acceptance-report.md) before migrating data.
+
 ## Development roadmap
 
 Three open issues cover the next checks for this developer build. The [product backlog](docs/requirements/gap-matrix.csv) groups longer-term work by priority.
@@ -131,7 +133,7 @@ Three open issues cover the next checks for this developer build. The [product b
 **Product priorities**
 
 - **P0 · Checkout and consent.** Extend offline GST billing, connect existing point-of-sale systems and support WhatsApp receipts with consent and provider approval.
-- **P1 · Receipts and languages.** Add warranty reminders, GSTIN corrections and receipt recognition for Telugu, Hindi and Tamil.
+- **P1 · Receipts and languages.** Add warranty reminders, statutory correction documents and verified receipt recognition for Telugu, Hindi and Tamil.
 - **P2 · Store tools.** Test split payments, on-device voice billing and demand forecasting with synthetic sales data.
 - **P3 · Partner integrations.** Explore signed wallet passes and Account Aggregator reconciliation with [authorized partners](docs/integrations/partner-requirements.md).
 
@@ -139,13 +141,15 @@ Three open issues cover the next checks for this developer build. The [product b
 
 ## Testing
 
-Install Tesseract with English language data and DejaVu Sans for OCR and PDF checks. From the repository root, run the following with the development servers stopped.
+Install Tesseract with English language data, Cairo and DejaVu Sans for OCR and PDF checks. From the repository root, run the following with the development servers stopped.
 
 ```sh
+make verify
 make test
 make build
-.venv/bin/python scripts/validate_traceability.py
 ```
+
+Run `make verify` on a clean checkout. It checks research links, test references, API and TypeScript contract drift, and source checksums. After an intentional API change, use `make schema` and review both generated files.
 
 For the [Chromium walkthroughs](tests/e2e), start both servers again and use a disposable local database. These tests create synthetic accounts and transactions and refresh screenshots and reports in `docs/quality/`.
 
@@ -184,11 +188,11 @@ docker compose config --quiet
 docker compose up --build
 ```
 
-Compose keeps database ports private. Full container assembly remains unverified in the [deployment guide](docs/ops/deploy.md). Before hosting, configure `PUBLIC_WEB_URL` and `ALLOWED_ORIGINS` for the actual web origin, HTTPS ingress, secure cookies, monitoring and [encrypted backups](docs/ops/backup-restore.md). Review the [release gates](docs/quality/release-gates.md).
+Compose keeps database ports private. Check the [deployment guide](docs/ops/deploy.md) for container verification and limits. Before hosting, configure `PUBLIC_WEB_URL` and `ALLOWED_ORIGINS` for the actual web origin, HTTPS ingress, secure cookies, monitoring and [encrypted backups](docs/ops/backup-restore.md). Review the [release gates](docs/quality/release-gates.md).
 
 </details>
 
-- **Billing.** Prices are tax-exclusive INR. Merchants enter tax rates. The web default place of supply is Telangana (36) and issue dates use Asia/Kolkata. Statutory fields, applicable rates, correction documents and Invoice Registration Portal integration still require review.
+- **Billing.** INR prices can include or exclude tax per product. Merchants enter tax rates. The web default place of supply is Telangana (36) and issue dates use Asia/Kolkata. Statutory fields, applicable rates, correction documents and Invoice Registration Portal integration still require review.
 - **External services.** Self-hosted cash recording, PDF receipts, wallets and local OCR need no paid provider. Live gateways, WhatsApp, SMS, email, push, wallet passes and Account Aggregator connections remain disabled. Activation can require paid accounts, authorization and [partner testing](docs/integrations/partner-requirements.md). Sandbox events leave actual invoice payment state unchanged.
 
 ## Contributing and licensing
@@ -198,3 +202,11 @@ Start with [contributing](CONTRIBUTING.md), the [requirements tracker](docs/requ
 OpenBillX is an independent project with no affiliation to Billbox or other products in the [research inputs](docs/research/input). Consult the [verification notes](docs/research/verification-recovery.md) for source limitations.
 
 Original code uses the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE) and the [server](THIRD_PARTY_LICENSES.md), [web](THIRD_PARTY_WEB_LICENSES.md) and [mobile](THIRD_PARTY_MOBILE_LICENSES.md) dependency licenses.
+
+## Production review
+
+Use `make verify` for source, contract and evidence checks. Run `make production-check` for the [release gate](docs/quality/release-gates.md). It currently blocks release. Review [authentication and recovery](docs/ops/account-security.md), [mobile configuration](docs/mobile/build.md) and the [OCR trial](experiments/component-spikes/README.md) before testing this revision with synthetic records. The [user guide](docs/user/guide.md) covers kitchen tickets, campaign controls, deadline reminders and private split settlements.
+
+### Private staging and review
+
+For synthetic testing use the [staging checklist](docs/ops/deploy.md). Review the [receipt format, sales questions and customer segments](docs/architecture/receipt-and-insights.md) and [POS compatibility](docs/integrations/pos-compatibility.md) before importing any data. The local simulator records only synthetic callbacks. The [stage dependencies](docs/implementation/milestones.csv) and [requirement evidence](docs/requirements/traceability.csv) identify work that remains before a public rollout.

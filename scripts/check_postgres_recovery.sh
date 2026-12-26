@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Exercise a clean, isolated upgrade and restore. No existing DB connection is used.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PYTHONPATH=services/api
+password="$(.venv/bin/python -c 'import secrets;print(secrets.token_hex(24))')"
+container="$(docker run --rm -d -e POSTGRES_USER=grove -e POSTGRES_PASSWORD="$password" -p 127.0.0.1::5432 postgres:17-alpine)"
+trap 'docker stop "$container" >/dev/null' EXIT
+port="$(docker port "$container" 5432/tcp | cut -d: -f2)"
+export DATABASE_URL="postgresql+psycopg://grove:$password@127.0.0.1:$port/recovery_source"
+for attempt in {1..60}; do
+    if docker exec "$container" pg_isready -h 127.0.0.1 -U grove >/dev/null; then break; fi
+    sleep 1
+done
+docker exec "$container" createdb -U grove recovery_source
+docker exec "$container" createdb -U grove recovery_restored
+.venv/bin/alembic upgrade 0009
+SEED_PASSWORD="$(.venv/bin/python -c 'import secrets;print(secrets.token_urlsafe(24))')" .venv/bin/python scripts/seed.py
+.venv/bin/alembic upgrade head
+.venv/bin/python - <<'PY'
+from fastapi.testclient import TestClient
+from grove.main import app
+import secrets
+with TestClient(app) as client:
+    password=secrets.token_urlsafe(24)
+    response=client.post("/api/v1/auth/register",json={"name":"Test","email":"demo@example.test","business":"Recovery","password":password})
+    h={"Authorization":"Bearer "+response.json()["access_token"]}
+    store=client.get("/api/v1/stores",headers=h).json()[0]["id"]
+    p=client.post("/api/v1/products",headers=h,json={"sku":"DEMO","name":"Test","price_minor":10000,"tax_bps":500}).json()["id"]
+    assert client.post("/api/v1/inventory/adjust",headers=h,json={"quantity":"2","product_id":p,"store_id":store,"reason":"Opening"}).status_code==201
+    inv=client.post("/api/v1/pos/checkout",headers={**h,"Idempotency-Key":"recovery-001"},json={"store_id":store,"tender":"external_pending","lines":[{"product_id":p,"quantity":"1"}]}).json()
+    bank=client.post("/api/v1/accounting/bank-entries",headers={**h,"Idempotency-Key":"recovery-002"},json={"invoice_id":inv["id"],"reference":"bank-test","kind":"collection","amount_minor":10500,"fee_minor":10,"currency":"INR","confirmed":True})
+    assert bank.status_code==201,bank.text
+    assert client.get("/api/v1/accounting/trial-balance",headers=h).json()["balanced"]
+    assert client.post("/api/v1/auth/recovery-key",headers=h,json={"current_password":password}).is_success
+    receipt=client.post("/api/v1/wallet/claim",headers=h,json={"token":inv["receipt_token"]}).json()
+    url="/api/v1/wallet/"+receipt["id"]
+    assert client.patch(url,headers=h,json={"return_until":"2030-12-01"}).is_success
+    assert client.put(url+"/reminders/return",headers=h,json={"days_before":5,"timezone":"Asia/Kolkata"}).is_success
+    plan=client.post(url+"/plan",headers={**h,"Idempotency-Key":"recovery-003"},
+        json={"expected_minor":10500,"people":[{"name":"A"},{"name":"B"}]}).json()
+    assert client.post(url+"/plan/"+plan["id"]+"/events",headers={**h,"Idempotency-Key":"recovery-004"},
+        json={"participant":"A","action":"settled"}).is_success
+PY
+docker exec "$container" pg_dump -U grove -Fc recovery_source | docker exec -i "$container" pg_restore --exit-on-error -U grove -d recovery_restored
+for table in products invoices journals stock_movements bank_entries account_security wallet_receipts reminders split_plans split_events; do
+
+  snapshot() {
+    docker exec "$container" psql -U grove -d "$1" -At -v ON_ERROR_STOP=1 -c \
+       "SELECT count(*),md5(string_agg(to_jsonb(t)::text,'' ORDER BY id)) FROM $table t"
+  }
+  before="$(snapshot recovery_source)"
+  after="$(snapshot recovery_restored)"
+  [[ "$before" == "$after" && "$before" != '0|' ]]
+  echo "$table ${before%%|*} rows matched"
+done
+docker exec "$container" psql -U grove -d recovery_restored -At -v ON_ERROR_STOP=1 -c \
+  "SELECT version_num FROM alembic_version; SELECT count(*) FROM pg_policies WHERE schemaname='public';"

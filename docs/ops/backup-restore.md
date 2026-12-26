@@ -1,5 +1,38 @@
 # Backup and restore
 
-Coordinate a maintenance interval with document storage. Run .venv/bin/python scripts/backup.py grove.db NEW_BACKUP_PATH for a consistent SQLite database backup. The command preserves existing destinations, checks integrity and reports a checksum. Copy private documents at the same consistent point and encrypt offsite backups with operator-managed keys.
+## SQLite and private images
 
-Restore into a new isolated path. Verify integrity, issued snapshots, stock and journals before selecting the restored database. The recorded drill compares all three row sets. Keep the old deployment and data until validation finishes. PostgreSQL operators should use pg_dump and pg_restore with restricted backup credentials. Preserve roles, RLS, triggers, migration state and document checksums. Hosted recovery objectives remain to be measured.
+Pause writes, uploads and OCR. Use an existing private document directory and a new, private destination on encrypted storage. These commands apply to migration 0007 or later. For older databases take the database-only backup below and preserve the entire documents directory under the same write freeze before upgrading.
+
+```sh
+.venv/bin/python scripts/recovery.py snapshot grove.db data/documents /secure/backup-01
+.venv/bin/python scripts/recovery.py restore /secure/backup-01 /secure/restore-01
+```
+
+Both commands refuse to overwrite a directory. They check SQLite integrity and foreign keys, then copy every referenced document after validating its ID, size and checksum. Unreferenced files are excluded. A failed copy has no completion manifest and must stay isolated. Keep the source, manifest and backups protected from modification. The checksums detect corruption and do not authenticate a malicious replacement.
+
+Compare the printed counts, journal balances, stock and invoice samples. Start an isolated instance with DATABASE_URL and DOCUMENT_DIR pointing at the restored files. Confirm private document access, then select the restored instance. Keep the old deployment available for rollback. Rehearse on synthetic data with `.venv/bin/pytest tests/test_recovery.py`.
+
+The legacy `.venv/bin/python scripts/backup.py grove.db NEW_BACKUP_PATH` copies SQLite only.
+
+## PostgreSQL
+
+Freeze writes and use pg_dump and pg_restore with restricted backup credentials. Preserve roles, migration state, triggers, RLS and private image checksums. Restore to a new database and isolated document volume. Validate balances and role boundaries before cutover. Hosted recovery objectives and encrypted offsite restore remain unverified.
+
+## Practice a PostgreSQL upgrade and restore
+
+Run `bash scripts/check_postgres_recovery.sh` from a bootstrapped Linux checkout with Docker. It starts its own disposable PostgreSQL 17 container with a random password and loopback port. The check uses a synthetic database at migration 0009, seeds it, upgrades to head, posts a receivable sale and a bank collection with a fee, checks trial balance, and streams a custom dump into a second database. It compares ordered row digests across products, invoices, journals, stock movements, bank entries, account protection, wallet receipts, reminders, split plans and settlement events. These digests detect differences in the exercise only. Authenticate actual backups, protect keys separately and restore private files alongside the database.
+
+Stop application and worker writes before an upgrade. Save a matched database, document tree and application revision. To roll back 0010, 0011 or 0012, preserve the separate MFA key and restore that set into an isolated environment and verify the ledger before switching traffic. Account for all later transactions before reopening writes.
+
+## Seal a completed backup file on Linux
+
+Use a dedicated backup key created in a secret manager. Mount it as one operator-owned file containing 32 to 256 random printable ASCII characters with no spaces and at most one trailing newline. Limit access to its owner. Use an independent key for MFA. Keep plaintext and temporary files on encrypted operator storage. The utility uses system GnuPG with symmetric encryption, no symmetric key cache, private staging and integrity checks. The cleartext source stays in place.
+
+```sh
+python3 scripts/backup_envelope.py seal /secure/site.dump /secure/site.dump.gpg --key-file /run/secrets/backup
+python3 scripts/backup_envelope.py open /secure/site.dump.gpg /secure/verification.dump --key-file /run/secrets/backup
+cmp /secure/site.dump /secure/verification.dump
+```
+
+Both destinations must be new. The operator needs a filesystem supporting hard links. Use only trusted, access-controlled directories. The utility does not create a snapshot, transfer files offsite or verify the origin of an archive. Freeze writes, protect private uploads and preserve the matching database dump, document manifest and application version. Maintain independent custody of the key and backup inventory. Restore on an isolated host before relying on a backup. The [synthetic database drill](../quality/postgres-restore.txt) and the file encryption test are separate. Offsite recovery objectives and disaster exercises remain open.

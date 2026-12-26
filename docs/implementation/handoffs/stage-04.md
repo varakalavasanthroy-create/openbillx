@@ -6,12 +6,20 @@ Gate is PARTIAL.
 
 Argon2 passwords, opaque revocable sessions, merchant memberships, role checks, invitations, consent, privacy requests, audit and validated image uploads are implemented. Core PostgreSQL tenant tables have RLS policies and invoice/history triggers.
 
+Migration 0007 adds staff store lists, invitation scope, provider events and refund events. Tests cover branch restrictions, revocation, cross-store transfers and checkout replay.
+
+## Current revision
+
+Migration 0012 adds encrypted TOTP enrollment, replay protection, one-use backup codes, password recovery and owner-scoped policies. An existing account can accept a matching invitation to a second business. The [operator guide](../../ops/account-security.md) covers the key and revocation rules.
+
+## Earlier work
+
+Mutation requests using a session cookie check the browser origin. Validation errors omit raw submitted values. Migration 0010 adds PostgreSQL wallet, share, budget, request and import policies. Recipient summaries omit private annotations. See the [permission matrix](../../architecture/permissions-matrix.csv).
+
 ## Remaining work
 
-OIDC/PKCE, MFA, account recovery, store-scoped permissions, complete database ownership constraints, encrypted storage, privacy request fulfillment, malware scanning and platform-admin tooling remain. RLS is verified for core product scope only.
+OIDC with PKCE, lost-factor support, privacy fulfillment, broader ownership constraints, upload scanning and platform administration remain. Directories are tenant-wide. Review the complete runtime role and storage boundary.
 
 ## Reproduction and evidence
 
-Run the relevant commands in README.md and inspect docs/quality. API test XML files record individual pass, failure and skip outcomes. Browser-results.json records the web walkthrough. Mobile logs and build outcomes appear in docs/quality/mobile. Source claims are bounded by docs/research/evidence.csv. No live external provider or production deployment has been verified.
-
-Database changes are versioned through Alembic. Take a consistent database and document-store backup before upgrading. Rollback uses an isolated restored copy, validated before cutover. The next stage retains every unresolved requirement in traceability.csv.
+See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.

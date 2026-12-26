@@ -1,9 +1,99 @@
 # Using OpenBillX
 
-Register on the web. Supply a business name to create a merchant workspace. Add products with a price before tax, explicit rate and unit, then add opening stock with a reason. Select a store before checkout. Choose items, edit quantities and review server totals. Recording cash is a staff assertion. A private QR receipt can be opened and downloaded as PDF. Consumers can sign in and claim it to their wallet.
+## Store access
 
-Keep receipt links private. Replacing a link invalidates the previous one. A loaded checkout can save provisional sales while offline. Reconnect and sync in the same browser profile. Server stock conflicts stay visible for review. Queue rows persist across restart. Full offline catalog/session startup remains unfinished. Sync before signing out, which clears local sale requests after confirmation.
+Register with a business name to create a merchant workspace. Owners can add a branch in Settings. In **Staff and store access**, enter a new staff email, choose a role and select each permitted store. Give the single-use invitation code privately to the intended recipient. The recipient registers with that email and code within 24 hours and leaves the business field blank. This onboarding path requires a new account.
 
-Invoices offers full refund with stock restoration. Item-level returns are available through the API. Refunds add reversal history and preserve issued snapshots. Accounting displays a journal-derived trial balance. Customer consent is purpose-specific. Campaigns creates local previews for eligible customers. Live delivery remains disabled.
+To change access, select stores for a staff member and save. Clearing every store suspends merchant access. It does not delete the account. Staff with a subset of stores can see only assigned invoices and stock. Transfers require both branches. Tenant-wide accounting, audit and campaign dispatch require every store. The product catalog, suppliers and customer directory remain shared.
 
-Wallet supports personal purchases, categories, notes and warranty dates. Budgets use matching category, month and currency. Sharing, equal splits and several other workflows are currently exposed through APIs. Settings exports personal data and submits deletion requests for operator identity and retention review. Actual deletion fulfillment and durable reminders remain unfinished.
+After upgrading an existing multi-store workspace, assign each staff member before their next shift. Single-store staff retain that store. Old browser caches cannot detect a revocation offline. The server checks grants again at sync.
+
+## Prices and stock
+
+Add a product, enter a unit price and set the GST rate. Check **Price includes GST** for a gross price. Otherwise tax is added after any discount. With an inclusive price of ₹118 at 18%, the line contains ₹100 taxable value and ₹18 tax. This calculation does not determine statutory eligibility.
+
+Choose **Track average cost per store** at product creation for perpetual costing. Enter unit cost on opening stock and purchase orders. Receipts accrue goods received but not invoiced. Sales recognize cost of goods sold at the current branch average. Transfers carry the dispatched cost to the receiving store. A sellable return restores the amount allocated to the original sale. A damaged return leaves stock unchanged.
+
+Existing products have unknown cost. The Inventory page excludes them from the costed total and counts them separately. Do not treat the total as a full balance sheet. Enter a costed adjustment when no average exists. Review adjustment balances and receipt accruals with the accountant.
+
+## Checkout and receipts
+
+Select a store, add items and confirm quantities, totals and cash received. Only server acceptance issues an invoice. Open its private QR receipt or download the PDF. Replacing a link invalidates the previous link. Consumers can sign in and claim a receipt once.
+
+Enable offline checkout on a trusted device while online. The catalog lasts up to 24 hours. Re-enable after the upgrade if an older unencrypted catalog was removed. A provisional sale remains pending until sync. Reconnect in the same browser profile and review rejected sales. Do not repeat the sale while its status is uncertain. Signing out discards pending sales after confirmation.
+
+## Returns and cash handover
+
+In Invoices use **Returns and payouts** for selected quantities. Restock only sellable goods. **Refund** returns the full invoice and restores every item. If the sale was unpaid the return reduces receivables. For a cash sale the amount becomes payable.
+
+1. Open **Returns and payouts** and check the amount owed. Enter a till reference and choose **Start cash payout**.
+2. Hand the specified amount to the customer. Enter the payout slip reference and check the cash handover box.
+3. Choose **Confirm cash paid** once. The ledger clears the liability and credits cash. If a response is interrupted, reopen the history before acting.
+
+Older returns show a review message because cash was credited immediately by earlier builds. Verify till records manually before any further action. The app records staff confirmation and does not send money.
+
+## Customers and wallet
+
+Managers can see the latest purchase date, purchase count and net spend across permitted stores. Fully returned invoices are excluded. Consent is purpose-specific. Campaigns create local previews only.
+
+In My wallet, claim a receipt or enter a personal purchase. Use **Edit dates and notes** to set a return deadline, warranty date, category and notes. Budgets group spending by category, month and currency after returns. Settings provides an export and a deletion request. Fulfillment and scheduled reminders remain open.
+
+## Repeatable demo
+
+1. Use the [seeded shop](../../README.md) and add a synthetic customer under **Customers**. Pick that customer in Checkout and sell one tea pack. The invoice total is ₹189 and the purchase earns one point. Check stock and sales on Overview.
+2. Open the private link in a second browser profile signed in as a consumer. Save the receipt, search for tea, and add a warranty date and a category. Create a matching monthly budget. Return the item as the merchant, then check net spend, points, the budget and the refund payable. Confirm the cash handover separately.
+3. Enable offline checkout before disconnecting. Save a provisional sale, reconnect and retry. Review the original invoice register before replacing any uncertain transaction. If a quotation was rejected because tax or price changed, verify nothing posted, obtain the buyer’s agreement and re-enter at the current price.
+4. For a separate bank example select **Unpaid · collect later**. An owner or accountant with all stores can record a confirmed transfer in Accounting. Enter the gross amount, fee and statement reference. Compare the net deposit with **Check a statement entry**. The check only reads existing entries. Never enter a bank password, account number, PIN or card number.
+5. For a simulated gateway run `.venv/bin/pytest tests/test_payments.py -k sandbox`. This uses a synthetic local secret and verifies that a simulated capture leaves the invoice pending. It contacts no bank.
+
+## Reports, campaigns and private scans
+
+On Overview, use **Filter sales by date or store**. The first three totals use invoice issue dates including later returns. Recent sales and the selected store’s stock do not change with that date filter. The customer directory excludes fully returned purchases. A customer with no qualifying purchase is in the no-purchase segment. More than 90 days since the last purchase takes precedence over high value (at least ₹1,000 lifetime net spend), followed by regular (two or more purchases) and new (one). These are local product defaults. Campaign previews recalculate membership and check the latest marketing grant. Receipt delivery is a separate purpose.
+
+Run the OCR worker, upload an image in My wallet and choose **Refresh OCR jobs**. Check the text, correct the amount and enter the store and date. Confirm the details once. Subsequent retries with the same values return the same private record. A failed extraction can be entered manually. Search results show up to 100 receipts. A share discloses the merchant, purchase date, amount, currency and deadlines. Private notes remain with the owner.
+
+The receipt language selector changes key browser labels. The PDF remains separate. Select the matching paper size in the printer driver, disable browser headers and footers, and inspect the print preview. No physical printer has been certified. A GSTIN submission goes to the merchant’s Accounting review queue. A decision records review only. It cannot issue a corrected tax document.
+
+## Sign-in and business access
+
+Open Settings to configure a time-based authenticator. Verify the current password, copy the setup key to your authenticator and enter its six-digit code within ten minutes. Save the eight single-use backup codes separately. Sign-in requires a fresh code or one unused backup code. If you lose your password, use the independently saved recovery key on the sign-in page. Creating a replacement invalidates the previous key. A reset still requires your second factor when enabled. Password resets end all sessions.
+
+To accept a second merchant invitation, sign in to the matching email and choose Settings → Join another business. Select the business before choosing a store. Finish the current cart before switching. On mobile, synchronize every provisional queue before clearing local data at sign-out.
+
+## Campaign controls and kitchen tickets
+
+In Campaigns, set an optional local start time and a maximum number of recipients. Pause to block further previews. Resume and run the preview manually after the scheduled time. Each run checks current marketing consent and counts earlier previews toward the cap. No message leaves the workspace.
+
+In Checkout, add items, expand Table tickets and split checks, enter the table name and send the cart. Refresh tickets, preview guest shares and advance the ticket through preparing, ready and served. Cancellation closes an open ticket. Final billing is separate. Check the cart before issuing the invoice.
+
+## Reminders, splits and reviewed scans
+
+Open My wallet. Edit a receipt to save return or warranty dates, then choose the reminder lead time. The deadline list follows the saved time zone and updates when you edit the date or return to the page. Remove a reminder to opt out. This is an in-app list without background notifications.
+
+Choose Split this expense and enter names separated by commas. Leave weights empty for equal shares, or enter whole numbers such as 1, 2 for one-third and two-thirds. A settlement records your own confirmation. Reopen it for a correction. A refund flags the old plan and blocks new confirmations. Reopen settled shares and review the net total before making a new plan. The account export includes earlier plans and corrections. The ledger cannot transfer funds.
+
+Inspect extracted text, line suggestions and warnings beside the original receipt. Re-enter the total from the original even if the suggested amount looks plausible. A confirmed import saves a personal record.
+
+## Role walkthroughs
+
+Start with the [staging exercise](staging-demo.md). Compare the [dashboard](../images/tea-dashboard.png) and [buyer receipt](../images/tea-receipt.png) for a separate ₹189 example. The invoice number and total should agree. Personal notes belong only to the consumer.
+
+### Staff, campaigns and loyalty
+
+An owner assigns stores in Settings. To remove access for a departing cashier, clear all store assignments, sign out the device and confirm its next request is refused. Reconcile any queued sales with the original cashier before revoking access. Never switch to another person's login to clear a queue. There is no global administrator dashboard.
+
+Owners and managers with all stores can use Customers to preview frequent visitors. Select purchase count, at least two, over 30 days. Choose preview to inspect the sample or save the definition to refresh later. A match alone gives no marketing permission. Record a purpose-specific grant before a campaign preview. A withdrawal, daily cap or disallowed time can suppress an entry. Pausing a campaign stops further previews. No real message is sent.
+
+For loyalty, select the customer before checkout. A ₹250 eligible invoice earns two points under the current whole-hundreds rule. Recheck the balance after a return. If a redemption fails, check the current account, available balance and earlier transaction before retrying. Expiry, gift cards and tiers are outside this preview.
+
+### Mobile and offline recovery
+
+Use the merchant app for the assigned store and the consumer app for personal receipts. Check the configured test origin before signing in. Keep a provisional cart on the same device until its authenticated operator sees a server invoice. If the connection drops during submission, refresh and retry the original item. Never create a second payment merely because a receipt is missing. Review a stale quotation with the buyer. Reconcile outstanding work before uninstalling or clearing app storage. Do not use these debug or simulator packages with real data.
+
+### Accounting and exceptions
+
+The owner or accountant compares bank deposits and fees with actual records in Accounting. With a synthetic ₹100 outstanding sale and ₹30 gross collection including a ₹1 fee, record the ₹30 collection and ₹1 fee once. Expect ₹29 in bank and ₹70 still due. Investigate a duplicate statement match before making another entry. The simulator cannot settle a real invoice. Reconcile cash refunds with the person handing over the cash and consult the [posting rules](../architecture/accounting-posting-rules.md) before locking a period.
+
+### Accessibility and language
+
+Use Tab and Shift+Tab to move between labeled fields, Enter to submit and a screen reader to check status text. Review the item table, units and tax lines before issuing. Increase text size on a narrow screen and verify all amounts remain visible. If focus gets stuck or a currency symbol is missing, stop before confirmation and report the device and language with a synthetic example. The interface is primarily English. Hindi, Tamil and Telugu OCR suggestions need manual review. Verify every date, number and currency. Complete translated screens and printer fonts remain unverified.

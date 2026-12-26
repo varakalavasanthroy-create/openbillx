@@ -6,12 +6,24 @@ Gate is PARTIAL.
 
 Recorded API suites exercise isolation, replay, concurrency, exact totals and financial immutability. Browser tests cover desktop/phone checkout, offline retry, claim, refund and accounting. Dependency scans, a local benchmark and an isolated SQLite restore drill are provided.
 
+The SQLite recovery test compares ledger, stock, refund and document rows. It rejects corrupt images and existing restore destinations. CI keeps pip-audit enabled and runs the Chromium suite.
+
+## Current revision
+
+Production startup requires secure cookies, an exact HTTPS site origin, PostgreSQL and a persistent key. Readiness checks migration 0012. The OCR worker rejects substituted files and retries database outages with capped delays. The [backup utility](../../ops/backup-restore.md) seals a completed archive with GnuPG and refuses damaged inputs or existing destinations. See [deployment](../../ops/deploy.md).
+
+## Earlier work
+
+The isolated PostgreSQL drill upgraded a seeded 0009 database, posted a sale and a fee-bearing collection, restored a custom dump to another database and compared row counts and checksums across ten tables. See [recovery](../../ops/backup-restore.md) and [scan review](../../security/findings.csv).
+
 ## Remaining work
 
-Full OWASP/mobile/container scanning, production load and recovery SLOs, TLS ingress, encrypted offsite backup automation, observability, full RLS/app-role integration and complete production Compose verification remain. Actual production deployment is pending.
+Complete mobile and container security review, independent application-role review, load and recovery objectives, TLS ingress, offsite encrypted backups and monitoring remain. Production deployment requires operator approval.
 
 ## Reproduction and evidence
 
-Run the relevant commands in README.md and inspect docs/quality. API test XML files record individual pass, failure and skip outcomes. Browser-results.json records the web walkthrough. Mobile logs and build outcomes appear in docs/quality/mobile. Source claims are bounded by docs/research/evidence.csv. No live external provider or production deployment has been verified.
+See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
 
-Database changes are versioned through Alembic. Take a consistent database and document-store backup before upgrading. Rollback uses an isolated restored copy, validated before cutover. The next stage retains every unresolved requirement in traceability.csv.
+## Synthetic recovery and timing
+
+The [two PostgreSQL runs](../../quality/recovery-and-load.md) tested rollback, an OCR worker exit, a database restart, storage failure, disabled sandbox callbacks, replay, and restoration of records and documents. The four-register checkout p95 of 2.14 seconds missed the 500 ms local target. The single-register repeat reached 212 ms. Reproduce with the [drill](../../../scripts/resilience_drill.py) and use the report's resource limits before comparing results.

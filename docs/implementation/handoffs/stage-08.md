@@ -6,12 +6,20 @@ Gate is PARTIAL.
 
 Issuer receipt claim, manual receipt entry, notes, warranty dates, budgets, equal splits, export, explicit sharing and revocation are available through web and/or API. Image uploads queue OCR review.
 
+Wallet edits preserve omitted fields. Return and warranty deadlines, notes and category can be edited together. Budgets account for issuer returns.
+
+## Current revision
+
+The private wallet supports in-app deadline reminders with IANA time zones and split histories with integer allocation. A refund blocks new settlement confirmations until review. Account exports include reminders, plans and corrections. There is no money transfer.
+
+## Earlier work
+
+Owners can search claimed items, invoice numbers and dates. Confirmation of a reviewed scan creates one wallet record, retains provenance and rejects conflicting repeats. Sharing gives the recipient a restricted summary.
+
 ## Remaining work
 
-Subscriptions, durable reminders, return management, complete group invitations, split settlement history, refund-aware wallet budgets, detailed item search, reviewed OCR import and full PWA offline reload remain.
+Subscriptions, background delivery, shared group reconciliation, offline wallet startup and full privacy request fulfillment remain.
 
 ## Reproduction and evidence
 
-Run the relevant commands in README.md and inspect docs/quality. API test XML files record individual pass, failure and skip outcomes. Browser-results.json records the web walkthrough. Mobile logs and build outcomes appear in docs/quality/mobile. Source claims are bounded by docs/research/evidence.csv. No live external provider or production deployment has been verified.
-
-Database changes are versioned through Alembic. Take a consistent database and document-store backup before upgrading. Rollback uses an isolated restored copy, validated before cutover. The next stage retains every unresolved requirement in traceability.csv.
+See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.

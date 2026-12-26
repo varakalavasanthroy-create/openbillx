@@ -5,6 +5,7 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
   page,
   context,
 }) => {
+  test.setTimeout(180000);
   await page.goto("/");
   await expect(
     page.getByRole("heading", { name: "Welcome back" }),
@@ -29,7 +30,8 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
     .click();
   await page.getByLabel("Product name", { exact: true }).fill("Synthetic Tea");
   await page.getByLabel("SKU or barcode").fill("TEA");
-  await page.getByLabel("Price · INR, before tax").fill("100.01");
+  await page.getByLabel("Track average cost per store").check();
+  await page.getByLabel("Unit price · INR").fill("100.01");
   await page.getByLabel("GST rate").fill("18");
   await page.getByRole("button", { name: "Add product", exact: true }).click();
   await expect(
@@ -39,6 +41,7 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
     .getByLabel("Product", { exact: true })
     .selectOption({ label: "Synthetic Tea" });
   await page.getByLabel("Quantity change").fill("10");
+  await page.getByLabel("Unit cost").fill("50.25");
   await page
     .getByLabel("Reason", { exact: true })
     .fill("Synthetic opening stock");
@@ -152,9 +155,24 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
     .getByRole("button", { name: "Refund", exact: true })
     .first()
     .click();
+  await expect(page.getByRole("cell", { name: "Fully returned" })).toBeVisible({
+    timeout: 25000,
+  });
   await expect(
-    page.getByText("Full refund and stock return recorded."),
-  ).toBeVisible();
+    page.getByText(
+      "Return recorded and stock restored. Check payout status under Returns.",
+    ),
+  ).toBeVisible({ timeout: 25000 });
+  await page.getByText("Returns and payouts").first().click();
+  await page.getByLabel("Till reference").fill("Till 42");
+  await page.getByRole("button", { name: "Start cash payout" }).click();
+  await page.getByLabel("Payout slip reference").fill("Slip 42");
+  await page.getByLabel(/I handed/).check();
+  await page.getByRole("button", { name: "Confirm cash paid" }).click();
+  await expect(page.getByText("Cash payout recorded.")).toBeVisible({
+    timeout: 25000,
+  });
+  await expect(page.getByText("Cash paid · ₹118.01")).toBeVisible();
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Accounting", exact: true })

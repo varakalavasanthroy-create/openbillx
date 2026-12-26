@@ -2,3 +2,5 @@ format,platform,status
 canonical checkout JSON envelope,Python CLI,source-event duplicate and conflict handling tested
 ESC/POS printer,Windows/Linux/macOS,hardware unavailable and adapter pending
 Tally/Marg/Petpooja exports,vendor specific,authorized samples and adapter pending
+canonical CSV sale v1,Python CLI,synthetic multi-line parsing and simulated retry only
+browser print styles,Chromium,58 and 80 mm CSS layouts require physical calibration

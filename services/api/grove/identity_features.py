@@ -18,6 +18,7 @@ router = APIRouter(prefix="/api/v1", tags=["Account security"])
 
 
 class ChangePassword(Input):
+    code: str = Field(default="", max_length=64)
     current_password: str = Field(min_length=12, max_length=128)
     new_password: str = Field(min_length=12, max_length=128)
 
@@ -142,6 +143,14 @@ def change_password(
         fail("Current password is incorrect", 403)
     if data.current_password == data.new_password:
         fail("Choose a different password", 422)
+    from .protection import second_factor, settings
+
+    record = settings(db, account)
+    second_factor(record, data.code)
+    if record:
+        record.recovery_hash = record.recovery_expires = None
+        if record.last_step is None:
+            record.encrypted_seed = record.enrollment_expires = None
     account.password_hash = passwords.hash(data.new_password)
     db.execute(delete(m.LoginSession).where(m.LoginSession.user_id == account.id))
     return {
@@ -198,6 +207,24 @@ def export_account(
                 "provenance",
                 "created_at",
             ),
+        ),
+        "reminders": export_rows(
+            db,
+            m.Reminder,
+            m.Reminder.user_id == account.id,
+            ("receipt_id", "kind", "timezone", "days_before", "created_at"),
+        ),
+        "splits": export_rows(
+            db,
+            m.SplitPlan,
+            m.SplitPlan.user_id == account.id,
+            ("id", "receipt_id", "amount_minor", "obligations", "created_at"),
+        ),
+        "split_events": export_rows(
+            db,
+            m.SplitEvent,
+            m.SplitEvent.user_id == account.id,
+            ("plan_id", "participant", "action", "created_at"),
         ),
         "budgets": export_rows(
             db,

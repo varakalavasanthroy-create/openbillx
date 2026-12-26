@@ -1,0 +1,19 @@
+resource,actor,scope,limitation
+checkout,owner manager cashier,assigned store,only owner or manager applies discounts
+inventory and catalog import,owner manager inventory,assigned stock and tenant catalog,catalog edits affect all stores
+stock transfer,owner manager inventory,both participating stores,requires permission at dispatch and receipt
+gross and net reports,owner manager accountant,assigned stores,issue date includes subsequent returns
+customer metrics,owner manager,assigned invoice data,customer directory is tenant wide
+campaign preview,owner manager,all stores and latest marketing grant,local only
+receipt delivery preview,owner manager cashier,assigned store and receipt delivery grant,local only
+kitchen tickets,owner manager cashier,assigned store,provisional without stock posting
+correction list,owner manager accountant,assigned stores,public request never returns buyer details
+correction decision,owner accountant,assigned stores,review only
+bank postings and statements,owner accountant,all stores,manual confirmation required
+wallet documents and export,signed-in account,own personal records,merchant roles confer no access
+shared receipts,explicit recipient,active share,summary and deadlines without private notes
+identity administration,owner,own tenant only,owner may invite and restrict staff to assigned stores
+customer support,support,own tenant only,customer and consent operations without ledger authority
+consumer wallet,consumer,own account and active shares,staff membership has no implied wallet access
+platform administration,platform admin,no application role,no global bypass or impersonation endpoint
+segment refresh and preview,owner manager,all stores,segment access is audited and never confers consent

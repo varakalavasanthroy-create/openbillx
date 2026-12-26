@@ -1,4 +1,6 @@
 import os
+import secrets
+import shutil
 import sys
 from pathlib import Path
 
@@ -12,19 +14,46 @@ from grove.auth import database, transactional_database
 from grove.main import app, login_attempts
 
 
-@pytest.fixture
-def client(tmp_path, monkeypatch):
-    engine = m.make_engine(os.getenv("TEST_DATABASE_URL", f"sqlite:///{tmp_path}/test.db"))
-    m.Base.metadata.drop_all(engine)
+@pytest.fixture(scope="session")
+def migrated_database(tmp_path_factory):
+    # Migrate once per suite. Keep independent commits for concurrency and restore tests.
+    template = tmp_path_factory.mktemp("migration") / "schema.db"
+    engine = m.make_engine(os.getenv("TEST_DATABASE_URL", f"sqlite:///{template}"))
+    if os.getenv("TEST_DATABASE_URL") and engine.dialect.name != "postgresql":
+        raise RuntimeError("Use a disposable PostgreSQL TEST_DATABASE_URL or unset it for SQLite")
     from alembic import command
     from alembic.config import Config
     from sqlalchemy import text
 
     with engine.begin() as connection:
+        # The wallet SELECT policy depends on shares, which is dropped first.
+        if connection.dialect.name == "postgresql" and connection.scalar(
+            text("SELECT to_regclass('wallet_receipts')")
+        ):
+            connection.execute(text("DROP POLICY IF EXISTS shared_read ON wallet_receipts"))
+        m.Base.metadata.drop_all(connection)
         connection.execute(text("DROP TABLE IF EXISTS alembic_version"))
         config = Config("alembic.ini")
         config.attributes["connection"] = connection
         command.upgrade(config, "head")
+    engine.dispose()
+    return template
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch, migrated_database):
+    url = os.getenv("TEST_DATABASE_URL")
+    if not url:
+        shutil.copyfile(migrated_database, tmp_path / "test.db")
+    engine = m.make_engine(url or f"sqlite:///{tmp_path}/test.db")
+    if url:
+        # Only point TEST_DATABASE_URL at a disposable database.
+        with engine.begin() as connection:
+            tables = ", ".join(
+                connection.dialect.identifier_preparer.format_table(table)
+                for table in m.Base.metadata.sorted_tables
+            )
+            connection.exec_driver_sql("TRUNCATE TABLE " + tables)
     factory = sessionmaker(engine, expire_on_commit=False)
 
     def override():
@@ -41,10 +70,13 @@ def client(tmp_path, monkeypatch):
     engine.dispose()
 
 
+PASSWORD = secrets.token_urlsafe(24)
+
+
 def register(client, email="owner@example.test", business="Test shop"):
     data = dict(
         email=email,
-        password="Test-unique-passphrase-932",
+        password=PASSWORD,
         name="Example Person",
         business=business,
     )

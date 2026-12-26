@@ -1,0 +1,30 @@
+source_line,area,name,reported_status,independent_status,evidence_id,observation,original_mapping,requirement_id,targets
+37,1,Product architecture,Not publicly documented,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S03-001,REQ-S03-004,web;API;Android;iOS
+38,2,Business model,Partially available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S14-005,REQ-S14-004,web;API
+39,3,Target audience,Verified available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S12-006,REQ-S12-006,web;API;Android;iOS
+40,4,Website structure,Verified available,Public metadata or HTTP response only,B000,"Homepage, signup and two policy routes return HTML client shells. Navigation, consent flows and policy text remain unverified.",REQ-S06-001,REQ-S03-003,web;API
+41,5,Available features,Partially available,Public metadata or HTTP response only,B000-2,"Publisher metadata advertises e-bills, analytics, campaigns and multi-store management.",REQ-S06-001,REQ-S06-001,web;API;Android;iOS
+42,6,Merchant functionality,Verified available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S06-001,REQ-S06-006,web;API;Android;iOS
+43,7,Customer functionality,Partially available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S08-001,REQ-WAL-001,web;API;Android;iOS
+44,8,Digital receipt generation,Verified available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-RECEIPT-001,REQ-RECEIPT-001,web;API;Android;iOS
+45,9,Paperless billing,Verified available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S05-007,REQ-S05-007,web;API;Android;iOS
+46,10,WhatsApp bill delivery,Verified available,Public metadata or HTTP response only,B000-2,"Publisher metadata advertises WhatsApp e-bills. Transport, measured latency, consent and live delivery remain unverified.",REQ-S05-008,REQ-S05-008,web;API;Android;iOS
+47,11,SMS and email integration,Partially available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S07-004,REQ-S07-004,web;API;Android;iOS
+48,12,Customer data platform (CDP),Partially available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S07-001,REQ-S07-001,web;API;Android;iOS
+49,13,CRM,Partially available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S07-001,REQ-CRM-001,web;API;Android;iOS
+50,14,Loyalty and rewards,Verified available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S07-006,REQ-S07-006,web;API;Android;iOS
+51,15,Coupon management,Verified available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S07-008,REQ-S07-006,web;API;Android;iOS
+52,16,Marketing automation,Verified available,Public metadata or HTTP response only,B000-2,Campaigns are advertised. Audience rules and automation have not been verified.,REQ-S07-003,REQ-MKT-001,web;API;Android;iOS
+53,17,Customer segmentation,Partially available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S07-002,REQ-S07-002,web;API;Android;iOS
+54,18,Customer engagement,Verified available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S07-005,REQ-S07-005,web;API;Android;iOS
+55,19,Purchase history,Partially available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S08-003,REQ-WAL-002,web;API;Android;iOS
+56,20,Consumer expense management,Not publicly documented,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S08-006,REQ-WAL-001,web;API;Android;iOS
+57,21,Payment integrations,Partially available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S11-001,REQ-PAY-001,web;API;Android;iOS
+58,22,POS integrations,Partially available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S12-005,REQ-INT-001,web;API;Android;iOS
+59,23,Multi-store management,Verified available,Public metadata or HTTP response only,B000-2,Multi-store management is advertised. Permissions and operational depth have not been verified.,REQ-S06-007,REQ-SEC-009,web;API;Android;iOS
+60,24,Business intelligence,Verified available,Public metadata or HTTP response only,B000-2,Customer analytics are advertised. Metric semantics and dashboard contents remain unverified.,REQ-S06-006,REQ-AI-002,web;API;Android;iOS
+61,25,Revenue analytics,Verified available,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S06-006,REQ-S06-006,web;API;Android;iOS
+62,26,Pricing and subscription plans,Requires additional investigation,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S14-005,REQ-S14-004,web;API
+63,27,Mobile responsiveness,Requires additional investigation,Report-only assertion,,No specific independent observation in this recovery pass.,REQ-S06-002,REQ-S06-002,web;API
+64,28,Android and iOS app availability,Verified unavailable,unverified,,App identity and regional listings remain unverified. This record cannot support the report’s claim of absence.,REQ-S09-001,REQ-S09-009,Android;iOS
+65,29,Privacy and security,Partially available,Public metadata or HTTP response only,B000-3,The public privacy URL returns a client shell. Policy text and security and retention controls remain unverified.,REQ-S04-007,REQ-SEC-002,web;API;Android;iOS

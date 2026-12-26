@@ -1,17 +1,17 @@
 {
   "errors": [],
-  "generated_at": "2026-12-06T13:37:19Z",
+  "generated_at": "2026-12-26T05:25:23Z",
   "metrics": {
     "_totals": {
       "CONFIDENCE.HIGH": 3,
       "CONFIDENCE.LOW": 0,
-      "CONFIDENCE.MEDIUM": 3,
+      "CONFIDENCE.MEDIUM": 6,
       "CONFIDENCE.UNDEFINED": 0,
       "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 6,
+      "SEVERITY.LOW": 9,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 2680,
+      "loc": 6101,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -24,7 +24,33 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 93,
+      "loc": 141,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/catalog.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 105,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/costing.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 66,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -37,7 +63,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 248,
+      "loc": 324,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -50,7 +76,59 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 88,
+      "loc": 113,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/events.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 67,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/identity_features.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 2,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 2,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 228,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/insights.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 283,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/kitchen.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 134,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -63,7 +141,20 @@
       "SEVERITY.LOW": 3,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 1304,
+      "loc": 1937,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/media.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 65,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -76,7 +167,33 @@
       "SEVERITY.LOW": 3,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 78,
+      "loc": 155,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/portable.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 161,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/protection.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 1,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 1,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 163,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -89,7 +206,59 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 118,
+      "loc": 140,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/settlements.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 174,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/store_operations.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 466,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/store_operations_models.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 13,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/wallet_features.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 258,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -171,6 +340,97 @@
       "nosec": 0,
       "skipped_tests": 0
     },
+    "services/api/migrations/versions/0006_store_operations.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 40,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/migrations/versions/0007_payment_history.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 49,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/migrations/versions/0008_cost.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 12,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/migrations/versions/0009_inclusive.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 12,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/migrations/versions/0010_privacy.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 47,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/migrations/versions/0011_collections.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 38,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/migrations/versions/0012_protection.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 71,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
     "services/pos-agent/agent.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -180,14 +440,62 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 83,
+      "loc": 171,
       "nosec": 0,
       "skipped_tests": 0
     }
   },
   "results": [
     {
-      "code": "189     token = session_for(db, account, response)\n190     return {\"user\": output(account), \"access_token\": token, \"token_type\": \"bearer\"}\n191 \n",
+      "code": "156     return {\n157         \"password_changed\": True,\n158         \"access_token\": session_for(db, account, response),\n159         \"token_type\": \"bearer\",\n160     }\n161 \n162 \n",
+      "col_offset": 8,
+      "end_col_offset": 26,
+      "filename": "services/api/grove/identity_features.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'True'",
+      "line_number": 157,
+      "line_range": [
+        156,
+        157,
+        158,
+        159,
+        160
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "158         \"access_token\": session_for(db, account, response),\n159         \"token_type\": \"bearer\",\n160     }\n161 \n162 \n163 def export_rows(db: DbSession, model, scope, fields: tuple[str, ...]) -> list[dict]:\n164     return [\n",
+      "col_offset": 8,
+      "end_col_offset": 20,
+      "filename": "services/api/grove/identity_features.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'bearer'",
+      "line_number": 159,
+      "line_range": [
+        156,
+        157,
+        158,
+        159,
+        160
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
+    },
+    {
+      "code": "277     token = session_for(db, account, response)\n278     return {\"user\": output(account), \"access_token\": token, \"token_type\": \"bearer\"}\n279 \n",
       "col_offset": 60,
       "end_col_offset": 72,
       "filename": "services/api/grove/main.py",
@@ -198,16 +506,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'bearer'",
-      "line_number": 190,
+      "line_number": 278,
       "line_range": [
-        190
+        278
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "201         \"access_token\": session_for(db, account, response),\n202         \"token_type\": \"bearer\",\n203     }\n204 \n205 \n206 @app.post(\"/api/v1/auth/logout\")\n207 def logout(\n",
+      "code": "290         \"access_token\": session_for(db, account, response),\n291         \"token_type\": \"bearer\",\n292     }\n293 \n294 \n295 @app.post(\"/api/v1/auth/logout\")\n296 def logout(\n",
       "col_offset": 8,
       "end_col_offset": 20,
       "filename": "services/api/grove/main.py",
@@ -218,20 +526,20 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'bearer'",
-      "line_number": 202,
+      "line_number": 291,
       "line_range": [
-        199,
-        200,
-        201,
-        202,
-        203
+        288,
+        289,
+        290,
+        291,
+        292
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "424             fail(\"Idempotency key used with a different request\", 409)\n425         return {**output(previous), \"replayed\": True, \"receipt_token\": None}\n426     if datetime.now(ZoneInfo(\"Asia/Kolkata\")).date().isoformat() <= ctx.tenant.locked_through:\n",
+      "code": "660             fail(\"Idempotency key used with a different request\", 409)\n661         return {**output(previous), \"replayed\": True, \"receipt_token\": None}\n662     if datetime.now(ZoneInfo(\"Asia/Kolkata\")).date().isoformat() <= ctx.tenant.locked_through:\n",
       "col_offset": 54,
       "end_col_offset": 69,
       "filename": "services/api/grove/main.py",
@@ -242,16 +550,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'None'",
-      "line_number": 425,
+      "line_number": 661,
       "line_range": [
-        425
+        661
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "4 import re\n5 import subprocess\n6 import tempfile\n",
+      "code": "6 import re\n7 import subprocess\n8 import time\n",
       "col_offset": 0,
       "end_col_offset": 17,
       "filename": "services/api/grove/ocr.py",
@@ -262,18 +570,18 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Consider possible security implications associated with the subprocess module.",
-      "line_number": 5,
+      "line_number": 7,
       "line_range": [
-        5
+        7
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
       "test_id": "B404",
       "test_name": "blacklist"
     },
     {
-      "code": "25             safe.save(path)\n26             result = subprocess.run(\n27                 [\"tesseract\", str(path), \"stdout\", \"-l\", \"eng\", \"--psm\", \"6\"],\n28                 capture_output=True,\n29                 timeout=25,\n30                 check=True,\n31                 env={\"PATH\": \"/usr/bin:/usr/local/bin\", \"OMP_THREAD_LIMIT\": \"1\"},\n32             )\n33     text = result.stdout.decode(\"utf-8\", errors=\"replace\")[:30000]\n",
-      "col_offset": 21,
-      "end_col_offset": 13,
+      "code": "84     language = \"+\".join(languages)\n85     result = subprocess.run(\n86         [\"tesseract\", \"stdin\", \"stdout\", \"-l\", language, \"--psm\", \"6\"],\n87         input=ocr_input(raw),\n88         capture_output=True,\n89         timeout=25,\n90         check=True,\n91         env={\n92             \"PATH\": \"/usr/bin:/usr/local/bin\",\n93             \"OMP_THREAD_LIMIT\": \"1\",\n94             **(\n95                 {\"TESSDATA_PREFIX\": os.environ[\"TESSDATA_PREFIX\"]}\n96                 if os.getenv(\"TESSDATA_PREFIX\")\n97                 else {}\n98             ),\n99         },\n100     )\n101     if b\"Failed loading language\" in result.stderr or b\"Error opening data file\" in result.stderr:\n",
+      "col_offset": 13,
+      "end_col_offset": 5,
       "filename": "services/api/grove/ocr.py",
       "issue_confidence": "HIGH",
       "issue_cwe": {
@@ -282,24 +590,33 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Starting a process with a partial executable path",
-      "line_number": 26,
+      "line_number": 85,
       "line_range": [
-        26,
-        27,
-        28,
-        29,
-        30,
-        31,
-        32
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html",
       "test_id": "B607",
       "test_name": "start_process_with_partial_path"
     },
     {
-      "code": "25             safe.save(path)\n26             result = subprocess.run(\n27                 [\"tesseract\", str(path), \"stdout\", \"-l\", \"eng\", \"--psm\", \"6\"],\n28                 capture_output=True,\n29                 timeout=25,\n30                 check=True,\n31                 env={\"PATH\": \"/usr/bin:/usr/local/bin\", \"OMP_THREAD_LIMIT\": \"1\"},\n32             )\n33     text = result.stdout.decode(\"utf-8\", errors=\"replace\")[:30000]\n",
-      "col_offset": 21,
-      "end_col_offset": 13,
+      "code": "84     language = \"+\".join(languages)\n85     result = subprocess.run(\n86         [\"tesseract\", \"stdin\", \"stdout\", \"-l\", language, \"--psm\", \"6\"],\n87         input=ocr_input(raw),\n88         capture_output=True,\n89         timeout=25,\n90         check=True,\n91         env={\n92             \"PATH\": \"/usr/bin:/usr/local/bin\",\n93             \"OMP_THREAD_LIMIT\": \"1\",\n94             **(\n95                 {\"TESSDATA_PREFIX\": os.environ[\"TESSDATA_PREFIX\"]}\n96                 if os.getenv(\"TESSDATA_PREFIX\")\n97                 else {}\n98             ),\n99         },\n100     )\n101     if b\"Failed loading language\" in result.stderr or b\"Error opening data file\" in result.stderr:\n",
+      "col_offset": 13,
+      "end_col_offset": 5,
       "filename": "services/api/grove/ocr.py",
       "issue_confidence": "HIGH",
       "issue_cwe": {
@@ -308,19 +625,48 @@
       },
       "issue_severity": "LOW",
       "issue_text": "subprocess call - check for execution of untrusted input.",
-      "line_number": 26,
+      "line_number": 85,
       "line_range": [
-        26,
-        27,
-        28,
-        29,
-        30,
-        31,
-        32
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html",
       "test_id": "B603",
       "test_name": "subprocess_without_shell_equals_true"
+    },
+    {
+      "code": "200     db.execute(delete(m.LoginSession).where(m.LoginSession.user_id == account.id))\n201     return {\"password_reset\": True}\n",
+      "col_offset": 12,
+      "end_col_offset": 28,
+      "filename": "services/api/grove/protection.py",
+      "issue_confidence": "MEDIUM",
+      "issue_cwe": {
+        "id": 259,
+        "link": "https://cwe.mitre.org/data/definitions/259.html"
+      },
+      "issue_severity": "LOW",
+      "issue_text": "Possible hardcoded password: 'True'",
+      "line_number": 201,
+      "line_range": [
+        201
+      ],
+      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
+      "test_id": "B105",
+      "test_name": "hardcoded_password_string"
     }
   ]
 }

@@ -9,7 +9,7 @@ from pwdlib import PasswordHash
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session as DbSession
 
-from .db import LoginSession, Membership, Session, Tenant, User
+from .db import LoginSession, Membership, Session, Store, Tenant, User
 from .domain import digest, fail
 
 passwords = PasswordHash.recommended()
@@ -69,7 +69,7 @@ def user(request: Request, db: DbSession = Depends(database)):
         )
     if not session or not account or account.disabled:
         fail("Session expired or revoked", 401)
-    if db.bind.dialect.name == "postgresql":
+    if db.get_bind().dialect.name == "postgresql":
         db.execute(
             text("SELECT set_config('grove.user_id', :user, true)"),
             {"user": account.id},
@@ -82,6 +82,7 @@ class Context:
     user: User
     tenant: Tenant
     role: str
+    stores: frozenset[str] | None = None
 
 
 def context(
@@ -100,12 +101,40 @@ def context(
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         tenant_query = tenant_query.with_for_update()
     tenant = db.scalar(tenant_query)
-    if db.bind.dialect.name == "postgresql":
+    if tenant is None:
+        fail("Merchant membership required", 403)
+    if db.get_bind().dialect.name == "postgresql":
         db.execute(
             text("SELECT set_config('grove.tenant_id', :tenant, true)"),
             {"tenant": tenant.id},
         )
-    return Context(account, tenant, member.role)
+    if member.role == "owner":
+        return Context(account, tenant, member.role)
+    # Read assignments after the tenant lock, including revocations during a wait.
+    db.refresh(member)
+    available = frozenset(db.scalars(select(Store.id).where(Store.tenant_id == tenant.id)))
+    granted = member.store_ids
+    if granted is None:  # legacy staff and invitations
+        granted = available if len(available) == 1 else []
+    allowed = available.intersection(granted)
+    if not allowed:
+        fail("Ask the owner to assign a store", 403)
+    return Context(account, tenant, member.role, None if allowed == available else allowed)
+
+
+def require_all_stores(ctx):
+    if ctx.stores is not None:
+        fail("This operation requires access to every store", 403)
+
+
+def scope(ctx, model):
+    condition = model.tenant_id == ctx.tenant.id
+    if ctx.stores is not None:
+        if model is Store:
+            condition &= Store.id.in_(ctx.stores)
+        elif hasattr(model, "store_id"):
+            condition &= model.store_id.in_(ctx.stores)
+    return condition
 
 
 def permit(ctx, *roles):

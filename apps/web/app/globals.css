@@ -1314,3 +1314,65 @@ progress::-webkit-progress-value {
     display: inline-flex;
   }
 }
+
+.report-options {
+  margin-bottom: 1rem;
+}
+.report-options form {
+  display: flex;
+  gap: 1rem;
+  align-items: end;
+  flex-wrap: wrap;
+  padding: 1rem 0;
+}
+.report-options summary,
+.receipt-paper summary {
+  cursor: pointer;
+}
+.receipt-paper,
+.receipt-lines > div > span {
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  @page {
+    margin: 0;
+  }
+  .public-receipt > .wordmark,
+  .receipt-paper .stack,
+  .receipt-paper .no-print,
+  .receipt-paper [role="status"],
+  .receipt-paper .fine-print {
+    display: none;
+  }
+  .public-receipt,
+  .public-receipt .receipt-paper {
+    background: white;
+    color: black;
+    border: 0;
+    margin: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+  .public-receipt .receipt-paper {
+    width: 80mm;
+    font-size: 10pt;
+    padding: 3mm;
+  }
+  .public-receipt .receipt-paper[data-width="58"] {
+    width: 58mm;
+    font-size: 9pt;
+  }
+  .receipt-paper > h1,
+  .receipt-paper .total {
+    font-size: 12pt;
+  }
+  .receipt-paper .receipt-lines > div,
+  .receipt-paper .totals {
+    break-inside: avoid;
+    gap: 2mm;
+  }
+  .receipt-paper .receipt-lines strong {
+    white-space: nowrap;
+  }
+}

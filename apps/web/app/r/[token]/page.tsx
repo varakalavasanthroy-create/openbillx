@@ -1,12 +1,44 @@
 "use client";
 import { use, useEffect, useState } from "react";
 import { api, Invoice, money } from "../../api";
+import { Form, Field, value } from "../../ui";
+
+const labels = {
+  en: [
+    "Your digital receipt",
+    "Subtotal",
+    "GST",
+    "Total",
+    "Download PDF",
+    "Print",
+  ],
+  hi: [
+    "आपकी डिजिटल रसीद",
+    "उप-योग",
+    "जीएसटी",
+    "कुल",
+    "पीडीएफ डाउनलोड करें",
+    "प्रिंट करें",
+  ],
+  te: ["మీ డిజిటల్ రసీదు", "ఉప మొత్తం", "జీఎస్టీ", "మొత్తం", "PDF డౌన్‌లోడ్ చేయండి", "ప్రింట్ చేయండి"],
+  ta: [
+    "உங்கள் டிஜிட்டல் ரசீது",
+    "கூட்டுத்தொகை",
+    "ஜிஎஸ்டி",
+    "மொத்தம்",
+    "PDF பதிவிறக்கவும்",
+    "அச்சிடு",
+  ],
+};
 export default function Receipt({
   params,
 }: {
   params: Promise<{ token: string }>;
 }) {
   const { token } = use(params);
+  const [language, setLanguage] = useState<keyof typeof labels>("en");
+  const [paper, setPaper] = useState("80");
+  const words = labels[language];
   const [data, setData] = useState<{
       snapshot: Invoice["snapshot"];
       payment_status: string;
@@ -29,8 +61,24 @@ export default function Receipt({
           {error}
         </p>
       ) : data ? (
-        <article className="receipt-paper">
-          <p className="eyebrow">YOUR DIGITAL RECEIPT</p>
+        <article className="receipt-paper" data-width={paper}>
+          <label className="field no-print">
+            Receipt language
+            <select
+              value={language}
+              onChange={(event) =>
+                setLanguage(event.target.value as keyof typeof labels)
+              }
+            >
+              <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
+              <option value="te">తెలుగు</option>
+              <option value="ta">தமிழ்</option>
+            </select>
+          </label>
+          <p className="eyebrow" lang={language}>
+            {words[0]}
+          </p>
           <h1>{data.snapshot.merchant}</h1>
           <p>
             {data.snapshot.number}
@@ -49,15 +97,15 @@ export default function Receipt({
           </div>
           <div className="totals">
             <div>
-              <span>Subtotal</span>
+              <span lang={language}>{words[1]}</span>
               <span>{money(data.snapshot.subtotal_minor)}</span>
             </div>
             <div>
-              <span>GST</span>
+              <span lang={language}>{words[2]}</span>
               <span>{money(data.snapshot.tax_minor)}</span>
             </div>
             <div className="total">
-              <strong>Total</strong>
+              <strong lang={language}>{words[3]}</strong>
               <strong>{money(data.snapshot.total_minor)}</strong>
             </div>
           </div>
@@ -91,8 +139,46 @@ export default function Receipt({
               className="button full"
               href={"/api/v1/receipts/" + token + "/pdf"}
             >
-              Download PDF ↓
+              <span lang={language}>{words[4]} ↓</span>
             </a>
+            <label className="field">
+              Print width
+              <select value={paper} onChange={(e) => setPaper(e.target.value)}>
+                <option value="80">80 mm</option>
+                <option value="58">58 mm</option>
+              </select>
+            </label>
+            <button
+              className="button full"
+              lang={language}
+              onClick={() => window.print()}
+            >
+              {words[5]}
+            </button>
+            <details>
+              <summary>Request a GSTIN correction</summary>
+              <Form
+                onSubmit={async (data) => {
+                  await api("/receipts/" + token + "/corrections", {
+                    method: "POST",
+                    body: JSON.stringify({
+                      buyer_gstin: value(data, "gstin").toUpperCase(),
+                    }),
+                  });
+                  setMessage(
+                    "Submitted for merchant review. Your issued invoice is unchanged.",
+                  );
+                }}
+              >
+                <Field
+                  label="Buyer GSTIN"
+                  name="gstin"
+                  minLength={15}
+                  maxLength={15}
+                />
+                <button className="button full">Submit for review</button>
+              </Form>
+            </details>
             <a className="text-button" href="/">
               Open workspace or sign in
             </a>

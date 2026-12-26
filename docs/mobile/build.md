@@ -1,9 +1,33 @@
-# Mobile build
+# Mobile developer builds
 
-Use Flutter 3.50.2 and shared packages/mobile-core. Run flutter pub get, flutter analyze and flutter test within each package. Android setup used SDK platform 36 and build tools 36.0.0. Native dependencies and the pinned Flutter toolchain determine additional build requirements.
+Use Flutter 3.50.2 and Dart 3.14.2. From packages/mobile-core run `flutter pub get`, `flutter analyze` and `flutter test`. In apps/mobile-merchant and apps/mobile-consumer run `flutter pub get --enforce-lockfile`, `flutter analyze` and `flutter test`. The shared package has its own development resolution. Both application lockfiles are tracked. The [license review](../compliance/mobile-lock-review.csv) covers those app locks.
 
-Use flutter run --dart-define=API_URL=http://10.0.2.2:8004 for an emulator. Remote API URLs require HTTPS. Register through the web before mobile login. The merchant app has catalog/cart and a persistent sale queue. Consumer has wallet list, token claim and deletion requests. Further parity remains in Stage 09. SQLite is protected by the device sandbox. Database encryption and revoked-device tests remain unfinished.
+Create a synthetic account in the web workspace before login. A merchant can select a store, load its product list, review line prices, and queue a provisional sale. A consumer can search the wallet, claim a token and request deletion. The SQLite queue is protected by the device sandbox. Device encryption, revocation while offline and parity with all web functions remain open.
 
-Build debug APKs with flutter build apk --debug --dart-define=API_URL=https://YOUR_AUTHORIZED_API. Current Android assembly attempts hit Java networking trust/proxy issues and disk exhaustion, with logs preserved in docs/quality/mobile. No APK is supplied. Replace the generated template's debug signing in the release configuration before any release AAB. Keep keystores and passwords outside Git.
+## Android
 
-On macOS use flutter build ios --simulator for the simulator, then configure authorized team, certificates and provisioning for signed archives. This Linux environment has no Mac/Xcode runner or Apple credentials. Camera, printer, verified deep links, native notifications and store metadata remain release work. Official Google deletion requirements were sampled in evidence.csv. Review other current store rules before submission.
+Use an Android SDK compatible with the pinned Flutter and Gradle versions. From either app run `flutter build apk --debug --target-platform android-arm64`. The APK is at build/app/outputs/flutter-apk/app-debug.apk. The test archive contains app-debug.apk. The default API URL is http://10.0.2.2:8004, the Android emulator alias for the host loopback service. Test with a matching ARM64 target and an available development API.
+
+## iOS
+
+On macOS with Xcode, run `flutter build ios --simulator --debug --no-codesign` in either app. The output is build/ios/iphonesimulator/Runner.app. CI wraps the app in simulator-app.tar.gz before archiving. This is a simulator build. For login against an API on the Mac, rebuild using `--dart-define=API_URL=http://127.0.0.1:8004` or configure the approved HTTPS endpoint. The CI app inherits the Android emulator URL by default.
+
+## Release boundary
+
+See the [verification report](../release/acceptance-report.md) for native outcomes. For a separate authorized remote API, use `flutter run --dart-define=API_URL=https://YOUR_AUTHORIZED_API`. Keep signing keys out of the repository. Replace the template's Android debug signing before release and configure Apple provisioning separately. The app manifests use version 1.0.0+1 for development. The API and web package version is 0.1.0. Agree on a release version and verify the upgrade route before distribution. Check camera, printers, links, push, locale coverage, secure storage, physical airplane-mode recovery, account deletion and current store rules on signed builds.
+
+## Configuration and release safety
+
+Android debug uses the emulator host alias. The iOS simulator defaults to http://127.0.0.1:8004. Set `--dart-define=API_URL=https://api.example.test` and `--dart-define=WEB_URL=https://receipts.example.test` to match the authorized deployment. Release transport requires HTTPS. The app rejects API redirects. A pasted receipt URL must have the exact web origin and a single private token under /r/. Pasting a raw token is also supported. OS-level association remains a separate test.
+
+Set ANDROID_KEYSTORE_PATH, ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD only in a protected signing environment. Use separate distribution identities for each app. The release task fails when these settings are missing. The debug builds use the normal development signing path. Never upload a debug build or share signing credentials in a ticket. Verify the resulting certificate, application ID and store ownership independently before submission.
+
+## Local simulator setup
+
+Use the pinned Flutter version and run `flutter doctor -v`. Start the disposable API and seed synthetic data first. In each app directory run `flutter pub get --enforce-lockfile`.
+
+On Linux or macOS install Android Studio, the required Android SDK, platform tools and an emulator image. Create an AVD through Device Manager, enable hardware virtualization and run `flutter emulators`. Launch it with `flutter emulators --launch <emulator-id>`. Check `flutter devices` and run `flutter run -d <device-id> --dart-define=API_URL=http://10.0.2.2:8004` for local debugging.
+
+On macOS install Xcode and an iOS simulator runtime, select the installed Xcode developer directory and run `xcrun simctl list devices available`. Boot a stopped simulator with `xcrun simctl boot <UDID>`, then `open -a Simulator`. Run `flutter devices` and `flutter run -d <UDID> --dart-define=API_URL=http://127.0.0.1:8004`. These loopback settings are for debug sessions only.
+
+The build workflow uses macOS 26 runners by default. Set the repository variable `ENABLE_MACOS_BUILDS` to `false` when runners are unavailable. Treat any skipped build as missing evidence. Neither workflow uses store credentials.

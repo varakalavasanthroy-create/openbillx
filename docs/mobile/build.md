@@ -21,3 +21,13 @@ See the [verification report](../release/acceptance-report.md) for native outcom
 Android debug uses the emulator host alias. The iOS simulator defaults to http://127.0.0.1:8004. Set `--dart-define=API_URL=https://api.example.test` and `--dart-define=WEB_URL=https://receipts.example.test` to match the authorized deployment. Release transport requires HTTPS. The app rejects API redirects. A pasted receipt URL must have the exact web origin and a single private token under /r/. Pasting a raw token is also supported. OS-level association remains a separate test.
 
 Set ANDROID_KEYSTORE_PATH, ANDROID_STORE_PASSWORD, ANDROID_KEY_ALIAS and ANDROID_KEY_PASSWORD only in a protected signing environment. Use separate distribution identities for each app. The release task fails when these settings are missing. The debug builds use the normal development signing path. Never upload a debug build or share signing credentials in a ticket. Verify the resulting certificate, application ID and store ownership independently before submission.
+
+## Local simulator setup
+
+Use the pinned Flutter version and run `flutter doctor -v`. Start the disposable API and seed synthetic data first. In each app directory run `flutter pub get --enforce-lockfile`.
+
+On Linux or macOS install Android Studio, the required Android SDK, platform tools and an emulator image. Create an AVD through Device Manager, enable hardware virtualization and run `flutter emulators`. Launch it with `flutter emulators --launch <emulator-id>`. Check `flutter devices` and run `flutter run -d <device-id> --dart-define=API_URL=http://10.0.2.2:8004` for local debugging.
+
+On macOS install Xcode and an iOS simulator runtime, select the installed Xcode developer directory and run `xcrun simctl list devices available`. Boot a stopped simulator with `xcrun simctl boot <UDID>`, then `open -a Simulator`. Run `flutter devices` and `flutter run -d <UDID> --dart-define=API_URL=http://127.0.0.1:8004`. These loopback settings are for debug sessions only.
+
+The build workflow uses macOS 26 runners by default. Set the repository variable `ENABLE_MACOS_BUILDS` to `false` when runners are unavailable. Treat any skipped build as missing evidence. Neither workflow uses store credentials.

@@ -1,4 +1,5 @@
 import os
+import secrets
 import shutil
 import sys
 from pathlib import Path
@@ -69,10 +70,13 @@ def client(tmp_path, monkeypatch, migrated_database):
     engine.dispose()
 
 
+PASSWORD = secrets.token_urlsafe(24)
+
+
 def register(client, email="owner@example.test", business="Test shop"):
     data = dict(
         email=email,
-        password="Test-unique-passphrase-932",
+        password=PASSWORD,
         name="Example Person",
         business=business,
     )

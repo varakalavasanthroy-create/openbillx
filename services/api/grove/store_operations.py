@@ -440,6 +440,8 @@ def act_on_transfer(
                     InventoryEvent.kind == "transfer_dispatched",
                 )
             )
+            if dispatch is None:
+                fail("Dispatch record requires review", 409)
             sent = db.scalar(
                 select(m.Stock).where(
                     m.Stock.tenant_id == ctx.tenant.id,

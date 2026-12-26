@@ -128,3 +128,79 @@ def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monke
         "postgres correctness",
     ):
         assert reason in errors
+
+
+def test_client_lock_coverage_cannot_drop_or_replace_notices(tmp_path, monkeypatch):
+    import shutil
+
+    assert release.check_client_notices() >= 0
+    files = [
+        "docs/compliance/web-dependencies.csv",
+        "docs/compliance/mobile-lock-review.csv",
+        "apps/mobile-merchant/pubspec.lock",
+        "apps/mobile-consumer/pubspec.lock",
+        "package-lock.json",
+    ]
+    for item in files:
+        target = tmp_path / item
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(release.ROOT / item, target)
+    monkeypatch.setattr(release, "ROOT", tmp_path)
+    web = tmp_path / files[0]
+    original = web.read_text()
+    web.write_text(original.splitlines()[0] + "\n")
+    with pytest.raises(ValueError, match="Web notice inventory"):
+        release.check_client_notices()
+    web.write_text(original)
+    app = tmp_path / files[3]
+    data = app.read_text()
+    app.write_text(data.replace("https://pub.dev", "https://example.test", 1))
+    with pytest.raises(ValueError, match="Mobile archive mismatch"):
+        release.check_client_notices()
+    app.write_text(data.replace("../../packages/mobile-core", "../../other"))
+    with pytest.raises(ValueError, match="mobile project path"):
+        release.check_client_notices()
+
+
+def test_ci_workflows_keep_checks_unprivileged_and_pinned():
+    import re
+
+    import yaml
+
+    root = release.ROOT
+    workflows = root / ".github/workflows"
+    commands = []
+    for workflow in workflows.glob("*.yml"):
+        raw = workflow.read_text()
+        config = yaml.safe_load(raw)
+        assert config["permissions"] == {"contents": "read"}
+        assert not re.search(r"\bsecrets\s*[.\[]", raw, re.I) and "pull_request_target" not in raw
+        for job in config["jobs"].values():
+            assert "permissions" not in job and "environment" not in job
+            for step in job["steps"]:
+                if "uses" in step:
+                    assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", step["uses"])
+                    if step["uses"].startswith("actions/checkout@"):
+                        assert step["with"]["persist-credentials"] is False
+                commands.append(step.get("run", ""))
+    for name in (
+        "npm run lint:web",
+        "npm run test:web",
+        "npm run typecheck",
+        "npm run build",
+        "ruff check",
+        "ty check",
+        "pytest -q",
+        "flutter analyze",
+        "flutter test",
+        "scripts/check_contracts.py",
+        "scripts/check_secrets.sh",
+        "npm audit",
+        "pip-audit",
+        "scripts/release_readiness.py --ci",
+    ):
+        assert any(name in line for line in commands), name
+    ios = yaml.safe_load((workflows / "build-artifacts.yml").read_text())["jobs"]["ios-simulator"]
+    assert ios["runs-on"].startswith("macos-") and "ENABLE_MACOS_BUILDS" in ios["if"]
+    setup = (root / "docs/mobile/build.md").read_text()
+    assert "flutter emulators --launch" in setup and "xcrun simctl boot" in setup

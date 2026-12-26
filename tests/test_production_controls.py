@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 import pyotp
 import pytest
-from conftest import register
+from conftest import PASSWORD, register
 from cryptography.fernet import Fernet
 from fastapi import HTTPException
 from grove import db as m
@@ -14,7 +14,6 @@ from grove.main import app
 from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import sessionmaker
-from test_identity_features import PASSWORD
 from test_workflows import checkout
 
 auth = "/api/v1/auth/"

@@ -69,7 +69,7 @@ def user(request: Request, db: DbSession = Depends(database)):
         )
     if not session or not account or account.disabled:
         fail("Session expired or revoked", 401)
-    if db.bind.dialect.name == "postgresql":
+    if db.get_bind().dialect.name == "postgresql":
         db.execute(
             text("SELECT set_config('grove.user_id', :user, true)"),
             {"user": account.id},
@@ -101,7 +101,9 @@ def context(
     if request.method not in ("GET", "HEAD", "OPTIONS"):
         tenant_query = tenant_query.with_for_update()
     tenant = db.scalar(tenant_query)
-    if db.bind.dialect.name == "postgresql":
+    if tenant is None:
+        fail("Merchant membership required", 403)
+    if db.get_bind().dialect.name == "postgresql":
         db.execute(
             text("SELECT set_config('grove.tenant_id', :tenant, true)"),
             {"tenant": tenant.id},

@@ -1,10 +1,9 @@
 import pytest
-from conftest import register
+from conftest import PASSWORD, register
 from grove.auth import database
 from grove.main import app
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
-from test_identity_features import PASSWORD
 from test_workflows import checkout
 
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api } from "./api";
-import { Form, Field, Panel, value } from "./ui";
+import { Form, Field, Panel } from "./ui";
 
 type Status = {
   enabled: boolean;

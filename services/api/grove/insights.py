@@ -32,7 +32,7 @@ def period(days, yesterday=False):
 
 
 def scoped(db, ctx, start, stop, *columns):
-    if db.bind.dialect.name == "postgresql":
+    if db.get_bind().dialect.name == "postgresql":
         db.execute(text("SET LOCAL statement_timeout = '3000ms'"))
     inv = m.Invoice
     query = select(*columns).where(

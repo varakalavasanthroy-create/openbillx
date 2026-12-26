@@ -65,7 +65,7 @@ def validate_production(origins):
 def settings(db, account, create=False):
     # Login and password recovery run before a session exists. Scope the
     # transaction only to the account resolved by the server.
-    if db.bind.dialect.name == "postgresql":
+    if db.get_bind().dialect.name == "postgresql":
         db.execute(text("SELECT set_config('grove.user_id', :uid, true)"), {"uid": account.id})
     record = db.scalar(select(m.AccountSecurity).where(m.AccountSecurity.user_id == account.id))
     if create and record is None:
@@ -181,7 +181,9 @@ def issue_key(
 @router.post("/recover")
 def recover(data: Recovery, db: Session = Depends(database)):
     account = db.scalar(select(m.User).where(m.User.email == data.email.lower()).with_for_update())
-    record = settings(db, account) if account and not account.disabled else None
+    if not account or account.disabled:
+        fail("Invalid recovery credentials", 401)
+    record = settings(db, account)
     if (
         not record
         or not record.recovery_hash

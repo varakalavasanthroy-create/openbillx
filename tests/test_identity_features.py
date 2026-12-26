@@ -1,8 +1,9 @@
-from conftest import register
+import secrets
+
+from conftest import PASSWORD, register
 
 ORIGIN = "http://localhost:3000"
-PASSWORD = "Test-unique-passphrase-932"
-NEW_PASSWORD = "A-new-synthetic-password-843"
+NEW_PASSWORD = secrets.token_urlsafe(24)
 
 
 def login(client, email, password=PASSWORD):

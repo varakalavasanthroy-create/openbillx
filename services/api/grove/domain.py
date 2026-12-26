@@ -2,6 +2,7 @@ import hashlib
 import json
 import re
 from decimal import ROUND_HALF_UP, Decimal
+from typing import NoReturn, TypedDict
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
@@ -17,7 +18,7 @@ def request_digest(value):
     return digest(json.dumps(value, sort_keys=True, separators=(",", ":"), default=str))
 
 
-def fail(message, status=400):
+def fail(message, status=400) -> NoReturn:
     raise HTTPException(status, message)
 
 
@@ -25,8 +26,30 @@ def minor(value):
     return int(Decimal(value).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
+class ReturnedLine(TypedDict):
+    product_id: str
+    quantity: str
+    taxable_minor: int
+    tax_minor: int
+    total_minor: int
+
+
+class IssuedLine(ReturnedLine):
+    sku: str
+    name: str
+    hsn: str
+    unit: str
+    price_minor: int
+    discount_minor: int
+    tax_bps: int
+    tax_inclusive: bool
+    cgst_minor: int
+    sgst_minor: int
+    igst_minor: int
+
+
 def calculate(lines, interstate=False):
-    snapshots = []
+    snapshots: list[IssuedLine] = []
     for product, quantity, discount in lines:
         base = minor(Decimal(product.price_minor) * quantity)
         if discount > base:
@@ -40,7 +63,7 @@ def calculate(lines, interstate=False):
             tax = minor(Decimal(taxable) * product.tax_bps / 10000)
         cgst = 0 if interstate else tax // 2
         snapshots.append(
-            dict(
+            IssuedLine(
                 product_id=product.id,
                 sku=product.sku,
                 name=product.name,

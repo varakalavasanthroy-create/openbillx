@@ -1,0 +1,2 @@
+# Linux x86-64 runner. Keep these tools out of deployed application images.
+ty==1.5.0 --hash=sha256:af44fb4ec1a86f03c1689e45428886a9c1758307ef39af094f143d067534543a

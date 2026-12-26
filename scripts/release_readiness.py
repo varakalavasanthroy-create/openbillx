@@ -66,6 +66,77 @@ def check_licenses():
     return pins
 
 
+def check_client_notices():
+    """Match each client dependency to a notice or an explicitly pending review."""
+    import yaml
+
+    web = read("docs/compliance/web-dependencies.csv")
+    packages = json.loads((ROOT / "package-lock.json").read_text())["packages"]
+    paths = {path for path in packages if "node_modules/" in path}
+    if len(web) != len(paths) or {row["path"] for row in web} != paths:
+        raise ValueError("Web notice inventory does not cover each lock entry once")
+    pending = 0
+    for row in web:
+        entry = packages[row["path"]]
+        if (entry.get("version", ""), entry.get("license", "")) != (
+            row["version"],
+            row["reported_license"],
+        ):
+            raise ValueError("Stale web notice for " + row["path"])
+        if row["status"] == "manual_review_pending":
+            pending += 1
+            continue
+        hashes = row["license_sha256"].split()
+        if (
+            row["status"] != "bundled_files_read"
+            or not hashes
+            or not all(re.fullmatch("[0-9a-f]{64}", h) for h in hashes)
+        ):
+            raise ValueError("Missing or invalid web notice for " + row["path"])
+
+    rows = read("docs/compliance/mobile-lock-review.csv")
+    if not rows or any(not (r["merchant"] or r["consumer"]) for r in rows):
+        raise ValueError("Empty mobile evidence")
+    for name in ("merchant", "consumer"):
+        lock = ROOT / "apps" / ("mobile-" + name) / "pubspec.lock"
+        deps = yaml.safe_load(lock.read_text())["packages"]
+        records = [r for r in rows if r[name]]
+        if len(records) != len(deps) or {r["package"] for r in records} != set(deps):
+            raise ValueError("Mobile inventory mismatch for " + name)
+        for row in records:
+            dep = deps[row["package"]]
+            if (row["version"], row["source"], row[name]) != (
+                dep["version"],
+                dep["source"],
+                dep["dependency"],
+            ) or not re.fullmatch("[0-9a-f]{64}", row["license_sha256"]):
+                raise ValueError("Stale mobile notice for " + row["package"])
+            if dep["source"] == "hosted":
+                data = dep["description"]
+                if (
+                    data["url"] != "https://pub.dev"
+                    or data["name"] != row["package"]
+                    or not re.fullmatch("[0-9a-f]{64}", data["sha256"])
+                    or row["archive_sha256_in_lock"] != data["sha256"]
+                ):
+                    raise ValueError("Mobile archive mismatch for " + row["package"])
+            elif dep["source"] == "path":
+                if (
+                    row["package"] != "mobile_core"
+                    or dep["description"] != {"relative": True, "path": "../../packages/mobile-core"}
+                    or row["archive_sha256_in_lock"]
+                    or row["origin"] != "packages/mobile-core"
+                ):
+                    raise ValueError("Unexpected mobile project path")
+            elif (
+                dep["source"] != "sdk"
+                or dep["description"] != "flutter"
+                or row["archive_sha256_in_lock"]
+            ):
+                raise ValueError("Unexpected mobile source for " + row["package"])
+    return pending
+
+
 def blockers(rows, evidence):
     if not isinstance(evidence, dict) or set(evidence) != {str(i) for i in REQUIRED}:
         raise ValueError("Expect one evidence entry per stage")
@@ -187,17 +258,18 @@ def main():
     parser.add_argument(
         "--report", action="store_true", help="Report open gates during development"
     )
+    parser.add_argument(
+        "--ci",
+        action="store_true",
+        help="Check source and audit evidence without approving release",
+    )
     parser.add_argument("--json", action="store_true", help="List individual requirement IDs")
     args = parser.parse_args()
     pins = check_licenses()
     evidence = json.loads((ROOT / "docs/release/reviews.json").read_text())
     gaps = blockers(read("docs/requirements/traceability.csv"), evidence)
     issues = quality_checks(pins)
-    pending_notices = sum(
-        r["status"] == "manual_review_pending" for r in read("docs/compliance/web-dependencies.csv")
-    )
-    if pending_notices:
-        issues.append(f"Web license inventory contains {pending_notices} entries awaiting review")
+    pending_notices = check_client_notices()
     audit = json.loads((ROOT / "docs/quality/python-audit.json").read_text())
     scanned = {canonical(d["name"]): d.get("version") for d in audit["dependencies"]}
     if any(scanned.get(k) != v for k, v in pins.items()):
@@ -213,6 +285,13 @@ def main():
         for r in read("docs/compliance/mobile-lock-review.csv")
     ):
         issues.append("Mobile dependencies require review")
+    if args.ci:
+        print(f"Matched Python, web and mobile inventories. {pending_notices} open web notices.")
+        if issues:
+            raise SystemExit("\n".join(issues))
+        return
+    if pending_notices:
+        issues.append(f"Web license inventory contains {pending_notices} entries awaiting review")
     if args.json:
         print(
             json.dumps(

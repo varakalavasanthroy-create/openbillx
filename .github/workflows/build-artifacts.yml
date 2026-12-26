@@ -27,6 +27,8 @@ jobs:
         app: [mobile-merchant, mobile-consumer]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           flutter-version: "3.50.2"
@@ -53,6 +55,7 @@ jobs:
           if-no-files-found: error
           retention-days: 7
   ios-simulator:
+    if: vars.ENABLE_MACOS_BUILDS != 'false'
     runs-on: macos-26
     timeout-minutes: 45
     strategy:
@@ -61,6 +64,8 @@ jobs:
         app: [mobile-merchant, mobile-consumer]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
         with:
           flutter-version: "3.50.2"
@@ -82,6 +87,8 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - name: Start isolated developer containers and check readiness
         env:
           POSTGRES_PASSWORD: synthetic-ci-owner-password

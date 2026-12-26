@@ -10,7 +10,7 @@ from collections import defaultdict, deque
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Literal
+from typing import Literal, TypedDict
 from zoneinfo import ZoneInfo
 
 import segno
@@ -48,6 +48,7 @@ from .auth import (
     user,
 )
 from .domain import (
+    ReturnedLine,
     audit,
     calculate,
     digest,
@@ -213,7 +214,7 @@ def listed(db, model, ctx, offset=0, limit=100):
 
 
 def receipt_by_token(db, token, lock=False):
-    if db.bind.dialect.name == "postgresql":
+    if db.get_bind().dialect.name == "postgresql":
         db.execute(
             text("SELECT set_config('grove.receipt_hash', :hash, true)"),
             {"hash": digest(token)},
@@ -262,7 +263,7 @@ def register(data: s.Register, response: Response, db: DbSession = Depends(datab
         tenant = m.Tenant(name=data.business)
         db.add(tenant)
         db.flush()
-        if db.bind.dialect.name == "postgresql":
+        if db.get_bind().dialect.name == "postgresql":
             db.execute(
                 text("SELECT set_config('grove.tenant_id', :tenant, true)"), {"tenant": tenant.id}
             )
@@ -308,11 +309,15 @@ def logout(
 
 @app.get("/api/v1/me")
 def me(account=Depends(user), db: DbSession = Depends(database)):
-    memberships = db.scalars(select(m.Membership).where(m.Membership.user_id == account.id))
+    memberships = db.execute(
+        select(m.Membership, m.Tenant.name)
+        .join(m.Tenant, m.Tenant.id == m.Membership.tenant_id)
+        .where(m.Membership.user_id == account.id)
+    )
     return {
         "user": output(account),
         "memberships": [
-            {**output(row), "business": db.get(m.Tenant, row.tenant_id).name} for row in memberships
+            {**output(row), "business": business} for row, business in memberships
         ],
     }
 
@@ -450,7 +455,7 @@ def join_business(data: s.Claim, account=Depends(user), db: DbSession = Depends(
     )
     db.add(member)
     invitation.accepted = True
-    if db.bind.dialect.name == "postgresql":
+    if db.get_bind().dialect.name == "postgresql":
         db.execute(
             text("SELECT set_config('grove.tenant_id', :tenant, true)"),
             {"tenant": invitation.tenant_id},
@@ -523,6 +528,13 @@ def stock_adjust(data: s.StockInput, ctx=Depends(context), db: DbSession = Depen
     return output(row)
 
 
+class ValuationLine(TypedDict):
+    product_id: str
+    name: str
+    quantity: str
+    value_minor: int | None
+
+
 @app.get("/api/v1/inventory/valuation")
 def valuation(store_id: str, ctx=Depends(context), db: DbSession = Depends(database)):
     permit(ctx, "owner", "manager", "inventory", "accountant")
@@ -536,7 +548,7 @@ def valuation(store_id: str, ctx=Depends(context), db: DbSession = Depends(datab
         .group_by(m.Product.id, m.Product.name)
         .order_by(m.Product.name, m.Product.id)
     )
-    lines = [
+    lines: list[ValuationLine] = [
         {"product_id": key, "name": name, "quantity": str(qty), "value_minor": value}
         for key, name, qty, value in rows
     ]
@@ -912,7 +924,7 @@ def refund(
         fail("All items have already been returned", 409)
     if data.lines and len(requested) != len(data.lines):
         fail("Combine duplicate return lines")
-    refund_lines = []
+    refund_lines: list[ReturnedLine] = []
     for product_id, quantity in requested.items():
         original = originals.get(product_id)
         if not original:
@@ -1101,7 +1113,7 @@ def correction(token: str, data: s.CorrectionInput, db: DbSession = Depends(data
     if not valid_gstin(data.buyer_gstin):
         fail("GSTIN format or checksum is invalid")
     request = m.Correction(tenant_id=row.tenant_id, invoice_id=row.id, buyer_gstin=data.buyer_gstin)
-    if db.bind.dialect.name == "postgresql":
+    if db.get_bind().dialect.name == "postgresql":
         db.execute(
             text("SELECT set_config('grove.tenant_id', :tenant, true)"),
             {"tenant": row.tenant_id},
@@ -1265,7 +1277,7 @@ def redeem(
             m.Points.tenant_id == ctx.tenant.id, m.Points.customer_id == customer_id
         )
     )
-    if balance < data.points:
+    if balance is None or balance < data.points:
         fail("Insufficient points", 409)
     row = m.Points(
         tenant_id=ctx.tenant.id,
@@ -1369,11 +1381,10 @@ def campaign_send(campaign_id: str, ctx=Depends(context), db: DbSession = Depend
     for customer_id in customers:
         if len(recorded) + sent >= campaign.recipient_cap:
             break
-        if (
-            campaign.audience != "all"
-            and segment(*metrics.get(customer_id, (0, None, 0)), today) != campaign.audience
-        ):
-            continue
+        if campaign.audience != "all":
+            count, latest, total = metrics.get(customer_id, (0, None, 0))
+            if segment(count, latest, total, today) != campaign.audience:
+                continue
         if prefix + customer_id not in recorded:
             db.add(
                 m.Outbox(
@@ -1392,7 +1403,7 @@ def campaign_send(campaign_id: str, ctx=Depends(context), db: DbSession = Depend
 
 def item_search(db, user_id, term):
     # Only search item names and SKUs, never internal IDs or hidden metadata.
-    if db.bind.dialect.name == "postgresql":
+    if db.get_bind().dialect.name == "postgresql":
         items = (
             func.json_array_elements(m.Invoice.snapshot["lines"])
             .table_valued("value")
@@ -2111,7 +2122,9 @@ async def sandbox_event(
             m.ProviderEvent.provider == "sandbox", m.ProviderEvent.event_hash == event_hash
         )
     )
-    result = {"live_money_moved": False, "invoice_payment_changed": False}
+    result: dict[str, bool | str] = {
+        "live_money_moved": False, "invoice_payment_changed": False
+    }
     if previous:
         if previous.tenant_id != ctx.tenant.id or previous.payload_hash != fingerprint:
             fail("Provider event ID conflict", 409)

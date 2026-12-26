@@ -18,7 +18,7 @@ for package in sorted(metadata.distributions(), key=lambda d: d.metadata["Name"]
     texts = []
     hashes = []
     for file in files:
-        path = Path(package.locate_file(file))
+        path = Path(str(package.locate_file(file)))
         if path.is_file() and path.stat().st_size < 300000:
             raw = path.read_bytes()
             hashes.append(hashlib.sha256(raw).hexdigest())

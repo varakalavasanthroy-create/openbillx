@@ -9,7 +9,9 @@
     "dev": "npm run dev -w apps/web",
     "build": "npm run build -w apps/web",
     "typecheck": "npm run typecheck -w apps/web",
-    "pretypecheck": "node scripts/check_web_contract.mjs"
+    "pretypecheck": "node scripts/check_web_contract.mjs",
+    "lint:web": "prettier --check 'apps/web/app/**/*.{ts,tsx}' tests/api-client.test.mjs && tsc -p apps/web --noEmit --noUnusedLocals --noUnusedParameters --noFallthroughCasesInSwitch --noImplicitReturns --allowUnreachableCode false",
+    "test:web": "node --experimental-transform-types --test tests/api-client.test.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.11.1",

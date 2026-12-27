@@ -14,7 +14,7 @@ from typing import Literal, TypedDict
 from zoneinfo import ZoneInfo
 
 import segno
-from fastapi import Depends, FastAPI, Header, Request, Response, UploadFile
+from fastapi import Depends, FastAPI, Header, Query, Request, Response, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -26,9 +26,11 @@ from sqlalchemy.orm import Session as DbSession
 from . import (
     catalog,
     costing,
+    demand,
     events,
     insights,
     kitchen,
+    modules,
     portable,
     protection,
     settlements,
@@ -74,6 +76,8 @@ app.include_router(protection.router)
 app.include_router(wallet_features.router)
 app.include_router(settlements.router)
 app.include_router(kitchen.router)
+app.include_router(modules.router)
+app.include_router(demand.router)
 app.include_router(catalog.router)
 app.include_router(store_operations_router)
 origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
@@ -101,11 +105,13 @@ FILES = Path(os.getenv("DOCUMENT_DIR", "./data/documents"))
 @app.middleware("http")
 async def security(request: Request, call_next):
     request_id = secrets.token_hex(12)
+    marker = m.request_id.set(request_id)
     start = time.monotonic()
     response = None
     try:
         response = await dispatch(request, call_next)
     finally:
+        m.request_id.reset(marker)
         # Log route templates only. Never log query strings, headers, bodies or credentials.
         if os.getenv("APP_ENV") == "production":
             logging.getLogger("uvicorn.error").info(
@@ -232,6 +238,9 @@ def receipt_by_token(db, token, lock=False):
     return invoice
 
 
+SCHEMA = "0013"
+
+
 @app.get("/health/live")
 def live():
     return {"status": "ok"}
@@ -239,7 +248,7 @@ def live():
 
 @app.get("/health/ready")
 def ready(db: DbSession = Depends(database)):
-    if db.scalar(text("SELECT version_num FROM alembic_version")) != "0012":
+    if db.scalar(text("SELECT version_num FROM alembic_version")) != SCHEMA:
         fail("Database migration required", 503)
     db.scalar(select(m.Tenant.id).limit(1))
     return {"status": "ready", "mode": "local_core", "version": "0.1.0"}
@@ -316,9 +325,7 @@ def me(account=Depends(user), db: DbSession = Depends(database)):
     )
     return {
         "user": output(account),
-        "memberships": [
-            {**output(row), "business": business} for row, business in memberships
-        ],
+        "memberships": [{**output(row), "business": business} for row, business in memberships],
     }
 
 
@@ -1428,12 +1435,46 @@ def item_search(db, user_id, term):
 
 @app.get("/api/v1/wallet")
 def wallet(
-    q: str = "",
-    offset: int = 0,
+    q: str = Query(default="", max_length=200),
+    offset: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=100),
+    start: date | None = None,
+    end: date | None = None,
+    category: str | None = Query(default=None, max_length=60),
+    currency: str | None = Query(default=None, pattern=r"^[A-Z]{3}$"),
+    min_minor: int | None = Query(default=None, ge=0, le=2**53 - 1),
+    max_minor: int | None = Query(default=None, ge=0, le=2**53 - 1),
+    source: Literal["issuer", "manual", "reviewed_scan"] | None = None,
+    sort: Literal["newest", "oldest", "merchant", "highest", "lowest"] = "newest",
     account=Depends(user),
     db: DbSession = Depends(database),
 ):
-    query = select(m.WalletReceipt).where(m.WalletReceipt.user_id == account.id)
+    """Filter private receipts by their original purchase value, in one currency at a time."""
+    receipt = m.WalletReceipt
+    if start and end and start > end:
+        fail("Start date must be on or before end date", 422)
+    if min_minor is not None and max_minor is not None and min_minor > max_minor:
+        fail("Minimum amount cannot exceed maximum", 422)
+    if (
+        min_minor is not None or max_minor is not None or sort in ("highest", "lowest")
+    ) and not currency:
+        fail("Select a currency to compare receipt amounts", 422)
+    query = select(receipt).where(receipt.user_id == account.id)
+    if start:
+        query = query.where(receipt.purchased_on >= start.isoformat())
+    if end:
+        query = query.where(receipt.purchased_on <= end.isoformat())
+    if category:
+        query = query.where(func.lower(receipt.category) == category.strip().lower())
+    if currency:
+        query = query.where(receipt.currency == currency)
+    if source:
+        query = query.where(receipt.provenance == source)
+    if min_minor is not None:
+        query = query.where(receipt.amount_minor >= min_minor)
+    if max_minor is not None:
+        query = query.where(receipt.amount_minor <= max_minor)
+    q = q.strip()
     if q:
         query = query.where(
             m.WalletReceipt.merchant.icontains(q, autoescape=True)
@@ -1448,14 +1489,15 @@ def wallet(
             | m.WalletReceipt.category.icontains(q, autoescape=True)
             | m.WalletReceipt.notes.icontains(q, autoescape=True)
         )
-    return [
-        output(row)
-        for row in db.scalars(
-            query.order_by(m.WalletReceipt.purchased_on.desc(), m.WalletReceipt.id)
-            .offset(max(0, offset))
-            .limit(100)
-        )
-    ]
+    order = {
+        "newest": receipt.purchased_on.desc(),
+        "oldest": receipt.purchased_on.asc(),
+        "merchant": func.lower(receipt.merchant),
+        "highest": receipt.amount_minor.desc(),
+        "lowest": receipt.amount_minor.asc(),
+    }
+    page = query.order_by(order[sort], receipt.id).offset(offset).limit(limit)
+    return [output(row) for row in db.scalars(page)]
 
 
 @app.post("/api/v1/wallet", status_code=201)
@@ -1845,10 +1887,25 @@ def journals(ctx=Depends(context), db: DbSession = Depends(database)):
 
 
 @app.get("/api/v1/audit")
-def audits(offset: int = 0, ctx=Depends(context), db: DbSession = Depends(database)):
+def audits(
+    offset: int = Query(default=0, ge=0),
+    request_id: str | None = Query(default=None, pattern="^[0-9a-f]{24}$"),
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+):
     require_all_stores(ctx)
     permit(ctx, "owner", "manager")
-    return listed(db, m.Audit, ctx, offset)
+    query = select(m.Audit).where(scope(ctx, m.Audit))
+    if request_id:
+        query = query.where(m.Audit.request_id == request_id)
+    rows = [
+        output(row)
+        for row in db.scalars(
+            query.order_by(m.Audit.created_at.desc(), m.Audit.id).offset(offset).limit(100)
+        )
+    ]
+    audit(db, ctx, "audit.viewed", ctx.tenant.id)
+    return rows
 
 
 @app.get("/api/v1/integrations")
@@ -1944,7 +2001,7 @@ def verticals(ctx=Depends(context), db: DbSession = Depends(database)):
             select(m.VerticalRecord)
             .where(
                 scope(ctx, m.VerticalRecord),
-                m.VerticalRecord.kind.notin_(["kitchen_ticket", "rfm_segment"]),
+                m.VerticalRecord.kind.in_(modules.snapshot(modules.settings(db, ctx)).enabled),
             )
             .order_by(m.VerticalRecord.created_at.desc())
             .limit(100)
@@ -1956,6 +2013,7 @@ def verticals(ctx=Depends(context), db: DbSession = Depends(database)):
 def vertical_create(data: s.VerticalInput, ctx=Depends(context), db: DbSession = Depends(database)):
     permit(ctx, "owner", "manager")
     require_all_stores(ctx)
+    modules.check_enabled(db, ctx, data.kind)
     if len(json.dumps(data.details)) > 10000:
         fail("Details too large")
     row = m.VerticalRecord(tenant_id=ctx.tenant.id, **data.model_dump())
@@ -1986,10 +2044,19 @@ def analytics(metric: str, ctx=Depends(context), db: DbSession = Depends(databas
 @app.get("/api/v1/analytics/forecast")
 def forecast(ctx=Depends(context), db: DbSession = Depends(database)):
     permit(ctx, "owner", "manager")
-    rows = db.scalars(select(m.Invoice).where(scope(ctx, m.Invoice)))
+    inv = m.Invoice
+    query = (
+        select(inv.snapshot["issued_on"].as_string(), inv.total_minor)
+        .where(scope(ctx, inv))
+        .limit(10001)
+    )
+    today = m.now().astimezone(ZoneInfo("Asia/Kolkata")).date().isoformat()
     daily = defaultdict(int)
-    for row in rows:
-        daily[row.snapshot["issued_on"]] += row.total_minor - row.refunded_minor
+    for i, (issued, total) in enumerate(db.execute(query)):
+        if i >= 10000:
+            fail("Use the store demand report for larger histories", 422)
+        if issued < today:
+            daily[issued] += total
     return observed_forecast(daily)
 
 
@@ -2015,7 +2082,7 @@ def observed_forecast(daily):
             "wape_bps": minor(Decimal(sum(errors)) * 10000 / actual) if actual else None,
             "method": "rolling_previous_seven_observations",
         },
-        "limitation": "Missing days are excluded. No seasonal or festival adjustment.",
+        "limitation": "Gross sales on completed trading days. No returns, missing days or festival adjustment.",
     }
 
 
@@ -2047,6 +2114,7 @@ def export_invoices(ctx=Depends(context), db: DbSession = Depends(database)):
                 row.payment_status,
             ]
         )
+    audit(db, ctx, "invoices.exported", ctx.tenant.id)
     return StreamingResponse(
         iter([stream.getvalue()]),
         media_type="text/csv",
@@ -2122,9 +2190,7 @@ async def sandbox_event(
             m.ProviderEvent.provider == "sandbox", m.ProviderEvent.event_hash == event_hash
         )
     )
-    result: dict[str, bool | str] = {
-        "live_money_moved": False, "invoice_payment_changed": False
-    }
+    result: dict[str, bool | str] = {"live_money_moved": False, "invoice_payment_changed": False}
     if previous:
         if previous.tenant_id != ctx.tenant.id or previous.payload_hash != fingerprint:
             fail("Provider event ID conflict", 409)

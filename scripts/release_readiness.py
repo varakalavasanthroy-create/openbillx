@@ -246,7 +246,7 @@ def quality_checks(pins):
             "account_security",
         }
         <= restored
-        or "Migration 0012" not in postgres
+        or "Migration 0013" not in postgres
         or "34 public schema policies" not in postgres
     ):
         issues.append("PostgreSQL restore must cover the reviewed schema and private tables")

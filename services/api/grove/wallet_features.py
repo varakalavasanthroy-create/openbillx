@@ -125,9 +125,13 @@ class Plan(Input):
     mode: Literal["equal", "weights", "basis_points", "amounts"] = "equal"
     people: list[Participant] = Field(min_length=2, max_length=30)
     expected_minor: int = Field(gt=0, le=2**53 - 1, strict=True)
+    included_tax_minor: int | None = Field(default=None, ge=0, le=2**53 - 1, strict=True)
+    included_tip_minor: int = Field(default=0, ge=0, le=2**53 - 1, strict=True)
 
     @model_validator(mode="after")
     def validate_shares(self):
+        if (self.included_tax_minor or 0) + self.included_tip_minor > self.expected_minor:
+            raise ValueError("Tax and tip must already be included in the receipt total")
         if len({p.name.casefold() for p in self.people}) != len(self.people):
             raise ValueError("Use distinct participant names")
         total = sum(p.units for p in self.people)
@@ -145,17 +149,59 @@ class Decision(Input):
     action: Literal["settled", "reopened"]
 
 
-def allocate(data):
-    # Largest remainders, using input order as a stable tie-breaker.
-    total = sum(p.units for p in data.people)
-    parts = [divmod(data.expected_minor * p.units, total) for p in data.people]
-    remaining = data.expected_minor - sum(v for v, _ in parts)
+def apportion(amount: int, weights: list[int]) -> list[int]:
+    """Exact largest remainders with stable input order for ties."""
+    if amount == 0:
+        return [0] * len(weights)
+    total = sum(weights)
+    parts = [divmod(amount * weight, total) for weight in weights]
+    left = amount - sum(whole for whole, _ in parts)
     order = sorted(range(len(parts)), key=lambda i: -parts[i][1])
-    extras = set(order[:remaining])
+    extra = set(order[:left])
+    return [whole + int(i in extra) for i, (whole, _) in enumerate(parts)]
+
+
+def allocate(data: Plan, issuer_tax: int | None = None):
+    tax = data.included_tax_minor
+    if issuer_tax is not None:
+        if tax is not None and tax != issuer_tax:
+            fail("The tax must match the issued receipt", 422)
+        tax = issuer_tax
+    if (tax or 0) + data.included_tip_minor > data.expected_minor:
+        fail("Tax and tip cannot exceed the net total", 422)
+    totals = apportion(data.expected_minor, [p.units for p in data.people])
+    taxes = apportion(tax or 0, totals)
+    # Allocate tips against remaining capacity so no share has a negative base.
+    capacity = [amount - value for amount, value in zip(totals, taxes, strict=True)]
+    tips = apportion(data.included_tip_minor, capacity)
     return [
-        {"participant": p.name, "amount_minor": parts[i][0] + int(i in extras)}
+        {
+            "participant": p.name,
+            "amount_minor": totals[i],
+            "tax_minor": taxes[i] if tax is not None else None,
+            "tip_minor": tips[i],
+            "remainder_minor": capacity[i] - tips[i],
+            "tax_source": "issuer"
+            if issuer_tax is not None
+            else "personal"
+            if tax is not None
+            else "unknown",
+        }
         for i, p in enumerate(data.people)
     ]
+
+
+def known_tax(db, receipt) -> int | None:
+    if receipt.invoice_id:
+        # After a refund the gross tax is no longer authoritative for the net share.
+        return db.scalar(
+            select(m.Invoice.tax_minor).where(
+                m.Invoice.id == receipt.invoice_id,
+                m.Invoice.claimed_by == receipt.user_id,
+                m.Invoice.refunded_minor == 0,
+            )
+        )
+    return None
 
 
 def current_amount(db, receipt):
@@ -195,7 +241,14 @@ def summary(db, row, receipt):
     ]
     states = {e["participant"]: e["action"] for e in history}
     amount = current_amount(db, receipt)
+    confirmed = sum(
+        o["amount_minor"] for o in row.obligations if states.get(o["participant"]) == "settled"
+    )
     return {
+        "recorded_minor": confirmed,
+        "outstanding_minor": row.amount_minor - confirmed if row.amount_minor == amount else None,
+        "provider_verified": False,
+        "issuer_tax_minor": known_tax(db, receipt),
         "id": row.id,
         "currency": receipt.currency,
         "amount_minor": row.amount_minor,
@@ -215,7 +268,13 @@ def read_plan(receipt_id: str, account=Depends(user), db: Session = Depends(data
     receipt = wallet_owned(db, receipt_id, account)
     row = latest(db, receipt)
     return (
-        summary(db, row, receipt) if row else {"net_minor": current_amount(db, receipt), "id": None}
+        summary(db, row, receipt)
+        if row
+        else {
+            "net_minor": current_amount(db, receipt),
+            "id": None,
+            "issuer_tax_minor": known_tax(db, receipt),
+        }
     )
 
 
@@ -230,7 +289,13 @@ def save_plan(
     from .main import wallet_owned
 
     receipt = wallet_owned(db, receipt_id, account)
-    fingerprint = request_digest({"receipt_id": receipt_id, **data.model_dump()})
+    # Preserve the request digest for existing splits created before tax/tip details.
+    payload = data.model_dump()
+    if data.included_tax_minor is None:
+        payload.pop("included_tax_minor")
+    if not data.included_tip_minor:
+        payload.pop("included_tip_minor")
+    fingerprint = request_digest({"receipt_id": receipt_id, **payload})
     prior = db.scalar(
         select(m.SplitPlan).where(
             m.SplitPlan.user_id == account.id, m.SplitPlan.request_key == idempotency_key
@@ -253,7 +318,7 @@ def save_plan(
         amount_minor=data.expected_minor,
         request_key=idempotency_key,
         request_hash=fingerprint,
-        obligations=allocate(data),
+        obligations=allocate(data, known_tax(db, receipt)),
     )
     db.add(row)
     db.flush()

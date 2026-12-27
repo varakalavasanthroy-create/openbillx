@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, money } from "./api";
-import { Form, Field, Panel, value } from "./ui";
+import { Form, Field, Panel, paise, value } from "./ui";
 
 type Reminder = {
   receipt_id: string;
@@ -16,6 +16,9 @@ type Reminder = {
 type Plan = {
   id: string | null;
   net_minor: number;
+  issuer_tax_minor: number | null;
+  recorded_minor: number;
+  outstanding_minor: number | null;
   currency: string;
   needs_review: boolean;
   history: { participant: string; action: string; at: string }[];
@@ -23,6 +26,9 @@ type Plan = {
     participant: string;
     amount_minor: number;
     settled: boolean;
+    tax_minor?: number | null;
+    tip_minor?: number;
+    tax_source?: "issuer" | "personal" | "unknown";
   }[];
 };
 
@@ -164,6 +170,14 @@ export function WalletActions({
             )}
             {plan.id && (
               <>
+                <p>
+                  Recorded by you · {money(plan.recorded_minor, currency)}
+                  {plan.outstanding_minor !== null &&
+                    " · Outstanding " + money(plan.outstanding_minor, currency)}
+                </p>
+                <p className="muted">
+                  Self-reported only. No payment has been verified.
+                </p>
                 {plan.obligations.map((o) => (
                   <Form
                     key={o.participant}
@@ -183,6 +197,15 @@ export function WalletActions({
                     <p>
                       {o.participant} · {money(o.amount_minor, currency)}
                     </p>
+                    {o.tax_minor != null && (
+                      <p>
+                        {o.tax_source === "issuer" ? "Issued" : "Personal"} tax
+                        share · {money(o.tax_minor, currency)}
+                      </p>
+                    )}
+                    {!!o.tip_minor && (
+                      <p>Tip share · {money(o.tip_minor, currency)}</p>
+                    )}
                     <button disabled={!o.settled && plan.needs_review}>
                       {o.settled ? "Reopen" : "Mark settled"} · {o.participant}
                     </button>
@@ -222,6 +245,12 @@ export function WalletActions({
                       headers: { "Idempotency-Key": crypto.randomUUID() },
                       body: JSON.stringify({
                         expected_minor: plan.net_minor,
+                        included_tax_minor:
+                          plan.issuer_tax_minor ??
+                          (value(data, "tax") ? paise(data, "tax") : null),
+                        included_tip_minor: value(data, "tip")
+                          ? paise(data, "tip")
+                          : 0,
                         mode: weights ? "weights" : "equal",
                         people: weights
                           ? people.map((p, i) => ({ ...p, units: units[i] }))
@@ -246,6 +275,32 @@ export function WalletActions({
                   Leave weights blank for equal shares. A saved split stays
                   fixed until a refund changes the total.
                 </p>
+                <p>
+                  Enter only tax and tips already included in the net amount.
+                  Both are divided in proportion to each share.
+                </p>
+                {plan.issuer_tax_minor != null ? (
+                  <p>
+                    Tax from issuer · {money(plan.issuer_tax_minor, currency)}
+                  </p>
+                ) : (
+                  <Field
+                    name="tax"
+                    label="Included tax (optional)"
+                    type="number"
+                    step="0.01"
+                    min={0}
+                    required={false}
+                  />
+                )}
+                <Field
+                  name="tip"
+                  label="Included tip (optional)"
+                  type="number"
+                  step="0.01"
+                  min={0}
+                  required={false}
+                />
                 <button>Save split</button>
               </Form>
             )}

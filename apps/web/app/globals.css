@@ -1376,3 +1376,66 @@ progress::-webkit-progress-value {
     white-space: nowrap;
   }
 }
+
+.admin-page {
+  max-width: 960px;
+  padding: clamp(16px, 4vw, 48px);
+  margin: 0 auto;
+  display: grid;
+  gap: 20px;
+}
+.admin-page a {
+  color: var(--green);
+}
+.wallet-filter,
+.receipt-pager {
+  margin: 16px 20px;
+}
+.receipt-pager {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.wallet-options,
+.business-status {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 166px), 1fr));
+  gap: 12px;
+}
+.wallet-options input,
+.wallet-options select {
+  min-width: 0;
+  width: 100%;
+}
+.business-status,
+.module-settings {
+  padding: 0 20px;
+  list-style: none;
+}
+.business-status dd {
+  margin: 4px 0;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+.module-settings li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+}
+.module-settings button[aria-checked="true"] {
+  background: var(--green);
+  color: white;
+}
+.forecast-review {
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 12px;
+}
+.forecast-review caption {
+  color: var(--muted);
+  text-align: left;
+  padding-bottom: 10px;
+}

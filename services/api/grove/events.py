@@ -19,6 +19,7 @@ router = APIRouter(prefix="/api/v1/events")
 class Change(s.Input):
     version: Literal[1]
     event_id: str
+    request_id: str | None = None
     topic: Topic
     resource_id: str
     occurred_at: datetime
@@ -61,6 +62,7 @@ def pull(ctx=Depends(context), db: Session = Depends(database)) -> list[Change]:
                 **row.payload,
                 topic=row.topic,
                 event_id=row.id,
+                request_id=row.request_id,
                 occurred_at=row.created_at.replace(tzinfo=UTC)
                 if not row.created_at.tzinfo
                 else row.created_at,

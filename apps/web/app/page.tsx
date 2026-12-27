@@ -8,7 +8,9 @@ import {
 import { StoreAccess } from "./store-access";
 import { StoreOperations } from "./store-operations";
 import { Ask, Segments } from "./insights";
+import { DemandReview } from "./demand";
 import { Kitchen } from "./kitchen";
+import { WalletFilters } from "./wallet-filters";
 import { WalletActions, ReminderFeed } from "./wallet-actions";
 import { CodeField, Recover, Protection } from "./protection";
 import { AccountSecurity } from "./identity-settings";
@@ -107,6 +109,10 @@ export default function Workspace() {
     [customer, setCustomer] = useState(""),
     [lastReceipt, setLastReceipt] = useState("");
   const [walletQuery, setWalletQuery] = useState("");
+  const [filters, setFilters] = useState("");
+  const [receiptPage, setReceiptPage] = useState(0);
+  const [moreReceipts, setMoreReceipts] = useState(false);
+  const [kitchenEnabled, setKitchenEnabled] = useState(false);
   const [tender, setTender] = useState<Sale["tender"]>("cash");
   const [reportRange, setReportRange] = useState({
     start: "",
@@ -169,6 +175,10 @@ export default function Workspace() {
     setError("");
     setSummary(emptySummary);
     setWalletQuery("");
+    setFilters("");
+    setReceiptPage(0);
+    setMoreReceipts(false);
+    setKitchenEnabled(false);
     setReportRange({ start: "", end: "", local: false });
     setTender("cash");
     setAccounts([]);
@@ -292,6 +302,10 @@ export default function Workspace() {
     setLastReceipt("");
     setSummary(emptySummary);
     setWalletQuery("");
+    setFilters("");
+    setReceiptPage(0);
+    setMoreReceipts(false);
+    setKitchenEnabled(false);
     setReportRange({ start: "", end: "", local: false });
     setTender("cash");
     setAccounts([]);
@@ -315,6 +329,27 @@ export default function Workspace() {
       });
     return () => controller.abort();
   }, [tenant, profile?.user.id, offlineRestored, tell]);
+  useEffect(() => {
+    if (
+      !tenant ||
+      !online ||
+      offlineRestored ||
+      view !== "Checkout" ||
+      !["owner", "manager", "cashier"].includes(role)
+    )
+      return;
+    const c = new AbortController();
+    setKitchenEnabled(false);
+    api<{ enabled: string[] }>("/modules", { signal: c.signal }, tenant)
+      .then((r) => {
+        if (!c.signal.aborted)
+          setKitchenEnabled(r.enabled.includes("restaurant"));
+      })
+      .catch((e) => {
+        if (!c.signal.aborted) tell(e);
+      });
+    return () => c.abort();
+  }, [online, offlineRestored, view, tenant, role, tell]);
   const refresh = useCallback(async () => {
     if (!profile) return;
     const expected = profile.user.id;
@@ -346,11 +381,16 @@ export default function Workspace() {
         if (current()) throw reason;
       }
     }
-    if (view === "My wallet")
-      await read<Wallet[]>(
-        "/wallet?q=" + encodeURIComponent(walletQuery),
-        setWallet,
-      );
+    if (view === "My wallet") {
+      const params = new URLSearchParams(filters);
+      params.set("q", walletQuery);
+      params.set("offset", String(receiptPage * 12));
+      params.set("limit", "13");
+      await read<Wallet[]>("/wallet?" + params.toString(), (rows) => {
+        setMoreReceipts(rows.length > 12);
+        setWallet(rows.slice(0, 12));
+      });
+    }
     if (view === "Budgets") await read<Budget[]>("/budgets", setBudgets);
     if (
       tenant &&
@@ -402,6 +442,8 @@ export default function Workspace() {
     canReport,
     offlineRestored,
     walletQuery,
+    receiptPage,
+    filters,
     reportRange,
   ]);
   useEffect(() => {
@@ -1052,6 +1094,14 @@ export default function Workspace() {
                 ))}
               </div>
               <Ask key={tenant} tenant={tenant} />
+              {store && ["owner", "manager"].includes(role) && (
+                <DemandReview
+                  key={tenant + store}
+                  tenant={tenant}
+                  store={store}
+                  products={products}
+                />
+              )}
               <div className="overview-grid">
                 <Panel
                   title="Recent sales"
@@ -1195,6 +1245,7 @@ export default function Workspace() {
               </Panel>
             )}
           {view === "Checkout" &&
+            kitchenEnabled &&
             online &&
             !offlineRestored &&
             store &&
@@ -1917,7 +1968,11 @@ export default function Workspace() {
             <div className="split-layout">
               <Panel
                 title="Saved receipts"
-                action={<span className="muted">{wallet.length} receipts</span>}
+                action={
+                  <span className="muted" role="status">
+                    {wallet.length} on page {receiptPage + 1}
+                  </span>
+                }
               >
                 <label className="field">
                   Search your receipts
@@ -1925,9 +1980,20 @@ export default function Workspace() {
                     type="search"
                     value={walletQuery}
                     placeholder="Merchant, item, SKU, date or notes"
-                    onChange={(e) => setWalletQuery(e.target.value)}
+                    maxLength={200}
+                    onChange={(e) => {
+                      setReceiptPage(0);
+                      setWalletQuery(e.target.value);
+                    }}
                   />
                 </label>
+                <WalletFilters
+                  query={filters}
+                  onApply={(next) => {
+                    setReceiptPage(0);
+                    setFilters(next);
+                  }}
+                />
                 <div className="wallet-grid">
                   {wallet.map((row) => (
                     <article className="wallet-card" key={row.id}>
@@ -2021,8 +2087,27 @@ export default function Workspace() {
                 </div>
                 {!wallet.length && (
                   <Empty>
-                    Claim a QR receipt or add a purchase to keep it here.
+                    {walletQuery || filters
+                      ? "No matching receipts. Try changing the filters."
+                      : "Claim a QR receipt or add a purchase to keep it here."}
                   </Empty>
+                )}
+                {(receiptPage > 0 || moreReceipts) && (
+                  <nav aria-label="Receipt pages" className="receipt-pager">
+                    <button
+                      className="secondary"
+                      disabled={!receiptPage}
+                      onClick={() => setReceiptPage((n) => Math.max(0, n - 1))}
+                    >
+                      Previous receipts
+                    </button>
+                    <button
+                      disabled={!moreReceipts}
+                      onClick={() => setReceiptPage((n) => n + 1)}
+                    >
+                      Next receipts
+                    </button>
+                  </nav>
                 )}
               </Panel>
               <div className="stack">
@@ -2250,7 +2335,21 @@ export default function Workspace() {
             </div>
           )}
           {view === "Settings" && role === "owner" && (
-            <StoreAccess key={tenant} stores={stores} tenant={tenant} />
+            <>
+              <Panel title="Merchant administration">
+                <p>
+                  Check store and membership counts, review pending events and
+                  manage optional modules.
+                </p>
+                <a
+                  className="button"
+                  href={"/admin#" + encodeURIComponent(tenant)}
+                >
+                  Open administration
+                </a>
+              </Panel>
+              <StoreAccess key={tenant} stores={stores} tenant={tenant} />
+            </>
           )}
           {view === "Settings" && (
             <Protection key={"protection" + profile.user.id} />

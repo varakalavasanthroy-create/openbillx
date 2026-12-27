@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'presentation.dart';
+import 'wallet_window.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:material_ui/material_ui.dart';
@@ -208,11 +210,7 @@ class GroveApplication extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: merchant ? 'OpenBillX Merchant' : 'OpenBillX Wallet',
-    theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xff275440)),
-      scaffoldBackgroundColor: const Color(0xfff6f5f0),
-      useMaterial3: true,
-    ),
+    theme: AppTokens.theme(),
     home: GroveHome(merchant: merchant),
   );
 }
@@ -224,7 +222,40 @@ class GroveHome extends StatefulWidget {
   State<GroveHome> createState() => _GroveHomeState();
 }
 
-class _GroveHomeState extends State<GroveHome> {
+class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
+  final searchController = TextEditingController();
+  final wallet = WalletWindow();
+  bool _background = false;
+  bool _refreshAfterResume = false;
+  AccountLabels get labels => AccountLabels.forLanguage(
+    WidgetsBinding.instance.platformDispatcher.locale.languageCode,
+  );
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (widget.merchant) return;
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      _background = true;
+      if (mounted) {
+        setState(() {
+          wallet.invalidate(forgetSearch: true);
+          searchController.clear();
+        });
+      }
+    } else if (state == AppLifecycleState.resumed && _background) {
+      _background = false;
+      if (userId != null) {
+        if (busy) {
+          _refreshAfterResume = true;
+        } else {
+          perform(load);
+        }
+      }
+    }
+  }
+
   static const storage = FlutterSecureStorage();
   final api = GroveApi(defaultApi());
   final oneTimeCode = TextEditingController();
@@ -235,19 +266,22 @@ class _GroveHomeState extends State<GroveHome> {
   String? userId, storeId;
   String message = '';
   bool busy = false;
-  List<Json> products = [], receipts = [], queued = [];
+  List<Json> products = [], queued = [];
   Map<String, int> cart = {};
   List<Json> stores = [];
   String filter = '';
-  String receiptSearch = '';
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     restore();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    wallet.invalidate(forgetSearch: true);
+    searchController.dispose();
     api.close();
     email.dispose();
     oneTimeCode.dispose();
@@ -258,7 +292,7 @@ class _GroveHomeState extends State<GroveHome> {
   Future<void> restore() async {
     try {
       api.token = await storage.read(key: 'session');
-      if (api.token != null) await perform(load);
+      if (mounted && api.token != null) await perform(load);
     } catch (error) {
       if (mounted) {
         setState(() => message = 'Secure session storage unavailable. $error');
@@ -276,14 +310,27 @@ class _GroveHomeState extends State<GroveHome> {
       await action();
     } on ApiFailure catch (error) {
       if (error.status == 401) {
-        await storage.delete(key: 'session');
         clearAccount();
+        try {
+          await storage.delete(key: 'session');
+        } catch (_) {
+          message = 'Session expired. Secure storage is unavailable.';
+          return;
+        }
+      } else if (error.status == 403 && widget.merchant) {
+        clearMerchantScope();
       }
       message = error.message;
     } catch (error) {
       if (mounted) setState(() => message = error.toString());
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) {
+        setState(() => busy = false);
+        if (_refreshAfterResume && !_background && userId != null) {
+          _refreshAfterResume = false;
+          await perform(load);
+        }
+      }
     }
   }
 
@@ -308,17 +355,23 @@ class _GroveHomeState extends State<GroveHome> {
   }
 
   Future<void> load() async {
+    if (!widget.merchant) wallet.invalidate();
     final profile = await api.request('/me') as Json;
     userId = (profile['user'] as Json)['id'] as String;
     if (widget.merchant) {
       memberships = (profile['memberships'] as List).cast<Json>();
       if (memberships.isEmpty) {
+        clearMerchantScope();
         throw StateError('Create a merchant workspace on the web first.');
       }
       if (!memberships.any((m) => m['tenant_id'] == api.tenant)) {
         selectTenant(memberships.first['tenant_id'] as String);
       }
       stores = (await api.request('/stores') as List).cast<Json>();
+      if (stores.isEmpty) {
+        clearMerchantScope();
+        throw StateError('No stores assigned. Contact a business owner.');
+      }
       if (!stores.any((store) => store['id'] == storeId)) {
         storeId = stores.first['id'] as String;
         products = [];
@@ -328,12 +381,7 @@ class _GroveHomeState extends State<GroveHome> {
           .cast<Json>();
       queued = await outbox.list(userId!, api.tenant!);
     } else {
-      receipts =
-          (await api.request(
-                    '/wallet?q=${Uri.encodeQueryComponent(receiptSearch)}',
-                  )
-                  as List)
-              .cast<Json>();
+      if (!_background) await wallet.refresh((path) => api.request(path));
     }
   }
 
@@ -374,7 +422,12 @@ class _GroveHomeState extends State<GroveHome> {
   }
 
   void selectTenant(String tenantId) {
+    clearMerchantScope();
     api.tenant = tenantId;
+  }
+
+  void clearMerchantScope() {
+    api.tenant = null;
     storeId = null;
     stores = [];
     products = [];
@@ -408,22 +461,27 @@ class _GroveHomeState extends State<GroveHome> {
       if (discard != true) return;
     }
     await api.request('/auth/logout', method: 'POST');
-    if (userId != null && widget.merchant) await outbox.clear(userId!);
-    await storage.delete(key: 'session');
+    final signedOut = userId;
     clearAccount();
+    try {
+      await storage.delete(key: 'session');
+    } finally {
+      if (signedOut != null && widget.merchant) await outbox.clear(signedOut);
+    }
   }
 
   void clearAccount() {
     storeId = null;
     stores = [];
     filter = '';
-    receiptSearch = '';
+    _refreshAfterResume = false;
+    if (mounted) searchController.clear();
     api.token = null;
     api.tenant = null;
     memberships = [];
     userId = null;
     products = [];
-    receipts = [];
+    wallet.invalidate(forgetSearch: true);
     queued = [];
     cart = {};
   }
@@ -464,6 +522,8 @@ class _GroveHomeState extends State<GroveHome> {
           : 'http://localhost:3000',
     );
     await api.request('/wallet/claim', method: 'POST', body: {'token': value});
+    wallet.invalidate(forgetSearch: true);
+    if (mounted) searchController.clear();
     await load();
   }
 
@@ -481,7 +541,7 @@ class _GroveHomeState extends State<GroveHome> {
         if (userId != null)
           IconButton(
             onPressed: busy ? null : () => perform(logout),
-            tooltip: 'Sign out',
+            tooltip: labels.signOut,
             icon: const Icon(Icons.logout),
           ),
       ],
@@ -489,9 +549,9 @@ class _GroveHomeState extends State<GroveHome> {
     body: SafeArea(
       child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 720),
+          constraints: const BoxConstraints(maxWidth: AppTokens.contentWidth),
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppTokens.gutter),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -533,7 +593,7 @@ class _GroveHomeState extends State<GroveHome> {
                   ),
                   FilledButton(
                     onPressed: busy ? null : () => perform(login),
-                    child: const Text('Sign in'),
+                    child: Text(labels.signIn),
                   ),
                   const Text(
                     'Create your account through the web workspace. Use API_URL to configure your server.',
@@ -683,18 +743,21 @@ class _GroveHomeState extends State<GroveHome> {
                   ),
                 ] else ...[
                   TextField(
+                    controller: searchController,
+                    maxLength: 200,
                     decoration: const InputDecoration(
                       labelText: 'Search merchants, items or dates',
                     ),
                     textInputAction: TextInputAction.search,
                     enabled: !busy,
                     onSubmitted: (value) => perform(() async {
-                      receiptSearch = value.trim();
+                      wallet.query = value.trim();
+                      wallet.page = 0;
                       await load();
                     }),
                   ),
                   Expanded(
-                    child: receipts.isEmpty
+                    child: wallet.rows.isEmpty
                         ? const Center(
                             child: Text(
                               'Your saved receipts will appear here.',
@@ -702,7 +765,7 @@ class _GroveHomeState extends State<GroveHome> {
                           )
                         : ListView(
                             children: [
-                              for (final receipt in receipts)
+                              for (final receipt in wallet.rows)
                                 Card(
                                   child: ListTile(
                                     title: Text(receipt['merchant'] as String),
@@ -722,9 +785,36 @@ class _GroveHomeState extends State<GroveHome> {
                             ],
                           ),
                   ),
+                  if (wallet.page > 0 || wallet.more)
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        IconButton(
+                          tooltip: 'Previous receipts',
+                          icon: const Icon(Icons.chevron_left),
+                          onPressed: busy || wallet.page == 0
+                              ? null
+                              : () => perform(() async {
+                                  wallet.page--;
+                                  await load();
+                                }),
+                        ),
+                        Text('Page ${wallet.page + 1}'),
+                        IconButton(
+                          tooltip: 'Next receipts',
+                          icon: const Icon(Icons.chevron_right),
+                          onPressed: busy || !wallet.more
+                              ? null
+                              : () => perform(() async {
+                                  wallet.page++;
+                                  await load();
+                                }),
+                        ),
+                      ],
+                    ),
                   FilledButton(
                     onPressed: busy ? null : () => perform(claim),
-                    child: const Text('Claim receipt link'),
+                    child: Text(labels.claim),
                   ),
                   TextButton(
                     onPressed: busy ? null : () => perform(privacy),
@@ -734,7 +824,7 @@ class _GroveHomeState extends State<GroveHome> {
                 if (userId != null)
                   TextButton(
                     onPressed: busy ? null : () => perform(load),
-                    child: const Text('Refresh records'),
+                    child: Text(labels.refresh),
                   ),
               ],
             ),

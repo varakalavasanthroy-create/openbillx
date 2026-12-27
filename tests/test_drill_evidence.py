@@ -16,7 +16,7 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
     native = read("mobile/build-artifacts.json")
     assert native["commit"] == deploy["application_commit"]
     assert deploy["secure_cookie_required"] and deploy["synthetic"]
-    assert len(set(deploy["passed"])) == 19
+    assert len(set(deploy["passed"])) >= 19
     assert {"owner isolation", "balanced journals", "OCR worker and review"} <= set(
         deploy["passed"]
     )

@@ -9,5 +9,7 @@ wallet_receipts 1 rows matched
 reminders 1 rows matched
 split_plans 1 rows matched
 split_events 1 rows matched
-Migration 0012
+audit_events 4 rows matched
+outbox 2 rows matched
+Migration 0013
 34 public schema policies

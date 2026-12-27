@@ -538,6 +538,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/modules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Modules */
+        get: operations["modules_api_v1_modules_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Status */
+        get: operations["status_api_v1_admin_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/modules/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update */
+        put: operations["update_api_v1_admin_modules__kind__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/analytics/demand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Demand */
+        get: operations["demand_api_v1_analytics_demand_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/products/import-preview": {
         parameters: {
             query?: never;
@@ -1352,7 +1420,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Wallet */
+        /**
+         * Wallet
+         * @description Filter private receipts by their original purchase value, in one currency at a time.
+         */
         get: operations["wallet_api_v1_wallet_get"];
         put?: never;
         /** Wallet Create */
@@ -1832,6 +1903,23 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AdminStatus */
+        AdminStatus: {
+            /** Stores */
+            stores: number;
+            /** Members */
+            members: number;
+            /** Pending Lifecycle Events */
+            pending_lifecycle_events: number;
+            /** Latest Schema */
+            latest_schema: boolean;
+            /**
+             * External Dispatch
+             * @constant
+             */
+            external_dispatch: false;
+            modules: components["schemas"]["ModuleList"];
+        };
         /** Annotation */
         Annotation: {
             /** Category */
@@ -1972,6 +2060,8 @@ export interface components {
             version: 1;
             /** Event Id */
             event_id: string;
+            /** Request Id */
+            request_id?: string | null;
             /**
              * Topic
              * @enum {string}
@@ -2111,6 +2201,22 @@ export interface components {
              */
             code: string;
         };
+        /** ModuleList */
+        ModuleList: {
+            /** Revision */
+            revision: number;
+            /** Enabled */
+            enabled: ("restaurant" | "pharmacy" | "electronics" | "clothing" | "services" | "retail_media")[];
+            /** Available */
+            available: ("restaurant" | "pharmacy" | "electronics" | "clothing" | "services" | "retail_media")[];
+        };
+        /** ModuleUpdate */
+        ModuleUpdate: {
+            /** Enabled */
+            enabled: boolean;
+            /** Revision */
+            revision: number;
+        };
         /** OrderLine */
         OrderLine: {
             /** Product Id */
@@ -2152,6 +2258,13 @@ export interface components {
             people: components["schemas"]["Participant"][];
             /** Expected Minor */
             expected_minor: number;
+            /** Included Tax Minor */
+            included_tax_minor?: number | null;
+            /**
+             * Included Tip Minor
+             * @default 0
+             */
+            included_tip_minor: number;
         };
         /** PortableReceipt */
         PortableReceipt: {
@@ -3719,6 +3832,140 @@ export interface operations {
             path: {
                 ticket_id: string;
             };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    modules_api_v1_modules_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    status_api_v1_admin_status_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_api_v1_admin_modules__kind__put: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+            };
+            path: {
+                kind: "restaurant" | "pharmacy" | "electronics" | "clothing" | "services" | "retail_media";
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModuleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModuleList"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    demand_api_v1_analytics_demand_get: {
+        parameters: {
+            query: {
+                store_id: string;
+                product_id?: string | null;
+                metric?: "gross_sales" | "quantity";
+            };
+            header?: {
+                "x-tenant"?: string | null;
+            };
+            path?: never;
             cookie?: never;
         };
         requestBody?: never;
@@ -5568,6 +5815,15 @@ export interface operations {
             query?: {
                 q?: string;
                 offset?: number;
+                limit?: number;
+                start?: string | null;
+                end?: string | null;
+                category?: string | null;
+                currency?: string | null;
+                min_minor?: number | null;
+                max_minor?: number | null;
+                source?: ("issuer" | "manual" | "reviewed_scan") | null;
+                sort?: "newest" | "oldest" | "merchant" | "highest" | "lowest";
             };
             header?: never;
             path?: never;
@@ -6192,6 +6448,7 @@ export interface operations {
         parameters: {
             query?: {
                 offset?: number;
+                request_id?: string | null;
             };
             header?: {
                 "x-tenant"?: string | null;

@@ -97,3 +97,11 @@ The owner or accountant compares bank deposits and fees with actual records in A
 ### Accessibility and language
 
 Use Tab and Shift+Tab to move between labeled fields, Enter to submit and a screen reader to check status text. Review the item table, units and tax lines before issuing. Increase text size on a narrow screen and verify all amounts remain visible. If focus gets stuck or a currency symbol is missing, stop before confirmation and report the device and language with a synthetic example. The interface is primarily English. Hindi, Tamil and Telugu OCR suggestions need manual review. Verify every date, number and currency. Complete translated screens and printer fonts remain unverified.
+
+## Reviewing purchases and estimates
+
+In Wallet, use the merchant, invoice or item text, dates, category and source to find a purchase. Select a single currency before comparing amounts. Download a portable copy from the purchase. For splits, enter relative weights and any tip already included. The app allocates leftover minor units and reconciles the assigned amount against the purchase. Issuer tax takes priority. Unknown tax stays unknown. Manual settlement marks record what you entered. They do not transfer money or verify a payment. Review again after a return.
+
+Owners and managers can open **Review a sales or demand estimate** on the overview for one store. Select a single product for quantities. The review compares the previous week, seven-day average and weekday smoothing on up to 28 rolling historical predictions. It uses up to 84 completed India calendar days from issued sales, excludes returns and today's transactions and treats gaps after the first sale as zeros. At least 42 days, 14 selling days and recent activity are required. The range uses the 90th percentile of past absolute errors. Closures, stockouts and festivals can make it unreliable. The planning override is temporary and never orders stock.
+
+See [module controls](../ops/modules.md) for tenant settings and [mobile receipt access](../mobile/wallet-sync.md) for device limitations.

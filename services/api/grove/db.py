@@ -1,4 +1,5 @@
 import os
+from contextvars import ContextVar
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -16,6 +17,12 @@ from sqlalchemy import (
     event,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
+
+request_id: ContextVar[str | None] = ContextVar("request_id", default=None)
+
+
+def active_request() -> str | None:
+    return request_id.get()
 
 
 def uid():
@@ -196,6 +203,7 @@ class Campaign(TenantRecord):
 
 class Outbox(TenantRecord):
     __tablename__ = "outbox"
+    request_id: Mapped[str | None] = mapped_column(String(24), default=active_request)
     __table_args__ = (UniqueConstraint("tenant_id", "dedup_key"),)
     topic: Mapped[str] = mapped_column(String(80))
     payload: Mapped[dict] = mapped_column(JSON)
@@ -286,6 +294,7 @@ class VerticalRecord(TenantRecord):
 
 class Audit(TenantRecord):
     __tablename__ = "audit_events"
+    request_id: Mapped[str | None] = mapped_column(String(24), default=active_request)
     actor_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
     action: Mapped[str] = mapped_column(String(80))
     resource_id: Mapped[str] = mapped_column(String(100))

@@ -115,6 +115,20 @@ def verify(base, origin, secure=True):
         for suffix, signature in [("qr", b"\x89PNG"), ("pdf", b"%PDF")]:
             assert request("GET", f"/receipts/{token}/{suffix}").content.startswith(signature)
         row = request("POST", "/wallet/claim", consumer, 201, json={"token": token}).json()
+        query = {"q": "Tea", "currency": "INR", "min_minor": 11801, "max_minor": 11801}
+        hits = request("GET", "/wallet", consumer, params=query).json()
+        assert [r["id"] for r in hits] == [row["id"]]
+        assert not request("GET", "/wallet", shop, params=query).json()
+        plan = request(
+            "POST",
+            "/wallet/" + row["id"] + "/plan",
+            {**consumer, "Idempotency-Key": secrets.token_hex(14)},
+            201,
+            json={"people": [{"name": "A"}, {"name": "B"}], "expected_minor": 11801},
+        ).json()
+        assert sum(x["tax_minor"] for x in plan["obligations"]) == 1800
+        assert plan["outstanding_minor"] == 11801 and not plan["provider_verified"]
+        checks.extend(["filtered wallet isolation", "split tax reconciliation"])
         url = "/wallet/" + row["id"] + "/portable"
         request("GET", url, shop, 404)
         receipt = request("GET", url, consumer).json()
@@ -134,6 +148,15 @@ def verify(base, origin, secure=True):
         )
         assert request("GET", "/analytics/trading", shop).json()["gross_minor"] == 11801
         assert request("POST", "/events/pull", shop).json()[0]["topic"] == "tenant.created"
+        assert request("GET", "/admin/status", shop).json()["latest_schema"]
+        request("GET", "/admin/status", consumer, 403)
+        estimate = request("GET", "/analytics/demand", shop, params={"store_id": store["id"]})
+        assert estimate.json()["state"] == "insufficient_history"
+        evidence = request(
+            "GET", "/audit", shop, params={"request_id": estimate.headers["x-request-id"]}
+        )
+        assert [e["action"] for e in evidence.json()] == ["demand.review"]
+        checks.extend(["owner controls", "sparse demand", "audit correlation"])
         checks.extend(["bounded analytics", "store metrics", "event delivery"])
         request(
             "PATCH",

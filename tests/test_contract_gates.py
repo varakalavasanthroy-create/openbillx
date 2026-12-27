@@ -85,3 +85,36 @@ def test_component_decisions_and_payment_boundaries():
             for c in table.__table__.constraints
             if isinstance(c, UniqueConstraint)
         }
+
+
+def test_pinned_workspace_and_integration_contract():
+    for directory in (
+        "apps/web/app/(admin)",
+        "apps/mobile-merchant",
+        "apps/mobile-consumer",
+        "services/api",
+        "services/ai-worker",
+        "services/pos-agent",
+        "packages/mobile-core/lib",
+        "integrations",
+        "infra",
+        "tests",
+        "docs",
+    ):
+        assert (ROOT / directory).is_dir()
+    for path in (
+        ".editorconfig",
+        "package-lock.json",
+        "requirements.lock",
+        "apps/mobile-merchant/pubspec.lock",
+        "apps/mobile-consumer/pubspec.lock",
+        "packages/mobile-core/lib/presentation.dart",
+        "packages/mobile-core/lib/wallet_window.dart",
+    ):
+        assert (ROOT / path).is_file()
+    pin = (ROOT / ".python-version").read_text().strip()
+    assert f"python-version: '{pin}'" in (ROOT / ".github/workflows/ci.yml").read_text()
+    event = read("integrations/lifecycle-event.schema.json")
+    assert event.pop("$schema") == "https://json-schema.org/draft/2020-12/schema"
+    assert event == app.openapi()["components"]["schemas"]["Change"]
+    assert event["additionalProperties"] is False

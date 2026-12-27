@@ -33,7 +33,10 @@ def details(ticket):
 
 
 def authorize(ctx, db, store_id):
+    from .modules import check_enabled
+
     permit(ctx, "owner", "manager", "cashier")
+    check_enabled(db, ctx, "restaurant")
     if not db.scalar(select(m.Store.id).where(scope(ctx, m.Store), m.Store.id == store_id)):
         fail("Store not found", 404)
 

@@ -184,8 +184,13 @@ class PurchaseInput(Input):
     lines: list[OrderLine] = Field(min_length=1, max_length=100)
 
 
+VerticalKind = Literal[
+    "restaurant", "pharmacy", "electronics", "clothing", "services", "retail_media"
+]
+
+
 class VerticalInput(Input):
-    kind: Literal["restaurant", "pharmacy", "electronics", "clothing", "services", "retail_media"]
+    kind: VerticalKind
     reference: str = Field(min_length=1, max_length=100)
     details: dict
 

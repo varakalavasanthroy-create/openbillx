@@ -1753,7 +1753,7 @@
   },
   {
     "path": "infra/docker/web.Dockerfile",
-    "sha256": "f4850b2c68d29823ef5a79a241f62a1e5cad3830328f50c4dd811da25cd21643"
+    "sha256": "e5f9cc651e35a050fe8acc155ce3e7add9e29a579a7be3ff2509a6f8335136c6"
   },
   {
     "path": "infra/postgres/01-runtime.sh",
@@ -2153,7 +2153,7 @@
   },
   {
     "path": "tests/test_contract_gates.py",
-    "sha256": "4281d2eb5c5390efdeb6c3270c31144f853e6e66783db0e8c1d316891b1f7dae"
+    "sha256": "0cface2b3282ec9b0efcbfde797b93dd19bc1c33f6305146695b666713033ffa"
   },
   {
     "path": "tests/test_demand.py",

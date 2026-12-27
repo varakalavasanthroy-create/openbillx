@@ -118,3 +118,10 @@ def test_pinned_workspace_and_integration_contract():
     assert event.pop("$schema") == "https://json-schema.org/draft/2020-12/schema"
     assert event == app.openapi()["components"]["schemas"]["Change"]
     assert event["additionalProperties"] is False
+
+
+def test_web_image_includes_generated_contract_before_compilation():
+    build, runtime = (ROOT / "infra/docker/web.Dockerfile").read_text().split("\nFROM ", 1)
+    schema = "packages/api-client/schema.d.ts"
+    assert build.index(f"COPY {schema} ./{schema}") < build.index("RUN npm run build")
+    assert schema not in runtime

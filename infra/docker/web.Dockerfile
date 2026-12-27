@@ -5,6 +5,7 @@ COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/package.json
 RUN npm ci --ignore-scripts
 COPY apps/web ./apps/web
+COPY packages/api-client/schema.d.ts ./packages/api-client/schema.d.ts
 ARG API_ORIGIN=http://api:8004
 ENV API_ORIGIN=$API_ORIGIN
 RUN npm run build

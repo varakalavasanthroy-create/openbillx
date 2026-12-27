@@ -16,7 +16,22 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
     native = read("mobile/build-artifacts.json")
     assert native["commit"] == deploy["application_commit"]
     assert deploy["secure_cookie_required"] and deploy["synthetic"]
-    assert len(set(deploy["passed"])) >= 19
+    assert len(set(deploy["passed"])) == len(deploy["passed"]) == 24
+    assert set(deploy["passed"]) >= {
+        "filtered wallet isolation",
+        "split tax reconciliation",
+        "owner controls",
+        "sparse demand",
+        "audit correlation",
+    }
+    restart = deploy["restart"]
+    assert restart["application_commit"] == native["commit"]
+    assert restart["schema"] == "0013" and restart["runtime_restricted"]
+    assert restart["anonymous_me_status"] == 401 and restart["homepage_status"] == 200
+    assert restart["retained_counts"]["rls_policies"] == 34
+    assert deploy["checked_utc"] > deploy["before_restart_utc"]
+    assert deploy["upgrade"]["from"] == "0012" and deploy["upgrade"]["to"] == "0013"
+    assert deploy["upgrade"]["before"] == deploy["upgrade"]["after"]
     assert {"owner isolation", "balanced journals", "OCR worker and review"} <= set(
         deploy["passed"]
     )
@@ -29,6 +44,16 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
     }
 
 
+RUNS = {
+    "resilience.json": 4,
+    "resilience-single.json": 1,
+    "current-perf-4.json": 4,
+    "current-perf-1.json": 1,
+    "current-repeat-2.json": 4,
+    "current-repeat-3.json": 4,
+}
+
+
 def test_simulated_outages_and_balanced_replay():
     expected = {
         "invoices": 40,
@@ -39,7 +64,7 @@ def test_simulated_outages_and_balanced_replay():
         "sandbox_payments": 1,
         "documents": 8,
     }
-    for name in ("resilience.json", "resilience-single.json"):
+    for name in RUNS:
         data = read(name)
         assert data["synthetic"] and data["postgres_major"] == 17
         assert data["rows_verified"] == expected
@@ -56,11 +81,11 @@ def test_simulated_outages_and_balanced_replay():
         }.items():
             assert 0 < result[key] <= bound
     stats = read("browser-results.json")["stats"]
-    assert stats["expected"] >= 6 and not any(stats[k] for k in ("unexpected", "skipped", "flaky"))
+    assert stats["expected"] >= 7 and not any(stats[k] for k in ("unexpected", "skipped", "flaky"))
 
 
 def test_latency_and_resource_samples_cover_each_workload():
-    for file, workers in [("resilience.json", 4), ("resilience-single.json", 1)]:
+    for file, workers in RUNS.items():
         report = read(file)
         samples = report["workload"]
         assert samples["checkout"]["parallel"] == workers

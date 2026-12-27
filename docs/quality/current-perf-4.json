@@ -1,0 +1,112 @@
+{
+  "synthetic": true,
+  "postgres_major": 17,
+  "catalog_products": 32,
+  "host": "x86_64",
+  "cpu_quota": "400000 100000",
+  "memory_limit_bytes": "17179869184",
+  "workload": {
+    "checkout": {
+      "operations": 40,
+      "parallel": 4,
+      "error_percent": 0,
+      "per_second": 11.63,
+      "p50_ms": 322.61,
+      "p95_ms": 468.66,
+      "p99_ms": 491.8
+    },
+    "receipt_pdf": {
+      "operations": 24,
+      "parallel": 3,
+      "error_percent": 0,
+      "per_second": 43.33,
+      "p50_ms": 43.84,
+      "p95_ms": 210.06,
+      "p99_ms": 222.12
+    },
+    "catalog_search": {
+      "operations": 64,
+      "parallel": 4,
+      "error_percent": 0,
+      "per_second": 50.15,
+      "p50_ms": 76.29,
+      "p95_ms": 102.72,
+      "p99_ms": 109.34
+    },
+    "dashboard": {
+      "operations": 40,
+      "parallel": 4,
+      "error_percent": 0,
+      "per_second": 57.57,
+      "p50_ms": 69.25,
+      "p95_ms": 85.54,
+      "p99_ms": 90.13
+    },
+    "sandbox_retries": {
+      "operations": 24,
+      "parallel": 4,
+      "error_percent": 0,
+      "per_second": 31.93,
+      "p50_ms": 116.35,
+      "p95_ms": 133.75,
+      "p99_ms": 159.45
+    },
+    "ocr_enqueue": {
+      "operations": 8,
+      "parallel": 2,
+      "error_percent": 0,
+      "per_second": 35.13,
+      "p50_ms": 47.56,
+      "p95_ms": 81.03,
+      "p99_ms": 81.03
+    },
+    "ocr_processing": {
+      "operations": 8,
+      "parallel": 2,
+      "error_percent": 0,
+      "per_second": 8.6,
+      "p50_ms": 221.64,
+      "p95_ms": 260.02,
+      "p99_ms": 260.02
+    },
+    "offline_reconnect": {
+      "operations": 40,
+      "parallel": 4,
+      "error_percent": 0,
+      "per_second": 44.49,
+      "p50_ms": 85.73,
+      "p95_ms": 106.82,
+      "p99_ms": 137.22
+    }
+  },
+  "resources": {
+    "api_driver_cpu_seconds": 5.878,
+    "duration_seconds": 9.438,
+    "driver_max_rss_kib": 167304,
+    "postgres_delta": {
+      "blocks_read": 54,
+      "buffer_hits": 17435,
+      "wal_bytes": 257912
+    },
+    "retry_query_plan": "Index Scan"
+  },
+  "recovery": {
+    "unconfigured_provider": "409, then 1 accepted and 23 duplicates after configuration",
+    "storage_error": "500, rolled back, retry accepted",
+    "queue_size_without_worker": 8,
+    "worker_recovery_seconds": 0.946,
+    "failed_migration": "version and records unchanged",
+    "database_restart_seconds": 0.834,
+    "restore_and_compare_seconds": 1.219,
+    "lost_or_duplicated_rows": 0
+  },
+  "rows_verified": {
+    "invoices": 40,
+    "stock_movements": 41,
+    "journals": 40,
+    "points": 40,
+    "provider_events": 1,
+    "sandbox_payments": 1,
+    "documents": 8
+  }
+}

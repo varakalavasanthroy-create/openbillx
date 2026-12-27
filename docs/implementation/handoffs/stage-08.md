@@ -10,6 +10,8 @@ Wallet edits preserve omitted fields. Return and warranty deadlines, notes and c
 
 ## Current revision
 
+[Wallet filters](../../user/guide.md) include purchase date, amount, category, merchant and claimed item text. The server rejects cross-currency amount comparisons. Splits allocate residuals, tax and included tips and flag stale totals after refunds. Owner-entered settlement records have no provider verification.
+
 The private wallet supports in-app deadline reminders with IANA time zones and split histories with integer allocation. A refund blocks new settlement confirmations until review. Account exports include reminders, plans and corrections. There is no money transfer.
 
 ## Earlier work

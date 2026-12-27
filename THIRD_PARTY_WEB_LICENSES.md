@@ -1,5 +1,7 @@
 # Installed frontend notices
 
+The [archive index](docs/compliance/web-notices/index.json) and its adjacent text files preserve additional notices for locked platform and tooling packages. See [review limits](docs/architecture/dependency-audit.md) before distribution.
+
 
 ## node_modules/@axe-core/playwright 4.11.1
 

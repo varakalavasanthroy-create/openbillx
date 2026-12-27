@@ -23,7 +23,7 @@ Freeze writes and use pg_dump and pg_restore with restricted backup credentials.
 
 Run `bash scripts/check_postgres_recovery.sh` from a bootstrapped Linux checkout with Docker. It starts its own disposable PostgreSQL 17 container with a random password and loopback port. The check uses a synthetic database at migration 0009, seeds it, upgrades to head, posts a receivable sale and a bank collection with a fee, checks trial balance, and streams a custom dump into a second database. It compares ordered row digests across products, invoices, journals, stock movements, bank entries, account protection, wallet receipts, reminders, split plans and settlement events. These digests detect differences in the exercise only. Authenticate actual backups, protect keys separately and restore private files alongside the database.
 
-Stop application and worker writes before an upgrade. Save a matched database, document tree and application revision. To roll back 0010, 0011 or 0012, preserve the separate MFA key and restore that set into an isolated environment and verify the ledger before switching traffic. Account for all later transactions before reopening writes.
+Stop application and worker writes before an upgrade. Save a matched database, document tree and application revision. To roll back 0010, 0011, 0012 or 0013, preserve the separate MFA key and restore that set into an isolated environment and verify the ledger before switching traffic. Account for all later transactions before reopening writes.
 
 ## Seal a completed backup file on Linux
 

@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-12-26T05:20:38.210260+00:00",
+  "checked_utc": "2026-12-27T05:54:48.081480+00:00",
   "passed": [
     "web",
     "anonymous rejection",
@@ -8,10 +8,15 @@
     "inventory",
     "tax and idempotency",
     "balanced journals",
+    "filtered wallet isolation",
+    "split tax reconciliation",
     "QR and PDF",
     "consumer claim",
     "owner isolation",
     "verification and revocation",
+    "owner controls",
+    "sparse demand",
+    "audit correlation",
     "bounded analytics",
     "store metrics",
     "event delivery",
@@ -23,28 +28,62 @@
   ],
   "synthetic": true,
   "secure_cookie_required": true,
-  "application_commit": "849069330b4d056089ed30aa7e3982c5bfb6aa00",
+  "application_commit": "f4e5674080270a4b783944347b3194b6445d447b",
   "scope": "Private staging via non-loopback HTTP on the web port. Issuer links and cookie attributes use the configured HTTPS origin. No external provider calls.",
+  "before_restart_utc": "2026-12-27T05:51:56.624842+00:00",
   "earlier_runs": {
-    "application_commit": "88ffd3d59db13364c976dd8bf3415f9cf7df0783",
-    "checked_utc": "2026-12-23T05:25:54.282473+00:00",
-    "repeated_utc": "2026-12-26T05:05:53.175737+00:00"
+    "previous_application_commit": "849069330b4d056089ed30aa7e3982c5bfb6aa00",
+    "checked_utc": "2026-12-26T05:20:38.210260+00:00",
+    "earlier": {
+      "application_commit": "88ffd3d59db13364c976dd8bf3415f9cf7df0783",
+      "checked_utc": "2026-12-23T05:25:54.282473+00:00",
+      "repeated_utc": "2026-12-26T05:05:53.175737+00:00"
+    }
+  },
+  "source_revision": "42cf312c2a86345624073530c0c0d370733a4dd9",
+  "source_check": "Identical apps, packages, services and Python and JavaScript locks at both revisions. The follow-up changed the web builder, one regression test and the release manifest.",
+  "upgrade": {
+    "from": "0012",
+    "to": "0013",
+    "before": {
+      "invoices": 3,
+      "refunds": 3,
+      "journals": 6,
+      "stock_movements": 9,
+      "documents_awaiting_review": 3,
+      "wallet_receipts": 3,
+      "rls_policies": 34,
+      "audit_events": 18,
+      "outbox": 6
+    },
+    "after": {
+      "invoices": 3,
+      "refunds": 3,
+      "journals": 6,
+      "stock_movements": 9,
+      "documents_awaiting_review": 3,
+      "wallet_receipts": 3,
+      "rls_policies": 34,
+      "audit_events": 18,
+      "outbox": 6
+    }
   },
   "restart": {
-    "application_commit": "88ffd3d59db13364c976dd8bf3415f9cf7df0783",
+    "application_commit": "f4e5674080270a4b783944347b3194b6445d447b",
     "retained_counts": {
-      "invoices": 1,
-      "refunds": 1,
-      "journals": 2,
-      "stock_movements": 3,
-      "documents_awaiting_review": 1,
-      "wallet_receipts": 1,
+      "invoices": 4,
+      "refunds": 4,
+      "journals": 8,
+      "stock_movements": 12,
+      "documents_awaiting_review": 4,
+      "wallet_receipts": 4,
       "rls_policies": 34
     },
-    "schema": "0012",
+    "schema": "0013",
     "runtime_restricted": true,
     "responsive_after_restart": true,
     "anonymous_me_status": 401,
-    "homepage_status": 200
+    "homepage_status": 200,
+    "recovery": "Recreated a stale stopped migration service using current sources, then repeated the restart and web checks."
   }
 }

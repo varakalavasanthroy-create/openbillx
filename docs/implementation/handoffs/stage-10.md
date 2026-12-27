@@ -10,6 +10,8 @@ Allowlisted PNG and JPEG decoders force decoding with a 16 MP limit. Both format
 
 ## Current revision
 
+Store and SKU estimates compare seasonal and moving-average baselines with fixed weekday smoothing on completed India calendar days. Rolling errors, missing sales, override scope and calendar limitations are described in the [guide](../../user/guide.md). A separately approved forecasting candidate and festival inputs are still outstanding.
+
 The [trial](../../quality/ocr-language-trial.json) measures exact field and line matches using Tesseract and four installed language packs. The parser recognizes date labels and checks quantity times unit price. Human review requires typing the amount. Hindi numeric errors remain a release risk.
 
 ## Earlier work

@@ -10,6 +10,8 @@ Flutter labels distinguish inclusive products. CI builds debug APKs and macOS 26
 
 ## Current revision
 
+The shared Flutter package now provides design tokens and initial account labels in four languages. The [wallet window](../../mobile/wallet-sync.md) limits foreground memory, discards stale responses and avoids durable receipt caching. Ten shared and two app tests passed. Native review and physical-device trials are outstanding.
+
 Both clients accept authenticator or backup codes and block API redirects. Switching a merchant workspace isolates the store, catalog and provisional queue. Sign-out checks every business. The consumer client restricts pasted receipt links to the configured web origin. Release builds require operator-supplied Android signing credentials.
 
 ## Earlier work

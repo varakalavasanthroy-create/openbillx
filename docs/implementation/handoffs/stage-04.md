@@ -10,6 +10,8 @@ Migration 0007 adds staff store lists, invitation scope, provider events and ref
 
 ## Current revision
 
+Migration 0013 adds request correlation to new audit and lifecycle records. HTTP request IDs are server-generated. [Access and retention](../../compliance/retention-policy-draft.md) and [delivery semantics](../../../integrations/README.md) document restrictions, retries and acknowledgement. Sensitive identifiers remain private.
+
 Migration 0012 adds encrypted TOTP enrollment, replay protection, one-use backup codes, password recovery and owner-scoped policies. An existing account can accept a matching invitation to a second business. The [operator guide](../../ops/account-security.md) covers the key and revocation rules.
 
 ## Earlier work

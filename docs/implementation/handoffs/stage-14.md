@@ -10,6 +10,8 @@ PR #4 records the upgrade, dependency and regression evidence. The existing GitH
 
 ## Current revision
 
+The [acceptance report](../../release/acceptance-report.md) separates automated checks from independent approvals. The [evidence register](../../requirements/evidence-summary.md) covers all 14 stages. Distribution, signing and real integrations remain outside the verified scope.
+
 Run `make production-check` for a fail-closed checklist. The [release guide](../../quality/release-gates.md) describes the review evidence and the difference between checks and approval.
 
 ## Earlier work

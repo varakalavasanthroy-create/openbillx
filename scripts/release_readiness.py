@@ -75,6 +75,11 @@ def check_client_notices():
     paths = {path for path in packages if "node_modules/" in path}
     if len(web) != len(paths) or {row["path"] for row in web} != paths:
         raise ValueError("Web notice inventory does not cover each lock entry once")
+    directory = ROOT / "docs/compliance/web-notices"
+    collected = json.loads((directory / "index.json").read_text())
+    indexed = {"manual_review_pending", "archive_notices", "source_notice"}
+    if set(collected) != {r["path"] for r in web if r["status"] in indexed}:
+        raise ValueError("Archive inventory and web notice statuses disagree")
     pending = 0
     for row in web:
         entry = packages[row["path"]]
@@ -83,8 +88,49 @@ def check_client_notices():
             row["reported_license"],
         ):
             raise ValueError("Stale web notice for " + row["path"])
-        if row["status"] == "manual_review_pending":
-            pending += 1
+        if entry.get("link") or row["status"] == "project_license":
+            if not (
+                row["path"] == "node_modules/@openbillx/web"
+                and entry == {"link": True, "resolved": "apps/web"}
+                and row["status"] == "project_license"
+                and row["license_sha256"]
+                == hashlib.sha256((ROOT / "LICENSE").read_bytes()).hexdigest()
+            ):
+                raise ValueError("Unexpected web workspace link or license")
+            continue
+        if row["status"] in indexed:
+            record = collected[row["path"]]
+            if (record["integrity"], record["archive"]) != (entry["integrity"], entry["resolved"]):
+                raise ValueError("Changed npm archive for " + row["path"])
+            files = record["files"]
+            if row["status"] == "manual_review_pending":
+                pending += 1
+                continue
+            if not files or [f["original"] for f in files] != row["license_sha256"].split():
+                raise ValueError("Missing original archive notice for " + row["path"])
+            for notice in files:
+                digest = notice["normalized"]
+                if not re.fullmatch("[0-9a-f]{64}", digest) or not re.fullmatch(
+                    "[0-9a-f]{64}", notice["original"]
+                ):
+                    raise ValueError("Invalid archive notice hash")
+                if row["status"] == "source_notice":
+                    commit = record.get("source_commit", "")
+                    if not (
+                        re.fullmatch("[0-9a-f]{40}", commit)
+                        and re.fullmatch("[0-9a-f]{40}", record.get("source_blob", ""))
+                        and "/blob/" + commit + "/" in notice["source"]
+                    ):
+                        raise ValueError("Missing web notice provenance")
+                elif not notice["source"].startswith("package/"):
+                    raise ValueError("Invalid archive member")
+                file = directory / (digest + ".txt")
+                if (
+                    file.is_symlink()
+                    or not file.is_file()
+                    or hashlib.sha256(file.read_bytes()).hexdigest() != digest
+                ):
+                    raise ValueError("Changed archived web notice for " + row["path"])
             continue
         hashes = row["license_sha256"].split()
         if (
@@ -123,7 +169,8 @@ def check_client_notices():
             elif dep["source"] == "path":
                 if (
                     row["package"] != "mobile_core"
-                    or dep["description"] != {"relative": True, "path": "../../packages/mobile-core"}
+                    or dep["description"]
+                    != {"relative": True, "path": "../../packages/mobile-core"}
                     or row["archive_sha256_in_lock"]
                     or row["origin"] != "packages/mobile-core"
                 ):
@@ -184,12 +231,27 @@ def quality_checks(pins):
     scan = load("sast.json")
     if scan.get("errors") or not scan.get("metrics", {}).get("_totals", {}).get("loc"):
         issues.append("Static scan missing or incomplete")
+    findings = read("docs/security/findings.csv")
+    reviewed = {
+        (r["path"], r["line"], r["scanner_id"], r["severity"].upper())
+        for r in findings
+        if r["review"].strip() and r["status"] in {"reviewed_low", "fixed_and_retested"}
+    }
     for result in scan["results"]:
+        location = (
+            result.get("filename"),
+            str(result.get("line_number")),
+            result["test_id"],
+            result["issue_severity"],
+        )
+        if location not in reviewed:
+            issues.append("Static finding has no matching review: " + result["test_id"])
+
         if result["issue_severity"] not in {"LOW", "MEDIUM"}:
             issues.append("Unresolved high or unknown static finding: " + result["test_id"])
     if any(
         row["severity"].upper() in {"HIGH", "CRITICAL"} and row["status"] != "fixed_and_retested"
-        for row in read("docs/security/findings.csv")
+        for row in findings
     ):
         issues.append("A high or critical finding still needs remediation and retesting")
     components = load("python-sbom.json")["components"]
@@ -244,6 +306,8 @@ def quality_checks(pins):
             "bank_entries",
             "wallet_receipts",
             "account_security",
+            "audit_events",
+            "outbox",
         }
         <= restored
         or "Migration 0013" not in postgres

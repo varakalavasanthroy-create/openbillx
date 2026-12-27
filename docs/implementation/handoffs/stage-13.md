@@ -10,11 +10,13 @@ The SQLite recovery test compares ledger, stock, refund and document rows. It re
 
 ## Current revision
 
-Production startup requires secure cookies, an exact HTTPS site origin, PostgreSQL and a persistent key. Readiness checks migration 0012. The OCR worker rejects substituted files and retries database outages with capped delays. The [backup utility](../../ops/backup-restore.md) seals a completed archive with GnuPG and refuses damaged inputs or existing destinations. See [deployment](../../ops/deploy.md).
+The private stack passed 24 checks before and after restart. A stale stopped migration container failed on the first restart. It was recreated with the current migration source before the successful retest. The [upgrade steps](../../ops/deploy.md) include this dependency. See [repeat measurements](../../quality/recovery-and-load.md) before interpreting checkout capacity.
+
+Production startup requires secure cookies, an exact HTTPS site origin, PostgreSQL and a persistent key. Readiness checks migration 0013. The OCR worker rejects substituted files and retries database outages with capped delays. The [backup utility](../../ops/backup-restore.md) seals a completed archive with GnuPG and refuses damaged inputs or existing destinations. See [deployment](../../ops/deploy.md).
 
 ## Earlier work
 
-The isolated PostgreSQL drill upgraded a seeded 0009 database, posted a sale and a fee-bearing collection, restored a custom dump to another database and compared row counts and checksums across ten tables. See [recovery](../../ops/backup-restore.md) and [scan review](../../security/findings.csv).
+The isolated PostgreSQL drill upgraded a seeded 0009 database, posted a sale and a fee-bearing collection, restored a custom dump to another database and compared row counts and checksums across twelve tables. See [recovery](../../ops/backup-restore.md) and [scan review](../../security/findings.csv).
 
 ## Remaining work
 

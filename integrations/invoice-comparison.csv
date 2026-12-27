@@ -1,0 +1,7 @@
+connector,openbillx_format,vendor_version,allowed_input,external_scope,direction,record_key,posting
+erpnext,invoice-comparison.v1,unverified,operator mapping of Sales Invoice reference,none,review only,merchant and original invoice number,disabled
+odoo,invoice-comparison.v1,unverified,operator mapping of invoice external ID,none,review only,merchant and original invoice number,disabled
+tally,invoice-comparison.v1,unverified,operator mapping of voucher reference,none,review only,merchant and original invoice number,disabled
+marg,invoice-comparison.v1,unverified,operator mapping of sales bill reference,none,review only,merchant and original invoice number,disabled
+petpooja,invoice-comparison.v1,unverified,operator mapping of bill reference,none,review only,merchant and original invoice number,disabled
+shopify,invoice-comparison.v1,unverified,operator mapping of merchant invoice reference,none,review only,merchant and original invoice number,disabled

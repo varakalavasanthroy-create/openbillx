@@ -102,6 +102,11 @@ def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monke
     )
     monkeypatch.setattr(release, "ROOT", tmp_path)
     assert not release.quality_checks(pins)
+    drill = quality / "postgres-restore.txt"
+    complete = drill.read_text()
+    drill.write_text(complete.replace("audit_events", "other"))
+    assert any("PostgreSQL restore" in error for error in release.quality_checks(pins))
+    drill.write_text(complete)
     for name in ("web", "python"):
         target = quality / (name + "-sbom.json")
         report = json.loads(target.read_text())
@@ -109,6 +114,9 @@ def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monke
         target.write_text(json.dumps(report))
     target = quality / "sast.json"
     data = json.loads(target.read_text())
+    data["results"][0]["line_number"] += 1000
+    target.write_text(json.dumps(data))
+    assert any("no matching review" in error for error in release.quality_checks(pins))
     data["results"].append({"test_id": "synthetic", "issue_severity": "HIGH"})
     target.write_text(json.dumps(data))
     (quality / "restore-drill.json").write_text("{}")
@@ -140,7 +148,10 @@ def test_client_lock_coverage_cannot_drop_or_replace_notices(tmp_path, monkeypat
         "apps/mobile-merchant/pubspec.lock",
         "apps/mobile-consumer/pubspec.lock",
         "package-lock.json",
+        "LICENSE",
     ]
+    extra = "docs/compliance/web-notices"
+    shutil.copytree(release.ROOT / extra, tmp_path / extra)
     for item in files:
         target = tmp_path / item
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -152,6 +163,18 @@ def test_client_lock_coverage_cannot_drop_or_replace_notices(tmp_path, monkeypat
     with pytest.raises(ValueError, match="Web notice inventory"):
         release.check_client_notices()
     web.write_text(original)
+    notice = next((tmp_path / extra).glob("*.txt"))
+    text = notice.read_bytes()
+    notice.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="Changed archived web notice"):
+        release.check_client_notices()
+    notice.write_bytes(text)
+    package_lock = tmp_path / "package-lock.json"
+    lock = package_lock.read_text()
+    package_lock.write_text(lock.replace('"resolved": "apps/web"', '"resolved": "elsewhere"'))
+    with pytest.raises(ValueError, match="Unexpected web workspace"):
+        release.check_client_notices()
+    package_lock.write_text(lock)
     app = tmp_path / files[3]
     data = app.read_text()
     app.write_text(data.replace("https://pub.dev", "https://example.test", 1))

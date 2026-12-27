@@ -10,6 +10,8 @@ The canonical POS adapter is covered by a duplicate import and changed-payload t
 
 ## Current revision
 
+The tenant owner can enable record types and disable the restaurant workflow after closing active tickets. [Module controls](../../ops/modules.md) list review gaps for each vertical. Enabling a record type never authorizes external or regulated activity.
+
 The checkout kitchen panel sends a cart to a table, lists active tickets by store, advances their state and previews integer guest shares. Tickets do not reserve inventory. A cashier must complete the sale independently.
 
 ## Earlier work

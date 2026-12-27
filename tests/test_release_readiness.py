@@ -120,7 +120,7 @@ def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monke
     data["results"].append({"test_id": "synthetic", "issue_severity": "HIGH"})
     target.write_text(json.dumps(data))
     (quality / "restore-drill.json").write_text("{}")
-    (quality / "postgres-restore.txt").write_text("Migration 0013")
+    (quality / "postgres-restore.txt").write_text("Migration 0014")
     (quality / "api-tests.xml").write_text("<testsuite/>")
     (quality / "postgres-tests.xml").write_text(
         "<testsuite><testcase><skipped/></testcase></testsuite>"

@@ -248,6 +248,8 @@ class Share(Record):
 
 
 class Document(Record):
+    storage_digest: Mapped[str | None] = mapped_column(String(64))
+    size_bytes: Mapped[int | None] = mapped_column(Integer)
     __tablename__ = "documents"
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     checksum: Mapped[str] = mapped_column(String(64))
@@ -419,3 +421,54 @@ class SplitEvent(Record):
     request_key: Mapped[str] = mapped_column(String(100))
     participant: Mapped[str] = mapped_column(String(60))
     action: Mapped[str] = mapped_column(String(16))
+
+
+class WalletProfile(Record):
+    __tablename__ = "wallet_profiles"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    receipt_id: Mapped[str] = mapped_column(ForeignKey("wallet_receipts.id"), unique=True)
+    revision: Mapped[int] = mapped_column(Integer)
+    tags: Mapped[list] = mapped_column(JSON)
+    items: Mapped[list] = mapped_column(JSON)
+    proofs: Mapped[list] = mapped_column(JSON)
+    returned_on: Mapped[str | None] = mapped_column(String(10))
+
+
+class CareRecord(Record):
+    __tablename__ = "care_records"
+    __table_args__ = (UniqueConstraint("user_id", "request_key"),)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    receipt_id: Mapped[str | None] = mapped_column(ForeignKey("wallet_receipts.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(16))
+    revision: Mapped[int] = mapped_column(Integer)
+    details: Mapped[dict] = mapped_column(JSON)
+    request_key: Mapped[str] = mapped_column(String(100))
+    request_hash: Mapped[str] = mapped_column(String(64))
+
+
+class DeliveryClock(Record):
+    """Time and opaque identity only. The worker has no need for private payloads."""
+
+    __tablename__ = "delivery_clock"
+    due_at: Mapped[int] = mapped_column(BigInteger)
+    delivered_at: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class WalletAlert(Record):
+    __tablename__ = "wallet_alerts"
+    __table_args__ = (UniqueConstraint("user_id", "kind", "resource_id"),)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    clock_id: Mapped[str] = mapped_column(ForeignKey("delivery_clock.id"), unique=True)
+    kind: Mapped[str] = mapped_column(String(24))
+    resource_id: Mapped[str] = mapped_column(String(32))
+    deadline: Mapped[str] = mapped_column(String(10))
+    timezone: Mapped[str] = mapped_column(String(64))
+    opened_at: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class PrivateAction(Record):
+    __tablename__ = "private_actions"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    action: Mapped[str] = mapped_column(String(48))
+    resource_id: Mapped[str] = mapped_column(String(32))
+    request_id: Mapped[str | None] = mapped_column(String(24), default=active_request)

@@ -280,7 +280,9 @@ def drill(client, container, host, files, registers):
     assert len(docs) == 8 and all(d["state"] == "review_required" for d in docs)
     fault["worker_recovery_seconds"] = round(CLOCK() - recover, 3)
     assert all(
-        hashlib.sha256((files / d["id"]).read_bytes()).hexdigest() == d["checksum"] for d in docs
+        hashlib.sha256((files / d["id"]).read_bytes()).hexdigest()
+        == (d["storage_digest"] or d["checksum"])
+        for d in docs
     )
     assert main.FILES == files
     sql = "EXPLAIN (FORMAT JSON) SELECT * FROM invoices WHERE tenant_id=%s AND idempotency_key=%s"
@@ -354,7 +356,9 @@ def drill(client, container, host, files, registers):
         (restored / name).write_bytes(data)
     assert history(host + "/restored") == original
     assert all(
-        hashlib.sha256((restored / d["id"]).read_bytes()).hexdigest() == d["checksum"] for d in docs
+        hashlib.sha256((restored / d["id"]).read_bytes()).hexdigest()
+        == (d["storage_digest"] or d["checksum"])
+        for d in docs
     )
     fault["restore_and_compare_seconds"] = round(CLOCK() - recover, 3)
     fault["lost_or_duplicated_rows"] = 0

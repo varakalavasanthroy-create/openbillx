@@ -37,13 +37,19 @@ with TestClient(app) as client:
     url="/api/v1/wallet/"+receipt["id"]
     assert client.patch(url,headers=h,json={"return_until":"2030-12-01"}).is_success
     assert client.put(url+"/reminders/return",headers=h,json={"days_before":5,"timezone":"Asia/Kolkata"}).is_success
+    assert client.put(url+"/personal",headers=h,json={"revision":0,"tags":["Demo"]}).is_success
+    tracker=client.post("/api/v1/wallet/care",headers={**h,"Idempotency-Key":"sample-005"},
+        json={"kind":"warranty","receipt_id":receipt["id"],"line":0,"confirmed":True,
+              "source":"user","confidence":"reported","end":"2035-12-31",
+              "reminder":{"timezone":"Asia/Kolkata","days_before":2}})
+    assert tracker.status_code==201,tracker.text
     plan=client.post(url+"/plan",headers={**h,"Idempotency-Key":"recovery-003"},
         json={"expected_minor":10500,"people":[{"name":"A"},{"name":"B"}]}).json()
     assert client.post(url+"/plan/"+plan["id"]+"/events",headers={**h,"Idempotency-Key":"recovery-004"},
         json={"participant":"A","action":"settled"}).is_success
 PY
 docker exec "$container" pg_dump -U grove -Fc recovery_source | docker exec -i "$container" pg_restore --exit-on-error -U grove -d recovery_restored
-for table in products invoices journals stock_movements bank_entries account_security wallet_receipts reminders split_plans split_events audit_events outbox; do
+for table in products invoices journals stock_movements bank_entries account_security wallet_receipts reminders split_plans split_events audit_events outbox wallet_profiles care_records delivery_clock wallet_alerts private_actions; do
 
   snapshot() {
     docker exec "$container" psql -U grove -d "$1" -At -v ON_ERROR_STOP=1 -c \

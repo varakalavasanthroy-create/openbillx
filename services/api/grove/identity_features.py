@@ -208,6 +208,30 @@ def export_account(
                 "created_at",
             ),
         ),
+        "wallet_details": export_rows(
+            db,
+            m.WalletProfile,
+            m.WalletProfile.user_id == account.id,
+            ("receipt_id", "tags", "items", "proofs", "returned_on", "revision"),
+        ),
+        "warranties_and_renewals": export_rows(
+            db,
+            m.CareRecord,
+            m.CareRecord.user_id == account.id,
+            ("id", "revision", "details", "created_at"),
+        ),
+        "wallet_alerts": export_rows(
+            db,
+            m.WalletAlert,
+            m.WalletAlert.user_id == account.id,
+            ("kind", "resource_id", "deadline", "timezone", "opened_at"),
+        ),
+        "private_activity": export_rows(
+            db,
+            m.PrivateAction,
+            m.PrivateAction.user_id == account.id,
+            ("action", "resource_id", "created_at"),
+        ),
         "reminders": export_rows(
             db,
             m.Reminder,
@@ -235,7 +259,8 @@ def export_account(
         "document_records": export_rows(
             db,
             m.Document,
-            m.Document.user_id == account.id,
+            (m.Document.user_id == account.id)
+            & m.Document.state.not_in(("delete_pending", "deleted")),
             ("id", "mime", "state", "result", "created_at"),
         ),
         "outgoing_shares": export_rows(

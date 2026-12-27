@@ -89,6 +89,11 @@ def schedule(
         db.add(row)
     row.timezone = data.timezone
     row.days_before = data.days_before
+    from .care import profile, refresh_receipt
+
+    if kind == "return" and (extra := profile(db, account, receipt.id)) and extra.returned_on:
+        fail("This return is marked complete", 409)
+    refresh_receipt(db, account, receipt, kind)
     return reminder_details(row, receipt)
 
 
@@ -99,6 +104,9 @@ def unsubscribe(
     row = db.scalar(reminder_query(account, receipt_id, kind))
     if row:
         db.delete(row)
+    from .care import replace_alert
+
+    replace_alert(db, account, "receipt_" + kind, receipt_id, None, None)
     return {"subscribed": False}
 
 
@@ -109,7 +117,18 @@ def reminders(due_only: bool = False, account=Depends(user), db: Session = Depen
         .join(m.WalletReceipt, m.Reminder.receipt_id == m.WalletReceipt.id)
         .where(m.Reminder.user_id == account.id, m.WalletReceipt.user_id == account.id)
     )
-    result = [reminder_details(row, receipt) for row, receipt in rows]
+    completed = set(
+        db.scalars(
+            select(m.WalletProfile.receipt_id).where(
+                m.WalletProfile.user_id == account.id, m.WalletProfile.returned_on.is_not(None)
+            )
+        )
+    )
+    result = [
+        reminder_details(row, receipt)
+        for row, receipt in rows
+        if row.kind != "return" or receipt.id not in completed
+    ]
     return sorted(
         (r for r in result if not due_only or r["status"] == "due"),
         key=lambda r: r["deadline"] or "9999-12-31",

@@ -310,8 +310,8 @@ def quality_checks(pins):
             "outbox",
         }
         <= restored
-        or "Migration 0013" not in postgres
-        or "34 public schema policies" not in postgres
+        or "Migration 0014" not in postgres
+        or "38 public schema policies" not in postgres
     ):
         issues.append("PostgreSQL restore must cover the reviewed schema and private tables")
     return issues

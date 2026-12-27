@@ -1,79 +1,18 @@
 """Bounded local Tesseract extraction. All results require human review."""
 
-import hashlib
 import logging
 import os
-import re
 import subprocess
 import time
-import unicodedata
-from datetime import date
 from pathlib import Path
 
 from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 
 from .db import Document, Session
-from .domain import valid_gstin
+from .extraction import fields as fields
+from .extraction import parse_tsv
 from .media import ocr_input
-
-
-def fields(text):
-    """Return conservative suggestions. Conflicting or malformed fields stay unset."""
-    text = "".join(str(unicodedata.decimal(c)) if c.isdecimal() else c for c in text)
-    # Some Indic packs append an invisible joiner after a label. Normalize only
-    # word boundaries, never the interior of a name or number.
-    text = re.sub(r"[\u200c\u200d]+(?=\s|[:=]|$)", "", text)
-    items = []
-    mismatches = 0
-    amounts = set()
-    dates = set()
-    gstins = set()
-    for line in text.splitlines():
-        amount = re.fullmatch(
-            r"\s*(?:grand\s+total|total|amount(?:\s+due)?|कुल|మొత్తం|மொத்தம்)\s*[:=]?\s*"
-            r"(?:INR|Rs\.?|₹)?\s*([0-9]{1,7}|[0-9]{1,3}(?:,[0-9]{2})?,[0-9]{3})\.([0-9]{2})\s*",
-            line,
-            re.IGNORECASE,
-        )
-        if amount:
-            amounts.add(int(amount[1].replace(",", "")) * 100 + int(amount[2]))
-        day = re.fullmatch(
-            r"\s*(?:date|invoice date|दिनांक|తేదీ|தேதி)\s*:?\s*([0-9]{4}-[0-9]{2}-[0-9]{2})\s*",
-            line,
-            re.IGNORECASE,
-        )
-        if day:
-            try:
-                dates.add(date.fromisoformat(day[1]).isoformat())
-            except ValueError:
-                pass
-        item = re.fullmatch(
-            r"\s*(.{1,100}?)\s+([1-9][0-9]{0,4})\s*[xX×]\s*([0-9]{1,7})\.([0-9]{2})\s*(?:=\s*)?([0-9]{1,7})\.([0-9]{2})\s*",
-            line,
-        )
-        if item and len(items) < 100:
-            qty = int(item[2])
-            unit = int(item[3]) * 100 + int(item[4])
-            total = int(item[5]) * 100 + int(item[6])
-            if unit * qty == total:
-                items.append(
-                    {"name": item[1], "quantity": qty, "unit_minor": unit, "total_minor": total}
-                )
-            else:
-                mismatches += 1
-        identifier = re.fullmatch(r"\s*GSTIN\s*:?\s*([A-Z0-9]{15})\s*", line.upper())
-        if identifier and valid_gstin(identifier[1]):
-            gstins.add(identifier[1])
-    result = {}
-    warnings = []
-    for name, options in (("total_minor", amounts), ("purchased_on", dates), ("gstin", gstins)):
-        result["suggested_" + name] = next(iter(options)) if len(options) == 1 else None
-        if len(options) != 1:
-            warnings.append(name + ("_ambiguous" if options else "_missing_or_invalid"))
-    if mismatches:
-        warnings.append("line_arithmetic_mismatch")
-    return {**result, "suggested_items": items, "warnings": warnings}
 
 
 def extract(raw: bytes):
@@ -83,7 +22,17 @@ def extract(raw: bytes):
         raise ValueError("Unsupported OCR languages")
     language = "+".join(languages)
     result = subprocess.run(
-        ["tesseract", "stdin", "stdout", "-l", language, "--psm", "6"],
+        [
+            "tesseract",
+            "stdin",
+            "stdout",
+            "-l",
+            language,
+            "--psm",
+            "6",
+            "-c",
+            "tessedit_create_tsv=1",
+        ],
         input=ocr_input(raw),
         capture_output=True,
         timeout=25,
@@ -100,10 +49,10 @@ def extract(raw: bytes):
     )
     if b"Failed loading language" in result.stderr or b"Error opening data file" in result.stderr:
         raise ValueError("Requested OCR language pack unavailable")
-    text = result.stdout.decode("utf-8", errors="replace")[:30000]
+    text, regions = parse_tsv(result.stdout)
     return {
         "text": text,
-        **fields(text),
+        **fields(text, regions),
         "review_required": True,
         "engine": "tesseract-" + language,
         "latency_ms": round((time.monotonic() - started) * 1000),
@@ -112,6 +61,10 @@ def extract(raw: bytes):
 
 
 def run_once():
+    from .care import deliver_due
+
+    with Session.begin() as db:
+        notified = deliver_due(db, int(time.time()))
     with Session.begin() as db:
         row = db.scalar(
             select(Document)
@@ -121,15 +74,12 @@ def run_once():
             .limit(1)
         )
         if not row:
-            return False
+            return bool(notified)
         directory = Path(os.getenv("DOCUMENT_DIR", "./data/documents"))
         try:
-            with os.fdopen(
-                os.open(directory / row.id, os.O_RDONLY | os.O_NOFOLLOW), "rb"
-            ) as source:
-                raw = source.read(5 * 1024 * 1024 + 1)
-            if len(raw) > 5 * 1024 * 1024 or hashlib.sha256(raw).hexdigest() != row.checksum:
-                raise ValueError("Upload integrity check failed")
+            from .private_files import LocalDocuments
+
+            raw = LocalDocuments(directory).read(row)
             row.result = extract(raw)
             row.state = "review_required"
         except (OSError, subprocess.SubprocessError, ValueError):

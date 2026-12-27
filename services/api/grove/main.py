@@ -22,8 +22,10 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from sqlalchemy import func, select, text, true
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session as DbSession
+from starlette.concurrency import run_in_threadpool
 
 from . import (
+    care,
     catalog,
     costing,
     demand,
@@ -32,6 +34,7 @@ from . import (
     kitchen,
     modules,
     portable,
+    private_files,
     protection,
     settlements,
     wallet_features,
@@ -63,11 +66,18 @@ from .domain import (
     valid_gstin,
 )
 from .identity_features import router as identity_router
-from .media import decode, pdf_bytes
+from .media import pdf_bytes
 from .store_operations import create_order, receive_order
 from .store_operations import router as store_operations_router
 
-app = FastAPI(title="OpenBillX API", version="0.1.0", max_body_size=6 * 1024 * 1024)
+app = FastAPI(
+    lifespan=private_files.lifecycle,
+    title="OpenBillX API",
+    version="0.1.0",
+    max_body_size=6 * 1024 * 1024,
+)
+app.include_router(private_files.router)
+app.include_router(care.router)
 app.include_router(events.router)
 app.include_router(portable.router)
 app.include_router(insights.router)
@@ -238,7 +248,7 @@ def receipt_by_token(db, token, lock=False):
     return invoice
 
 
-SCHEMA = "0013"
+SCHEMA = "0014"
 
 
 @app.get("/health/live")
@@ -1546,6 +1556,9 @@ def wallet_update(
     row = wallet_owned(db, receipt_id, account)
     for key, value in data.model_dump(mode="json", exclude_unset=True).items():
         setattr(row, key, value)
+    for kind in ("return", "warranty"):
+        if kind + "_until" in data.model_fields_set:
+            care.refresh_receipt(db, account, row, kind)
     return output(row)
 
 
@@ -1603,6 +1616,7 @@ def share(
         row = m.Share(receipt_id=receipt_id, owner_id=account.id, recipient_id=recipient.id)
         db.add(row)
     db.flush()
+    care.record(db, account, "share.granted", row.id)
     return output(row)
 
 
@@ -1636,6 +1650,7 @@ def unshare(share_id: str, account=Depends(user), db: DbSession = Depends(databa
     if not row:
         fail("Share not found", 404)
     row.revoked = True
+    care.record(db, account, "share.revoked", row.id)
     return {"status": "revoked"}
 
 
@@ -1713,14 +1728,21 @@ def privacy_list(account=Depends(user), db: DbSession = Depends(database)):
 
 
 @app.post("/api/v1/documents", status_code=201)
-async def upload(file: UploadFile, account=Depends(user), db: DbSession = Depends(database)):
-    raw = await file.read(5 * 1024 * 1024 + 1)
-    if len(raw) > 5 * 1024 * 1024:
+async def upload(
+    file: UploadFile,
+    account=Depends(user),
+    db: DbSession = Depends(database),
+    scan=Depends(private_files.inspection),
+):
+    raw = await file.read(private_files.MAX + 1)
+    if len(raw) > private_files.MAX:
         fail("Upload exceeds 5 MB", 413)
+    if not await run_in_threadpool(scan, raw):
+        fail("File rejected by inspection. Use a clean JPEG, PNG or a single unencrypted PDF page.")
     try:
-        _, mime = decode(raw)
+        content, mime = await run_in_threadpool(private_files.sanitize, raw, file.content_type)
     except ValueError:
-        fail("Use a valid PNG/JPEG image up to 16 megapixels")
+        fail("Use a valid image up to 16 megapixels or one unencrypted PDF page")
     checksum = hashlib.sha256(raw).hexdigest()
     existing = db.scalar(
         select(m.Document).where(m.Document.user_id == account.id, m.Document.checksum == checksum)
@@ -1731,26 +1753,36 @@ async def upload(file: UploadFile, account=Depends(user), db: DbSession = Depend
         user_id=account.id,
         checksum=checksum,
         mime=mime,
+        storage_digest=hashlib.sha256(content).hexdigest(),
+        size_bytes=len(content),
     )
     db.add(row)
     db.flush()
-    FILES.mkdir(parents=True, exist_ok=True, mode=0o700)
-    target = FILES / row.id
-    descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
-    db.info.setdefault("uncommitted_uploads", []).append(target)
-    with os.fdopen(descriptor, "wb") as document_file:
-        document_file.write(raw)
+    private_files.store().save(row.id, content, db)
+    care.record(db, account, "document.uploaded", row.id)
     return output(row)
 
 
 @app.get("/api/v1/documents")
-def documents(account=Depends(user), db: DbSession = Depends(database)):
+def documents(
+    summary: bool = False,
+    offset: int = Query(default=0, ge=0),
+    account=Depends(user),
+    db: DbSession = Depends(database),
+):
+    care.record(db, account, "document.list_viewed", account.id)
     return [
-        output(row)
+        {"id": row.id, "mime": row.mime, "created_at": encoded(row.created_at), "state": row.state}
+        if summary
+        else output(row)
         for row in db.scalars(
             select(m.Document)
-            .where(m.Document.user_id == account.id)
-            .order_by(m.Document.created_at.desc())
+            .where(
+                m.Document.user_id == account.id,
+                m.Document.state.not_in(("deleted", "delete_pending")),
+            )
+            .order_by(m.Document.created_at.desc(), m.Document.id)
+            .offset(offset)
             .limit(100)
         )
     ]
@@ -1758,11 +1790,8 @@ def documents(account=Depends(user), db: DbSession = Depends(database)):
 
 @app.get("/api/v1/documents/{document_id}")
 def document_get(document_id: str, account=Depends(user), db: DbSession = Depends(database)):
-    row = db.scalar(
-        select(m.Document).where(m.Document.id == document_id, m.Document.user_id == account.id)
-    )
-    if not row:
-        fail("Document not found", 404)
+    row = private_files.available(db, account, document_id)
+    care.record(db, account, "document.metadata_viewed", row.id)
     return output(row)
 
 
@@ -1773,13 +1802,7 @@ def review_document(
     account=Depends(user),
     db: DbSession = Depends(database),
 ):
-    doc = db.scalar(
-        select(m.Document)
-        .where(m.Document.user_id == account.id, m.Document.id == document_id)
-        .with_for_update()
-    )
-    if not doc:
-        fail("Document not found", 404)
+    doc = private_files.available(db, account, document_id, locked=True)
     values = data.model_dump(mode="json", exclude={"confirmed"})
     fingerprint = request_digest(values)
     prior = db.scalar(
@@ -1801,6 +1824,34 @@ def review_document(
             document_id=doc.id, user_id=account.id, receipt_id=receipt.id, request_hash=fingerprint
         )
     )
+    db.add(
+        m.WalletProfile(
+            user_id=account.id,
+            receipt_id=receipt.id,
+            revision=1,
+            items=[],
+            tags=[],
+            proofs=[doc.id],
+        )
+    )
+    corrected = []
+    for key, source in (
+        ("amount_minor", "total_minor"),
+        ("currency", "currency"),
+        ("purchased_on", "purchased_on"),
+        ("merchant", "merchant"),
+    ):
+        if doc.result.get("evidence", {}).get(source, {}).get("value") != values[key]:
+            corrected.append(key)
+    doc.result = {
+        **doc.result,
+        "confirmation": {
+            "receipt_id": receipt.id,
+            "changed_or_entered": corrected,
+            "source": "owner_review",
+        },
+    }
+    care.record(db, account, "document.confirmed", doc.id)
     doc.state = "imported"
     db.flush()
     return output(receipt)

@@ -129,6 +129,33 @@ def test_runtime_role_checkout_and_consumer_claim(client, shop):
         assert client.get("/api/v1/receipts/" + token).status_code == 200
         claim = client.post("/api/v1/wallet/claim", headers=consumer, json={"token": token})
         assert claim.status_code == 201, claim.text
+        rid = claim.json()["id"]
+        profile = f"/api/v1/wallet/{rid}/personal"
+        view = client.get(profile, headers=consumer).json()
+        assert view["immutable_items"] and view["items"][0]["amount_minor"] == 100
+        assert (
+            client.put(
+                profile, headers=consumer, json={"revision": 0, "tags": ["Work"]}
+            ).status_code
+            == 200
+        )
+        assert client.get(profile, headers=headers).status_code == 404
+        care = "/api/v1/wallet/care"
+        saved = client.post(
+            care,
+            headers={**consumer, "Idempotency-Key": "runtime-warranty"},
+            json={
+                "kind": "warranty",
+                "source": "user",
+                "confidence": "reported",
+                "line": 0,
+                "receipt_id": rid,
+                "end": "2035-04-01",
+                "confirmed": True,
+            },
+        )
+        assert saved.status_code == 201, saved.text
+        assert client.get(care, headers=headers).json() == []
         path = "/api/v1/wallet/" + claim.json()["id"] + "/plan"
         plan = client.post(
             path,

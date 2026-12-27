@@ -45,7 +45,16 @@ def snapshot(database, documents, destination):
             "documents",
         ):
             counts[table] = db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
-        for key, expected in db.execute("SELECT id,checksum FROM documents"):
+        fields = {row[1] for row in db.execute("PRAGMA table_info(documents)")}
+        # Before 0014 the stored object was the original upload. After rendering
+        # the upload hash remains useful for deduplication only.
+        query = "SELECT id,checksum FROM documents"
+        if "storage_digest" in fields:
+            query = (
+                "SELECT id,coalesce(storage_digest,checksum) FROM documents "
+                "WHERE state NOT IN ('delete_pending','deleted')"
+            )
+        for key, expected in db.execute(query):
             if not re.fullmatch("[0-9a-f]{32}", key):
                 raise ValueError("Unexpected document ID")
             path = documents / key

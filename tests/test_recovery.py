@@ -1,3 +1,4 @@
+import hashlib
 import io
 import os
 import sqlite3
@@ -30,6 +31,18 @@ def test_recovery_preserves_ledger_and_private_files(client, shop, tmp_path):
         files={"file": ("receipt.png", stream.getvalue(), "image/png")},
     )
     key = response.json()["id"]
+    stored = (tmp_path / "documents" / key).read_bytes()
+    assert response.json()["storage_digest"] == hashlib.sha256(stored).hexdigest()
+    assert response.json()["checksum"] == hashlib.sha256(stream.getvalue()).hexdigest()
+    second = io.BytesIO()
+    cairo.ImageSurface(cairo.FORMAT_RGB24, 32, 32).write_to_png(second)
+    deleted = client.post(
+        "/api/v1/documents",
+        headers=headers,
+        files={"file": ("erase.png", second.getvalue(), "image/png")},
+    ).json()["id"]
+    assert client.delete("/api/v1/documents/" + deleted, headers=headers).status_code == 202
+    assert (tmp_path / "documents" / deleted).is_file()
 
     def run(*args):
         return subprocess.run(
@@ -57,7 +70,9 @@ def test_recovery_preserves_ledger_and_private_files(client, shop, tmp_path):
             sql = f"SELECT * FROM {table} ORDER BY id"
             rows = before.execute(sql).fetchall()
             assert rows and rows == after.execute(sql).fetchall()
-    assert (target / "documents" / key).read_bytes() == stream.getvalue()
+    assert (target / "documents" / key).read_bytes() == stored
+    assert not (bundle / "documents" / deleted).exists()
+    assert not (target / "documents" / deleted).exists()
     assert run("restore", bundle, target).returncode != 0
     (bundle / "documents" / key).write_bytes(b"damaged")
     assert run("restore", bundle, tmp_path / "bad").returncode != 0

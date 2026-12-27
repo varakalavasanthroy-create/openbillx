@@ -4,6 +4,179 @@
  */
 
 export interface paths {
+    "/api/v1/documents/{document_id}/extraction": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extraction */
+        get: operations["extraction_api_v1_documents__document_id__extraction_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Access */
+        post: operations["access_api_v1_documents__document_id__access_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview */
+        post: operations["preview_api_v1_documents__document_id__preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Document Get */
+        get: operations["document_get_api_v1_documents__document_id__get"];
+        put?: never;
+        post?: never;
+        /** Remove */
+        delete: operations["remove_api_v1_documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/{receipt_id}/personal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Personal */
+        get: operations["personal_api_v1_wallet__receipt_id__personal_get"];
+        /** Save Personal */
+        put: operations["save_personal_api_v1_wallet__receipt_id__personal_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inbox */
+        get: operations["inbox_api_v1_wallet_inbox_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/inbox/{alert_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Acknowledge */
+        post: operations["acknowledge_api_v1_wallet_inbox__alert_id__read_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/care": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Records */
+        get: operations["records_api_v1_wallet_care_get"];
+        put?: never;
+        /** Create */
+        post: operations["create_api_v1_wallet_care_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/care/{record_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Revise */
+        put: operations["revise_api_v1_wallet_care__record_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/care/{record_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide */
+        post: operations["decide_api_v1_wallet_care__record_id__decision_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/events/pull": {
         parameters: {
             query?: never;
@@ -1607,23 +1780,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/documents/{document_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Document Get */
-        get: operations["document_get_api_v1_documents__document_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/documents/{document_id}/review": {
         parameters: {
             query?: never;
@@ -2144,15 +2300,22 @@ export interface components {
              */
             tags: string;
         };
-        /** Decision */
-        Decision: {
-            /** Participant */
-            participant: string;
-            /**
-             * Action
-             * @enum {string}
-             */
-            action: "settled" | "reopened";
+        /** Edit */
+        Edit: {
+            /** Revision */
+            revision: number;
+            /** Details */
+            details: components["schemas"]["Warranty"] | components["schemas"]["Subscription"];
+        };
+        /** Evidence */
+        Evidence: {
+            /** Value */
+            value: string | number | null;
+            /** Confidence */
+            confidence: number | null;
+            box: components["schemas"]["Region"] | null;
+            /** Reason */
+            reason: ("not_found_or_invalid" | "conflicting_values" | "not_visible") | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -2183,6 +2346,20 @@ export interface components {
              * @enum {string}
              */
             role: "manager" | "cashier" | "inventory" | "accountant" | "support";
+        };
+        /** Line */
+        Line: {
+            /** Name */
+            name: string;
+            /** Quantity */
+            quantity: number;
+            /** Unit Minor */
+            unit_minor: number;
+            /** Total Minor */
+            total_minor: number;
+            /** Confidence */
+            confidence: number | null;
+            box: components["schemas"]["Region"] | null;
         };
         /** Lines */
         Lines: {
@@ -2282,6 +2459,27 @@ export interface components {
             personal: components["schemas"]["Annotation"];
             verification: components["schemas"]["Verification"];
         };
+        /** Preference */
+        Preference: {
+            /** Timezone */
+            timezone: string;
+            /** Days Before */
+            days_before: number;
+            /** Snooze Until */
+            snooze_until?: string | null;
+        };
+        /** Preview */
+        Preview: {
+            /** Ticket */
+            ticket: string;
+        };
+        /** PrivateItem */
+        PrivateItem: {
+            /** Name */
+            name: string;
+            /** Amount Minor */
+            amount_minor: number;
+        };
         /** ProductInput */
         ProductInput: {
             /**
@@ -2321,6 +2519,19 @@ export interface components {
              */
             reorder_level: number;
         };
+        /** Profile */
+        Profile: {
+            /** Revision */
+            revision: number;
+            /** Tags */
+            tags?: string[];
+            /** Items */
+            items?: components["schemas"]["PrivateItem"][];
+            /** Proofs */
+            proofs?: string[];
+            /** Returned On */
+            returned_on?: string | null;
+        };
         /** Purchase */
         Purchase: {
             /** Merchant */
@@ -2353,6 +2564,41 @@ export interface components {
             product_id: string;
             /** Quantity */
             quantity: number | string;
+        };
+        /** ReceiptEvidence */
+        ReceiptEvidence: {
+            /**
+             * Version
+             * @default 1
+             * @constant
+             */
+            version: 1;
+            merchant: components["schemas"]["Evidence"];
+            gstin: components["schemas"]["Evidence"];
+            invoice_number: components["schemas"]["Evidence"];
+            purchased_on: components["schemas"]["Evidence"];
+            currency: components["schemas"]["Evidence"];
+            subtotal_minor: components["schemas"]["Evidence"];
+            discount_minor: components["schemas"]["Evidence"];
+            cgst_minor: components["schemas"]["Evidence"];
+            sgst_minor: components["schemas"]["Evidence"];
+            igst_minor: components["schemas"]["Evidence"];
+            cess_minor: components["schemas"]["Evidence"];
+            tax_minor: components["schemas"]["Evidence"];
+            total_minor: components["schemas"]["Evidence"];
+            payment_text: components["schemas"]["Evidence"];
+            warranty: components["schemas"]["Evidence"];
+            serial: components["schemas"]["Evidence"];
+            /** Items */
+            items: components["schemas"]["Line"][];
+            /** Warnings */
+            warnings: string[];
+            /**
+             * Requires Review
+             * @default true
+             * @constant
+             */
+            requires_review: true;
         };
         /** ReceiptLine */
         ReceiptLine: {
@@ -2411,6 +2657,17 @@ export interface components {
             restock: boolean;
             /** Lines */
             lines?: components["schemas"]["ReturnLine"][] | null;
+        };
+        /** Region */
+        Region: {
+            /** Left */
+            left: number;
+            /** Top */
+            top: number;
+            /** Width */
+            width: number;
+            /** Height */
+            height: number;
         };
         /** Register */
         Register: {
@@ -2592,6 +2849,39 @@ export interface components {
              */
             address: string;
         };
+        /** Subscription */
+        Subscription: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "subscription";
+            /** Merchant */
+            merchant: string;
+            /**
+             * Renewal
+             * Format: date
+             */
+            renewal: string;
+            /**
+             * Recurrence
+             * @enum {string}
+             */
+            recurrence: "weekly" | "monthly" | "quarterly" | "yearly";
+            /** Amount Minor */
+            amount_minor: number;
+            /** Currency */
+            currency: string;
+            /**
+             * Source
+             * @default manual
+             * @enum {string}
+             */
+            source: "manual" | "suggested";
+            /** Confirmed */
+            confirmed: boolean;
+            reminder?: components["schemas"]["Preference"] | null;
+        };
         /** SupplierInput */
         SupplierInput: {
             /** Name */
@@ -2716,6 +3006,74 @@ export interface components {
             /** Return Until */
             return_until?: string | null;
         };
+        /** Warranty */
+        Warranty: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "warranty";
+            /** Receipt Id */
+            receipt_id: string;
+            /** Line */
+            line: number;
+            /**
+             * Serial
+             * @default
+             */
+            serial: string;
+            /**
+             * End
+             * Format: date
+             */
+            end: string;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "receipt" | "retailer" | "warranty_card" | "user";
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "uncertain" | "reported" | "documented";
+            /** Proof Id */
+            proof_id?: string | null;
+            /**
+             * Contact
+             * @default
+             */
+            contact: string;
+            /**
+             * Claim
+             * @default none
+             * @enum {string}
+             */
+            claim: "none" | "requested" | "approved" | "rejected" | "closed";
+            /** Confirmed */
+            confirmed: boolean;
+            reminder?: components["schemas"]["Preference"] | null;
+        };
+        /** Decision */
+        grove__care__Decision: {
+            /** Revision */
+            revision: number;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "advance" | "cancel";
+        };
+        /** Decision */
+        grove__wallet_features__Decision: {
+            /** Participant */
+            participant: string;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "settled" | "reopened";
+        };
     };
     responses: never;
     parameters: never;
@@ -2725,6 +3083,432 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    extraction_api_v1_documents__document_id__extraction_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptEvidence"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    access_api_v1_documents__document_id__access_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_api_v1_documents__document_id__preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Preview"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    document_get_api_v1_documents__document_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_api_v1_documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    personal_api_v1_wallet__receipt_id__personal_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_personal_api_v1_wallet__receipt_id__personal_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Profile"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    inbox_api_v1_wallet_inbox_get: {
+        parameters: {
+            query?: {
+                unread?: boolean;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    acknowledge_api_v1_wallet_inbox__alert_id__read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                alert_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    records_api_v1_wallet_care_get: {
+        parameters: {
+            query?: {
+                receipt_id?: string | null;
+                kind?: ("warranty" | "subscription") | null;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_api_v1_wallet_care_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "idempotency-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Warranty"] | components["schemas"]["Subscription"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    revise_api_v1_wallet_care__record_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Edit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_api_v1_wallet_care__record_id__decision_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                record_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["grove__care__Decision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     pull_api_v1_events_pull_post: {
         parameters: {
             query?: never;
@@ -3591,7 +4375,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Decision"];
+                "application/json": components["schemas"]["grove__wallet_features__Decision"];
             };
         };
         responses: {
@@ -6197,7 +6981,10 @@ export interface operations {
     };
     documents_api_v1_documents_get: {
         parameters: {
-            query?: never;
+            query?: {
+                summary?: boolean;
+                offset?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6211,6 +6998,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -6230,37 +7026,6 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    document_get_api_v1_documents__document_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                document_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
                 headers: {
                     [name: string]: unknown;
                 };

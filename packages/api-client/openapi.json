@@ -5,6 +5,636 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/documents/{document_id}/extraction": {
+      "get": {
+        "tags": [
+          "Private files"
+        ],
+        "summary": "Extraction",
+        "operationId": "extraction_api_v1_documents__document_id__extraction_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptEvidence"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/access": {
+      "post": {
+        "tags": [
+          "Private files"
+        ],
+        "summary": "Access",
+        "operationId": "access_api_v1_documents__document_id__access_post",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/preview": {
+      "post": {
+        "tags": [
+          "Private files"
+        ],
+        "summary": "Preview",
+        "operationId": "preview_api_v1_documents__document_id__preview_post",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preview"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}": {
+      "delete": {
+        "tags": [
+          "Private files"
+        ],
+        "summary": "Remove",
+        "operationId": "remove_api_v1_documents__document_id__delete",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "summary": "Document Get",
+        "operationId": "document_get_api_v1_documents__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/{receipt_id}/personal": {
+      "get": {
+        "tags": [
+          "Wallet care"
+        ],
+        "summary": "Personal",
+        "operationId": "personal_api_v1_wallet__receipt_id__personal_get",
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receipt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Wallet care"
+        ],
+        "summary": "Save Personal",
+        "operationId": "save_personal_api_v1_wallet__receipt_id__personal_put",
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receipt Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Profile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/inbox": {
+      "get": {
+        "tags": [
+          "Wallet care"
+        ],
+        "summary": "Inbox",
+        "operationId": "inbox_api_v1_wallet_inbox_get",
+        "parameters": [
+          {
+            "name": "unread",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": true,
+              "title": "Unread"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/inbox/{alert_id}/read": {
+      "post": {
+        "tags": [
+          "Wallet care"
+        ],
+        "summary": "Acknowledge",
+        "operationId": "acknowledge_api_v1_wallet_inbox__alert_id__read_post",
+        "parameters": [
+          {
+            "name": "alert_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Alert Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/care": {
+      "post": {
+        "tags": [
+          "Wallet care"
+        ],
+        "summary": "Create",
+        "operationId": "create_api_v1_wallet_care_post",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 100,
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Warranty"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Subscription"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "kind",
+                  "mapping": {
+                    "warranty": "#/components/schemas/Warranty",
+                    "subscription": "#/components/schemas/Subscription"
+                  }
+                },
+                "title": "Data"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Wallet care"
+        ],
+        "summary": "Records",
+        "operationId": "records_api_v1_wallet_care_get",
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Receipt Id"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "warranty",
+                    "subscription"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/care/{record_id}": {
+      "put": {
+        "tags": [
+          "Wallet care"
+        ],
+        "summary": "Revise",
+        "operationId": "revise_api_v1_wallet_care__record_id__put",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Edit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet/care/{record_id}/decision": {
+      "post": {
+        "tags": [
+          "Wallet care"
+        ],
+        "summary": "Decide",
+        "operationId": "decide_api_v1_wallet_care__record_id__decision_post",
+        "parameters": [
+          {
+            "name": "record_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Record Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/grove__care__Decision"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/events/pull": {
       "post": {
         "summary": "Pull",
@@ -1221,7 +1851,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Decision"
+                "$ref": "#/components/schemas/grove__wallet_features__Decision"
               }
             }
           }
@@ -5421,32 +6051,18 @@
       }
     },
     "/api/v1/documents": {
-      "get": {
-        "summary": "Documents",
-        "operationId": "documents_api_v1_documents_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          }
-        }
-      },
       "post": {
         "summary": "Upload",
         "operationId": "upload_api_v1_documents_post",
         "requestBody": {
+          "required": true,
           "content": {
             "multipart/form-data": {
               "schema": {
                 "$ref": "#/components/schemas/Body_upload_api_v1_documents_post"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "201": {
@@ -5468,20 +6084,30 @@
             }
           }
         }
-      }
-    },
-    "/api/v1/documents/{document_id}": {
+      },
       "get": {
-        "summary": "Document Get",
-        "operationId": "document_get_api_v1_documents__document_id__get",
+        "summary": "Documents",
+        "operationId": "documents_api_v1_documents_get",
         "parameters": [
           {
-            "name": "document_id",
-            "in": "path",
-            "required": true,
+            "name": "summary",
+            "in": "query",
+            "required": false,
             "schema": {
-              "type": "string",
-              "title": "Document Id"
+              "type": "boolean",
+              "default": false,
+              "title": "Summary"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
             }
           }
         ],
@@ -7140,30 +7766,105 @@
         ],
         "title": "CustomerInput"
       },
-      "Decision": {
+      "Edit": {
         "properties": {
-          "participant": {
-            "type": "string",
-            "maxLength": 60,
-            "minLength": 1,
-            "title": "Participant"
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
           },
-          "action": {
-            "type": "string",
-            "enum": [
-              "settled",
-              "reopened"
+          "details": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Warranty"
+              },
+              {
+                "$ref": "#/components/schemas/Subscription"
+              }
             ],
-            "title": "Action"
+            "title": "Details",
+            "discriminator": {
+              "propertyName": "kind",
+              "mapping": {
+                "subscription": "#/components/schemas/Subscription",
+                "warranty": "#/components/schemas/Warranty"
+              }
+            }
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "participant",
-          "action"
+          "revision",
+          "details"
         ],
-        "title": "Decision"
+        "title": "Edit"
+      },
+      "Evidence": {
+        "properties": {
+          "value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "box": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Region"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "not_found_or_invalid",
+                  "conflicting_values",
+                  "not_visible"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "value",
+          "confidence",
+          "box",
+          "reason"
+        ],
+        "title": "Evidence"
       },
       "HTTPValidationError": {
         "properties": {
@@ -7271,6 +7972,60 @@
           "role"
         ],
         "title": "InvitationInput"
+      },
+      "Line": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "unit_minor": {
+            "type": "integer",
+            "title": "Unit Minor"
+          },
+          "total_minor": {
+            "type": "integer",
+            "title": "Total Minor"
+          },
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "box": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Region"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "quantity",
+          "unit_minor",
+          "total_minor",
+          "confidence",
+          "box"
+        ],
+        "title": "Line"
       },
       "Lines": {
         "properties": {
@@ -7566,6 +8321,80 @@
         ],
         "title": "PortableReceipt"
       },
+      "Preference": {
+        "properties": {
+          "timezone": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone"
+          },
+          "days_before": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 0.0,
+            "title": "Days Before"
+          },
+          "snooze_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snooze Until"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "timezone",
+          "days_before"
+        ],
+        "title": "Preference"
+      },
+      "Preview": {
+        "properties": {
+          "ticket": {
+            "type": "string",
+            "maxLength": 1024,
+            "minLength": 16,
+            "title": "Ticket"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ticket"
+        ],
+        "title": "Preview"
+      },
+      "PrivateItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Name"
+          },
+          "amount_minor": {
+            "type": "integer",
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Amount Minor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "amount_minor"
+        ],
+        "title": "PrivateItem"
+      },
       "ProductInput": {
         "properties": {
           "track_cost": {
@@ -7631,6 +8460,60 @@
           "price_minor"
         ],
         "title": "ProductInput"
+      },
+      "Profile": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Revision"
+          },
+          "tags": {
+            "items": {
+              "type": "string",
+              "maxLength": 40,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 20,
+            "title": "Tags"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PrivateItem"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Items"
+          },
+          "proofs": {
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{32}$"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "Proofs"
+          },
+          "returned_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Returned On"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision"
+        ],
+        "title": "Profile"
       },
       "Purchase": {
         "properties": {
@@ -7748,6 +8631,107 @@
           "quantity"
         ],
         "title": "PurchaseLine"
+      },
+      "ReceiptEvidence": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "const": 1,
+            "title": "Version",
+            "default": 1
+          },
+          "merchant": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "gstin": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "invoice_number": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "purchased_on": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "currency": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "subtotal_minor": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "discount_minor": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "cgst_minor": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "sgst_minor": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "igst_minor": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "cess_minor": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "tax_minor": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "total_minor": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "payment_text": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "warranty": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "serial": {
+            "$ref": "#/components/schemas/Evidence"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "requires_review": {
+            "type": "boolean",
+            "const": true,
+            "title": "Requires Review",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "merchant",
+          "gstin",
+          "invoice_number",
+          "purchased_on",
+          "currency",
+          "subtotal_minor",
+          "discount_minor",
+          "cgst_minor",
+          "sgst_minor",
+          "igst_minor",
+          "cess_minor",
+          "tax_minor",
+          "total_minor",
+          "payment_text",
+          "warranty",
+          "serial",
+          "items",
+          "warnings"
+        ],
+        "title": "ReceiptEvidence"
       },
       "ReceiptLine": {
         "properties": {
@@ -7907,6 +8891,39 @@
           "reason"
         ],
         "title": "RefundInput"
+      },
+      "Region": {
+        "properties": {
+          "left": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Left"
+          },
+          "top": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Top"
+          },
+          "width": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Width"
+          },
+          "height": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Height"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "left",
+          "top",
+          "width",
+          "height"
+        ],
+        "title": "Region"
       },
       "Register": {
         "properties": {
@@ -8434,6 +9451,82 @@
         ],
         "title": "StoreInput"
       },
+      "Subscription": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "subscription",
+            "title": "Kind"
+          },
+          "merchant": {
+            "type": "string",
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Merchant"
+          },
+          "renewal": {
+            "type": "string",
+            "format": "date",
+            "title": "Renewal"
+          },
+          "recurrence": {
+            "type": "string",
+            "enum": [
+              "weekly",
+              "monthly",
+              "quarterly",
+              "yearly"
+            ],
+            "title": "Recurrence"
+          },
+          "amount_minor": {
+            "type": "integer",
+            "maximum": 100000000.0,
+            "minimum": 0.0,
+            "title": "Amount Minor"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "suggested"
+            ],
+            "title": "Source",
+            "default": "manual"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          },
+          "reminder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Preference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "merchant",
+          "renewal",
+          "recurrence",
+          "amount_minor",
+          "currency",
+          "confirmed"
+        ],
+        "title": "Subscription"
+      },
       "SupplierInput": {
         "properties": {
           "name": {
@@ -8767,6 +9860,161 @@
         "additionalProperties": false,
         "type": "object",
         "title": "WalletUpdate"
+      },
+      "Warranty": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "warranty",
+            "title": "Kind"
+          },
+          "receipt_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "title": "Receipt Id"
+          },
+          "line": {
+            "type": "integer",
+            "exclusiveMaximum": 1000.0,
+            "minimum": 0.0,
+            "title": "Line"
+          },
+          "serial": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Serial",
+            "default": ""
+          },
+          "end": {
+            "type": "string",
+            "format": "date",
+            "title": "End"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "receipt",
+              "retailer",
+              "warranty_card",
+              "user"
+            ],
+            "title": "Source"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "uncertain",
+              "reported",
+              "documented"
+            ],
+            "title": "Confidence"
+          },
+          "proof_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{32}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proof Id"
+          },
+          "contact": {
+            "type": "string",
+            "maxLength": 180,
+            "title": "Contact",
+            "default": ""
+          },
+          "claim": {
+            "type": "string",
+            "enum": [
+              "none",
+              "requested",
+              "approved",
+              "rejected",
+              "closed"
+            ],
+            "title": "Claim",
+            "default": "none"
+          },
+          "confirmed": {
+            "type": "boolean",
+            "title": "Confirmed"
+          },
+          "reminder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Preference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "receipt_id",
+          "line",
+          "end",
+          "source",
+          "confidence",
+          "confirmed"
+        ],
+        "title": "Warranty"
+      },
+      "grove__care__Decision": {
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Revision"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "advance",
+              "cancel"
+            ],
+            "title": "Action"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "revision",
+          "action"
+        ],
+        "title": "Decision"
+      },
+      "grove__wallet_features__Decision": {
+        "properties": {
+          "participant": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Participant"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "settled",
+              "reopened"
+            ],
+            "title": "Action"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "participant",
+          "action"
+        ],
+        "title": "Decision"
       }
     }
   }

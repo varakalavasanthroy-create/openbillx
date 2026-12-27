@@ -9,7 +9,7 @@ Pause writes, uploads and OCR. Use an existing private document directory and a 
 .venv/bin/python scripts/recovery.py restore /secure/backup-01 /secure/restore-01
 ```
 
-Both commands refuse to overwrite a directory. They check SQLite integrity and foreign keys, then copy every referenced document after validating its ID, size and checksum. Unreferenced files are excluded. A failed copy has no completion manifest and must stay isolated. Keep the source, manifest and backups protected from modification. The checksums detect corruption and do not authenticate a malicious replacement.
+Both commands refuse to overwrite a directory. They check SQLite integrity and foreign keys, then copy every referenced document after validating its ID, size and checksum. Version 0014 uses the stored raster digest with a fallback to the original checksum for older records. Deleted and pending-deletion objects and unreferenced files are excluded. Allow the cleanup job to finish before a filesystem snapshot. See [private receipt operations](private-receipts.md). A failed copy has no completion manifest and must stay isolated. Keep the source, manifest and backups protected from modification. The checksums detect corruption and do not authenticate a malicious replacement.
 
 Compare the printed counts, journal balances, stock and invoice samples. Start an isolated instance with DATABASE_URL and DOCUMENT_DIR pointing at the restored files. Confirm private document access, then select the restored instance. Keep the old deployment available for rollback. Rehearse on synthetic data with `.venv/bin/pytest tests/test_recovery.py`.
 
@@ -23,7 +23,7 @@ Freeze writes and use pg_dump and pg_restore with restricted backup credentials.
 
 Run `bash scripts/check_postgres_recovery.sh` from a bootstrapped Linux checkout with Docker. It starts its own disposable PostgreSQL 17 container with a random password and loopback port. The check uses a synthetic database at migration 0009, seeds it, upgrades to head, posts a receivable sale and a bank collection with a fee, checks trial balance, and streams a custom dump into a second database. It compares ordered row digests across products, invoices, journals, stock movements, bank entries, account protection, wallet receipts, reminders, split plans and settlement events. These digests detect differences in the exercise only. Authenticate actual backups, protect keys separately and restore private files alongside the database.
 
-Stop application and worker writes before an upgrade. Save a matched database, document tree and application revision. To roll back 0010, 0011, 0012 or 0013, preserve the separate MFA key and restore that set into an isolated environment and verify the ledger before switching traffic. Account for all later transactions before reopening writes.
+Stop application and worker writes before an upgrade. Save a matched database, document tree and application revision. To roll back 0010, 0011, 0012, 0013 or 0014, preserve the separate MFA key and restore that set into an isolated environment and verify the ledger before switching traffic. Account for all later transactions before reopening writes.
 
 ## Seal a completed backup file on Linux
 

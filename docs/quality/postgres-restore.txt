@@ -11,5 +11,10 @@ split_plans 1 rows matched
 split_events 1 rows matched
 audit_events 4 rows matched
 outbox 2 rows matched
-Migration 0013
-34 public schema policies
+wallet_profiles 1 rows matched
+care_records 1 rows matched
+delivery_clock 2 rows matched
+wallet_alerts 2 rows matched
+private_actions 2 rows matched
+Migration 0014
+38 public schema policies

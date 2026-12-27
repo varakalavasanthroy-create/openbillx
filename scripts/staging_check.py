@@ -119,6 +119,74 @@ def verify(base, origin, secure=True):
         hits = request("GET", "/wallet", consumer, params=query).json()
         assert [r["id"] for r in hits] == [row["id"]]
         assert not request("GET", "/wallet", shop, params=query).json()
+        personal = "/wallet/" + row["id"] + "/personal"
+        view = request("GET", personal, consumer).json()
+        assert view["immutable_items"] and view["items"][0]["amount_minor"] == 11801
+        request("GET", personal, shop, 404)
+        change = {"revision": 0, "tags": ["Home"]}
+        assert request("PUT", personal, consumer, json=change).json()["revision"] == 1
+        request("PUT", personal, consumer, 409, json=change)
+        checks.append("owner tags and stale revision rejection")
+        care = "/wallet/care"
+        warranty = {
+            "kind": "warranty",
+            "receipt_id": row["id"],
+            "line": 0,
+            "end": "2035-02-01",
+            "source": "user",
+            "confidence": "reported",
+            "confirmed": True,
+        }
+        key = {**consumer, "Idempotency-Key": secrets.token_hex(14)}
+        coverage = request("POST", care, key, 201, json=warranty).json()
+        assert request("POST", care, key, 201, json=warranty).json()["id"] == coverage["id"]
+        assert not request("GET", care, shop).json()
+        checks.append("line warranty and idempotent replay")
+        renewal = {
+            "kind": "subscription",
+            "merchant": "Books",
+            "amount_minor": 750,
+            "currency": "INR",
+            "renewal": "2032-01-31",
+            "recurrence": "monthly",
+            "confirmed": True,
+        }
+
+        def subscribe(details):
+            return request(
+                "POST",
+                care,
+                {**consumer, "Idempotency-Key": secrets.token_hex(14)},
+                201,
+                json=details,
+            ).json()["id"]
+
+        decision = care + "/" + subscribe(renewal) + "/decision"
+        advance = {"revision": 1, "action": "advance"}
+        confirmed = request("POST", decision, consumer, json=advance).json()
+        assert confirmed["details"]["renewal"] == "2032-02-29"
+        request("POST", decision, consumer, 409, json=advance)
+        checks.append("confirmed month-end renewal")
+        due = subscribe(
+            {
+                **renewal,
+                "renewal": datetime.now(UTC).date().isoformat(),
+                "reminder": {"timezone": "UTC", "days_before": 2},
+            }
+        )
+        inbox = "/wallet/inbox"
+        for _ in range(45):
+            messages = request("GET", inbox, consumer).json()
+            if messages:
+                break
+            time.sleep(2)
+        assert len(messages) == 1 and messages[0]["resource_id"] == due
+        read = inbox + "/" + messages[0]["id"] + "/read"
+        request("POST", read, shop, 404)
+        for _ in range(2):
+            request("POST", read, consumer)
+        assert not request("GET", inbox, consumer).json()
+        checks.append("private reminder delivery and acknowledgement")
         plan = request(
             "POST",
             "/wallet/" + row["id"] + "/plan",
@@ -203,6 +271,41 @@ def verify(base, origin, secure=True):
             time.sleep(2)
         assert result["state"] == "review_required" and result["result"]["text"]
         checks.extend(["private upload", "OCR worker and review"])
+        evidence = request("GET", path + "/extraction", consumer).json()
+        total = evidence["total_minor"]
+        assert evidence["requires_review"] and total["value"] == 11801
+        assert total["box"]["width"] > 0 and 0 <= total["confidence"] <= 100
+        request("GET", path + "/extraction", shop, 404)
+        checks.append("typed OCR with raster coordinates")
+        ticket = request("POST", path + "/access", consumer).json()["ticket"]
+        request("POST", path + "/preview", shop, 404, json={"ticket": ticket})
+        rendered = request("POST", path + "/preview", consumer, json={"ticket": ticket})
+        assert rendered.content.startswith(b"\x89PNG")
+        checks.append("owner-only preview ticket")
+        stream = io.BytesIO()
+        page = cairo.PDFSurface(stream, 400, 180)
+        context = cairo.Context(page)
+        context.set_font_size(24)
+        context.move_to(20, 70)
+        context.show_text("TOTAL INR 119.00")
+        context.show_page()
+        page.finish()
+        upload = {"file": ("synthetic.pdf", stream.getvalue(), "application/pdf")}
+        pdf = request("POST", "/documents", consumer, 201, files=upload).json()
+        again = request("POST", "/documents", consumer, 201, files=upload).json()
+        assert pdf["id"] == again["id"] and pdf["checksum"] != pdf["storage_digest"]
+        checks.append("single-page PDF raster and duplicate handling")
+        proof_path = "/documents/" + pdf["id"]
+        request("DELETE", proof_path, shop, 404)
+        request("DELETE", proof_path, consumer, 202)
+        request("GET", proof_path, consumer, 404)
+        for _ in range(40):
+            tombstone = request("DELETE", proof_path, consumer, 202).json()
+            if tombstone["state"] == "deleted":
+                break
+            time.sleep(2)
+        assert tombstone["state"] == "deleted"
+        checks.append("private document deletion job")
         return {
             "checked_utc": datetime.now(UTC).isoformat(),
             "passed": checks,

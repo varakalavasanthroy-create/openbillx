@@ -68,11 +68,15 @@ In Checkout, add items, expand Table tickets and split checks, enter the table n
 
 ## Reminders, splits and reviewed scans
 
-Open My wallet. Edit a receipt to save return or warranty dates, then choose the reminder lead time. The deadline list follows the saved time zone and updates when you edit the date or return to the page. Remove a reminder to opt out. This is an in-app list without background notifications.
+Open My wallet. Edit a receipt to save return or warranty dates, then choose the reminder lead time. The deadline list follows the saved time zone and updates when you edit the date or return to the page. Remove a reminder to opt out. The worker publishes a private in-app alert at 9 am in your chosen time zone on the reminder day. Look in **Renewals and alerts** when you open the app. Use **Mark as read** to clear an alert. There is no email, phone or push delivery.
+
+Open **Items, returns and warranties** on a receipt to add personal tags and proof documents. Issuer lines are read-only. For a manual purchase, enter items whose amounts add up to the purchase. A completed return date stops its return reminder. It does not credit a payment. Attach a warranty to an item, enter its source, end date, contact and claim status, and set an optional reminder. Keep uncertain details marked as such. A documented warranty requires a proof. The account export includes these details.
+
+Add a subscription only when you know the merchant, amount, currency and next date. Confirm the details to schedule a reminder. Advance one period after checking the renewal, or stop tracking it. January 31 advances to the last day in February and then March 31 on a monthly schedule. These actions only update your own record. Contact the provider separately to change or cancel a contract.
 
 Choose Split this expense and enter names separated by commas. Leave weights empty for equal shares, or enter whole numbers such as 1, 2 for one-third and two-thirds. A settlement records your own confirmation. Reopen it for a correction. A refund flags the old plan and blocks new confirmations. Reopen settled shares and review the net total before making a new plan. The account export includes earlier plans and corrections. The ledger cannot transfer funds.
 
-Inspect extracted text, line suggestions and warnings beside the original receipt. Re-enter the total from the original even if the suggested amount looks plausible. A confirmed import saves a personal record.
+Upload a JPEG, PNG or one unencrypted PDF page up to 5 MiB. Keep the original. The app saves a rendered image without the original metadata. A second upload of the same bytes returns the existing scan. Check possible matches yourself. Inspect extracted text, line suggestions and warnings against your receipt. Deleting a proof withdraws access immediately and queues file removal. A purchase already confirmed remains in your wallet. Re-enter the total from the original even if the suggested amount looks plausible. A confirmed import saves a personal record.
 
 ## Role walkthroughs
 

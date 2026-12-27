@@ -10,6 +10,8 @@ import { StoreOperations } from "./store-operations";
 import { Ask, Segments } from "./insights";
 import { DemandReview } from "./demand";
 import { Kitchen } from "./kitchen";
+import { PurchaseCare, RenewalPanel } from "./wallet-care";
+import { DocumentTools } from "./document-tools";
 import { WalletFilters } from "./wallet-filters";
 import { WalletActions, ReminderFeed } from "./wallet-actions";
 import { CodeField, Recover, Protection } from "./protection";
@@ -2021,6 +2023,7 @@ export default function Workspace() {
                         {row.purchased_on} · {row.category}
                       </p>
                       <strong>{money(row.amount_minor, row.currency)}</strong>
+                      <PurchaseCare row={row} />
                       {row.warranty_until && (
                         <p className="warranty">
                           Warranty recorded through {row.warranty_until}
@@ -2111,6 +2114,7 @@ export default function Workspace() {
                 )}
               </Panel>
               <div className="stack">
+                <RenewalPanel key={"renewals-" + profile.user.id} />
                 <ReminderFeed
                   key={profile.user.id}
                   revision={JSON.stringify(
@@ -2194,15 +2198,15 @@ export default function Workspace() {
                     onSubmit={async (data) => {
                       await api("/documents", { method: "POST", body: data });
                       setNotice(
-                        "Image queued for OCR. Review the extraction before saving.",
+                        "Queued for OCR. Refresh the job list and review the result before saving.",
                       );
                     }}
                   >
                     <Field
-                      label="Receipt image · JPEG or PNG, up to 5 MB"
+                      label="Receipt · JPEG, PNG or one PDF page up to 5 MB"
                       name="file"
                       type="file"
-                      accept="image/jpeg,image/png"
+                      accept="image/jpeg,image/png,application/pdf"
                     />
                     <button className="button full">Upload for review</button>
                   </Form>
@@ -2507,6 +2511,18 @@ function DocumentReview({
       {documents.map((row) => (
         <div className="ocr-result" key={row.id}>
           <strong>{row.state.replaceAll("_", " ")}</strong>
+          <DocumentTools id={row.id} state={row.state} onChange={load} />
+          {row.result.warnings?.some(
+            (w) =>
+              w.includes("mismatch") ||
+              w.includes("inconsistent") ||
+              w.includes("check_inclusive"),
+          ) && (
+            <p role="alert">
+              The line amounts, tax or total may disagree. Compare the preview
+              before saving.
+            </p>
+          )}
           {row.result.text && (
             <details>
               <summary>Extracted text · review required</summary>
@@ -2514,7 +2530,10 @@ function DocumentReview({
             </details>
           )}
           {row.result.suggested_total_minor != null && (
-            <p>Suggested total {money(row.result.suggested_total_minor)}</p>
+            <p>
+              Suggested total in minor units ·{" "}
+              {row.result.suggested_total_minor}
+            </p>
           )}
           {row.result.suggested_purchased_on && (
             <p>Suggested date {row.result.suggested_purchased_on}</p>
@@ -2525,7 +2544,8 @@ function DocumentReview({
               <ul>
                 {row.result.suggested_items?.map((item, i) => (
                   <li key={i}>
-                    {item.quantity} × {item.name} · {money(item.total_minor)}
+                    {item.quantity} × {item.name} · {item.total_minor} minor
+                    units
                   </li>
                 ))}
               </ul>
@@ -2543,6 +2563,7 @@ function DocumentReview({
                     merchant: value(data, "merchant"),
                     purchased_on: value(data, "date"),
                     amount_minor: paise(data, "amount"),
+                    currency: value(data, "currency").toUpperCase(),
                     category: value(data, "category"),
                     confirmed: data.has("confirmed"),
                   }),
@@ -2554,7 +2575,15 @@ function DocumentReview({
               <Field label="Scanned merchant" name="merchant" />
               <Field label="Date on receipt" type="date" name="date" />
               <Field
-                label="Reviewed total · INR"
+                label="Reviewed currency"
+                name="currency"
+                minLength={3}
+                maxLength={3}
+                pattern="[a-zA-Z]{3}"
+                placeholder="INR"
+              />
+              <Field
+                label="Reviewed total"
                 type="number"
                 name="amount"
                 min="0"

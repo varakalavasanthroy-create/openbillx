@@ -10,6 +10,8 @@ Wallet edits preserve omitted fields. Return and warranty deadlines, notes and c
 
 ## Current revision
 
+[Items, returns and warranties](../../user/guide.md) keeps personal lines, proof and tags separate from the issuer. A documented warranty needs an attachment. Completion stops the return alert while preserving separate warranty coverage. User-confirmed renewals retain the calendar anchor across short months. The SQL worker publishes owner-only in-app alerts. Read acknowledgements can be retried. No payment is initiated.
+
 [Wallet filters](../../user/guide.md) include purchase date, amount, category, merchant and claimed item text. The server rejects cross-currency amount comparisons. Splits allocate residuals, tax and included tips and flag stale totals after refunds. Owner-entered settlement records have no provider verification.
 
 The private wallet supports in-app deadline reminders with IANA time zones and split histories with integer allocation. A refund blocks new settlement confirmations until review. Account exports include reminders, plans and corrections. There is no money transfer.
@@ -20,7 +22,7 @@ Owners can search claimed items, invoice numbers and dates. Confirmation of a re
 
 ## Remaining work
 
-Subscriptions, background delivery, shared group reconciliation, offline wallet startup and full privacy request fulfillment remain.
+Shared group allocation, richer budget exports, offline mobile wallet startup, verified rewards and full privacy request fulfillment remain. Delivery is limited to the in-app inbox.
 
 ## Reproduction and evidence
 

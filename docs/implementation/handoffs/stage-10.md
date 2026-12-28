@@ -10,6 +10,8 @@ Allowlisted PNG and JPEG decoders force decoding with a 16 MP limit. Both format
 
 ## Current revision
 
+The [field schema](../../../services/api/grove/extraction.py) associates labeled candidates with OCR line coordinates and minimum word confidence. Conflicts, invalid dates and arithmetic discrepancies require review. Missing values carry reasons. The user supplies the final merchant, currency, date and total before a wallet entry is saved. [PDF rendering](../../ops/private-receipts.md) accepts a single unencrypted page. Language quality measurements below predate the new parser.
+
 Store and SKU estimates compare seasonal and moving-average baselines with fixed weekday smoothing on completed India calendar days. Rolling errors, missing sales, override scope and calendar limitations are described in the [guide](../../user/guide.md). A separately approved forecasting candidate and festival inputs are still outstanding.
 
 The [trial](../../quality/ocr-language-trial.json) measures exact field and line matches using Tesseract and four installed language packs. The parser recognizes date labels and checks quantity times unit price. Human review requires typing the amount. Hindi numeric errors remain a release risk.

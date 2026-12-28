@@ -2,7 +2,7 @@
 
 Read the [acceptance report](acceptance-report.md) alongside the full [stage backlog](../implementation/backlog.md).
 
-The [87 outstanding instructions](../requirements/review-matrix.csv) each identify their next action. Filter the status column for in_progress. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on 11 web license inventory entries awaiting manual review.
+The [81 outstanding instructions](../requirements/review-matrix.csv) each identify their next action. Filter the status column for in_progress. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on 11 web license inventory entries awaiting manual review.
 
 ## Stage 01 · Research and requirements
 
@@ -18,7 +18,7 @@ Verify first-run behavior on other developer platforms and unattended failover. 
 
 ## Stage 04 · Identity and APIs
 
-OIDC with PKCE, lost-factor support, privacy fulfillment, broader ownership constraints, upload scanning and platform administration remain. Directories are tenant-wide. Review the complete runtime role and storage boundary.
+OIDC with PKCE, lost-factor support, privacy fulfillment, broader ownership constraints, production malware scanning and platform administration remain. Directories are tenant-wide. Review the complete runtime role and storage boundary.
 
 ## Stage 05 · Billing and receipts
 
@@ -34,7 +34,7 @@ Contact merge review, omnichannel inbox, provider callbacks, live dispatch, coup
 
 ## Stage 08 · Consumer wallet
 
-Subscriptions, background delivery, shared group reconciliation, offline wallet startup and full privacy request fulfillment remain.
+Shared group allocation, richer budget exports, offline mobile wallet startup, verified rewards and full privacy request fulfillment remain. Delivery is limited to the in-app inbox.
 
 ## Stage 09 · Android and iOS
 

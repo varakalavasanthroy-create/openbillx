@@ -1,13 +1,13 @@
 {
-  "commit": "f4e5674080270a4b783944347b3194b6445d447b",
-  "run": "https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52065182233",
+  "commit": "8ba96dfdcf98a84381b754d1a5146a4401ca28a0",
+  "run": "https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52234303862",
   "verification": "Archive sizes and SHA-256 matched GitHub. Inspected nested APK files and simulator bundle properties. No device or production signing claims.",
   "files": [
     {
       "filename": "openbillx-consumer-android-debug.zip",
-      "archive_sha256": "c2b71de8dd6ca68658468c85198fe4831ef3e24772bd3a79d751289cc0a17c2c",
+      "archive_sha256": "4cda20c52d41c1cc3e939add9d03bb3db64976a57c548a1f22c5ba2ba2693092",
       "member": "app-debug.apk",
-      "member_sha256": "2e155695e491f1831ecb819331d0a374e7e2c2befe1ae203d948d8a88a80cba5",
+      "member_sha256": "916f0c0fba898571c3b768022f369277c34c26b7c40d572e9f0a76f500b7f031",
       "bytes": 95570043,
       "verified_members": [
         "AndroidManifest.xml",
@@ -15,28 +15,28 @@
         "lib/arm64-v8a/libflutter.so",
         "assets/flutter_assets/kernel_blob.bin"
       ],
-      "artifact_id": 17958605540,
+      "artifact_id": 18025762154,
       "artifact_name": "mobile-consumer-android-debug",
-      "github_bytes": 60348368
+      "github_bytes": 60348369
     },
     {
       "filename": "openbillx-consumer-ios-simulator.zip",
-      "archive_sha256": "3d3a6c694188c6f15a7c7a5371df73a4ee5adbb386b943365ff4b98cc22ff071",
+      "archive_sha256": "8d95f1e10f2cbb861f85a3ce7efd1e47ef87ec833e0ef77f0ccd1d30b558599b",
       "member": "simulator-app.tar.gz",
-      "member_sha256": "8b80fcc82914795eb73afcd1dd3009870d34808ec00eb7fa64b34290694a8b0b",
-      "bytes": 61989969,
+      "member_sha256": "fb569358146cd807abbb9b7b27585621266f6334e81de611576c610a01d16c54",
+      "bytes": 61989935,
       "bundle_id": "dev.openbillx.consumer",
       "platform": "iphonesimulator",
       "version": "1.0.0",
-      "artifact_id": 17958806712,
+      "artifact_id": 18026286307,
       "artifact_name": "mobile-consumer-ios-simulator",
-      "github_bytes": 61341345
+      "github_bytes": 61344779
     },
     {
       "filename": "openbillx-merchant-android-debug.zip",
-      "archive_sha256": "bacb18d0fa93159174858230c9fe729bad896cb5e0b374058c55a789dbd4db86",
+      "archive_sha256": "938e39e12fb22089d48c826f4ff760465835ce1635ed4483f2263dc10d5d73ac",
       "member": "app-debug.apk",
-      "member_sha256": "25456e2b4b759f1316839bf94a9dfca8caae70d503f6d9e9804fc59c4ab91383",
+      "member_sha256": "f4ff980e07ea11eff5435e671c3cbde02204d073bf994f36c94d62f217cc1a61",
       "bytes": 95570090,
       "verified_members": [
         "AndroidManifest.xml",
@@ -44,22 +44,22 @@
         "lib/arm64-v8a/libflutter.so",
         "assets/flutter_assets/kernel_blob.bin"
       ],
-      "artifact_id": 17957963396,
+      "artifact_id": 18025966789,
       "artifact_name": "mobile-merchant-android-debug",
-      "github_bytes": 60348309
+      "github_bytes": 60348308
     },
     {
       "filename": "openbillx-merchant-ios-simulator.zip",
-      "archive_sha256": "e62b2efba3d535e5030ffc7f3a84b101b94fdc163cb746fd8c35a5cd6fc990cf",
+      "archive_sha256": "1edc6d9a734e3f7ced6be8bc79246f7ce96501599325e01b5f8e5c2bbaded137",
       "member": "simulator-app.tar.gz",
-      "member_sha256": "1df4aa2239563bc98cb90e0e8059d092dd1327181b4fb18b731c93c3ef640fdc",
-      "bytes": 61989950,
+      "member_sha256": "799029863bde7319d63dd238b7453d951500f71d4a2945de5e91e46c1256d821",
+      "bytes": 61989927,
       "bundle_id": "dev.openbillx.merchant",
       "platform": "iphonesimulator",
       "version": "1.0.0",
-      "artifact_id": 17958027040,
+      "artifact_id": 18025393553,
       "artifact_name": "mobile-merchant-ios-simulator",
-      "github_bytes": 61343046
+      "github_bytes": 61343261
     }
   ]
 }

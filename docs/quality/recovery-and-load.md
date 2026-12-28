@@ -1,6 +1,6 @@
 # Checkout capacity and recovery drill
 
-## Current measurements on f4e5674
+## Earlier measurements on f4e5674
 
 Trial 4 is the single-register comparison. It ran between trials 1 and 2. All 160 new checkouts and all 160 reconnect retries completed without unexpected errors across four independent databases. Each trial used the same 32-product, one-store workload and four-core, 16 GiB shared Cloud quota. Every retry returned the original invoice. The service uses tenant-scoped filters and indexes, bounded reads, idempotent requests and row locking. The database selected an index scan for the retry query. No authorization or accounting controls were disabled.
 

@@ -10,9 +10,11 @@ The SQLite recovery test compares ledger, stock, refund and document rows. It re
 
 ## Current revision
 
-The private stack passed 24 checks before and after restart. A stale stopped migration container failed on the first restart. It was recreated with the current migration source before the successful retest. The [upgrade steps](../../ops/deploy.md) include this dependency. See [repeat measurements](../../quality/recovery-and-load.md) before interpreting checkout capacity.
+The [restore drill](../../quality/postgres-restore.txt) compares 17 tables at migration 0014 with 38 row policies. The [SQLite drill](../../../tests/test_recovery.py) validates the raster digest, skips removed proofs and refuses damaged input. The API startup path retries interrupted deletion and the OCR worker handles due private alerts.
 
-Production startup requires secure cookies, an exact HTTPS site origin, PostgreSQL and a persistent key. Readiness checks migration 0013. The OCR worker rejects substituted files and retries database outages with capped delays. The [backup utility](../../ops/backup-restore.md) seals a completed archive with GnuPG and refuses damaged inputs or existing destinations. See [deployment](../../ops/deploy.md).
+The private stack passed 32 checks before and after restart. Recreating the stopped migration service before startup avoids the stale revision failure found on an earlier release. The [upgrade steps](../../ops/deploy.md) include this dependency. See [repeat measurements](../../quality/recovery-and-load.md) before interpreting checkout capacity.
+
+Production startup requires secure cookies, an exact HTTPS site origin, PostgreSQL and a persistent key. Readiness checks migration 0014. The OCR worker rejects substituted files and retries database outages with capped delays. The [backup utility](../../ops/backup-restore.md) seals a completed archive with GnuPG and refuses damaged inputs or existing destinations. See [deployment](../../ops/deploy.md).
 
 ## Earlier work
 

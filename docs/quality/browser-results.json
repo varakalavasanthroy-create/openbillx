@@ -12,7 +12,7 @@
           "tags": [],
           "tests": [
             {
-              "timeout": 130000,
+              "timeout": 190000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "",
@@ -22,12 +22,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7869,
+                  "duration": 10715,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T05:46:17.408Z",
+                  "startTime": "2026-12-27T06:27:06.711Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -37,6 +37,48 @@
           ],
           "id": "621cf2e2025a12091a7a-d3301abfb8814ba1748a",
           "file": "administration.spec.ts",
+          "line": 4,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "care.spec.ts",
+      "file": "care.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "wallet items, coverage and confirmed renewals stay private across reloads",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 190000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3809,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-27T06:27:18.080Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5aa28a381ae5e037210e-4d0c9bee7038f0cce62c",
+          "file": "care.spec.ts",
           "line": 4,
           "column": 5
         }
@@ -64,12 +106,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9219,
+                  "duration": 6135,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T05:46:25.944Z",
+                  "startTime": "2026-12-27T06:27:21.923Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -96,7 +138,7 @@
           "tags": [],
           "tests": [
             {
-              "timeout": 130000,
+              "timeout": 190000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "",
@@ -106,12 +148,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6122,
+                  "duration": 3863,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T05:46:35.226Z",
+                  "startTime": "2026-12-27T06:27:28.087Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -148,12 +190,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9057,
+                  "duration": 6014,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T05:46:41.409Z",
+                  "startTime": "2026-12-27T06:27:31.994Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -182,12 +224,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 7649,
+                  "duration": 8681,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T05:46:50.520Z",
+                  "startTime": "2026-12-27T06:27:38.041Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -214,7 +256,7 @@
           "tags": [],
           "tests": [
             {
-              "timeout": 130000,
+              "timeout": 190000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "",
@@ -224,12 +266,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 9366,
+                  "duration": 15992,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T05:46:58.213Z",
+                  "startTime": "2026-12-27T06:27:46.779Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -266,12 +308,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 18104,
+                  "duration": 46360,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T05:47:07.771Z",
+                  "startTime": "2026-12-27T06:28:02.912Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -289,12 +331,12 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-27T05:46:15.476Z",
-    "duration": 70676.805,
-    "expected": 7,
+    "startTime": "2026-12-27T06:27:04.806Z",
+    "duration": 104820.065,
+    "expected": 8,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
   },
-  "scope": "Local Chromium with isolated temporary ports and synthetic data. The suite rewrites the test origin and report output directory."
+  "scope": "Local synthetic Chromium on isolated temporary ports"
 }

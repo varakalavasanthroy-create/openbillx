@@ -104,7 +104,10 @@ def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monke
     assert not release.quality_checks(pins)
     drill = quality / "postgres-restore.txt"
     complete = drill.read_text()
-    drill.write_text(complete.replace("audit_events", "other"))
+    for item in ("audit_events", "wallet_profiles", "delivery_clock", "private_actions"):
+        drill.write_text(complete.replace(item, "other"))
+        assert any("PostgreSQL restore" in error for error in release.quality_checks(pins))
+    drill.write_text(complete.replace("38 public", "138 public"))
     assert any("PostgreSQL restore" in error for error in release.quality_checks(pins))
     drill.write_text(complete)
     for name in ("web", "python"):

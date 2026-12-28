@@ -276,9 +276,15 @@ def quality_checks(pins):
             "test_database_blocks_issued_invoice_tampering",
             "test_concurrent_receipt_claim_has_one_owner",
             "test_interstate_fractional_rounding_and_discount",
+            "test_single_page_pdf_raster_and_expiring_owner_preview",
+            "test_attachment_cleanup_is_restartable_and_retracts_access",
+            "test_reviewed_item_warranty_proof_revision_and_private_export",
+            "test_subscription_consent_calendar_job_delivery_and_cancellation",
+            "test_field_evidence_binds_raster_coordinates_confidence_and_checked_amounts",
         }
         if db == "postgres":
             required.add("test_postgres_rls_without_owner_bypass")
+            required.add("test_runtime_role_checkout_and_consumer_claim")
         else:
             required.add("test_recovery_preserves_ledger_and_private_files")
         passed = {
@@ -308,10 +314,19 @@ def quality_checks(pins):
             "account_security",
             "audit_events",
             "outbox",
+            "products",
+            "reminders",
+            "split_plans",
+            "split_events",
+            "wallet_profiles",
+            "care_records",
+            "delivery_clock",
+            "wallet_alerts",
+            "private_actions",
         }
         <= restored
-        or "Migration 0014" not in postgres
-        or "38 public schema policies" not in postgres
+        or "Migration 0014" not in postgres.splitlines()
+        or "38 public schema policies" not in postgres.splitlines()
     ):
         issues.append("PostgreSQL restore must cover the reviewed schema and private tables")
     return issues

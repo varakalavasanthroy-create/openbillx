@@ -10,6 +10,8 @@ PR #4 records the upgrade, dependency and regression evidence. The existing GitH
 
 ## Current revision
 
+The [current staging and build evidence](../../release/acceptance-report.md) covers a synthetic private deployment. Android debug and unsigned iOS simulator archives have individual checksums. No store package or live service is approved.
+
 The [acceptance report](../../release/acceptance-report.md) separates automated checks from independent approvals. The [evidence register](../../requirements/evidence-summary.md) covers all 14 stages. Distribution, signing and real integrations remain outside the verified scope.
 
 Run `make production-check` for a fail-closed checklist. The [release guide](../../quality/release-gates.md) describes the review evidence and the difference between checks and approval.
@@ -20,7 +22,7 @@ The [coverage reports](../../requirements/coverage-report.md) distinguish tested
 
 ## Remaining work
 
-Full acceptance depends on the other gates, verified redistribution rights, signing, device and store review, support ownership and production evidence. No release or deployment has been authorized.
+Full acceptance depends on the other gates, verified redistribution rights, signing, device and store review, support ownership and production evidence. Only private Cloud staging has been authorized.
 
 ## Reproduction and evidence
 

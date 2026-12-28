@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-12-27T05:54:48.081480+00:00",
+  "checked_utc": "2026-12-27T06:45:04.330089+00:00",
   "passed": [
     "web",
     "anonymous rejection",
@@ -8,6 +8,10 @@
     "inventory",
     "tax and idempotency",
     "balanced journals",
+    "owner tags and stale revision rejection",
+    "line warranty and idempotent replay",
+    "confirmed month-end renewal",
+    "private reminder delivery and acknowledgement",
     "filtered wallet isolation",
     "split tax reconciliation",
     "QR and PDF",
@@ -24,66 +28,75 @@
     "loyalty reversal",
     "full return and balanced journals",
     "private upload",
-    "OCR worker and review"
+    "OCR worker and review",
+    "typed OCR with raster coordinates",
+    "owner-only preview ticket",
+    "single-page PDF raster and duplicate handling",
+    "private document deletion job"
   ],
   "synthetic": true,
   "secure_cookie_required": true,
-  "application_commit": "f4e5674080270a4b783944347b3194b6445d447b",
+  "application_commit": "8ba96dfdcf98a84381b754d1a5146a4401ca28a0",
   "scope": "Private staging via non-loopback HTTP on the web port. Issuer links and cookie attributes use the configured HTTPS origin. No external provider calls.",
-  "before_restart_utc": "2026-12-27T05:51:56.624842+00:00",
+  "before_restart_utc": "2026-12-27T06:43:14.779764+00:00",
   "earlier_runs": {
-    "previous_application_commit": "849069330b4d056089ed30aa7e3982c5bfb6aa00",
-    "checked_utc": "2026-12-26T05:20:38.210260+00:00",
+    "previous_application_commit": "f4e5674080270a4b783944347b3194b6445d447b",
+    "checked_utc": "2026-12-27T05:54:48.081480+00:00",
     "earlier": {
-      "application_commit": "88ffd3d59db13364c976dd8bf3415f9cf7df0783",
-      "checked_utc": "2026-12-23T05:25:54.282473+00:00",
-      "repeated_utc": "2026-12-26T05:05:53.175737+00:00"
+      "previous_application_commit": "849069330b4d056089ed30aa7e3982c5bfb6aa00",
+      "checked_utc": "2026-12-26T05:20:38.210260+00:00",
+      "earlier": {
+        "application_commit": "88ffd3d59db13364c976dd8bf3415f9cf7df0783",
+        "checked_utc": "2026-12-23T05:25:54.282473+00:00",
+        "repeated_utc": "2026-12-26T05:05:53.175737+00:00"
+      }
     }
   },
-  "source_revision": "42cf312c2a86345624073530c0c0d370733a4dd9",
-  "source_check": "Identical apps, packages, services and Python and JavaScript locks at both revisions. The follow-up changed the web builder, one regression test and the release manifest.",
+  "source_revision": "8ba96dfdcf98a84381b754d1a5146a4401ca28a0",
+  "source_check": "Verified every API and migration file against the committed bytes after applying the duplicate upload and worker fixes before startup. The standalone web build and lockfiles are unchanged from dac44e1. Private staging used existing base images with read-only application mounts and distribution Poppler binaries.",
   "upgrade": {
-    "from": "0012",
-    "to": "0013",
+    "from": "0013",
+    "to": "0014",
     "before": {
-      "invoices": 3,
-      "refunds": 3,
-      "journals": 6,
-      "stock_movements": 9,
-      "documents_awaiting_review": 3,
-      "wallet_receipts": 3,
+      "invoices": 5,
+      "refunds": 5,
+      "journals": 10,
+      "stock_movements": 15,
+      "documents_awaiting_review": 5,
+      "wallet_receipts": 5,
       "rls_policies": 34,
-      "audit_events": 18,
-      "outbox": 6
+      "audit_events": 36,
+      "outbox": 10
     },
     "after": {
-      "invoices": 3,
-      "refunds": 3,
-      "journals": 6,
-      "stock_movements": 9,
-      "documents_awaiting_review": 3,
-      "wallet_receipts": 3,
-      "rls_policies": 34,
-      "audit_events": 18,
-      "outbox": 6
+      "invoices": 5,
+      "refunds": 5,
+      "journals": 10,
+      "stock_movements": 15,
+      "documents_awaiting_review": 5,
+      "wallet_receipts": 5,
+      "rls_policies": 38,
+      "audit_events": 36,
+      "outbox": 10
     }
   },
   "restart": {
-    "application_commit": "f4e5674080270a4b783944347b3194b6445d447b",
+    "application_commit": "8ba96dfdcf98a84381b754d1a5146a4401ca28a0",
     "retained_counts": {
-      "invoices": 4,
-      "refunds": 4,
-      "journals": 8,
-      "stock_movements": 12,
-      "documents_awaiting_review": 4,
-      "wallet_receipts": 4,
-      "rls_policies": 34
+      "invoices": 6,
+      "refunds": 6,
+      "journals": 12,
+      "stock_movements": 18,
+      "documents_awaiting_review": 6,
+      "wallet_receipts": 6,
+      "rls_policies": 38
     },
-    "schema": "0013",
+    "schema": "0014",
     "runtime_restricted": true,
     "responsive_after_restart": true,
     "anonymous_me_status": 401,
     "homepage_status": 200,
-    "recovery": "Recreated a stale stopped migration service using current sources, then repeated the restart and web checks."
-  }
+    "recovery": "Recreated the migration service with matching sources and verified the repeated upgrade on restart."
+  },
+  "rechecked_utc": "2026-12-28T05:48:47.623045+00:00"
 }

@@ -10,6 +10,8 @@ Migration 0007 adds staff store lists, invitation scope, provider events and ref
 
 ## Current revision
 
+The [private receipt store](../../ops/private-receipts.md) saves a resampled or re-encoded image for the signed-in owner. A short-lived ticket and the same authenticated account are required for viewing it. File events have an append-only history. An API cleanup job retries interrupted removals. Malware scanning infrastructure, encrypted deployment volumes and privacy fulfillment still need operator review.
+
 Migration 0013 adds request correlation to new audit and lifecycle records. HTTP request IDs are server-generated. [Access and retention](../../compliance/retention-policy-draft.md) and [delivery semantics](../../../integrations/README.md) document restrictions, retries and acknowledgement. Sensitive identifiers remain private.
 
 Migration 0012 adds encrypted TOTP enrollment, replay protection, one-use backup codes, password recovery and owner-scoped policies. An existing account can accept a matching invitation to a second business. The [operator guide](../../ops/account-security.md) covers the key and revocation rules.
@@ -20,7 +22,7 @@ Mutation requests using a session cookie check the browser origin. Validation er
 
 ## Remaining work
 
-OIDC with PKCE, lost-factor support, privacy fulfillment, broader ownership constraints, upload scanning and platform administration remain. Directories are tenant-wide. Review the complete runtime role and storage boundary.
+OIDC with PKCE, lost-factor support, privacy fulfillment, broader ownership constraints, production malware scanning and platform administration remain. Directories are tenant-wide. Review the complete runtime role and storage boundary.
 
 ## Reproduction and evidence
 

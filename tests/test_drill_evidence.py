@@ -16,22 +16,42 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
     native = read("mobile/build-artifacts.json")
     assert native["commit"] == deploy["application_commit"]
     assert deploy["secure_cookie_required"] and deploy["synthetic"]
-    assert len(set(deploy["passed"])) == len(deploy["passed"]) == 24
+    assert len(set(deploy["passed"])) == len(deploy["passed"]) == 32
     assert set(deploy["passed"]) >= {
         "filtered wallet isolation",
         "split tax reconciliation",
         "owner controls",
         "sparse demand",
         "audit correlation",
+        "private document deletion job",
+        "private reminder delivery and acknowledgement",
+        "typed OCR with raster coordinates",
+        "owner-only preview ticket",
+        "single-page PDF raster and duplicate handling",
+        "line warranty and idempotent replay",
+        "confirmed month-end renewal",
+        "owner tags and stale revision rejection",
     }
     restart = deploy["restart"]
     assert restart["application_commit"] == native["commit"]
-    assert restart["schema"] == "0013" and restart["runtime_restricted"]
+    assert restart["schema"] == "0014" and restart["runtime_restricted"]
     assert restart["anonymous_me_status"] == 401 and restart["homepage_status"] == 200
-    assert restart["retained_counts"]["rls_policies"] == 34
+    assert restart["retained_counts"]["rls_policies"] == 38
     assert deploy["checked_utc"] > deploy["before_restart_utc"]
-    assert deploy["upgrade"]["from"] == "0012" and deploy["upgrade"]["to"] == "0013"
-    assert deploy["upgrade"]["before"] == deploy["upgrade"]["after"]
+    upgrade = deploy["upgrade"]
+    assert upgrade["from"] == "0013" and upgrade["to"] == "0014"
+    assert upgrade["before"]["rls_policies"] == 34
+    assert upgrade["after"] == {**upgrade["before"], "rls_policies": 38}
+    assert {
+        "invoices",
+        "refunds",
+        "journals",
+        "stock_movements",
+        "wallet_receipts",
+        "documents_awaiting_review",
+        "audit_events",
+        "outbox",
+    } <= upgrade["before"].keys()
     assert {"owner isolation", "balanced journals", "OCR worker and review"} <= set(
         deploy["passed"]
     )

@@ -48,6 +48,7 @@ for name in (
     "trading-tests.xml",
     "pg-features.xml",
     "requirements-tests.xml",
+    "connected-tests.xml",
 ):
     suite = ET.parse(root / "docs/quality" / name)
     assert not list(suite.iter("failure")) and not list(suite.iter("error")), name

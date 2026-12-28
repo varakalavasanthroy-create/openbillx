@@ -151,6 +151,8 @@ make build
 
 Run `make verify` on a clean checkout. It checks research links, test references, API and TypeScript contract drift, and source checksums. After an intentional API change, use `make schema` and review both generated files.
 
+On Linux with Flutter available, run `.venv/bin/pytest -q -s tests/connected/verify.py` to exercise the web client and both mobile entry points against one temporary local API. The [setup and limits](docs/quality/connected-clients.md) describe the fixture and platform substitutions.
+
 For the [Chromium walkthroughs](tests/e2e), start both servers again and use a disposable local database. These tests create synthetic accounts and transactions and refresh screenshots and reports in `docs/quality/`.
 
 ```sh

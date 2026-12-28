@@ -10,6 +10,8 @@ Clean bootstrap, Alembic upgrade, generated API contracts and Next.js build ran 
 
 ## Current revision
 
+The [clean checkout and client test](../../quality/connected-clients.md) exercised the web client and both Flutter entries against one loopback API. It covered sign-in errors, isolated records, a mobile checkout and a balanced trial balance. The Linux host used test secure storage and SQLite. Platform acceptance is separate.
+
 The pinned Python toolchain, shared mobile network and presentation package, owner route group and generated [event schema](../../../integrations/README.md) are covered by contract tests. The isolated web builder includes the declarations used by administration.
 
 The local environment used Python 3.12.14, Node 24.22.3 and Flutter 3.50.2. Alembic upgrades new and seeded databases through 0014. The production Compose override parses with synthetic settings. See the [deployment guide](../../ops/deploy.md) for runtime evidence.

@@ -2056,6 +2056,10 @@
     "sha256": "d39f749221b48f8ac7a2f1a2db3c0651bd4bbabdf564b535df464d06b6572a48"
   },
   {
+    "path": "scripts/check_wallet_pwa.mjs",
+    "sha256": "73b6c1007d16fcfb9bf8ee001ea3b320375910f9beb9502585ed0bc47c1102d0"
+  },
+  {
     "path": "scripts/check_web_contract.mjs",
     "sha256": "6a014a52536d28218f3613adab1d0da24087457b3c87e45c2b4d905984ed9c34"
   },
@@ -2117,7 +2121,7 @@
   },
   {
     "path": "scripts/staging_check.py",
-    "sha256": "22d0c15b86f73c00edff2820787f8bf2718badc704c94b80de7b2dfd6175880d"
+    "sha256": "47012724f7fb2d897b96ecb9bd9316006f1fc2148efe20f86737f2c01c32990a"
   },
   {
     "path": "scripts/validate_traceability.py",
@@ -2133,7 +2137,7 @@
   },
   {
     "path": "services/api/grove/auth.py",
-    "sha256": "19448fb0b2901cadd328808cc1fbd0fecaeec17d2597cfe7b8c21ae1cc424b22"
+    "sha256": "7737aa7e3474604ce3faebb08a2c97ffb870568e0a35f3898b963ac1810948c2"
   },
   {
     "path": "services/api/grove/care.py",
@@ -2378,6 +2382,10 @@
   {
     "path": "tests/test_analysis_controls.py",
     "sha256": "1ee26a2f508c5b1e45ee3e0d0f3c0e046dec50193ef7c5e917b172d5b1fd4837"
+  },
+  {
+    "path": "tests/test_commit_boundary.py",
+    "sha256": "7c9e68f6a1350ef578d411c86edf260f77f5a012f64ee51f5b5406f1dd0b4e19"
   },
   {
     "path": "tests/test_contract_gates.py",

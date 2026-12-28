@@ -34,8 +34,14 @@ def transactional_database(factory):
             raise
 
 
-def database():
+def transaction():
     yield from transactional_database(Session)
+
+
+def database(session: DbSession = Depends(transaction, scope="function")) -> DbSession:
+    # Finish commit or rollback before FastAPI sends response headers. In particular,
+    # another client must not be able to use a receipt after an acknowledged revocation.
+    return session
 
 
 def user(request: Request, db: DbSession = Depends(database)):

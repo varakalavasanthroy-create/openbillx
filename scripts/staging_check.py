@@ -53,9 +53,15 @@ def verify(base, origin, secure=True):
         base_url=base, timeout=60, trust_env=False, headers={"Origin": origin}
     ) as client:
         checks = []
+        timings = []
+        store_times = []
 
         def request(method, path, h=None, code=200, **kwargs):
             response = client.request(method, "/api/v1" + path, headers=h, **kwargs)
+            elapsed = round(response.elapsed.total_seconds() * 1000)
+            timings.append(elapsed)
+            if method == "GET" and path == "/stores":
+                store_times.append(elapsed)
             if response.status_code != code:
                 raise RuntimeError(
                     f"{method} {path.split('/')[1]} returned {response.status_code}, expected {code}"
@@ -392,6 +398,12 @@ def verify(base, origin, secure=True):
         return {
             "checked_utc": datetime.now(UTC).isoformat(),
             "passed": checks,
+            "api_timing_ms": {
+                "requests": len(timings),
+                "p95": sorted(timings)[(len(timings) * 95 - 1) // 100],
+                "maximum": max(timings),
+                "store_listing": store_times,
+            },
             "synthetic": True,
             "secure_cookie_required": secure,
         }

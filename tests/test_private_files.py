@@ -42,7 +42,24 @@ def test_single_page_pdf_raster_and_expiring_owner_preview(client, monkeypatch):
     data = result.json()
     root = DOCS + "/" + data["id"]
     assert data["checksum"] == hashlib.sha256(raw).hexdigest()
-    assert send(client, owner, raw, "application/pdf").json()["id"] == data["id"]
+    with monkeypatch.context() as repeated:
+
+        def unavailable(*args):
+            raise AssertionError("Duplicate opened the PDF renderer")
+
+        repeated.setattr(assets, "sanitize", unavailable)
+        duplicate = send(client, owner, raw, "application/pdf")
+        assert duplicate.status_code == 201, duplicate.text
+        assert duplicate.json()["id"] == data["id"]
+        assert send(client, owner, raw, "image/jpeg").status_code == 400
+        main.app.dependency_overrides[assets.inspection] = lambda: lambda data: False
+        try:
+            assert send(client, owner, raw, "application/pdf").status_code == 400
+        finally:
+            del main.app.dependency_overrides[assets.inspection]
+        assert "document.duplicate_viewed" in exercise(
+            lambda db: list(db.scalars(select(m.PrivateAction.action)))
+        )
     assert client.post(root + "/access", headers=owner).status_code == 409
     stored = (main.FILES / data["id"]).read_bytes()
     assert stored[:4] == b"\x89PNG" and data["size_bytes"] == len(stored)

@@ -90,9 +90,10 @@ def run_once():
         return True
 
 
-def work(poll=run_once, sleep=time.sleep):
+def work(poll=run_once, sleep=time.sleep, stopping=None):
+    """Finish an active transaction on shutdown without picking up another job."""
     delay = 1
-    while True:
+    while stopping is None or not stopping():
         try:
             busy = poll()
             if heartbeat := os.getenv("WORKER_HEARTBEAT"):
@@ -118,4 +119,10 @@ if __name__ == "__main__":
     if args.once:
         run_once()
     else:
-        work()
+        import signal
+        from threading import Event
+
+        shutdown = Event()
+        signal.signal(signal.SIGTERM, lambda *_: shutdown.set())
+        signal.signal(signal.SIGINT, lambda *_: shutdown.set())
+        work(sleep=shutdown.wait, stopping=shutdown.is_set)

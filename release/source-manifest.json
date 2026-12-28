@@ -1265,7 +1265,7 @@
   },
   {
     "path": "docs/quality/sast.json",
-    "sha256": "82b876a1498bce450c8e81975661cceedd01eb436a9ac31d24d5b1383b6def1c"
+    "sha256": "93990dea6150a9f4f06716d050af64a9ea1743b575acc709369d2d894b2d4572"
   },
   {
     "path": "docs/quality/staging-check.json",
@@ -2161,7 +2161,7 @@
   },
   {
     "path": "services/api/grove/main.py",
-    "sha256": "68621d2d631fdcda02eca665386f5fb344a03c2648b560c3285a1e113fb0ca09"
+    "sha256": "3b2f37894b9d2bc803c3a493932cf60126264e9b1c23ea67f2a433eeecde924b"
   },
   {
     "path": "services/api/grove/media.py",
@@ -2173,7 +2173,7 @@
   },
   {
     "path": "services/api/grove/ocr.py",
-    "sha256": "ab0a602bee650119b827a9daacbe983a458a92c3863a1e562dde5e9fccef6131"
+    "sha256": "a799a316f169de7d19fd09f12d5beab23dc5004838e986fe2c48da4a19fdb4e8"
   },
   {
     "path": "services/api/grove/portable.py",
@@ -2365,11 +2365,11 @@
   },
   {
     "path": "tests/test_private_files.py",
-    "sha256": "342221d8c9a4a32f2337624bbc1f811fdd18d8fc19145c141f3f7355e4f13805"
+    "sha256": "da63eed55ce652db8ea10e663eb7a3d85ad33dd6634940e123a47ef4e0af2581"
   },
   {
     "path": "tests/test_production_controls.py",
-    "sha256": "096760d90572e3bf55bd9be5774a7f5e1d3ead02f86081fe0747da7d8c9d5fdc"
+    "sha256": "789d8a68c103bff1e8f6602b47cbb2705fdf452898d9024ffa4d2bebce329f11"
   },
   {
     "path": "tests/test_recovered_boundaries.py",

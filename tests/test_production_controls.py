@@ -307,6 +307,16 @@ def test_worker_integrity_and_transient_recovery(client, tmp_path, monkeypatch):
         ocr.work(poll, delays.append)
     assert delays == [1, 2, 4, 8, 16, 30, 30, 1, 2]
 
+    completed = []
+
+    def finish_one():
+        completed.append("committed")
+        assert len(completed) == 1
+        return True
+
+    ocr.work(finish_one, delays.append, stopping=lambda: bool(completed))
+    assert completed == ["committed"]
+
 
 def test_ocr_verified_item_suggestions_and_local_dates():
     result = ocr.fields("दिनांक २०२६-०३-१२\nचाय २ × १०.५० = २१.००\nCoffee 2 x 10.00 10.00\nकुल २१.००")

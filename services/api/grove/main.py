@@ -1739,16 +1739,24 @@ async def upload(
         fail("Upload exceeds 5 MB", 413)
     if not await run_in_threadpool(scan, raw):
         fail("File rejected by inspection. Use a clean JPEG, PNG or a single unencrypted PDF page.")
-    try:
-        content, mime = await run_in_threadpool(private_files.sanitize, raw, file.content_type)
-    except ValueError:
-        fail("Use a valid image up to 16 megapixels or one unencrypted PDF page")
     checksum = hashlib.sha256(raw).hexdigest()
     existing = db.scalar(
         select(m.Document).where(m.Document.user_id == account.id, m.Document.checksum == checksum)
     )
     if existing:
+        # The same owner already submitted these exact bytes. Keep the type
+        # and inspection checks, without queueing or rendering the file again.
+        if file.content_type and file.content_type not in (
+            existing.mime,
+            "application/octet-stream",
+        ):
+            fail("Declared type and file content differ")
+        care.record(db, account, "document.duplicate_viewed", existing.id)
         return output(existing)
+    try:
+        content, mime = await run_in_threadpool(private_files.sanitize, raw, file.content_type)
+    except ValueError:
+        fail("Use a valid image up to 16 megapixels or one unencrypted PDF page")
     row = m.Document(
         user_id=account.id,
         checksum=checksum,

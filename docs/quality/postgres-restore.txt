@@ -9,12 +9,23 @@ wallet_receipts 1 rows matched
 reminders 1 rows matched
 split_plans 1 rows matched
 split_events 1 rows matched
-audit_events 4 rows matched
-outbox 2 rows matched
+audit_events 15 rows matched
+outbox 3 rows matched
 wallet_profiles 1 rows matched
 care_records 1 rows matched
 delivery_clock 2 rows matched
 wallet_alerts 2 rows matched
 private_actions 2 rows matched
-Migration 0014
-38 public schema policies
+customers 2 rows matched
+contact_channels 1 rows matched
+customer_events 1 rows matched
+consents 1 rows matched
+conversations 1 rows matched
+reward_links 1 rows matched
+integration_status 1 rows matched
+campaigns 1 rows matched
+campaign_reviews 1 rows matched
+local_deliveries 1 rows matched
+work_ticks 1 rows matched
+Migration 0015
+46 public schema policies

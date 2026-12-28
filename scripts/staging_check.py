@@ -202,6 +202,89 @@ def verify(base, origin, secure=True):
         receipt = request("GET", url, consumer).json()
         proof = {"token": token, "sha256": receipt["verification"]["sha256"]}
         assert request("POST", "/receipts/verify", json=proof).json() == {"matches": True}
+        cid = customer["id"]
+        profile = "/directory/profiles/" + cid
+        request("POST", profile + "/channels", shop, json={"address": "person@example.test"})
+        request("POST", profile + "/notes", shop, json={"note": "Synthetic visit"})
+        request("GET", profile, consumer, 403)
+        assert request("GET", profile, shop).json()["purchases"][0]["net_minor"] == 11801
+        assert request("GET", "/directory?q=person", shop).json()[0]["id"] == cid
+        checks.append("private profile and contact search")
+        code = request(
+            "POST", "/rewards/issue/" + cid, shop, json={"verified_in_person": True}
+        ).json()["code"]
+        link = request("POST", "/rewards/claim", consumer, json={"code": code}).json()["id"]
+        request("POST", "/rewards/claim", consumer, 404, json={"code": code})
+        assert request("GET", "/rewards", shop).json() == []
+        link_path = "/rewards/" + link
+        request("POST", link_path + "/feedback", consumer, json={"score": 1, "comment": "Example"})
+        inbox = request("GET", "/directory/inbox", shop).json()
+        assert inbox["threads"][0]["history"][0]["data"]["score"] == 1
+        request(
+            "POST",
+            "/directory/inbox/" + inbox["threads"][0]["id"],
+            shop,
+            json={"action": "reply", "value": "received"},
+        )
+        checks.append("single-use rewards link and feedback inbox")
+        for purpose in ("marketing", "receipt_delivery"):
+            request(
+                "POST",
+                link_path + "/preferences",
+                consumer,
+                json={"purpose": purpose, "granted": True},
+            )
+        for version, action in enumerate(("configure", "authorize")):
+            request(
+                "POST", "/engagement/settings", shop, json={"action": action, "version": version}
+            )
+        path = "/engagement/receipts/" + invoice["id"] + "?channel=whatsapp"
+        first = request("POST", path, shop).json()
+        assert request("POST", path, shop).json()["id"] == first["id"]
+        for channel in ("local", "email"):
+            campaign = request(
+                "POST",
+                "/campaigns",
+                shop,
+                201,
+                json={"title": "Local review", "channel": channel, "message": "Test offer"},
+            ).json()
+            prefix = "/engagement/campaigns/" + campaign["id"]
+            review = request(
+                "POST", prefix + "/review", shop, json={"unit_minor": 1, "budget_minor": 1}
+            ).json()
+            assert review["recipients"] == 1
+            if channel == "email":
+                request(
+                    "POST",
+                    link_path + "/preferences",
+                    consumer,
+                    json={"purpose": "marketing", "granted": False, "channel": "email"},
+                )
+            request("POST", prefix + "/action", shop, json={"action": "schedule"})
+        for _ in range(35):
+            calendar = request("GET", "/engagement/calendar", shop).json()
+            if all(c["state"] == "completed" for c in calendar["campaigns"]) and calendar[
+                "receipts"
+            ] == {"recorded": 1}:
+                break
+            time.sleep(2)
+        assert calendar["live_messages_sent"] == 0 and calendar["receipts"] == {"recorded": 1}
+        assert {c["channel"]: c["counts"] for c in calendar["campaigns"]} == {
+            "email": {"suppressed": 1},
+            "local": {"recorded": 1},
+        }
+        assert request("GET", "/integrations", shop).json()[1]["last_sync"]
+        checks.extend(
+            ["deduplicated local receipt delivery", "reviewed schedule and channel opt-out"]
+        )
+        rewards = request("GET", "/account/export", consumer).json()["rewards"]
+        assert len(rewards) == 1 and rewards[0]["balance"] == 1
+        opened = link_path + "/open/" + rewards[0]["messages"][0]["id"]
+        assert request("POST", opened, consumer).json()["message"] == "Test offer"
+        request("DELETE", link_path, consumer)
+        assert request("GET", "/rewards", consumer).json() == []
+        checks.append("consumer rewards export and unlink")
         request("DELETE", "/invoices/" + invoice["id"] + "/receipt-link", shop)
         request("POST", "/receipts/verify", code=404, json=proof)
         checks.extend(

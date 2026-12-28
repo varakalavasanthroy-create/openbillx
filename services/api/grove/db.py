@@ -472,3 +472,81 @@ class PrivateAction(Record):
     action: Mapped[str] = mapped_column(String(48))
     resource_id: Mapped[str] = mapped_column(String(32))
     request_id: Mapped[str | None] = mapped_column(String(24), default=active_request)
+
+
+class CustomerEvent(TenantRecord):
+    """Private, append-only support and messaging history, never an external dispatch."""
+
+    __tablename__ = "customer_events"
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"), index=True)
+    resource_id: Mapped[str] = mapped_column(String(32), index=True)
+    kind: Mapped[str] = mapped_column(String(40))
+    actor_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    data: Mapped[dict] = mapped_column(JSON)
+
+
+class RewardLink(TenantRecord):
+    __tablename__ = "reward_links"
+    __table_args__ = (UniqueConstraint("tenant_id", "user_id"),)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"), unique=True)
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), index=True)
+    token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    expires: Mapped[int] = mapped_column(BigInteger)
+
+
+class Conversation(TenantRecord):
+    __tablename__ = "conversations"
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"), index=True)
+    channel: Mapped[str] = mapped_column(String(20))
+    subject: Mapped[str] = mapped_column(String(120))
+    assignee: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
+    closed: Mapped[bool] = mapped_column(default=False)
+
+
+class CampaignReview(TenantRecord):
+    __tablename__ = "campaign_reviews"
+    campaign_id: Mapped[str] = mapped_column(ForeignKey("campaigns.id"), unique=True)
+    reviewer: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    budget_minor: Mapped[int] = mapped_column(BigInteger)
+    unit_minor: Mapped[int] = mapped_column(Integer)
+    snapshot: Mapped[dict] = mapped_column(JSON)
+
+
+class LocalDelivery(TenantRecord):
+    __tablename__ = "local_deliveries"
+    __table_args__ = (UniqueConstraint("tenant_id", "dedup"),)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"), index=True)
+    campaign_id: Mapped[str | None] = mapped_column(ForeignKey("campaigns.id"), index=True)
+    invoice_id: Mapped[str | None] = mapped_column(ForeignKey("invoices.id"))
+    consent_id: Mapped[str] = mapped_column(ForeignKey("consents.id"))
+    channel: Mapped[str] = mapped_column(String(20))
+    dedup: Mapped[str] = mapped_column(String(128))
+    state: Mapped[str] = mapped_column(String(20))
+    attempts: Mapped[int] = mapped_column(default=0)
+    finished_at: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class WorkTick(Record):
+    """Opaque routing IDs, no recipient or payload. Scoped data is read after the tenant lock."""
+
+    __tablename__ = "work_ticks"
+    tenant_id: Mapped[str] = mapped_column(ForeignKey("tenants.id"))
+    delivery_id: Mapped[str] = mapped_column(ForeignKey("local_deliveries.id"), unique=True)
+    due_at: Mapped[int] = mapped_column(BigInteger, index=True)
+
+
+class IntegrationStatus(TenantRecord):
+    __tablename__ = "integration_status"
+    __table_args__ = (UniqueConstraint("tenant_id", "provider"),)
+    provider: Mapped[str] = mapped_column(String(40))
+    state: Mapped[str] = mapped_column(String(20))
+    last_sync: Mapped[int | None] = mapped_column(BigInteger)
+    version: Mapped[int] = mapped_column(default=1)
+
+
+class ContactChannel(TenantRecord):
+    __tablename__ = "contact_channels"
+    __table_args__ = (UniqueConstraint("customer_id", "kind"),)
+    customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(12))
+    address: Mapped[str] = mapped_column(String(254))

@@ -26,6 +26,21 @@ with TestClient(app) as client:
     response=client.post("/api/v1/auth/register",json={"name":"Test","email":"demo@example.test","business":"Recovery","password":password})
     h={"Authorization":"Bearer "+response.json()["access_token"]}
     store=client.get("/api/v1/stores",headers=h).json()[0]["id"]
+    def post(path,**body):
+        request=client.post("/api/v1/"+path,headers=h,json=body)
+        assert request.is_success,request.text
+        return request.json()
+    cid=post("customers",name="Test")["id"]
+    post("directory/profiles/"+cid+"/channels",address="test@example.test")
+    post("directory/profiles/"+cid+"/notes",note="Recovery test")
+    post("directory/inbox",customer_id=cid,channel="counter",subject="Example")
+    post("rewards/issue/"+cid,verified_in_person=True)
+    post("engagement/settings",action="configure",version=0)
+    post("engagement/settings",action="authorize",version=1)
+    post("consents",customer_id=cid,purpose="marketing",granted=True,policy_version="test-v1")
+    campaign=post("campaigns",title="Test",message="Local only")["id"]
+    post("engagement/campaigns/"+campaign+"/review",budget_minor=5,unit_minor=1)
+    post("engagement/campaigns/"+campaign+"/action",action="schedule")
     p=client.post("/api/v1/products",headers=h,json={"sku":"DEMO","name":"Test","price_minor":10000,"tax_bps":500}).json()["id"]
     assert client.post("/api/v1/inventory/adjust",headers=h,json={"quantity":"2","product_id":p,"store_id":store,"reason":"Opening"}).status_code==201
     inv=client.post("/api/v1/pos/checkout",headers={**h,"Idempotency-Key":"recovery-001"},json={"store_id":store,"tender":"external_pending","lines":[{"product_id":p,"quantity":"1"}]}).json()
@@ -49,7 +64,7 @@ with TestClient(app) as client:
         json={"participant":"A","action":"settled"}).is_success
 PY
 docker exec "$container" pg_dump -U grove -Fc recovery_source | docker exec -i "$container" pg_restore --exit-on-error -U grove -d recovery_restored
-for table in products invoices journals stock_movements bank_entries account_security wallet_receipts reminders split_plans split_events audit_events outbox wallet_profiles care_records delivery_clock wallet_alerts private_actions; do
+for table in products invoices journals stock_movements bank_entries account_security wallet_receipts reminders split_plans split_events audit_events outbox wallet_profiles care_records delivery_clock wallet_alerts private_actions customers contact_channels customer_events consents conversations reward_links integration_status campaigns campaign_reviews local_deliveries work_ticks; do
 
   snapshot() {
     docker exec "$container" psql -U grove -d "$1" -At -v ON_ERROR_STOP=1 -c \

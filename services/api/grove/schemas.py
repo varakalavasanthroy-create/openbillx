@@ -58,6 +58,7 @@ class SaleLine(Input):
 
 
 class Sale(Input):
+    coupon: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")
     store_id: str
     customer_id: str | None = None
     lines: list[SaleLine] = Field(min_length=1, max_length=200)

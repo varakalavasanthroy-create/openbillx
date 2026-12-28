@@ -173,9 +173,12 @@ def export_account(
     account: m.User = Depends(user),
     db: DbSession = Depends(database),
 ):
+    from .rewards import rewards
+
     response.headers["Content-Disposition"] = 'attachment; filename="openbillx-account.json"'
     return {
         "schema": "openbillx.account-export.v1",
+        "rewards": rewards(account, db),
         "exported_at": jsonable_encoder(m.now()),
         "account": {
             "id": account.id,

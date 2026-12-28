@@ -10,6 +10,14 @@ import { StoreOperations } from "./store-operations";
 import { Ask, Segments } from "./insights";
 import { DemandReview } from "./demand";
 import { Kitchen } from "./kitchen";
+import {
+  CampaignCalendar,
+  CampaignReview,
+  DirectoryPanel,
+  ReceiptQueue,
+  Rewards,
+  Sandbox,
+} from "./engagement";
 import { PurchaseCare, RenewalPanel } from "./wallet-care";
 import { DocumentTools } from "./document-tools";
 import { WalletFilters } from "./wallet-filters";
@@ -109,6 +117,7 @@ export default function Workspace() {
     [totals, setTotals] = useState<Totals | null>(null),
     [search, setSearch] = useState(""),
     [customer, setCustomer] = useState(""),
+    [coupon, setCoupon] = useState(""),
     [lastReceipt, setLastReceipt] = useState("");
   const [walletQuery, setWalletQuery] = useState("");
   const [filters, setFilters] = useState("");
@@ -144,6 +153,7 @@ export default function Workspace() {
         requires: string;
         last_sync: string | null;
         setup: string;
+        version?: number;
       }[]
     >([]);
   const current = profile?.memberships.find((row) => row.tenant_id === tenant),
@@ -171,6 +181,7 @@ export default function Workspace() {
     setQueue([]);
     setCart({});
     setCustomer("");
+    setCoupon("");
     setTotals(null);
     setLastReceipt("");
     setNotice("");
@@ -301,6 +312,7 @@ export default function Workspace() {
     setCampaigns([]);
     setQueue([]);
     setCustomer("");
+    setCoupon("");
     setLastReceipt("");
     setSummary(emptySummary);
     setWalletQuery("");
@@ -488,6 +500,7 @@ export default function Workspace() {
     store,
     tenant,
     customer,
+    coupon,
     online,
     offlineRestored,
     tender,
@@ -511,6 +524,7 @@ export default function Workspace() {
       tender,
       place_of_supply: "36",
       ...(customer ? { customer_id: customer } : {}),
+      ...(customer && coupon ? { coupon } : {}),
     };
   }
   async function mutate(path: string, data: unknown, method = "POST") {
@@ -525,6 +539,13 @@ export default function Workspace() {
       (offlineRestored && navigator.onLine)
     )
       return;
+    if (
+      coupon &&
+      (!navigator.onLine || !totals || !/^[0-9a-f]{32}$/.test(coupon))
+    ) {
+      setError("Validate the coupon online before checkout.");
+      return;
+    }
     setBusy(true);
     setError("");
     const row: Pending = {
@@ -539,6 +560,7 @@ export default function Workspace() {
       setCart({});
       setTender("cash");
       setCustomer("");
+      setCoupon("");
       setLastReceipt("");
       if (navigator.onLine) {
         try {
@@ -1316,7 +1338,10 @@ export default function Workspace() {
                   Customer · optional
                   <select
                     value={customer}
-                    onChange={(event) => setCustomer(event.target.value)}
+                    onChange={(event) => {
+                      setCustomer(event.target.value);
+                      setCoupon("");
+                    }}
                   >
                     <option value="">Walk-in customer</option>
                     {customers.map((row) => (
@@ -1326,6 +1351,22 @@ export default function Workspace() {
                     ))}
                   </select>
                 </label>
+                {customer && (
+                  <label className="field">
+                    Customer coupon · optional
+                    <input
+                      value={coupon}
+                      autoComplete="off"
+                      maxLength={32}
+                      onChange={(e) =>
+                        setCoupon(e.target.value.trim().toLowerCase())
+                      }
+                    />
+                    <small>
+                      Online validation required. Full returns restore one use.
+                    </small>
+                  </label>
+                )}
                 {Object.keys(cart).length ? (
                   <>
                     <div className="cart-items">
@@ -1682,6 +1723,11 @@ export default function Workspace() {
                           >
                             Receipt
                           </button>
+                          <ReceiptQueue
+                            key={tenant + row.id}
+                            tenant={tenant}
+                            id={row.id}
+                          />
                           {canManage && (
                             <InvoiceReturns
                               key={tenant + row.id + row.refunded_minor}
@@ -1774,25 +1820,38 @@ export default function Workspace() {
                           </small>
                         )}
                         {canManage && (
-                          <button
-                            onClick={async () => {
-                              try {
-                                await mutate("/consents", {
-                                  customer_id: row.id,
-                                  purpose: "marketing",
-                                  granted: window.confirm(
-                                    "Record this customer’s explicit marketing opt-in? Cancel records a withdrawal.",
-                                  ),
-                                  policy_version: "operator-v1",
-                                });
-                                setNotice("Consent choice recorded.");
-                              } catch (reason) {
-                                tell(reason);
-                              }
-                            }}
-                          >
-                            Record consent
-                          </button>
+                          <>
+                            {[true, false].map((granted) => (
+                              <button
+                                key={String(granted)}
+                                onClick={async () => {
+                                  if (
+                                    !window.confirm(
+                                      granted
+                                        ? "Record this customer’s explicit marketing opt-in?"
+                                        : "Withdraw this customer’s marketing permission?",
+                                    )
+                                  )
+                                    return;
+                                  try {
+                                    await mutate("/consents", {
+                                      customer_id: row.id,
+                                      purpose: "marketing",
+                                      granted,
+                                      policy_version: "operator-v1",
+                                    });
+                                    setNotice("Consent choice recorded.");
+                                  } catch (reason) {
+                                    tell(reason);
+                                  }
+                                }}
+                              >
+                                {granted
+                                  ? "Record consent"
+                                  : "Withdraw consent"}
+                              </button>
+                            ))}
+                          </>
                         )}
                       </div>
                     </div>
@@ -1829,6 +1888,15 @@ export default function Workspace() {
                   <button className="primary full">Add customer</button>
                 </Form>
               </Panel>
+              {(canManage || role === "support") && (
+                <DirectoryPanel
+                  key={tenant + role}
+                  tenant={tenant}
+                  owner={role === "owner"}
+                  support={role === "support"}
+                  refresh={refresh}
+                />
+              )}
             </div>
           )}
           {view === "Campaigns" && (
@@ -1852,48 +1920,61 @@ export default function Workspace() {
                             new Date(row.scheduled_at * 1000).toLocaleString()
                           : ""}
                       </p>
-                      <Form
-                        onSubmit={async () => {
-                          await api(
-                            "/campaigns/" +
-                              row.id +
-                              "/state?state=" +
-                              (row.status === "paused" ? "resume" : "pause"),
-                            { method: "POST" },
-                            tenant,
-                          );
-                          await refresh();
-                        }}
-                      >
-                        <button>
-                          {row.status === "paused"
-                            ? "Resume previews"
-                            : "Pause previews"}
-                        </button>
-                      </Form>
-                      <button
-                        className="button"
-                        onClick={async () => {
-                          try {
-                            const result = await api<{
-                              local_previews: number;
-                            }>(
-                              "/campaigns/" + row.id + "/preview-send",
-                              { method: "POST" },
-                              tenant,
-                            );
-                            setNotice(
-                              result.local_previews +
-                                " local previews created. Live messages sent 0.",
-                            );
-                            await refresh();
-                          } catch (reason) {
-                            tell(reason);
-                          }
-                        }}
-                      >
-                        Create eligible previews
-                      </button>
+                      {!row.reviewed && (
+                        <>
+                          {row.status !== "paused" && (
+                            <CampaignReview
+                              tenant={tenant}
+                              id={row.id}
+                              refresh={refresh}
+                            />
+                          )}
+                          <Form
+                            onSubmit={async () => {
+                              await api(
+                                "/campaigns/" +
+                                  row.id +
+                                  "/state?state=" +
+                                  (row.status === "paused"
+                                    ? "resume"
+                                    : "pause"),
+                                { method: "POST" },
+                                tenant,
+                              );
+                              await refresh();
+                            }}
+                          >
+                            <button>
+                              {row.status === "paused"
+                                ? "Resume previews"
+                                : "Pause previews"}
+                            </button>
+                          </Form>
+                          <button
+                            className="button"
+                            onClick={async () => {
+                              try {
+                                const result = await api<{
+                                  local_previews: number;
+                                }>(
+                                  "/campaigns/" + row.id + "/preview-send",
+                                  { method: "POST" },
+                                  tenant,
+                                );
+                                setNotice(
+                                  result.local_previews +
+                                    " local previews created. Live messages sent 0.",
+                                );
+                                await refresh();
+                              } catch (reason) {
+                                tell(reason);
+                              }
+                            }}
+                          >
+                            Create eligible previews
+                          </button>
+                        </>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -1907,7 +1988,7 @@ export default function Workspace() {
                     await mutate("/campaigns", {
                       title: value(data, "title"),
                       message: value(data, "message"),
-                      channel: "local",
+                      channel: value(data, "channel"),
                       audience: value(data, "audience"),
                       scheduled_at: value(data, "scheduled")
                         ? Math.floor(
@@ -1919,6 +2000,16 @@ export default function Workspace() {
                     await refresh();
                   }}
                 >
+                  <label className="field">
+                    Test channel
+                    <select name="channel">
+                      {["local", "email", "sms", "whatsapp", "push"].map(
+                        (c) => (
+                          <option key={c}>{c}</option>
+                        ),
+                      )}
+                    </select>
+                  </label>
                   <Field label="Campaign title" name="title" />
                   <Field
                     label="Recipient limit"
@@ -1958,12 +2049,23 @@ export default function Workspace() {
                     <textarea name="message" required maxLength={1000} />
                   </label>
                   <p className="fine-print">
-                    Local previews check the latest marketing consent. Configure
-                    an authorized provider for live delivery.
+                    Enable local messaging in Integrations before scheduling.
+                    Every channel runs in the local sandbox.
                   </p>
                   <button className="primary full">Save campaign</button>
                 </Form>
               </Panel>
+              <CampaignCalendar
+                key={
+                  tenant +
+                  JSON.stringify(
+                    campaigns.map((c) => [c.id, c.status, c.reviewed]),
+                  )
+                }
+                tenant={tenant}
+                owner={role === "owner"}
+                refresh={refresh}
+              />
             </div>
           )}
           {view === "My wallet" && (
@@ -2114,6 +2216,7 @@ export default function Workspace() {
                 )}
               </Panel>
               <div className="stack">
+                <Rewards key={"rewards-" + profile.user.id} />
                 <RenewalPanel key={"renewals-" + profile.user.id} />
                 <ReminderFeed
                   key={profile.user.id}
@@ -2334,6 +2437,14 @@ export default function Workspace() {
                       : "Never"}
                   </small>
                   <p>{row.setup}</p>
+                  {role === "owner" && row.version !== undefined && (
+                    <Sandbox
+                      tenant={tenant}
+                      version={row.version}
+                      state={row.state}
+                      refresh={refresh}
+                    />
+                  )}
                 </Panel>
               ))}
             </div>

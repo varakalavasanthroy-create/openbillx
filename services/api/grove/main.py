@@ -29,13 +29,17 @@ from . import (
     catalog,
     costing,
     demand,
+    directory,
+    engagement,
     events,
     insights,
     kitchen,
+    loyalty,
     modules,
     portable,
     private_files,
     protection,
+    rewards,
     settlements,
     wallet_features,
 )
@@ -78,6 +82,9 @@ app = FastAPI(
 )
 app.include_router(private_files.router)
 app.include_router(care.router)
+app.include_router(directory.router)
+app.include_router(engagement.router)
+app.include_router(rewards.router)
 app.include_router(events.router)
 app.include_router(portable.router)
 app.include_router(insights.router)
@@ -86,6 +93,7 @@ app.include_router(protection.router)
 app.include_router(wallet_features.router)
 app.include_router(settlements.router)
 app.include_router(kitchen.router)
+app.include_router(loyalty.router)
 app.include_router(modules.router)
 app.include_router(demand.router)
 app.include_router(catalog.router)
@@ -248,7 +256,7 @@ def receipt_by_token(db, token, lock=False):
     return invoice
 
 
-SCHEMA = "0014"
+SCHEMA = "0015"
 
 
 @app.get("/health/live")
@@ -640,7 +648,9 @@ def sale_totals(data, ctx, db):
         if line.discount_minor:
             permit(ctx, "owner", "manager")
         lines.append((product, line.quantity, line.discount_minor))
-    return calculate(lines, data.place_of_supply != ctx.tenant.state_code)
+    return calculate(
+        loyalty.apply(db, ctx, data, lines), data.place_of_supply != ctx.tenant.state_code
+    )
 
 
 @app.post("/api/v1/pos/preview")
@@ -668,6 +678,8 @@ def checkout(
     )
     # Preserve the exact pre-quote digest for old pending and already-issued sales.
     payload = data.model_dump(mode="json")
+    if payload["coupon"] is None:
+        del payload["coupon"]
     for line in payload["lines"]:
         if line["quote"] is None:
             del line["quote"]
@@ -720,6 +732,18 @@ def checkout(
     )
     db.add(invoice)
     db.flush()
+    if data.coupon:
+        engagement.record(
+            db,
+            ctx.tenant.id,
+            data.customer_id,
+            data.coupon,
+            "coupon.used",
+            ctx.user.id,
+            invoice=invoice.id,
+            policy=loyalty.POLICY,
+        )
+        audit(db, ctx, "coupon.used", invoice.id)
     for line in data.lines:
         product = owned(db, m.Product, line.product_id, ctx)
         value = costing.average(db, ctx, data.store_id, product, -line.quantity)
@@ -799,7 +823,12 @@ def delivery_preview(
         .order_by(m.Consent.created_at.desc(), m.Consent.id.desc())
         .limit(1)
     )
-    if not consent or not consent.granted:
+    if (
+        not consent
+        or not consent.granted
+        or invoice.customer_id
+        in engagement.exclusions(db, ctx.tenant.id, "receipt_delivery", channel)
+    ):
         fail("Receipt delivery consent is required", 409)
     key = "receipt:" + channel + ":" + invoice.id
     prior = db.scalar(select(m.Outbox.id).where(scope(ctx, m.Outbox), m.Outbox.dedup_key == key))
@@ -1008,15 +1037,7 @@ def refund(
             )
             costing.restore_cost(db, ctx, movement, row.id, returned[line["product_id"]])
     if row.customer_id:
-        reversal = row.refunded_minor // 10000 - previous_refunded // 10000
-        db.add(
-            m.Points(
-                tenant_id=ctx.tenant.id,
-                customer_id=row.customer_id,
-                delta=-reversal,
-                source="refund:" + credit.id,
-            )
-        )
+        loyalty.return_rewards(db, ctx, row, credit, previous_refunded)
     audit(db, ctx, "invoice.refunded", row.id)
     state = ("payable" if cash else "bank_credit") if payable else "credited"
     record_refund_event(db, ctx, credit, state)
@@ -1195,10 +1216,22 @@ def customers(offset: int = 0, ctx=Depends(context), db: DbSession = Depends(dat
                 .group_by(m.Points.customer_id)
             ).all()
         )
+    if ctx.stores is None:
+        adjusted = set(
+            db.scalars(
+                select(m.CustomerEvent.customer_id).where(
+                    scope(ctx, m.CustomerEvent),
+                    m.CustomerEvent.kind == "points.adjusted",
+                    m.CustomerEvent.customer_id.in_(ids),
+                )
+            )
+        )
+        for cid in adjusted:
+            points[cid] = loyalty.available(db, ctx.tenant.id, cid)
     metrics = purchase_metrics(db, ctx, ids)
     today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
     for row in rows:
-        if ctx.role == "cashier":
+        if ctx.role in ("cashier", "support") or ctx.stores is not None:
             row["contact"] = "••••" + row["contact"][-4:] if row["contact"] else ""
         row["points"] = points.get(row["id"], 0) if ctx.stores is None else None
         count, latest, total = metrics.get(row["id"], (0, None, 0))
@@ -1289,6 +1322,7 @@ def redeem(
         if previous.customer_id != customer_id or previous.delta != -data.points:
             fail("Idempotency conflict", 409)
         return output(previous)
+    loyalty.expire(db, ctx, customer_id, int(time.time()))
     balance = db.scalar(
         select(func.coalesce(func.sum(m.Points.delta), 0)).where(
             m.Points.tenant_id == ctx.tenant.id, m.Points.customer_id == customer_id
@@ -1311,7 +1345,11 @@ def redeem(
 @app.get("/api/v1/campaigns")
 def campaigns(ctx=Depends(context), db: DbSession = Depends(database)):
     permit(ctx, "owner", "manager")
-    return listed(db, m.Campaign, ctx)
+    rows = listed(db, m.Campaign, ctx)
+    approved = set(
+        db.scalars(select(m.CampaignReview.campaign_id).where(scope(ctx, m.CampaignReview)))
+    )
+    return [{**row, "reviewed": row["id"] in approved} for row in rows]
 
 
 @app.post("/api/v1/campaigns", status_code=201)
@@ -1339,6 +1377,8 @@ def campaign_state(
     require_all_stores(ctx)
     permit(ctx, "owner", "manager")
     row = owned(db, m.Campaign, campaign_id, ctx)
+    if engagement.reviewed(db, ctx.tenant.id, campaign_id):
+        fail("Use the reviewed campaign schedule", 409)
     if state == "pause" and row.status != "paused":
         row.status = "paused"
         audit(db, ctx, "campaign.paused", row.id)
@@ -1353,6 +1393,8 @@ def campaign_send(campaign_id: str, ctx=Depends(context), db: DbSession = Depend
     require_all_stores(ctx)
     permit(ctx, "owner", "manager")
     campaign = owned(db, m.Campaign, campaign_id, ctx)
+    if engagement.reviewed(db, ctx.tenant.id, campaign_id):
+        fail("Use the reviewed campaign schedule", 409)
     if campaign.channel != "local":
         fail("Provider credentials and authorized live dispatch are required", 409)
     if campaign.status == "paused" or (
@@ -1394,8 +1436,11 @@ def campaign_send(campaign_id: str, ctx=Depends(context), db: DbSession = Depend
     )
     metrics = purchase_metrics(db, ctx) if campaign.audience != "all" else {}
     today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
+    blocked = engagement.exclusions(db, ctx.tenant.id, "marketing", campaign.channel)
     sent = 0
     for customer_id in customers:
+        if customer_id in blocked:
+            continue
         if len(recorded) + sent >= campaign.recipient_cap:
             break
         if campaign.audience != "all":
@@ -1990,7 +2035,8 @@ def integrations(ctx=Depends(context), db: DbSession = Depends(database)):
             "setup": "Operator can rotate the test webhook key and restart the API."
             if mode == "sandbox"
             else "Operator must configure a separate test webhook key of at least 32 characters and restart the API.",
-        }
+        },
+        engagement.settings(db, ctx),
     ] + [
         {
             "name": name,

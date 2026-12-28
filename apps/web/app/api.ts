@@ -55,6 +55,7 @@ export type Line = {
   quote?: { price_minor: number; tax_bps: number; tax_inclusive: boolean };
 };
 export type Sale = {
+  coupon?: string;
   store_id: string;
   customer_id?: string;
   lines: Line[];
@@ -111,6 +112,7 @@ export type Customer = {
   segment?: string;
 };
 export type Campaign = {
+  reviewed: boolean;
   scheduled_at: number | null;
   recipient_cap: number;
   id: string;

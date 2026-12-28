@@ -1440,21 +1440,32 @@ progress::-webkit-progress-value {
   padding-bottom: 10px;
 }
 
-.wallet-card, .wallet-grid > *, .care, .care fieldset, .care .field, .care form, .tracker, .document-tools {
+.wallet-card,
+.wallet-grid > *,
+.care,
+.care fieldset,
+.care .field,
+.care form,
+.tracker,
+.document-tools {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.care, .document-tools {
+.care,
+.document-tools {
   margin: 12px 0;
   font-size: 13px;
   line-height: 1.55;
 }
-.care summary, .document-tools summary {
+.care summary,
+.document-tools summary {
   font-weight: 600;
   cursor: pointer;
   padding: 9px 0;
 }
-.care .field, .care input:not([type=checkbox]), .care select {
+.care .field,
+.care input:not([type="checkbox"]),
+.care select {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -1465,18 +1476,65 @@ progress::-webkit-progress-value {
   gap: 8px;
   padding: 7px 0;
 }
-.care-check input[type=checkbox] {
+.care-check input[type="checkbox"] {
   width: 18px;
   height: 18px;
   flex: 0 0 18px;
 }
-.renewal { padding: 0 20px 8px; }
-.care-item, .tracker {
+.renewal {
+  padding: 0 20px 8px;
+}
+.care-item,
+.tracker {
   margin: 10px 0;
   padding: 10px;
   border: 1px solid var(--border);
   border-radius: 8px;
 }
-.tracker .text-button, .document-tools button { margin-right: 12px; }
-.document-tools img { display: block; width: 100%; height: auto; margin: 12px 0; }
-.document-tools dd { margin: 0 0 6px; font-weight: 600; }
+.tracker .text-button,
+.document-tools button {
+  margin-right: 12px;
+}
+.document-tools img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 12px 0;
+}
+.document-tools dd {
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.engagement,
+.engagement article,
+.engagement .stack {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.engagement article,
+.engagement details,
+details.engagement {
+  margin-top: 1rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line, #d5e3dc);
+}
+.engagement summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.engagement button {
+  margin-block: 0.35rem;
+  white-space: normal;
+  max-width: 100%;
+}
+.engagement select {
+  max-width: 100%;
+}
+.engagement .reward-code {
+  user-select: all;
+  font-family: monospace;
+  padding: 0.75rem;
+  background: #eff7f4;
+  color: #164537;
+}

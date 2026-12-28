@@ -62,6 +62,10 @@ def extract(raw: bytes):
 
 def run_once():
     from .care import deliver_due
+    from .engagement import process_due
+
+    with Session.begin() as db:
+        worked = process_due(db, int(time.time()))
 
     with Session.begin() as db:
         notified = deliver_due(db, int(time.time()))
@@ -74,7 +78,7 @@ def run_once():
             .limit(1)
         )
         if not row:
-            return bool(notified)
+            return bool(notified or worked)
         directory = Path(os.getenv("DOCUMENT_DIR", "./data/documents"))
         try:
             from .private_files import LocalDocuments

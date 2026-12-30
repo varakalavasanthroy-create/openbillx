@@ -10,6 +10,8 @@ The canonical POS adapter is covered by a duplicate import and changed-payload t
 
 ## Current revision
 
+The [opt-in POS agent](../../../services/pos-agent/README.md) now accepts selected CSV and JSON files and a one-time drop folder, and checks ESC/POS fixtures offline. See the [OS evidence](../../integrations/pos-compatibility.md) and [lost acknowledgement test](../../../tests/test_pos_checkout.py). Device pairing, encrypted queue provisioning, field installations and real printers remain open.
+
 The [synthetic Account Aggregator simulator](../../../integrations/account-aggregator/README.md) exercises account and date limits, withdrawal during retrieval, conflict quarantine, expiry and human review. [RBI research](../../integrations/account-aggregator.md) documents the unresolved live conditions. This is a separate loopback application. No bank or provider connection is configured.
 
 The tenant owner can enable record types and disable the restaurant workflow after closing active tickets. [Module controls](../../ops/modules.md) list review gaps for each vertical. Enabling a record type never authorizes external or regulated activity.

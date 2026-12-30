@@ -1049,7 +1049,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-12.md",
-    "sha256": "52f6e845d27b29066f4b066d6c813ccecf3e094a3f4138f03d002afe8e6e765b"
+    "sha256": "4ee8dfc77bc2023423cdbaac7bd669a3920245c572b73bc2dbfad3ad2c3d0f3a"
   },
   {
     "path": "docs/implementation/handoffs/stage-13.md",
@@ -1057,7 +1057,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-14.md",
-    "sha256": "3528ad15f00a21f8ffa224b04b8226af9e1bac107be560b4f25ca93741b7c09d"
+    "sha256": "d06bd4de921c2b4fdc568538fd3fc105d4b36f3f7665641f532a1a6b3a8e7d80"
   },
   {
     "path": "docs/implementation/milestones.csv",
@@ -1073,7 +1073,7 @@
   },
   {
     "path": "docs/implementation/status.md",
-    "sha256": "0745c01a43514c6ed296e1b8bc8ee9b84c4479842a0ec5444e3676546f182f30"
+    "sha256": "02c2426df714d0166f056cfb1cb37f803fa541c4d4b146e12f16a4b810f48f25"
   },
   {
     "path": "docs/integrations/account-aggregator.md",
@@ -1085,11 +1085,11 @@
   },
   {
     "path": "docs/integrations/pos-compatibility.csv",
-    "sha256": "d55ef53c957ab398455f6bc0fdfa70c9657e9e763a9fb1f11f25dad4741ee051"
+    "sha256": "8cfe911304fed4b8a8a0d1e313600561804709db40aab87afd07d633953f8d65"
   },
   {
     "path": "docs/integrations/pos-compatibility.md",
-    "sha256": "53b273eeb56a8fadb08e60ec586c1b3edabdf907570645c2275b937c3ed8eb5b"
+    "sha256": "a9927a984e9629237c2f63f9d09ec5d2494d5deaced70865342ea79975232ff9"
   },
   {
     "path": "docs/integrations/provider-matrix.csv",
@@ -1328,6 +1328,10 @@
     "sha256": "1a05b211978ed2ae09128bd68a0f6e4de55d54b1c57ee317c6aff59282ffec7c"
   },
   {
+    "path": "docs/quality/pos-agent-tests.xml",
+    "sha256": "1f26dfb183685e14d58dff13383332063f2adb7e8ed7769ae7c96717dd0a522c"
+  },
+  {
     "path": "docs/quality/postgres-restore.txt",
     "sha256": "9836532f4c0eee246ef1bfe45c4f01cd1fecbaf6127ea5f9a211e37f93108a7a"
   },
@@ -1461,7 +1465,7 @@
   },
   {
     "path": "docs/release/acceptance-report.md",
-    "sha256": "8905164438e6888695664c6f3e87cce4606218e221c988e257335750b6e4c5e0"
+    "sha256": "e341e013f906ff1cc4733f79fcf9f138d0b4f6434caafbbad68f578454e8d197"
   },
   {
     "path": "docs/release/blockers.md",
@@ -1481,11 +1485,11 @@
   },
   {
     "path": "docs/requirements/completion-plan.md",
-    "sha256": "3772fc253f254c0a0237599eeea1dbc2994203a13bc01ebcac4b245ea61f1133"
+    "sha256": "88fb92f7334b78de822d7ae466dcf578a86392d8b54e4dcd693631a9f6583866"
   },
   {
     "path": "docs/requirements/coverage-report.md",
-    "sha256": "d85b75ea849b5d9a9f9ab4b66865bd22db8b4f18e1d67e26cca22af13bb1d13d"
+    "sha256": "75606a0d6f8b7e71d11cd0d78349e857db77f7bf40bf96e3e912c7c07010b3e4"
   },
   {
     "path": "docs/requirements/domain-keys.csv",
@@ -1493,7 +1497,7 @@
   },
   {
     "path": "docs/requirements/evidence-summary.md",
-    "sha256": "bf69d1fd4b36942676bddc87c0992bd4c7a065f258504066f838acce76691cfd"
+    "sha256": "b413f7b29cd35bb72cf3a88de453c095b4d7ad6ce9fa2961902eb1bcd5274cd4"
   },
   {
     "path": "docs/requirements/final-coverage.md",
@@ -1501,7 +1505,7 @@
   },
   {
     "path": "docs/requirements/gap-matrix.csv",
-    "sha256": "5c2bc7f3b2bc4f66e8e66bcb9c1a9f9b9084c75e5dcdc1e8c03bd23cfa8b1480"
+    "sha256": "cc9d6df745d0407ea03faccef7fc61a1b57d1c0e7cffc29d598426941c5b64cc"
   },
   {
     "path": "docs/requirements/glossary.md",
@@ -1525,19 +1529,19 @@
   },
   {
     "path": "docs/requirements/review-matrix.csv",
-    "sha256": "cc19203a2bd6daca1acd79aaf1eec981dc71b4dc61e386f7829d3894b59c2d69"
+    "sha256": "cca34d6cf569fa1a469104fbb1caaf183c7d9d20a109525c383426935e506275"
   },
   {
     "path": "docs/requirements/source-matrix.csv",
-    "sha256": "74da5dffb5f92339cb54e1fc66ab09618cc8f2742da01fb94a512282b0e842de"
+    "sha256": "ead8e4c8d4d4e51ee7af93c7983bdb4bb46b493e484ebbec1de89d8aef603ad5"
   },
   {
     "path": "docs/requirements/traceability.csv",
-    "sha256": "720d9d209f1428dda8f858d3e53842181469a1ca035441e7125b6f139d7d96d0"
+    "sha256": "92e2d39b57a54516873b2c29c6b5fcad400a30836b68fb421de4a0ec2f20734c"
   },
   {
     "path": "docs/requirements/user-stories/GAP-001.md",
-    "sha256": "61d1caf5199257516270d93accef8918fd511c6058daa56f64cceaf6f33cefb9"
+    "sha256": "0510f0519d6ffaba8cc8b76cda9ed90c6fcd7051da58a675a4d78e36d8852805"
   },
   {
     "path": "docs/requirements/user-stories/GAP-002.md",
@@ -2329,7 +2333,7 @@
   },
   {
     "path": "scripts/validate_traceability.py",
-    "sha256": "8a593a57eec9b2fff3280bb9519ee430bacbd67da455b1d695b155504711db74"
+    "sha256": "a3d8f05109924b6264c979f3ac80c013894a774eeba9357416ee5fa0b0c4d4a7"
   },
   {
     "path": "scripts/verify_release.py",

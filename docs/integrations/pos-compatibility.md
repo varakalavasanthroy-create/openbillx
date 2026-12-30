@@ -1,10 +1,11 @@
 # POS adapter compatibility
 
-The only implemented input is a merchant-selected export. A vendor name identifies an investigation target. No vendor application has been certified.
+The [agent](../../services/pos-agent/README.md) imports only merchant-selected files. Its test print preview is isolated from the queue. A vendor name identifies an investigation target. No vendor application has been certified.
 
 | Source | Input and contract version | OS exercised | Permission | Decision and next test |
 |---|---|---|---|---|
-| Generic export | Local CSV or JSON as defined in [import schema](../architecture/import-schema.md), v1 | Linux | Read the selected file and write a private queue | Exercise invalid data, replay and tenant selection before import |
+| Generic export | Local CSV or JSON as defined in [import schema](../architecture/import-schema.md), v1 | Windows, Linux and macOS | Read the selected file or dedicated folder and write a private queue | Synthetic input passed. Verify merchant mapping before import |
+| Print fixture | OpenBillX test sale v1 | Windows, Linux and macOS | Read one selected file | Preview only. No printer interaction |
 | Tally | No native version verified | None | Owner-approved export required | Compare tax components and credit note references to a licensed fixture |
 | Marg | No native version verified | None | Owner-approved export required | Map pack size, expiry and batch returns with a licensed fixture |
 | Petpooja | No native version verified | None | Official export authorization required | Compare order splits, voids and service amounts |
@@ -14,3 +15,11 @@ The only implemented input is a merchant-selected export. A vendor name identifi
 An adapter declares format, revision, original sale ID, authorized tenant and store. Map catalog references to known products, normalize decimal quantities, preserve original line prices and tax semantics, then obtain an operator preview. Reject missing fields, unsupported taxes, unmapped items and changed duplicates. Replay the same idempotency key only with identical input and original scope. Keep the source intact. Without validated mapping, use manual checkout. Windows and macOS installation, printer interception, driver access and unattended pairing remain unverified. No administrator privilege or spooler interception is needed to select a local export.
 
 Each proposed connector must pass the generic fixture tests, a two-store denial case, offline retry and a vendor-specific comparison of line amounts, returns, invoice totals and journal balances. Record vendor release, OS, configuration and reviewer with the fixture. Never use production customer records in CI.
+
+## Hosted platform checks
+
+At cdd0f13, five CLI tests passed on each hosted runner. The [test cases](../../tests/test_pos_files.py) create isolated temporary files, validate strict input, replay a drop, reject linked inputs and a shared queue, preview two synthetic print lines and verify the output omits fixture identifiers. Windows used hard links. Linux and macOS also used symbolic links.
+
+[POS files (ubuntu-latest)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52770890553/job/163335077108) · [POS files (windows-latest)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52770890553/job/163335077165) · [POS files (macos-latest)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52770890553/job/163335077168)
+
+The [API test](../../tests/test_pos_checkout.py) on Linux verifies one invoice, two sale movements, the same idempotency key on retry and a pending queue after session revocation. There is no printer driver, native application installer or tested integration with a real device. A hosted runner does not establish permissions or physical compatibility at a merchant site.

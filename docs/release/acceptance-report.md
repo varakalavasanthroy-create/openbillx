@@ -1,8 +1,12 @@
 # OpenBillX staging acceptance
 
-[Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application revision c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) runs on private staging with synthetic data. **Production remains blocked.**
+[Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application baseline c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) runs on private staging with synthetic data. **Production remains blocked.**
 
-The [requirement register](../requirements/review-matrix.csv) records 72 of 141 original instructions with complete local evidence. 24 of the 93 instructions open at e4a581a now have passing local coverage. The other 69 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+The [requirement register](../requirements/review-matrix.csv) records 73 of 141 original instructions with complete local evidence. 25 of the 93 instructions open at e4a581a now have passing local coverage. The other 68 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+
+## Merchant-selected exports
+
+[REQ-S12-003](../integrations/pos-compatibility.md) covers explicit file selection, a one-time drop folder and a print fixture preview. The hosted Windows, Linux and macOS checks use temporary synthetic inputs. A separate [local API test](../quality/pos-agent-tests.xml) committed a two-product sale, dropped the response and replayed the queue. One invoice and two sale movements remained. Session revocation stopped the next sale. Printer hardware, licensed vendor exports, device pairing and managed key storage remain open.
 
 ## Synthetic reconciliation
 
@@ -10,7 +14,7 @@ The [requirement register](../requirements/review-matrix.csv) records 72 of 141 
 
 ## Checkout and recovery at c7a962c
 
-The latest [private deployment](../quality/checkout-deployment.json) passed 42 synthetic checks on each side of a full restart. The [recovery drill](../quality/checkout-recovery.json) restored a stopped-write backup separately. All 28 retained files matched their digests. A repeat migration preserved 3,437 rows across 53 data tables. [Runtime checks](../quality/checkout-grants.json) retained 53 policies on 45 of 54 public tables and read-only migration history.
+The c7a962c [private deployment](../quality/checkout-deployment.json) passed 42 synthetic checks on each side of a full restart. The [recovery drill](../quality/checkout-recovery.json) restored a stopped-write backup separately. All 28 retained files matched their digests. A repeat migration preserved 3,437 rows across 53 data tables. [Runtime checks](../quality/checkout-grants.json) retained 53 policies on 45 of 54 public tables and read-only migration history.
 
 The [proxy probe](../quality/checkout-proxy.json) included 484 requests at 777 ms p95. All 20 receipt revocations immediately denied direct reads and verification. Across four workers, store read p95 was 712.38 ms and checkout replay p95 was 854.83 ms. All 120 replays returned one invoice. API middleware alone recorded p95 of 614 ms for those reads and 753 ms for those retries. For each route, the sample includes the 120 successful requests between the initial sale and replay and the summary read. It excludes readiness checks. That puts the API above target even before web proxy overhead. The prior replay p95 was 455.60 ms. The local target is 250 ms. The [monitoring check](../quality/checkout-monitor.json) recorded 816 requests and 0 server errors in its observation window. It rejected identifying input, raised the expected alarm on missing database data and cleared the alarm on recovery.
 
@@ -18,7 +22,7 @@ Checkout now prices the cart in request order using one scoped product query. A 
 
 A [repeat on the same revision](../quality/checkout-repeat.json) after the separate database trials recorded 448.02 ms p95 for 120 reads and 724.13 ms p95 for 120 replays. The second 200-item sale took 198 ms to issue. All 42 checks passed again. Every retry returned the original invoice, the journals balanced and both invalid requests returned 409. These samples vary on a shared host. The high-latency runs remain part of the release decision.
 
-The [checkout runs](../quality/recovery-and-load.md) provide two new four-register samples. Production acceptance still needs sustained capacity, target devices, approved providers and independent reviews. The 69 open instructions include 45 P0 and 24 P1 items. Eleven of the 80 open at 0ee1baf have since gained local test evidence.
+The [checkout runs](../quality/recovery-and-load.md) provide two new four-register samples. Production acceptance still needs sustained capacity, target devices, approved providers and independent reviews. The 68 open instructions include 44 P0 and 24 P1 items. Twelve of the 80 open at 0ee1baf have since gained local test evidence.
 
 ## Changes since e4a581a
 

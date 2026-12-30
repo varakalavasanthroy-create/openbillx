@@ -10,6 +10,8 @@ PR #4 records the upgrade, dependency and regression evidence. The existing GitH
 
 ## Current revision
 
+The [review matrix](../../requirements/review-matrix.csv) now records seven additional locally tested requirements. The remaining 73 and the independent stage reviews are still required. Keep the release private and synthetic.
+
 The [independent checkout](../../quality/connected-clients.md) reproduced the source ZIP digest, installed dependencies, migrated and seeded a separate database, compiled the web app and verified the three clients together. Native binary reproducibility and release signing remain open.
 
 The [current staging and build evidence](../../release/acceptance-report.md) covers a synthetic private deployment. Android debug and unsigned iOS simulator archives have individual checksums. No store package or live service is approved.

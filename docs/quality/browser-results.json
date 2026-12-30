@@ -12,7 +12,7 @@
           "tags": [],
           "tests": [
             {
-              "timeout": 190000,
+              "timeout": 60000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "",
@@ -22,12 +22,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 10715,
+                  "duration": 2166,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T06:27:06.711Z",
+                  "startTime": "2026-12-28T06:49:52.218Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -54,7 +54,7 @@
           "tags": [],
           "tests": [
             {
-              "timeout": 190000,
+              "timeout": 60000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "",
@@ -64,12 +64,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3809,
+                  "duration": 1506,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T06:27:18.080Z",
+                  "startTime": "2026-12-28T06:49:55.240Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -106,12 +106,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6135,
+                  "duration": 1937,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T06:27:21.923Z",
+                  "startTime": "2026-12-28T06:49:56.756Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -122,6 +122,48 @@
           "id": "b018fb422dd9cd1fd1e5-3b1d846918e15d2f8c7b",
           "file": "controls.spec.ts",
           "line": 3,
+          "column": 5
+        }
+      ]
+    },
+    {
+      "title": "engagement.spec.ts",
+      "file": "engagement.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "owner reviews a campaign and a linked customer can withdraw and unlink",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 60000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1703,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-28T06:49:58.702Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "813f5a76f2ef1756dc75-1d0de5ad3a8ddb8e4cd8",
+          "file": "engagement.spec.ts",
+          "line": 4,
           "column": 5
         }
       ]
@@ -138,7 +180,7 @@
           "tags": [],
           "tests": [
             {
-              "timeout": 190000,
+              "timeout": 60000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "",
@@ -148,12 +190,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 3863,
+                  "duration": 1034,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T06:27:28.087Z",
+                  "startTime": "2026-12-28T06:50:00.414Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -190,12 +232,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 6014,
+                  "duration": 1576,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T06:27:31.994Z",
+                  "startTime": "2026-12-28T06:50:01.458Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -224,12 +266,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 8681,
+                  "duration": 1291,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T06:27:38.041Z",
+                  "startTime": "2026-12-28T06:50:03.042Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -256,7 +298,7 @@
           "tags": [],
           "tests": [
             {
-              "timeout": 190000,
+              "timeout": 60000,
               "annotations": [],
               "expectedStatus": "passed",
               "projectId": "",
@@ -266,12 +308,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 15992,
+                  "duration": 1313,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T06:27:46.779Z",
+                  "startTime": "2026-12-28T06:50:04.342Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -308,12 +350,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 46360,
+                  "duration": 3488,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-12-27T06:28:02.912Z",
+                  "startTime": "2026-12-28T06:50:05.692Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -331,12 +373,12 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-12-27T06:27:04.806Z",
-    "duration": 104820.065,
-    "expected": 8,
+    "startTime": "2026-12-28T06:49:51.377Z",
+    "duration": 17877.014000000003,
+    "expected": 9,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0
   },
-  "scope": "Local synthetic Chromium on isolated temporary ports"
+  "scope": "Chromium on the GitHub Actions Linux runner using synthetic data"
 }

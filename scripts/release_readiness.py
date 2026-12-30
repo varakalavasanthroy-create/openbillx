@@ -281,6 +281,11 @@ def quality_checks(pins):
             "test_reviewed_item_warranty_proof_revision_and_private_export",
             "test_subscription_consent_calendar_job_delivery_and_cancellation",
             "test_field_evidence_binds_raster_coordinates_confidence_and_checked_amounts",
+            "test_commit_before_receipt_revocation_response",
+            "test_commit_failure_cannot_acknowledge_a_write",
+            "test_concurrent_coupon_limits_scope_replay_and_return",
+            "test_campaign_budget_snapshot_withdrawal_pause_cancel_and_frequency",
+            "test_reward_link_preferences_feedback_attribution_and_delete",
         }
         if db == "postgres":
             required.add("test_postgres_rls_without_owner_bypass")
@@ -381,7 +386,8 @@ def main():
             raise SystemExit("\n".join(issues))
         return
     if pending_notices:
-        issues.append(f"Web license inventory contains {pending_notices} entries awaiting review")
+        noun = "entry" if pending_notices == 1 else "entries"
+        issues.append(f"Web license inventory contains {pending_notices} {noun} awaiting review")
     if args.json:
         print(
             json.dumps(

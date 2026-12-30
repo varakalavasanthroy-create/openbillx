@@ -1,30 +1,43 @@
-# OpenBillX developer build acceptance
+# OpenBillX staging acceptance
 
-[Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from e4a581a. The [application revision 8ba96df](https://github.com/varakalavasanthroy-create/openbillx/commit/8ba96dfdcf98a84381b754d1a5146a4401ca28a0) is deployed in private Cloud staging for synthetic testing. The [evidence summary](../requirements/evidence-summary.md) records 61 of 141 original instructions with local evidence and 80 open instructions. Another 62 narrower behavioral requirements overlap this scope. The five earlier local passes and nine partial stages in the [status register](../implementation/status.md) are limited to their named scopes. All 14 independent reviews are pending. Production remains blocked.
+[Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application revision dd2b7de](https://github.com/varakalavasanthroy-create/openbillx/commit/dd2b7de4e1f958f9cf02ad9f18325baf27489325) is running on private staging for synthetic tests. **Production remains blocked.**
+
+The [requirement register](../requirements/review-matrix.csv) records 68 of 141 original instructions with complete local evidence. Seven of the 80 previously open instructions now have passing local coverage. The other 73 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+
+## Changes since 0ee1baf
+
+The [customer guide](../ops/customer-engagement.md) describes duplicate review, import, assigned support, recorded feedback, frozen campaign audiences, budget limits, channel blocks and local delivery. The loyalty policy covers points, coupon eligibility, concurrent use limits and returns. Linked consumers can export rewards, withdraw consent and remove the link. Owners can configure and reauthorize the messaging sandbox. External transport is disabled.
 
 ## Regression results
 
-The [PR checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52234309713) and [branch checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52234303977) passed on application revision 8ba96df. Related checks cover the [register](../quality/requirements-tests.xml), [OCR scoring, contracts and release gates](../quality/release-tests.xml). The tests below include previously covered behavior and should not be added together.
+The [pull request checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52242455622), [branch checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52242450035) and [build jobs](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52242449993) passed. The database and browser evidence comes from GitHub's complete runs. The [archive record](../quality/hosted-checks.json) lists the original SHA-256 values. The workflow keeps passing test reports for seven days.
 
 | Check | Observed result | Evidence |
 |---|---|---|
-| SQLite | GitHub recorded 120 passes and two skips on the application revision. See the updated local suite separately. | [Database](../quality/api-tests.xml) and [hosted API tests](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52234309713/job/161529001173) |
-| PostgreSQL 17 | GitHub recorded 121 passes and one skip on the application revision. Restricted-role tests exercise ownership, checkout and receipt privacy. | [Database](../quality/postgres-tests.xml) and [new workflows](../quality/pg-features.xml) |
-| Chromium | Eight cases passed on the application revision, including personal item and warranty entry, a month-end subscription renewal, offline reload, provisional copy download, reconciliation, revocation, kitchen and wallet workflows. | [Hosted browser run](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52234309713/job/161529001306) |
-| Flutter | Analysis passed for three packages with Flutter 3.50.2. Ten shared tests and one signed-out widget test per app passed. | [Instructions](../mobile/build.md) and [local output](../quality/mobile/mobile-test.log) |
-| Connected clients | The web client and both Flutter entries used the same disposable API. Both app widgets displayed invalid sign-in messages. The web register confirmed one mobile sale and balanced journals. | [Clean checkout, test limits and reproduction](../quality/connected-clients.md) |
-| Build and contracts | Web production build, generated API and TypeScript checks, four client tests, web lint, Python type checks and Ruff passed with Node 24.22.3 and Python 3.12.14. | [Setup](../../README.md#testing) |
-| Dependencies | No reported npm or Python advisories at scan time. The preflight matched the Python pins and recovered 38 web notice records. Eleven web entries still need manual review. | [npm audit](../quality/npm-audit.json) and [Python audit](../quality/python-audit.json) |
-| Security | Bandit reported eleven low findings. Gitleaks scanned the complete tracked tree. Account fixtures now generate unique synthetic passwords. | [Findings](../security/findings.csv) and [historical review](../security/remediation.md) |
-| Recovery | SQLite ledger and private-file restore passed. PostgreSQL restored seventeen matching tables with 38 policies at 0014. | [Drill results](../quality/postgres-restore.txt) and [operator instructions](../ops/backup-restore.md) |
-| OCR | Earlier baseline with four languages and seven pack combinations on 12 distinct synthetic receipts. Hindi missed two of three printed totals, also with English enabled. | [Field results](../quality/ocr-language-trial.json) and [error rates](../quality/ocr-scores.md) |
-| Checkout load | Earlier local run issued 40 of 40 invoices. The p95 of 3.12 seconds during concurrent builds is historical. | [Limitations](../quality/performance-results.md) |
+| SQLite | 133 passed, two PostgreSQL-only cases skipped | [JUnit](../quality/api-tests.xml) |
+| PostgreSQL 17 | 134 passed, one SQLite-only case skipped | [JUnit](../quality/postgres-tests.xml) |
+| Chromium | Nine scenarios passed, including campaign scheduling, withdrawal, offline replay, merchant and consumer flows | [Browser report](../quality/browser-results.json) |
+| Wallet | No installation eligibility errors, horizontal overflow or automated WCAG A and AA findings on the tested wallet page at 390 and 1280 pixels. Reward enrollment had keyboard focus coverage. | [Local Chromium check](../quality/wallet-pwa.json) |
+| Android and iOS | Both Android debug and both unsigned iOS simulator bundles passed checksum and nested file inspection | [Mobile digests](../quality/mobile/build-artifacts.json) |
+| Recovery | The isolated PostgreSQL restore matched 28 populated tables, migration 0015 and 46 public policies | [Restore record](../quality/postgres-restore.txt) |
+| Security | Hosted pip-audit and npm audit reported no known vulnerabilities at scan time. Eleven low-severity Bandit findings remain reviewed. | [Findings](../security/findings.csv) |
+| Redistribution | The upstream notice for ten sharp-libvips variants matched their recorded source commit. The client-only 0.0.1 attribution remains unresolved. Native redistribution requires independent review. | [License policy](../compliance/license-policy.md) |
 
-An earlier local Chromium run passed five scenarios. The sixth timed out waiting for a notification after the invoice already showed a full return. The test now waits for the recorded return, checks both confirmations and verifies the paid amount. The targeted rerun and the full six-scenario rerun passed.
+The full hosted suites supersede the interrupted local database runs. An earlier local administration check timed out waiting for access on a loaded host. All nine cases completed against the standalone build with longer local waits, and the hosted runs passed with standard timeouts. Starlette issued a transport deprecation warning. Device installation, screen reader testing, store signing and real provider behavior remain unverified.
 
-The SQLite recovery command now verifies sanitized files against their stored raster digest and excludes pending deletions. It still accepts older uploads by original checksum. The database test client produced a Starlette HTTP transport deprecation warning. Test data is synthetic. The account export excludes authentication material. The [permission matrix](../architecture/permissions-matrix.csv) describes the intended application boundaries.
+## Private staging
 
-The earlier [load and recovery drill](../quality/recovery-and-load.md) preserved seven table snapshots and eight files on each run. Review the spread across three four-register trials before drawing capacity conclusions.
+The operator stopped writes, preserved a PostgreSQL dump and private documents, then applied migration 0015. The upgrade retained all measured counts and added eight access policies. The application uses existing runtime images with read-only application mounts, pinned Python additions and Poppler. The runtime database role has neither superuser nor row-security bypass privileges.
+
+An early post-restart check exposed a receipt revocation race. FastAPI had sent success before the database committed. The [transaction tests](../../tests/test_commit_boundary.py) reproduced that ordering and verified that a failed commit can no longer acknowledge a write. The patched API now completes the transaction before response headers are sent. All 37 [staging checks](../quality/staging-check.json) passed before and after a service and database restart, then again after the Cloud workspace resumed.
+
+A separate run of the same suite rotated and revoked a receipt through 20 cycles. All 20 immediate verification requests and all 20 direct reads of revoked links returned 404 without waiting or retrying. This run included 203 API requests. Its p95 was 38 ms and the maximum was 312 ms.
+
+An earlier store read returned HTTP 500 through the web proxy when the upstream request took 30.6 seconds during competing local tests. Store reads in the patched runs took 174 ms before restart, 209 ms after restart and 29 ms after Cloud resume. Concurrent capacity and production latency remain unproven. The [earlier load tests](../quality/performance-results.md) also have unresolved targets.
+
+## Developer builds
+
+The [container job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52242449993/job/161554818465) checked the development stack. For historical context, the prior [connected-client exercise](../quality/connected-clients.md) used one disposable API for the web and both Flutter clients. The [OCR language trial](../quality/ocr-language-trial.json) still requires human verification. Earlier Hindi samples missed two of three printed totals.
 
 ## Reproduction
 
@@ -34,32 +47,16 @@ The earlier [load and recovery drill](../quality/recovery-and-load.md) preserved
 4. Follow [mobile checks](../mobile/build.md) and run `.venv/bin/python scripts/mobile_inventory.py`. Use `.venv/bin/pip-audit -r requirements.lock`, `npm audit`, `.venv/bin/bandit -r services` and the [history scan](../security/remediation.md). Review any matches.
 5. For the evidence indexes, run `python3 scripts/research_index.py`, `python3 scripts/review_matrix.py` and `python3 scripts/report_coverage.py`. Run `python3 scripts/check_docs.py` and `.venv/bin/python scripts/validate_traceability.py`. The link check covers local Markdown destinations, excluding supplied inputs. It does not test remote URLs.
 
+
+6. With the synthetic web stack running, run `CHROMIUM_PATH=/usr/bin/chromium node scripts/check_wallet_pwa.mjs http://localhost:3000`. This check creates a private test account and purchase. It requires a regular temporary Chromium profile.
+7. Run `bash scripts/check_postgres_recovery.sh` on an isolated Docker host. On synthetic private staging, run `.venv/bin/python scripts/staging_check.py --base "$PRIVATE_HTTP_BASE" --origin "$PUBLIC_WEB_URL" --revocation-cycles 20`. The test creates synthetic history. Never use real customers.
+8. Run `make production-check` and review the [remaining requirements](blockers.md). A passing CI build does not authorize a public launch.
+
 ## Upgrade and rollback
 
 Back up the database and private documents together. Migration 0007 adds staff assignments and payment and refund events. Assign stores to existing multi-store staff. Review historical cash credits against till records. Migration 0008 adds optional per-store cost tracking for new products. Legacy quantity-only items retain unknown cost. Migration 0009 retains tax-exclusive prices for existing products. Older offline requests without quotes can still use the current catalog. Review them before reconnecting.
 
 Migration 0014 adds private wallet profiles and care records, delivery clocks and alerts, append-only activity and raster digests. Migration 0013 adds audit and event correlation, scoped indexes and tenant module settings. See the [upgrade procedure](../ops/deploy.md) before maintenance. Migration 0010 adds wallet policies, reviewed scan imports and campaign audiences. Migration 0011 creates append-only bank entries. Migration 0012 adds account protection, reminder preferences, campaign limits and append-only split plans and events. Protect the [independent MFA key](../ops/account-security.md) before enrollment. Restore the matched prior database, documents and application revision to roll back. Reconcile any later transactions before accepting new writes. The isolated PostgreSQL drill upgraded 0009 through 0014. All seventeen tested tables matched, including the new private records.
 
-## Private staging
 
-The private deployment uses the existing Linux runtime images with the current application files, pinned Python additions and Debian Poppler utilities mounted read-only. A local rebuild stalled while handling large layers. A separate hosted job verified the committed Dockerfiles. Staging has an isolated PostgreSQL volume, private documents and a restricted runtime identity. Only the web port is published. The Cloud gateway is intended for the environment owner while the workspace is active. Use synthetic records only.
-
-The [staging exercise](../../scripts/staging_check.py) passed [32 checks](../quality/staging-check.json) before and after restart and again after the workspace resumed. Coverage includes account rejection, session flags, buyer isolation, item and amount search, split tax reconciliation, pricing, journals, loyalty, returns, admin access, sparse demand, audit correlation, structured OCR, proof previews, single-page PDF deletion, private tags, warranty replay, calendar renewal and reminder delivery. The probe used the private network and configured HTTPS origin. Gateway login, certificate renewal and public availability are outside this test.
-
-The service upgrade preserved all measured business counts, audit entries and outbox rows. Four additional owner policies brought the total to 38. The migration service was recreated before restarting the stack. The [restart record](../quality/staging-check.json) includes the retained counts and the check for a restricted runtime role. The home page returned 200 and the anonymous account endpoint returned 401.
-
-## Developer stack
-
-The [hosted container job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52234303862/job/161528983008) built the developer stack and checked readiness, web rendering and denial of anonymous account access. A prior database restart interrupted the local OCR worker. The new regression test simulates successive connection errors, recovery, and delay reset. It also checks that a changed file fails before OCR. Actual unplanned failover remains open.
-
-The production Compose merge passed a configuration-only test with ephemeral settings and rejected a missing key. The API accepted a synthetic secure configuration. No public production service was started. The [operator backup test](../ops/backup-restore.md) checked a synthetic round trip with GnuPG 2.4.7, a wrong key, truncated input, private permissions and overwrite protection. Neither an offsite restore nor a key-custody exercise was performed.
-
-## Hosted artifacts
-
-Both Android debug APKs and both iOS simulator builds passed. All four downloaded archive sizes and SHA-256 digests matched GitHub. The [native and container workflow](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52234303862) builds ARM64 debug APKs and unsigned iOS simulator apps. Hosted artifacts expire after seven days. [Mobile build notes](../mobile/build.md) cover API configuration, signing and file paths. [Artifact digests](../quality/mobile/build-artifacts.json) record the downloaded archives. The Android packages contained the ARM64 Flutter library, compiled classes and an Android manifest. Apple bundles identified themselves as iPhone simulator builds with distinct bundle IDs. Physical-device launch, sign-in, verified deep links, printing and recovery remain open.
-
-## Limits
-
-A developer preview is available for synthetic use. A release candidate requires passing build, security, license, device, restore and applicability reviews on the proposed revision. Production also requires an approved host, operating owner and explicit rollout decision. See the [remaining work per requirement](../requirements/review-matrix.csv), [risk review](../security/threat-model.md), [source limitations](../research/verification-recovery.md) and [cost assumptions](../architecture/adr/0004-delivery.md). The scan registry covers installed and optional libraries. Eleven web inventory rows still await manual review. Zero known advisories in one scan cannot establish production security.
-
-A prior [API audit failure](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/51169329838/job/158034782515) involved a dependency removed with Pillow and ReportLab. Redistribution of native libraries and SDK components still needs review. The [provider matrix](../integrations/provider-matrix.csv) distinguishes local records from test protocol and disabled external rails. No real funds, messages, production deployment, signing, store submission, tax approval or device validation are established by these results.
+Migration 0015 adds the directory, scoped support records, reward links, immutable campaign reviews and delivery timers. See [deployment and rollback](../ops/deploy.md) and [recovery](../ops/backup-restore.md) before restarting workers.

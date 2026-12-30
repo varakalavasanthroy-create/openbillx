@@ -109,3 +109,11 @@ In Wallet, use the merchant, invoice or item text, dates, category and source to
 Owners and managers can open **Review a sales or demand estimate** on the overview for one store. Select a single product for quantities. The review compares the previous week, seven-day average and weekday smoothing on up to 28 rolling historical predictions. It uses up to 84 completed India calendar days from issued sales, excludes returns and today's transactions and treats gaps after the first sale as zeros. At least 42 days, 14 selling days and recent activity are required. The range uses the 90th percentile of past absolute errors. Closures, stockouts and festivals can make it unreliable. The planning override is temporary and never orders stock.
 
 See [module controls](../ops/modules.md) for tenant settings and [mobile receipt access](../mobile/wallet-sync.md) for device limitations.
+
+## Customer profiles and rewards
+
+In Customers, search by name, contact or tag. Select a result to review purchases, add a staff note or open a conversation. A shared phone or email is a prompt to check the records. Saving your decision keeps both histories intact. Record marketing choices separately from receipt delivery. Closing a confirmation changes nothing.
+
+To test a campaign, the owner configures Local messaging under Integrations and authorizes the sandbox. In Campaigns, save the message, check its text and recipient limit, then freeze the audience. The calendar shows the estimate and remaining work. Only the owner can schedule, pause or cancel. A recorded delivery is a local test result.
+
+For rewards, the owner verifies the customer at the counter and issues a one-time code. The customer enters it under My wallet. There they can check points and coupons, change permissions, block a channel, download their data and remove a link. Removal withdraws both permissions. The merchant retains accounting and loyalty records. See [the operating rules](../ops/customer-engagement.md) for expiry and refunds.

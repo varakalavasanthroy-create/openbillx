@@ -12,6 +12,8 @@ Migration 0009 defaults old products to tax-exclusive pricing. New products may 
 
 ## Current revision
 
+Receipt tests support a durable queue, separate delivery consent, capped retries, channel blocks and duplicate suppression. The WhatsApp formatter uses a local utility template. No provider acceptance or dispatch is claimed. The QR link remains independent.
+
 New queued lines carry the price, tax rate and inclusion flag for server comparison. The two-register test interrupts the first acknowledgement. The review queue can reject a GSTIN request or escalate it without modifying the invoice. Receipt labels support four languages and 58 or 80 mm print layouts.
 
 ## Remaining work

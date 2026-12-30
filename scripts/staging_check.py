@@ -48,7 +48,9 @@ def local(url):
     return url
 
 
-def verify(base, origin, secure=True):
+def verify(base, origin, secure=True, revocation_cycles=1):
+    if not 1 <= revocation_cycles <= 50:
+        raise ValueError("Use between one and fifty receipt revocation cycles")
     with httpx.Client(
         base_url=base, timeout=60, trust_env=False, headers={"Origin": origin}
     ) as client:
@@ -291,8 +293,15 @@ def verify(base, origin, secure=True):
         request("DELETE", link_path, consumer)
         assert request("GET", "/rewards", consumer).json() == []
         checks.append("consumer rewards export and unlink")
-        request("DELETE", "/invoices/" + invoice["id"] + "/receipt-link", shop)
-        request("POST", "/receipts/verify", code=404, json=proof)
+        link_path = "/invoices/" + invoice["id"] + "/receipt-link"
+        for index in range(revocation_cycles):
+            if index:
+                proof["token"] = request("POST", link_path, shop).json()["receipt_token"]
+                assert request("POST", "/receipts/verify", json=proof).json()["matches"]
+            # A successful response must mean the revocation has already committed.
+            request("DELETE", link_path, shop)
+            request("POST", "/receipts/verify", code=404, json=proof)
+            request("GET", "/receipts/" + proof["token"], code=404)
         checks.extend(
             ["QR and PDF", "consumer claim", "owner isolation", "verification and revocation"]
         )
@@ -398,6 +407,13 @@ def verify(base, origin, secure=True):
         return {
             "checked_utc": datetime.now(UTC).isoformat(),
             "passed": checks,
+            "revocation_probe": {
+                "cycles": revocation_cycles,
+                "immediate_verify_404": revocation_cycles,
+                "immediate_read_404": revocation_cycles,
+                "wait_between_revoke_and_verify": False,
+                "last_link_revoked": True,
+            },
             "api_timing_ms": {
                 "requests": len(timings),
                 "p95": sorted(timings)[(len(timings) * 95 - 1) // 100],
@@ -414,7 +430,17 @@ if __name__ == "__main__":
     cli.add_argument("--base", type=local, default="http://127.0.0.1:3000")
     cli.add_argument("--origin", required=True)
     cli.add_argument("--development", action="store_true")
+    cli.add_argument(
+        "--revocation-cycles",
+        type=int,
+        default=1,
+        help="Immediate revoke and verify checks per synthetic receipt, from 1 to 50",
+    )
     args = cli.parse_args()
     if not __debug__:
         raise SystemExit("Checks require Python assertions")
-    print(json.dumps(verify(args.base, args.origin, not args.development), indent=2))
+    print(
+        json.dumps(
+            verify(args.base, args.origin, not args.development, args.revocation_cycles), indent=2
+        )
+    )

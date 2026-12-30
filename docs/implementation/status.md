@@ -2,7 +2,7 @@
 
 OpenBillX is a developer build. The table records the work verified or documented in each stage. PASS applies only to the named local acceptance scope in that handoff. Each stage retains its full backlog. PARTIAL means that checks or features in the acceptance gate remain open. See the [acceptance report](../release/acceptance-report.md), [open requirements](../release/blockers.md), [risk register](risk-register.md) and [historical checkpoint](recovery-checkpoint.md).
 
-The [private staging exercise](../quality/staging-check.json) passed 32 checks before and after a full service restart at schema 0014. The [source and platform summary](../requirements/evidence-summary.md) covers 61 locally evidenced instructions and 80 open ones. Use the [complete register](../requirements/review-matrix.csv) for the next verification step in each row.
+The [private staging exercise](../quality/staging-check.json) passed 37 checks before and after a full service restart at schema 0015. The [source and platform summary](../requirements/evidence-summary.md) covers 68 locally evidenced instructions and 73 open ones. Use the [complete register](../requirements/review-matrix.csv) for the next verification step in each row.
 
 | Stage | Area | Latest work | Local acceptance |
 |---|---|---|---|
@@ -12,7 +12,7 @@ The [private staging exercise](../quality/staging-check.json) passed 32 checks b
 | [04](handoffs/stage-04.md) | Identity and APIs | Correlate restricted audit entries with transactional lifecycle events | PARTIAL |
 | [05](handoffs/stage-05.md) | Billing and receipts | Download provisional copies and enforce expiring receipt links | PASS for local checkout and receipts |
 | [06](handoffs/stage-06.md) | Merchant and inventory | Compare daily, store and product metrics against issued sales | PASS for core merchant workflow |
-| [07](handoffs/stage-07.md) | CRM and loyalty | Preview and refresh audited customer segments | PARTIAL |
+| [07](handoffs/stage-07.md) | CRM and loyalty | Review audience and consent, manage support, issue coupons and check customer rewards | PARTIAL |
 | [08](handoffs/stage-08.md) | Consumer wallet | Track proof, item warranties, opt-in reminders and confirmed renewals | PARTIAL |
 | [09](handoffs/stage-09.md) | Android and iOS | Verify two Android debug and two iOS simulator bundles | PARTIAL |
 | [10](handoffs/stage-10.md) | OCR and AI | Inspect structured receipt candidates, confidence, locations and arithmetic before saving | PARTIAL |

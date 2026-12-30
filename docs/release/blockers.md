@@ -2,7 +2,7 @@
 
 Read the [acceptance report](acceptance-report.md) alongside the full [stage backlog](../implementation/backlog.md).
 
-The [80 outstanding instructions](../requirements/review-matrix.csv) each identify their next action. Filter the status column for in_progress. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on 11 web license inventory entries awaiting manual review.
+The [73 outstanding instructions](../requirements/review-matrix.csv) each identify their next action. Filter the status column for in_progress. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on one web notice awaiting review for client-only 0.0.1.
 
 ## Stage 01 · Research and requirements
 
@@ -30,11 +30,11 @@ Legacy cost conversion, purchase invoice matching, batch, serial and expiry trac
 
 ## Stage 07 · CRM and loyalty
 
-Contact merge review, omnichannel inbox, provider callbacks, live dispatch, coupons, tiers, referrals and gift-card accounting remain. All live channels need credentials and authorization.
+Verify provider callbacks, rate limits, remote receipts and approved templates in a provider sandbox. Gift cards and referrals still need a closed-loop ledger, accounting review and abuse controls. No real dispatch is enabled.
 
 ## Stage 08 · Consumer wallet
 
-Shared group allocation, richer budget exports, offline mobile wallet startup, verified rewards and full privacy request fulfillment remain. Delivery is limited to the in-app inbox.
+Group allocation, richer budget exports, offline mobile wallet startup and full privacy request fulfillment remain. Delivery is limited to the in-app inbox.
 
 ## Stage 09 · Android and iOS
 

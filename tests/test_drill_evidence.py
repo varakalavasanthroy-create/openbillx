@@ -16,8 +16,13 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
     native = read("mobile/build-artifacts.json")
     assert native["commit"] == deploy["application_commit"]
     assert deploy["secure_cookie_required"] and deploy["synthetic"]
-    assert len(set(deploy["passed"])) == len(deploy["passed"]) == 32
+    assert len(set(deploy["passed"])) == len(deploy["passed"]) == 37
     assert set(deploy["passed"]) >= {
+        "private profile and contact search",
+        "single-use rewards link and feedback inbox",
+        "deduplicated local receipt delivery",
+        "reviewed schedule and channel opt-out",
+        "consumer rewards export and unlink",
         "filtered wallet isolation",
         "split tax reconciliation",
         "owner controls",
@@ -34,14 +39,27 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
     }
     restart = deploy["restart"]
     assert restart["application_commit"] == native["commit"]
-    assert restart["schema"] == "0014" and restart["runtime_restricted"]
+    assert restart["schema"] == "0015" and restart["runtime_restricted"]
     assert restart["anonymous_me_status"] == 401 and restart["homepage_status"] == 200
-    assert restart["retained_counts"]["rls_policies"] == 38
+    assert restart["retained_counts"]["rls_policies"] == 46
     assert deploy["checked_utc"] > deploy["before_restart_utc"]
+    assert deploy["rechecked_utc"] > deploy["checked_utc"]
+    assert deploy["revocation_probe"] == {
+        "cycles": 20,
+        "immediate_verify_404": 20,
+        "immediate_read_404": 20,
+        "wait_between_revoke_and_verify": False,
+        "last_link_revoked": True,
+    }
+    for name in ("timings_before_restart", "api_timing_ms", "timings_after_resume"):
+        timing = deploy[name]
+        assert timing["requests"] >= len(deploy["passed"])
+        assert 0 <= timing["p95"] <= timing["maximum"]
+        assert timing["store_listing"]
     upgrade = deploy["upgrade"]
-    assert upgrade["from"] == "0013" and upgrade["to"] == "0014"
-    assert upgrade["before"]["rls_policies"] == 34
-    assert upgrade["after"] == {**upgrade["before"], "rls_policies": 38}
+    assert upgrade["from"] == "0014" and upgrade["to"] == "0015"
+    assert upgrade["before"]["rls_policies"] == 38
+    assert upgrade["after"] == {**upgrade["before"], "rls_policies": 46}
     assert {
         "invoices",
         "refunds",

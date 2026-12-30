@@ -10,6 +10,8 @@ Customer activity uses the latest qualifying invoice date, net spend and frequen
 
 ## Current revision
 
+The [operator guide](../../ops/customer-engagement.md) covers customer search, duplicate review, import, export and assigned support conversations. Test campaigns freeze the audience and budget before scheduling. The worker rechecks grants and channel blocks, limits frequency and records attempts. Coupons are customer, product and store specific. Checkout and returns apply versioned rules alongside the stock and accounting transactions.
+
 Owners and managers with access to all stores can set an earliest preview time and a campaign-wide recipient cap. A preview rechecks the latest consent for each customer and deduplicates recipients across runs. Starting a preview is manual. No sender is enabled.
 
 ## Earlier work
@@ -18,7 +20,7 @@ Campaign audiences use purchase recency, frequency and net spend. Previewing a r
 
 ## Remaining work
 
-Contact merge review, omnichannel inbox, provider callbacks, live dispatch, coupons, tiers, referrals and gift-card accounting remain. All live channels need credentials and authorization.
+Verify provider callbacks, rate limits, remote receipts and approved templates in a provider sandbox. Gift cards and referrals still need a closed-loop ledger, accounting review and abuse controls. No real dispatch is enabled.
 
 ## Reproduction and evidence
 

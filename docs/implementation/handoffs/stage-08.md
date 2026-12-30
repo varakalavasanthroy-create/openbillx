@@ -10,6 +10,8 @@ Wallet edits preserve omitted fields. Return and warranty deadlines, notes and c
 
 ## Current revision
 
+My wallet supports a ten-minute code issued after an in-person check, merchant-specific points and coupons, an independent public review option, feedback, channel opt-outs, export and removal of a rewards link. [Chromium checks](../../quality/wallet-pwa.json) cover installation eligibility, keyboard access, private response caching and automated WCAG checks at two widths. Device installation and assistive-technology acceptance remain separate.
+
 [Items, returns and warranties](../../user/guide.md) keeps personal lines, proof and tags separate from the issuer. A documented warranty needs an attachment. Completion stops the return alert while preserving separate warranty coverage. User-confirmed renewals retain the calendar anchor across short months. The SQL worker publishes owner-only in-app alerts. Read acknowledgements can be retried. No payment is initiated.
 
 [Wallet filters](../../user/guide.md) include purchase date, amount, category, merchant and claimed item text. The server rejects cross-currency amount comparisons. Splits allocate residuals, tax and included tips and flag stale totals after refunds. Owner-entered settlement records have no provider verification.
@@ -22,7 +24,7 @@ Owners can search claimed items, invoice numbers and dates. Confirmation of a re
 
 ## Remaining work
 
-Shared group allocation, richer budget exports, offline mobile wallet startup, verified rewards and full privacy request fulfillment remain. Delivery is limited to the in-app inbox.
+Group allocation, richer budget exports, offline mobile wallet startup and full privacy request fulfillment remain. Delivery is limited to the in-app inbox.
 
 ## Reproduction and evidence
 

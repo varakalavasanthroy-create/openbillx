@@ -12,6 +12,8 @@ Provider IDs are unique across sandbox events. Confirmed handover moves cash out
 
 ## Current revision
 
+The integration panel shows disabled providers, fee and approval dependencies, the current local state, successful sync time and owner reauthorization. Only the local messaging sandbox can be configured. The payment simulator still cannot collect funds.
+
 The [local invoice comparison](../../../integrations/README.md) validates merchant report dates, references, refunds and currency against a manually mapped file. Discrepancies are review items only. Six destination labels share a format. Native schema mapping and partner sandbox acceptance remain open.
 
 Migration 0011 adds append-only bank postings. Verified collections and refunds on receivable sales use a tenant reference and request key. [Posting rules](../../architecture/accounting-posting-rules.md) cover fees, overpayment rejection, refund liability, all-time reports and read-only reconciliation.

@@ -1,8 +1,20 @@
 # OpenBillX staging acceptance
 
-[Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from e4a581a. [Application revision 63b5d20](https://github.com/varakalavasanthroy-create/openbillx/commit/63b5d20b390529c7169644c29f5eeff960dd378d) is running on private staging for synthetic tests. **Production remains blocked.**
+[Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application revision c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) runs on private staging with synthetic data. **Production remains blocked.**
 
-The [requirement register](../requirements/review-matrix.csv) records 71 of 141 original instructions with complete local evidence. 23 of the 93 previously open instructions now have passing local coverage. The other 70 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+The [requirement register](../requirements/review-matrix.csv) records 71 of 141 original instructions with complete local evidence. 23 of the 93 instructions open at e4a581a now have passing local coverage. The other 70 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+
+## Checkout and recovery at c7a962c
+
+The latest [private deployment](../quality/checkout-deployment.json) passed 42 synthetic checks on each side of a full restart. The [recovery drill](../quality/checkout-recovery.json) restored a stopped-write backup separately. All 28 retained files matched their digests. A repeat migration preserved 3,437 rows across 53 data tables. [Runtime checks](../quality/checkout-grants.json) retained 53 policies on 45 of 54 public tables and read-only migration history.
+
+The [proxy probe](../quality/checkout-proxy.json) included 484 requests at 777 ms p95. All 20 receipt revocations immediately denied direct reads and verification. Across four workers, store read p95 was 712.38 ms and checkout replay p95 was 854.83 ms. All 120 replays returned one invoice. API middleware alone recorded p95 of 614 ms for those reads and 753 ms for those retries. For each route, the sample includes the 120 successful requests between the initial sale and replay and the summary read. It excludes readiness checks. That puts the API above target even before web proxy overhead. The prior replay p95 was 455.60 ms. The local target is 250 ms. The [monitoring check](../quality/checkout-monitor.json) recorded 816 requests and 0 server errors in its observation window. It rejected identifying input, raised the expected alarm on missing database data and cleared the alarm on recovery.
+
+Checkout now prices the cart in request order using one scoped product query. A grouped query reads store quantities and costs. A separate retry path uses the original signed-in actor, permitted store and request digest. In the [cart regression tests](../../tests/test_cart_queries.py), a PostgreSQL owner retry used five database reads and retained both locks. On private staging, a 200-item sale for 39,900 paise exhausted exactly 200 balances. A retry returned the same invoice without a receipt token. Both a changed store and an attempt to sell the exhausted stock failed with HTTP 409. The trial balance remained balanced. A single issuance took 1,679 ms, compared with 4,034 ms on 63b5d20. These single observations on shared infrastructure cannot establish capacity.
+
+A [repeat on the same revision](../quality/checkout-repeat.json) after the separate database trials recorded 448.02 ms p95 for 120 reads and 724.13 ms p95 for 120 replays. The second 200-item sale took 198 ms to issue. All 42 checks passed again. Every retry returned the original invoice, the journals balanced and both invalid requests returned 409. These samples vary on a shared host. The high-latency runs remain part of the release decision.
+
+The [checkout runs](../quality/recovery-and-load.md) provide two new four-register samples. Production acceptance still needs sustained capacity, target devices, approved providers and independent reviews. The 70 open instructions include 46 P0 and 24 P1 items. Ten of the 80 open at 0ee1baf have since gained local test evidence.
 
 ## Changes since e4a581a
 
@@ -12,24 +24,24 @@ The [operator dashboard](../ops/monitoring.md) aggregates sanitized API records,
 
 The [customer guide](../ops/customer-engagement.md) describes duplicate review, import, assigned support, recorded feedback, frozen campaign audiences, budget limits, channel blocks and local delivery. The loyalty policy covers points, coupon eligibility, concurrent use limits and returns. Linked consumers can export rewards, withdraw consent and remove the link. Owners can configure and reauthorize the messaging sandbox. External transport is disabled.
 
-## Regression results
+## Regression results at c7a962c
 
-The [pull request checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52758635477), [branch checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52758626994) and [build jobs](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52758672470) passed. The database, browser, native and container reports cover 63b5d20. The initial build run was cancelled. The manual replacement ran all five build jobs with the Intel simulator option. The [archive record](../quality/hosted-checks.json) lists the original SHA-256 values. The workflow keeps passing test reports for seven days.
+The [pull request checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52764722557), [branch checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52764714223) and [build jobs](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52765000408) passed. The database, browser, native and container reports cover c7a962c. The initial build run was cancelled. The manual replacement ran all five build jobs with the Intel simulator option. The [archive record](../quality/hosted-checks.json) lists the original SHA-256 values. The workflow keeps passing test reports for seven days.
 
 | Check | Observed result | Evidence |
 |---|---|---|
-| SQLite | 147 passed, six PostgreSQL-only cases skipped | [JUnit](../quality/api-tests.xml) |
-| PostgreSQL 17 | 152 passed, one SQLite-only case skipped | [JUnit](../quality/postgres-tests.xml) |
+| SQLite | 151 passed, six PostgreSQL-only cases skipped | [JUnit](../quality/api-tests.xml) |
+| PostgreSQL 17 | 156 passed, one SQLite-only case skipped | [JUnit](../quality/postgres-tests.xml) |
 | Chromium | Eleven scenarios passed, including branch inventory, category allocation, group revocation, campaign scheduling, consent withdrawal, offline replay and checkout | [Browser report](../quality/browser-results.json) |
 | Wallet | No installation eligibility errors, horizontal overflow or automated WCAG A and AA findings on the tested wallet page at 390 and 1280 pixels. Reward enrollment had keyboard focus coverage. | [Local Chromium check](../quality/wallet-pwa.json) |
-| Android and iOS | Both Android debug and both unsigned iOS simulator bundles passed checksum and nested file inspection | [Mobile digests](../quality/mobile/build-artifacts.json) |
+| Android and iOS | Both Android debug and both unsigned iOS simulator bundles passed checksum and nested file inspection | [Mobile digests](../quality/mobile/checkout-artifacts.json) |
 | Recovery | The isolated PostgreSQL restore matched 32 populated tables, migration 0016 and 53 public policies | [Restore record](../quality/postgres-restore.txt) |
 | Security | Hosted pip-audit and npm audit reported no known vulnerabilities at scan time. Eleven low-severity Bandit findings remain reviewed. | [Findings](../security/findings.csv) |
 | Redistribution | The upstream notice for ten sharp-libvips variants matched their recorded source commit. The client-only 0.0.1 attribution remains unresolved. Native redistribution requires independent review. | [License policy](../compliance/license-policy.md) |
 
 The full hosted suites supersede the interrupted local database runs. An earlier local administration check timed out waiting for access on a loaded host. The prior nine cases completed against the standalone build with longer local waits. The current hosted runs used standard timeouts. Starlette issued a transport deprecation warning. Device installation, screen reader testing, store signing and real provider behavior remain unverified.
 
-## Private staging
+## Earlier private staging
 
 The operator stopped writes, preserved a PostgreSQL dump and private documents, then applied migration 0016. The upgrade retained all measured counts and added seven access policies. The application uses existing runtime images with read-only application mounts, pinned Python additions and Poppler. The runtime database role has neither superuser nor row-security bypass privileges.
 
@@ -37,7 +49,7 @@ A [separate restore of that staging backup](../quality/staging-restore.json) rea
 
 The 63b5d20 redeployment kept schema 0016 and retained the measured counts. A [second isolated restore](../quality/redeploy-restore.json) matched the saved counts, verified all 24 retained document digests and preserved 2,333 rows across all 53 data tables after reapplying the restricted migration. The new stock checks read the sale and opening balance on different pages. The catalog and valuation each showed one unit after replay, without assigning a price to missing cost data.
 
-An early post-restart check exposed a receipt revocation race. FastAPI had sent success before the database committed. The [transaction tests](../../tests/test_commit_boundary.py) reproduced that ordering and verified that a failed commit can no longer acknowledge a write. The patched API now completes the transaction before response headers are sent. All 42 [staging checks](../quality/staging-check.json) passed before and after a service and database restart. The final probe passed all 42 again.
+An early post-restart check exposed a receipt revocation race. FastAPI had sent success before the database committed. The [transaction tests](../../tests/test_commit_boundary.py) reproduced that ordering and verified that a failed commit can no longer acknowledge a write. The patched API now completes the transaction before response headers are sent. All 42 [staging checks](../quality/staging-check.json) passed before and after a service and database restart. That probe also passed all 42 checks.
 
 The [web proxy probe](../quality/private-proxy.json) tested 20 receipt revocations and immediately received 404 for all 20 direct reads and all 20 verification attempts. Four clients sent 120 store reads and 120 checkout retries without issuing another invoice. Read p95 was 230.56 ms and retry p95 was 455.60 ms. The latter missed the 250 ms target. The full probe made 467 API requests. Its p95 was 312 ms and its maximum was 2,642 ms.
 
@@ -59,7 +71,7 @@ Staging initially allowed the API role to change the Alembic version table throu
 
 The [package comparison](../quality/mobile/comparison.json) found differences in every complete debug APK and simulator package across the two builds. See [build details](../mobile/build.md) for file-level results.
 
-The [container job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52758672470/job/163293696548) checked the development stack. For historical context, the prior [connected-client exercise](../quality/connected-clients.md) used one disposable API for the web and both Flutter clients. The [OCR language trial](../quality/ocr-language-trial.json) still requires human verification. Earlier Hindi samples missed two of three printed totals.
+The [container job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52765000408/job/163315239979) checked the development stack. For historical context, the prior [connected-client exercise](../quality/connected-clients.md) used one disposable API for the web and both Flutter clients. The [OCR language trial](../quality/ocr-language-trial.json) still requires human verification. Earlier Hindi samples missed two of three printed totals.
 
 ## Reproduction
 

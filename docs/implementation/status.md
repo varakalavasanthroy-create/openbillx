@@ -2,7 +2,7 @@
 
 OpenBillX is a developer build. The table records the work verified or documented in each stage. PASS applies only to the named local acceptance scope in that handoff. Each stage retains its full backlog. PARTIAL means that checks or features in the acceptance gate remain open. See the [acceptance report](../release/acceptance-report.md), [open requirements](../release/blockers.md), [risk register](risk-register.md) and [historical checkpoint](recovery-checkpoint.md).
 
-The [private staging exercise](../quality/staging-check.json) passed 42 checks before and after a full service restart at schema 0016. The [source and platform summary](../requirements/evidence-summary.md) covers 71 locally evidenced instructions and 70 open ones. Use the [complete register](../requirements/review-matrix.csv) for the next verification step in each row.
+The [private staging exercise](../quality/checkout-deployment.json) passed 42 checks before and after a full service restart at schema 0016. The [source and platform summary](../requirements/evidence-summary.md) covers 71 locally evidenced instructions and 70 open ones. Use the [complete register](../requirements/review-matrix.csv) for the next verification step in each row.
 
 The [completion plan](../requirements/completion-plan.md) links each remaining instruction to its stage, owner, dependencies, deliverables and required tests. The release check compares the original prompts with the tracker before it evaluates approvals.
 
@@ -12,7 +12,7 @@ The [completion plan](../requirements/completion-plan.md) links each remaining i
 | [02](handoffs/stage-02.md) | Component selection | Review weighted alternatives and verify software inventories | PARTIAL |
 | [03](handoffs/stage-03.md) | Development environment | Check contract drift, disposable seeds and isolated recovery | PASS for local development |
 | [04](handoffs/stage-04.md) | Identity and APIs | Correlate restricted audit entries with transactional lifecycle events | PARTIAL |
-| [05](handoffs/stage-05.md) | Billing and receipts | Download provisional copies and enforce expiring receipt links | PASS for local checkout and receipts |
+| [05](handoffs/stage-05.md) | Billing and receipts | Price 200-line carts, reconcile stock and retry a completed sale with both locks held | PASS for local checkout and receipts |
 | [06](handoffs/stage-06.md) | Merchant and inventory | Filter store balances by SKU and review movement quantities and costs | PASS for core merchant workflow |
 | [07](handoffs/stage-07.md) | CRM and loyalty | Review audience and consent, manage support, issue coupons and check customer rewards | PARTIAL |
 | [08](handoffs/stage-08.md) | Consumer wallet | Verify receipt claims, corrections, budgets, allocations and revocable group sharing | PASS for the local web wallet |

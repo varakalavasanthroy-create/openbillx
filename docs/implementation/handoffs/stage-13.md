@@ -37,3 +37,7 @@ See the [acceptance report and commands](../../release/acceptance-report.md), [r
 ## Historical synthetic recovery and timing
 
 The [two PostgreSQL runs](../../quality/recovery-and-load.md) tested rollback, an OCR worker exit, a database restart, storage failure, disabled sandbox callbacks, replay, and restoration of records and documents. The four-register checkout p95 of 2.14 seconds missed the 500 ms local target. The single-register repeat reached 212 ms. Reproduce with the [drill](../../../scripts/resilience_drill.py) and use the report's resource limits before comparing results.
+
+## Checkout revision c7a962c
+
+The checkout redeployment adds a fresh backup and restore, a full restart and two more restricted four-register trials. See the [verification record](../../quality/checkout-recovery.json). Independent approval remains open.

@@ -182,6 +182,8 @@ PROFILES = {
     "restricted-grants.json": 4,
     "restricted-0016-1.json": 4,
     "restricted-0016-2.json": 4,
+    "checkout-registers-1.json": 4,
+    "checkout-registers-2.json": 4,
 }
 
 
@@ -257,7 +259,9 @@ def test_latency_and_resource_samples_cover_each_workload():
         if file in PROFILES:
             assert report["runtime"] == {
                 "role": "grove_runtime",
-                "active_policies": 53 if file.startswith("restricted-0016-") else 46,
+                "active_policies": 53
+                if file.startswith(("restricted-0016-", "checkout-registers-"))
+                else 46,
                 "bypass": False,
             }
             assert samples["store_listing"]["parallel"] == 1
@@ -274,6 +278,11 @@ def test_latency_and_resource_samples_cover_each_workload():
                     durations = observations[group]
                     assert durations["calls"] >= samples[operation]["operations"]
                     assert 0 < durations["p95_ms"] <= durations["total_ms"]
+            if file.startswith("checkout-registers-"):
+                replay = profiles["offline_reconnect"]
+                # Background cleanup can add a locking call to the engine-wide sample.
+                assert replay["locking"]["calls"] >= 2 * sales
+                assert replay["other"]["calls"] == 3 * sales
             if file.startswith("restricted-new-"):
                 for operation, row in samples.items():
                     target = {"checkout": 500, "ocr_processing": 2000}.get(operation, 250)
@@ -283,3 +292,51 @@ def test_latency_and_resource_samples_cover_each_workload():
     assert before["locking"]["calls"] == after["locking"]["calls"] == 240
     assert before["other"]["calls"] == 960 and after["other"]["calls"] == 600
     assert read("restricted-4-3.json")["workload"]["offline_reconnect"]["p95_ms"] > 250
+
+
+def test_checkout_rollout_keeps_stock_and_ledger_balanced():
+    before = read("staging-check.json")
+    deploy = read("checkout-deployment.json")
+    probe = read("checkout-proxy.json")
+    drill = read("checkout-recovery.json")
+    grants = read("checkout-grants.json")
+    operations = read("checkout-monitor.json")
+    repeat = read("checkout-repeat.json")
+    assert repeat["checked_utc"] > probe["checked_utc"]
+    assert repeat["revocation_probe"] == probe["revocation_probe"]
+    assert repeat["checks_passed"] == probe["checks_passed"]
+    assert repeat["store_probe"]["checkout_replays"]["count"] == 120
+    assert repeat["store_probe"]["store_reads"]["count"] == 120
+    assert repeat["store_probe"]["invoices_after_replay"] == 1
+    update = deploy["redeployment"]
+    assert update["from"] == before["application_commit"]
+    assert update["to"] == deploy["application_commit"] == deploy["restart"]["application_commit"]
+    assert update["schema"] == deploy["restart"]["schema"] == "0016"
+    assert update["before"] == update["after"]
+    assert deploy["passed"] == before["passed"] and deploy["secure_cookie_required"]
+    assert deploy["before_restart_utc"] < deploy["checked_utc"] < deploy["rechecked_utc"]
+    for record in (grants, probe, drill, operations, repeat):
+        assert record["application_commit"] == update["to"]
+    assert probe["checked_utc"] == deploy["rechecked_utc"] and probe["checks_passed"] == 42
+    assert probe["revocation_probe"] == deploy["revocation_probe"] == before["revocation_probe"]
+    assert probe["store_probe"] == deploy["store_probe"]
+    assert probe["store_probe"]["invoices_after_replay"] == 1
+    assert probe["store_probe"]["checkout_replays"]["count"] == 120
+    assert probe["store_probe"]["store_reads"]["count"] == 120
+    assert deploy["prior_cart"]["synthetic"] and deploy["synthetic"]
+    for cart in (deploy["full_cart"], deploy["prior_cart"]["full_cart"], repeat["full_cart"]):
+        assert cart["items"] == cart["zero_balances"] == 200
+        assert cart["amount_minor"] == 39900 and cart["balanced"]
+        assert cart["invoice_count"] == 1
+        assert cart["exhausted_stock"] == cart["changed_branch"] == 409
+        assert set(cart["elapsed_ms"]) == {"preview", "issue", "replay"}
+        assert all(value > 0 for value in cart["elapsed_ms"].values())
+    assert not grants["metadata_writable_after"] and not drill["metadata_writable"]
+    assert drill["rows_unchanged"] >= update["before"]["audit_events"] > 0
+    assert drill["document_digests_checked"] == update["before"]["documents_awaiting_review"] > 0
+    assert drill["unchanged_data_tables"] + 1 == grants["public_tables"] == 54
+    assert drill["public_policies"] == grants["policies"] == 53
+    assert not operations["identifying_input_retained"]
+    assert operations["rejected_sample"]["alerts"] == ["database_sample_unavailable"]
+    assert operations["recovered"]["alerts"] == []
+    assert operations["recovered"]["metrics"]["api_5xx"] == 0

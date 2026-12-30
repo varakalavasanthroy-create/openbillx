@@ -1,0 +1,183 @@
+{
+  "synthetic": true,
+  "postgres_major": 17,
+  "catalog_products": 32,
+  "host": "x86_64",
+  "cpu_quota": "400000 100000",
+  "memory_limit_bytes": "17179869184",
+  "workload": {
+    "checkout": {
+      "operations": 120,
+      "parallel": 4,
+      "error_percent": 0,
+      "per_second": 5.76,
+      "p50_ms": 598.7,
+      "p95_ms": 1511.85,
+      "p99_ms": 1717.21
+    },
+    "store_listing": {
+      "operations": 120,
+      "parallel": 1,
+      "error_percent": 0,
+      "per_second": 6.94,
+      "p50_ms": 102.38,
+      "p95_ms": 377.89,
+      "p99_ms": 823.49
+    },
+    "receipt_pdf": {
+      "operations": 24,
+      "parallel": 3,
+      "error_percent": 0,
+      "per_second": 28.78,
+      "p50_ms": 75.09,
+      "p95_ms": 251.74,
+      "p99_ms": 258.14
+    },
+    "catalog_search": {
+      "operations": 64,
+      "parallel": 4,
+      "error_percent": 0,
+      "per_second": 19.64,
+      "p50_ms": 181.75,
+      "p95_ms": 437.05,
+      "p99_ms": 515.89
+    },
+    "dashboard": {
+      "operations": 40,
+      "parallel": 4,
+      "error_percent": 0,
+      "per_second": 17.34,
+      "p50_ms": 166.9,
+      "p95_ms": 440.95,
+      "p99_ms": 502.79
+    },
+    "sandbox_retries": {
+      "operations": 24,
+      "parallel": 4,
+      "error_percent": 0,
+      "per_second": 5.54,
+      "p50_ms": 472.86,
+      "p95_ms": 1872.41,
+      "p99_ms": 1927.52
+    },
+    "ocr_enqueue": {
+      "operations": 8,
+      "parallel": 2,
+      "error_percent": 0,
+      "per_second": 1.66,
+      "p50_ms": 394.22,
+      "p95_ms": 2867.51,
+      "p99_ms": 2867.51
+    },
+    "ocr_processing": {
+      "operations": 8,
+      "parallel": 2,
+      "error_percent": 0,
+      "per_second": 5.09,
+      "p50_ms": 324.91,
+      "p95_ms": 543.43,
+      "p99_ms": 543.43
+    },
+    "offline_reconnect": {
+      "operations": 120,
+      "parallel": 4,
+      "error_percent": 0,
+      "per_second": 8.61,
+      "p50_ms": 242.23,
+      "p95_ms": 2147.45,
+      "p99_ms": 2636.13
+    }
+  },
+  "database_profile": {
+    "checkout": {
+      "locks": {
+        "samples": 769,
+        "with_waiters": 754,
+        "peak_waiters": 3,
+        "oldest_observed_ms": 948.92
+      },
+      "locking": {
+        "calls": 241,
+        "total_ms": 51830.19,
+        "p95_ms": 668.07
+      },
+      "other": {
+        "calls": 2160,
+        "total_ms": 14937.2,
+        "p95_ms": 20.64
+      }
+    },
+    "sandbox_retries": {
+      "locks": {
+        "samples": 103,
+        "with_waiters": 97,
+        "peak_waiters": 3,
+        "oldest_observed_ms": 1553.46
+      },
+      "locking": {
+        "calls": 48,
+        "total_ms": 8824.67,
+        "p95_ms": 616.62
+      },
+      "other": {
+        "calls": 123,
+        "total_ms": 1188.13,
+        "p95_ms": 28.05
+      }
+    },
+    "offline_reconnect": {
+      "locks": {
+        "samples": 369,
+        "with_waiters": 358,
+        "peak_waiters": 3,
+        "oldest_observed_ms": 1867.52
+      },
+      "locking": {
+        "calls": 241,
+        "total_ms": 30819.77,
+        "p95_ms": 507.33
+      },
+      "other": {
+        "calls": 360,
+        "total_ms": 3238.29,
+        "p95_ms": 31.94
+      }
+    }
+  },
+  "resources": {
+    "api_driver_cpu_seconds": 46.241,
+    "duration_seconds": 73.115,
+    "driver_max_rss_kib": 176816,
+    "postgres_delta": {
+      "blocks_read": 435,
+      "buffer_hits": 60500,
+      "wal_bytes": 1029904
+    },
+    "retry_query_plan": "Index Scan",
+    "window": "from checkout through reconnect and trial balance"
+  },
+  "recovery": {
+    "unconfigured_provider": "409, then 1 accepted and 23 duplicates after configuration",
+    "storage_error": "500, rolled back, retry accepted",
+    "queue_size_without_worker": 8,
+    "worker_recovery_seconds": 1.636,
+    "failed_migration": "version and records unchanged",
+    "database_restart_seconds": 3.046,
+    "restore_and_compare_seconds": 3.986,
+    "lost_or_duplicated_rows": 0
+  },
+  "rows_verified": {
+    "invoices": 120,
+    "stock_movements": 121,
+    "journals": 120,
+    "points": 120,
+    "provider_events": 1,
+    "sandbox_payments": 1,
+    "documents": 8
+  },
+  "runtime": {
+    "role": "grove_runtime",
+    "active_policies": 53,
+    "bypass": false
+  }
+}

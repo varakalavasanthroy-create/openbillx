@@ -1,6 +1,24 @@
 # Checkout capacity and recovery drill
 
-## Four registers at migration 0016
+## Checkout at c7a962c
+
+Use the command below for the same four-register profile. Both PostgreSQL 17 runs used 120 sales and retries with 53 active policies. Each recovery compared invoices, stock, journals, rewards, payment events and documents. There were zero request errors or missing or duplicate rows in the measured workloads. Timings are p95 in milliseconds.
+
+| Trial | Checkout | Dashboard | Reconnect | Sandbox retries | OCR worker |
+|---|---:|---:|---:|---:|---:|
+| [Run 1](checkout-registers-1.json) | 1511.85 | 440.95 | 2147.45 | 1872.41 | 543.43 |
+| [Run 2](checkout-registers-2.json) | 2643.09 | 194.2 | 493.31 | 190.07 | 552.44 |
+| Local target | 500 | 250 | 250 | 250 | 2000 |
+
+Both trials missed checkout and reconnect targets. The first also missed dashboard and sandbox retry targets. Store listing p95 was 377.89 ms and 562.45 ms, both over 250 ms. In the first run catalog search took 437.05 ms at p95 and receipt PDF retrieval took 251.74 ms. OCR enqueue p95 varied from 2,867.51 to 188.68 ms. Keep these measurements separate from OCR processing time.
+
+The sampler found pending locks in 754 of 769 checkout samples and 895 of 906 on the repeat. Reconnects showed pending locks in 358 of 369 and 278 of 286 samples. These observations do not isolate the effect of host load or establish the cause of the waits. Repeat the profiles with an isolated API, a separate load generator and independent cashiers before changing transaction boundaries. Preserve last-unit serialization, session rechecks and tenant isolation.
+
+For 120 retries each profile recorded 241 locking calls. Nonlocking calls fell from 600 on f90c4a1 to 360 per trial. The profiler observes all statements on the engine, including periodic document cleanup which can add a locking query. The isolated 200-item test measured exactly five reads for the owner retry. A second session check still occurs after the account lock. The query sets the transaction's user ID only when that session remains valid. The store query looks up any visible invoice with the same tenant-wide key. This preserves rejection of changed requests even if the merchant has access to both stores.
+
+To repeat the proxy exercise, add `--profile-stores --revocation-cycles 20 --full-cart` to the [staging verifier](../../scripts/staging_check.py) on a private synthetic instance. The [deployment record](checkout-deployment.json) includes a 200-item comparison, startup and recovery timings. The [proxy results](checkout-proxy.json) include application and web server overhead. Separate these from the shorter in-process drills. Repeat on dedicated hardware before drawing capacity conclusions.
+
+## Earlier four-register trials at migration 0016
 
 The following runs used revision f90c4a1 and a disposable PostgreSQL 17 instance per trial. The API and OCR worker ran with all 53 policies active under the restricted runtime role. Run `PYTHONPATH=services/api .venv/bin/python scripts/resilience_drill.py --registers 4 --profile --sales 120` on a Linux Docker host. Timings are p95 in milliseconds.
 

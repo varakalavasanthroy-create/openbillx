@@ -35,3 +35,7 @@ Full acceptance depends on the other gates, verified redistribution rights, sign
 ## Reproduction and evidence
 
 See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
+
+## Checkout revision c7a962c
+
+All four developer archives have a further same-source comparison using the Intel simulator option. See the [verification record](../../quality/mobile/checkout-comparison.json). Independent approval remains open.

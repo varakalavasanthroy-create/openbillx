@@ -23,3 +23,7 @@ Effective-dated tax rules, cess, reverse charge, full statutory particulars, cor
 ## Reproduction and evidence
 
 See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
+
+## Checkout revision c7a962c
+
+A 200-line cart issued once, preserved input order, rejected a changed store and exhausted stock, and retained a balanced journal through replay. See the [verification record](../../quality/checkout-deployment.json). Independent approval remains open.

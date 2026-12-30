@@ -45,3 +45,16 @@ The [file comparison](../quality/mobile/comparison.json) found 155 identical reg
 To reproduce, place each run's four original ZIPs in its own directory using the filenames in the corresponding build-artifacts.json manifest. Obtain that trusted manifest from [the earlier record](https://github.com/varakalavasanthroy-create/openbillx/blob/9971d08/docs/quality/mobile/build-artifacts.json) or the [latest record](../quality/mobile/build-artifacts.json). Check the listed run, artifact ID and SHA-256 against GitHub before using them. The workflow keeps uploads for seven days.
 
 Run `python3 scripts/compare_mobile_builds.py FIRST_DIRECTORY SECOND_DIRECTORY` with Python 3.12. It checks both archive and payload digests, then compares file names and regular file contents in memory. Timestamps, archive ordering, signatures outside APK entries, permissions and symbolic links are outside the file comparison. Retain the full payload hashes separately. No AAB, signed release APK, iOS device archive or store submission is evidenced by these developer builds.
+
+## Repeat on Intel simulator runners
+
+The [c7a962c build](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52765000408) used the Intel simulator option again. This workflow superseded the initial queued build for that commit. Git showed no differences in either Flutter app or the mobile core between 63b5d20 and c7a962c. The [artifact record](../quality/mobile/checkout-artifacts.json) covers all four new archives. The [comparison](../quality/mobile/checkout-comparison.json) checks regular files inside the APK and simulator bundle separately from the complete payload. No entries were added or removed.
+
+| Archive | Matching files | Changed files | Identical payload |
+|---|---:|---:|---|
+| consumer-android-debug | 155 | 0 | false |
+| consumer-ios-simulator | 60 | 2 | false |
+| merchant-android-debug | 156 | 0 | false |
+| merchant-ios-simulator | 60 | 2 | false |
+
+The Android builds are debug packages and the iOS builds target simulators. Independent signing, device tests and reproducibility of distributable binaries remain open.

@@ -29,7 +29,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "738bf53cf2e301a98b1a10adee67d04f8725be9157e0eb0b137904c3fef261d1"
+    "sha256": "b83aabc3fd810d3b74f9a640f374e8e1cea69865cf22c8f2b3ef0b0c2a455ab2"
   },
   {
     "path": ".gitignore",
@@ -2533,11 +2533,11 @@
   },
   {
     "path": "services/pos-agent/README.md",
-    "sha256": "eb131862e9a55a906ebfbc12da501751131a719da6c9d98b6fb8b948e56558a1"
+    "sha256": "e718fc572352bc81c8bbf57a7e3ce5acc225ffee128338f4a55fbd9034ceacc8"
   },
   {
     "path": "services/pos-agent/agent.py",
-    "sha256": "33a3bc9803e2aceb752d6070d89ff981a262a5788557fca5e62514f20c8dfe01"
+    "sha256": "55aa7cdbdd5835b649f8665c6f373dd3c43e1b1b826897f59d21bd333ad9688d"
   },
   {
     "path": "tests/api-client.test.mjs",
@@ -2686,6 +2686,14 @@
   {
     "path": "tests/test_portability.py",
     "sha256": "2ff6e641bd25453d24a75fb1fd1dd1e06bb135681704ed0323ff229be3c2b378"
+  },
+  {
+    "path": "tests/test_pos_checkout.py",
+    "sha256": "74b85dc91649e32ab9eff8fe9bc0428017a806fb769ee388efadc30544040416"
+  },
+  {
+    "path": "tests/test_pos_files.py",
+    "sha256": "ef88f5fb919fc1f414eaf579e2a90f1683ab6681e62801e52f2d0aa006fd436d"
   },
   {
     "path": "tests/test_private_expenses.py",

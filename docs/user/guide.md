@@ -36,7 +36,7 @@ Older returns show a review message because cash was credited immediately by ear
 
 Managers can see the latest purchase date, purchase count and net spend across permitted stores. Fully returned invoices are excluded. Consent is purpose-specific. Campaigns create local previews only.
 
-In My wallet, claim a receipt or enter a personal purchase. Use **Edit dates and notes** to set a return deadline, warranty date, category and notes. Budgets group spending by category, month and currency after returns. Settings provides an export and a deletion request. Fulfillment and scheduled reminders remain open.
+In My wallet, claim a receipt or enter a personal purchase. Use **Edit dates and notes** to set a return deadline, warranty date, category and notes. Budgets group spending by category, month and currency after returns. Settings provides an export and a deletion request. In-app reminders require opt-in. A deletion request needs follow-up by the operator.
 
 ## Repeatable demo
 
@@ -117,3 +117,16 @@ In Customers, search by name, contact or tag. Select a result to review purchase
 To test a campaign, the owner configures Local messaging under Integrations and authorizes the sandbox. In Campaigns, save the message, check its text and recipient limit, then freeze the audience. The calendar shows the estimate and remaining work. Only the owner can schedule, pause or cancel. A recorded delivery is a local test result.
 
 For rewards, the owner verifies the customer at the counter and issues a one-time code. The customer enters it under My wallet. There they can check points and coupons, change permissions, block a channel, download their data and remove a link. Removal withdraws both permissions. The merchant retains accounting and loyalty records. See [the operating rules](../ops/customer-engagement.md) for expiry and refunds.
+
+## Categorize and export expenses
+
+1. In Budgets, open **Automatic categories**. Set a merchant name, currency and category for future receipts. The match ignores case and repeated spaces. A category supplied with the receipt takes priority. Removing a rule keeps previous assignments.
+2. In My wallet, expand **Allocate or share** on a receipt. Assign every item once, enter percentages totaling 100, or enter positive amounts adding up to the net total in minor units. For example, a 50% split of 101 minor units assigns 51 to the first category and 50 to the second. Use **Use receipt category** to remove the allocation.
+3. After a return or a change to allocated items, review the split. Until corrected, the current net amount counts once in the original category. A fully refunded receipt contributes zero. These categories affect budgets, separately from recording who owes money.
+4. Under **Spending by category**, choose a purchase month and three-letter currency. Select **Show spending** to see the category table and bars. **Download monthly CSV** includes the receipt reference, purchase date, merchant, currency, category, amount in minor units, allocation method and review flag. Each allocation gets a row. Keep downloads private. No conversion or mixed-currency total is calculated.
+
+## Invite someone to a private group
+
+Under **Budgets → Private groups**, enter a group name, nickname and the recipient's account email. Give them the one-time code through a private channel. The app sends no email. The invitation expires in 24 hours and works only with the matching account. Accepting it shares no purchases. Members cannot browse one another's wallets.
+
+In **My wallet → Allocate or share**, choose one active recipient and the fields to copy. Sharing the purchase amount includes the currency. The saved snapshot stays unchanged until you replace or withdraw it. Private notes, attachments and the issuer link are excluded. Review **Shared by you** to revoke a snapshot or remove the membership to revoke all its snapshots. Recipients can leave. Revocation blocks further reads. It cannot erase previously saved copies or information already displayed. Account exports include the current group summaries and private activity history.

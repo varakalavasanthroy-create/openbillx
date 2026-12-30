@@ -23,7 +23,7 @@ Freeze writes and use pg_dump and pg_restore with restricted backup credentials.
 
 Run `bash scripts/check_postgres_recovery.sh` from a bootstrapped Linux checkout with Docker. It starts its own disposable PostgreSQL 17 container with a random password and loopback port. The check uses a synthetic database at migration 0009, seeds it, upgrades to head, posts a receivable sale and a bank collection with a fee, checks trial balance, and streams a custom dump into a second database. It compares ordered row digests across products, invoices, journals, stock movements, bank entries, account protection, wallet receipts, reminders, split plans and settlement events. These digests detect differences in the exercise only. Authenticate actual backups, protect keys separately and restore private files alongside the database.
 
-Stop application and worker writes before an upgrade. Save a matched database, document tree and application revision. To roll back 0010, 0011, 0012, 0013, 0014 or 0015, preserve the separate MFA key and restore that set into an isolated environment and verify the ledger before switching traffic. Account for all later transactions before reopening writes.
+Stop application and worker writes before an upgrade. Save a matched database, document tree and application revision. To roll back 0010, 0011, 0012, 0013, 0014, 0015 or 0016, preserve the separate MFA key and restore that set into an isolated environment and verify the ledger before switching traffic. Account for all later transactions before reopening writes.
 
 ## Seal a completed backup file on Linux
 
@@ -37,4 +37,12 @@ cmp /secure/site.dump /secure/verification.dump
 
 Both destinations must be new. The operator needs a filesystem supporting hard links. Use only trusted, access-controlled directories. The utility does not create a snapshot, transfer files offsite or verify the origin of an archive. Freeze writes, protect private uploads and preserve the matching database dump, document manifest and application version. Maintain independent custody of the key and backup inventory. Restore on an isolated host before relying on a backup. The [synthetic database drill](../quality/postgres-restore.txt) and the file encryption test are separate. Offsite recovery objectives and disaster exercises remain open.
 
-The [0015 restore drill](../quality/postgres-restore.txt) additionally compares the customer profiles, consent history, support inbox, pending campaign and durable queue. It verifies 28 populated tables and 46 public schema policies. Reauthorize local testing only after checking restored jobs and the [recovery rules](customer-engagement.md).
+The [0016 restore drill](../quality/postgres-restore.txt) additionally compares the customer profiles, consent history, support inbox, pending campaign, durable queue, expense rules, receipt allocations, wallet members and field snapshots. It verifies 32 populated tables and 53 public schema policies. Reauthorize local testing only after checking restored jobs and the [recovery rules](customer-engagement.md).
+
+## Rehearse a stopped-write upgrade
+
+Use a disposable isolated PostgreSQL 17 cluster with the original owner and a separate restricted runtime role. Restore a copy of the custom archive with pg_restore and exit on the first error. Keep applications, outbound transport and the worker off. Check the old schema version against the saved release. Compare counts with the original stopped service. Verify every retained file against its stored digest and investigate extra files before migrating. Never print file keys or personal records.
+
+On the isolated copy, collect the row counts and a SHA-256 digest of the ordered JSON rows for each existing data table. Exclude Alembic version metadata. Apply [the restricted migration](../../scripts/migrate_runtime.py) using the owner. For the additive 0016 upgrade, require identical row counts and digests on every existing table. Verify that the four new tables start empty and have row security under the runtime role. Check that this role can read migration history without writing it. A migration that intentionally transforms data will need a separate comparison plan.
+
+The [private rehearsal](../quality/staging-restore.json) used synthetic staging data and local files. It does not establish offsite recovery time or custody of production keys.

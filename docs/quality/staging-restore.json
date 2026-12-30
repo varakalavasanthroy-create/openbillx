@@ -1,0 +1,19 @@
+{
+  "synthetic": true,
+  "application_commit": "35d4cdae5bbe635f987ec53adb542f0f32a7f6a2",
+  "checked_utc": "2026-12-30T07:41:23.516098+00:00",
+  "scope": "Restored the stopped-write private staging backup into a disposable PostgreSQL 17 cluster. Checked seven counts from the original service and read all retained files with the application integrity check. Compared ordered JSON row digests for each restored data table before and after running the production upgrade. No user or document values recorded.",
+  "version_before": "0015",
+  "version_after": "0016",
+  "unchanged_data_tables": 49,
+  "rows_unchanged": 1632,
+  "document_digests_checked": 18,
+  "empty_new_tables_with_rls": [
+    "expense_allocations",
+    "expense_rules",
+    "wallet_grants",
+    "wallet_members"
+  ],
+  "metadata_writable": false,
+  "public_policies": 53
+}

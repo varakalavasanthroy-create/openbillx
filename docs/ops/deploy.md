@@ -57,6 +57,12 @@ Stop writes and back up the database and private files together. Verify the arch
 
 The new customer and messaging tables start empty. Existing campaign previews are never promoted to deliveries. Review [sandbox setup and recovery](customer-engagement.md) before activating any test queue. If the upgrade fails, take services offline and restore the matching application, database and documents. The downgrade is intentionally unsupported.
 
+## Upgrade to 0016
+
+Stop application and worker writes. Preserve the database, private documents and prior application bundle together. Check archive contents and rehearse a restore into separate volumes. Deploy the API, web, worker and migration files together. Apply the restricted migration below and verify that readiness reports 0016 and the runtime role has read-only access to the migration version.
+
+The four new wallet tables start empty. Existing receipts retain their owner and category. New rules apply to future receipts. Compare invoice, refund, stock, journal, wallet, document, audit and outbox totals before reopening the web service. Confirm 53 public policies and test private group acceptance, field selection, revocation, split rounding and refund handling using synthetic accounts. If validation fails, keep writes paused and restore the matched pre-upgrade version into isolated volumes. Reconcile changes and invalidate any grant revoked since the backup before resuming traffic.
+
 ## Migration permissions
 
 Use `compose.yaml` with `compose.production.yaml` for the restricted staging and production profile. Its migration service mounts [the migration command](../../scripts/migrate_runtime.py) read-only. Deploy this file with the Compose definitions. Recreate the migration service when switching from the development command or an older image. Running a previously created container can reuse its old command.
@@ -72,4 +78,4 @@ docker compose -f compose.yaml -f compose.production.yaml up -d --wait --wait-ti
 
 If the migration fails, keep traffic paused. Verify the owner, runtime role, inherited memberships, public grants and schema privileges. Restore the previous compatible service only after checking migration history and data. Do not grant schema ownership to the runtime account.
 
-The [private staging check](../quality/runtime-grants.json) found 46 policies on 41 of 50 public tables. The migration version, users, sessions, memberships, tenants, invitations, documents, delivery clock and work ticks do not have row security enabled. Some support authentication and background work that begins outside a tenant context. Review application permissions, service separation and access to those nine tables before a release. A count of policies alone cannot establish isolation.
+The [private staging check](../quality/runtime-grants.json) found 53 policies on 45 of 54 public tables. The migration version, users, sessions, memberships, tenants, invitations, documents, delivery clock and work ticks do not have row security enabled. Some support authentication and background work that begins outside a tenant context. Review application permissions, service separation and access to those nine tables before a release. A count of policies alone cannot establish isolation.

@@ -10,7 +10,7 @@ PR #4 records the upgrade, dependency and regression evidence. The existing GitH
 
 ## Current revision
 
-The [review matrix](../../requirements/review-matrix.csv) now records eight additional locally tested requirements. The remaining 72 and the independent stage reviews are still required. Keep the release private and synthetic.
+The [review matrix](../../requirements/review-matrix.csv) now records 23 additional locally tested requirements since e4a581a. The remaining 70 and the independent stage reviews are still required. Keep the release private and synthetic.
 
 The [independent checkout](../../quality/connected-clients.md) reproduced the source ZIP digest, installed dependencies, migrated and seeded a separate database, compiled the web app and verified the three clients together. Native binary reproducibility and release signing remain open.
 

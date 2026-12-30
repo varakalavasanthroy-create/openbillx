@@ -239,3 +239,47 @@ def test_group_invite_is_bound_and_revocable(client, restricted):
         client.post(GROUP + "/accept", headers=guest, json={"code": second["code"]}).status_code
         == 404
     )
+
+
+def test_expired_invitation_and_receipt_never_create_membership_or_claim(
+    client, restricted, shop, monkeypatch
+):
+    import time
+    from types import SimpleNamespace
+
+    from grove import main, wallet_groups
+
+    seller, _, _, sale = shop
+    guest = register(client, "recipient@example.test", None)
+    now = int(time.time())
+    clock = SimpleNamespace(time=lambda: now, monotonic=time.monotonic)
+    monkeypatch.setattr(main, "time", clock)
+    monkeypatch.setattr(wallet_groups, "time", clock)
+    monkeypatch.setattr(main, "RECEIPT_TTL", 86400)
+    invoice = checkout(client, seller, sale)
+    invite = {"email": "recipient@example.test", "label": "Reader", "group_name": "Home"}
+    first = client.post(GROUP + "/invitations", headers=seller, json=invite).json()
+    assert first["expires_at"] == invoice["receipt_expires"] == now + 86400
+    now += 86400
+    assert client.get(GROUP, headers=seller).json()["people"][0]["state"] == "expired"
+    assert (
+        client.post(GROUP + "/accept", headers=guest, json={"code": first["code"]}).status_code
+        == 404
+    )
+    assert (
+        client.post(
+            WALLET + "/claim", headers=guest, json={"token": invoice["receipt_token"]}
+        ).status_code
+        == 404
+    )
+    assert not client.get(WALLET, headers=guest).json()
+    assert not client.get(GROUP, headers=guest).json()["joined"]
+    second = client.post(GROUP + "/invitations", headers=seller, json=invite)
+    assert second.status_code == 201 and second.json()["code"] != first["code"]
+    assert client.post(
+        GROUP + "/accept", headers=guest, json={"code": second.json()["code"]}
+    ).is_success
+    assert (
+        client.post(GROUP + "/accept", headers=guest, json={"code": first["code"]}).status_code
+        == 404
+    )

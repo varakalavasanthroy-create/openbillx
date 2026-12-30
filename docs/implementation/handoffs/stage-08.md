@@ -1,6 +1,6 @@
 # Stage 08 · Consumer wallet
 
-Gate is PARTIAL.
+Gate is PASS for the local web wallet. Independent release approval remains open.
 
 ## Implemented or recorded
 
@@ -9,6 +9,10 @@ Issuer receipt claim, manual receipt entry, notes, warranty dates, budgets, equa
 Wallet edits preserve omitted fields. Return and warranty deadlines, notes and category can be edited together. Budgets account for issuer returns.
 
 ## Current revision
+
+The [wallet guide](../../user/guide.md) covers merchant rules, item, percentage and amount allocations, one-currency reports and private groups. The [database tests](../../../tests/test_private_expenses.py) verify refund handling, stale line detection, CSV output, restricted-role isolation, invitation reuse, field reduction, leaving a group and revocation. The [browser test](../../../tests/e2e/expense-groups.spec.ts) uses separate sessions for the sender and recipient. The [staging suite](../../quality/staging-check.json) repeated the 51 and 50 minor-unit split, one-time acceptance and membership removal after restarting the database and services.
+
+The local gate covers receipt claim, protected upload, personal corrections, scoped search, export, warranties, budget totals, expense allocation, bill splits and sharing revocation. It excludes provider payments, signed devices, offsite deletion and live delivery.
 
 My wallet supports a ten-minute code issued after an in-person check, merchant-specific points and coupons, an independent public review option, feedback, channel opt-outs, export and removal of a rewards link. [Chromium checks](../../quality/wallet-pwa.json) cover installation eligibility, keyboard access, private response caching and automated WCAG checks at two widths. Device installation and assistive-technology acceptance remain separate.
 
@@ -24,7 +28,7 @@ Owners can search claimed items, invoice numbers and dates. Confirmation of a re
 
 ## Remaining work
 
-Group allocation, richer budget exports, offline mobile wallet startup and full privacy request fulfillment remain. Delivery is limited to the in-app inbox.
+All eight original wallet instructions have local evidence. Signed device acceptance, upload malware screening, reliable offline startup, privacy request fulfillment and an independent review of sharing and retention are still required. Notifications use the in-app inbox.
 
 ## Reproduction and evidence
 

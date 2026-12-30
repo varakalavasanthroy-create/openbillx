@@ -10,15 +10,17 @@ The SQLite recovery test compares ledger, stock, refund and document rows. It re
 
 ## Current revision
 
+The [monitoring guide](../../ops/monitoring.md) explains the one-shot private dashboard and alert file. The [staging probe](../../quality/ops-probe.json) rejected identifying input and cleared the alarm after a fresh aggregate arrived. Its recovery window contained 772 API log entries, 108 client errors and no server errors. The application tests deliberately exercise authentication failures, validation and permission boundaries. The [response guide](../../ops/incident-response.md) covers breach triage, evidence handling, privacy requests and recovery. Independent assessment, scheduled collection and delivery to an on-call team remain open.
+
 The [restricted database benchmark](../../quality/recovery-and-load.md) used 120 sales and 120 retries per run. A new comparison verifies the account and tenant locks while cutting ordinary SQL calls on the replay path. Four follow-up trials met the existing local p95 thresholds. One pre-change trial missed the reconnect target. The [proxy check](../../quality/private-proxy.json) measures requests through the deployed web server. A sustained capacity decision still needs dedicated hardware and a production traffic model.
 
 Full database and browser jobs retain passing reports for seven days. The hosted runs used the standard test timeouts. A local competing workload triggered a proxy timeout during one staging run. See [acceptance](../../release/acceptance-report.md) before interpreting these checks as evidence of capacity.
 
-The [restore drill](../../quality/postgres-restore.txt) compares 28 tables at migration 0015 with 46 row policies. The [SQLite drill](../../../tests/test_recovery.py) validates the raster digest, skips removed proofs and refuses damaged input. The API startup path retries interrupted deletion and the OCR worker handles due private alerts.
+The [restore drill](../../quality/postgres-restore.txt) compares 32 populated tables at migration 0016 with 53 row policies. The [SQLite drill](../../../tests/test_recovery.py) validates the raster digest, skips removed proofs and refuses damaged input. The API startup path retries interrupted deletion and the OCR worker handles due private alerts.
 
-The private stack passed 37 checks before and after restart. Recreating the stopped migration service before startup avoids the stale revision failure found on an earlier release. The [upgrade steps](../../ops/deploy.md) include this dependency. See [repeat measurements](../../quality/recovery-and-load.md) before interpreting checkout capacity.
+The private stack passed 40 checks before and after restart. Recreating the stopped migration service before startup avoids the stale revision failure found on an earlier release. The [upgrade steps](../../ops/deploy.md) include this dependency. See [repeat measurements](../../quality/recovery-and-load.md) before interpreting checkout capacity.
 
-Production startup requires secure cookies, an exact HTTPS site origin, PostgreSQL and a persistent key. Readiness checks migration 0015. The OCR worker rejects substituted files and retries database outages with capped delays. The [backup utility](../../ops/backup-restore.md) seals a completed archive with GnuPG and refuses damaged inputs or existing destinations. See [deployment](../../ops/deploy.md).
+Production startup requires secure cookies, an exact HTTPS site origin, PostgreSQL and a persistent key. Readiness checks migration 0016. The OCR worker rejects substituted files and retries database outages with capped delays. The [backup utility](../../ops/backup-restore.md) seals a completed archive with GnuPG and refuses damaged inputs or existing destinations. See [deployment](../../ops/deploy.md).
 
 ## Earlier work
 

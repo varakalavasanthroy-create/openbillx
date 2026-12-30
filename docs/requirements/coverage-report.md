@@ -11,14 +11,14 @@ Compound instructions and individually tested behaviors overlap. These counts do
 | [05](../implementation/handoffs/stage-05.md) | 12 | 8 | 0 |
 | [06](../implementation/handoffs/stage-06.md) | 8 | 7 | 0 |
 | [07](../implementation/handoffs/stage-07.md) | 11 | 2 | 0 |
-| [08](../implementation/handoffs/stage-08.md) | 15 | 1 | 0 |
+| [08](../implementation/handoffs/stage-08.md) | 16 | 0 | 0 |
 | [09](../implementation/handoffs/stage-09.md) | 0 | 10 | 0 |
 | [10](../implementation/handoffs/stage-10.md) | 9 | 7 | 0 |
 | [11](../implementation/handoffs/stage-11.md) | 9 | 7 | 0 |
 | [12](../implementation/handoffs/stage-12.md) | 7 | 8 | 0 |
-| [13](../implementation/handoffs/stage-13.md) | 9 | 7 | 0 |
+| [13](../implementation/handoffs/stage-13.md) | 11 | 5 | 0 |
 | [14](../implementation/handoffs/stage-14.md) | 10 | 3 | 0 |
 
 See the [deployment evidence](evidence-summary.md) for stage, platform and source counts. Test IDs include [feature checks](../quality/pg-features.xml), [requirement checks](../quality/requirements-tests.xml), [SQLite](../quality/api-tests.xml) and [PostgreSQL](../quality/postgres-tests.xml) reports. The same test may run on both databases.
 
-The [Chromium run](../quality/browser-results.json) recorded 9 expected outcomes, 0 unexpected, 0 flaky and 0 skipped. Browser results apply to the web app only. [Mobile checks](../release/acceptance-report.md) distinguish package tests, native builds and physical device coverage.
+The [Chromium run](../quality/browser-results.json) recorded 10 expected outcomes, 0 unexpected, 0 flaky and 0 skipped. Browser results apply to the web app only. [Mobile checks](../release/acceptance-report.md) distinguish package tests, native builds and physical device coverage.

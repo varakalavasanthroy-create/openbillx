@@ -17,7 +17,7 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
     native = read("mobile/build-artifacts.json")
     assert native["commit"] == deploy["application_commit"]
     assert deploy["secure_cookie_required"] and deploy["synthetic"]
-    assert len(set(deploy["passed"])) == len(deploy["passed"]) == 37
+    assert len(set(deploy["passed"])) == len(deploy["passed"]) == 40
     assert set(deploy["passed"]) >= {
         "private profile and contact search",
         "single-use rewards link and feedback inbox",
@@ -37,6 +37,9 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
         "line warranty and idempotent replay",
         "confirmed month-end renewal",
         "owner tags and stale revision rejection",
+        "currency-isolated category allocation and CSV",
+        "single-use private group invitation",
+        "field selection and membership revocation",
     }
     proxy = read("private-proxy.json")
     assert proxy["synthetic"] and proxy["secure_cookie_required"]
@@ -52,14 +55,14 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
         assert 0 < probe[key]["p95_ms"] <= probe[key]["maximum_ms"]
     grants = read("runtime-grants.json")
     assert grants["application_commit"] == deploy["application_commit"]
-    assert grants["synthetic"] and grants["version"] == "0015"
-    assert grants["checks_passed"] == 37 and grants["role"] == "grove_runtime"
+    assert grants["synthetic"] and grants["version"] == "0016"
+    assert grants["checks_passed"] == 40 and grants["role"] == "grove_runtime"
     assert grants["metadata_select_before"] and grants["metadata_select_after"]
-    assert grants["metadata_writable_before"] and not grants["metadata_writable_after"]
-    assert grants["record_counts_unchanged"] and grants["policies"] == 46
-    assert grants["row_security_tables"] == 41 and grants["public_tables"] == 50
+    assert not grants["metadata_writable_before"] and not grants["metadata_writable_after"]
+    assert grants["record_counts_unchanged"] and grants["policies"] == 53
+    assert grants["row_security_tables"] == 45 and grants["public_tables"] == 54
     assert grants["revocation_probe"] == deploy["revocation_probe"]
-    assert grants["checked_utc"] > deploy["rechecked_utc"]
+    assert grants["checked_utc"] == deploy["rechecked_utc"]
     for name in ("compose.production.yaml", "scripts/migrate_runtime.py"):
         assert (
             grants["migration_files"][name]
@@ -67,9 +70,9 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
         )
     restart = deploy["restart"]
     assert restart["application_commit"] == native["commit"]
-    assert restart["schema"] == "0015" and restart["runtime_restricted"]
+    assert restart["schema"] == "0016" and restart["runtime_restricted"]
     assert restart["anonymous_me_status"] == 401 and restart["homepage_status"] == 200
-    assert restart["retained_counts"]["rls_policies"] == 46
+    assert restart["retained_counts"]["rls_policies"] == 53
     assert deploy["checked_utc"] > deploy["before_restart_utc"]
     assert deploy["rechecked_utc"] > deploy["checked_utc"]
     assert deploy["revocation_probe"] == {
@@ -85,9 +88,9 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
         assert 0 <= timing["p95"] <= timing["maximum"]
         assert timing["store_listing"]
     upgrade = deploy["upgrade"]
-    assert upgrade["from"] == "0014" and upgrade["to"] == "0015"
-    assert upgrade["before"]["rls_policies"] == 38
-    assert upgrade["after"] == {**upgrade["before"], "rls_policies": 46}
+    assert upgrade["from"] == "0015" and upgrade["to"] == "0016"
+    assert upgrade["before"]["rls_policies"] == 46
+    assert upgrade["after"] == {**upgrade["before"], "rls_policies": 53}
     assert {
         "invoices",
         "refunds",
@@ -101,6 +104,26 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
     assert {"owner isolation", "balanced journals", "OCR worker and review"} <= set(
         deploy["passed"]
     )
+    restored = read("staging-restore.json")
+    assert restored["synthetic"] and restored["application_commit"] == native["commit"]
+    assert (
+        restored["version_before"] == upgrade["from"] and restored["version_after"] == upgrade["to"]
+    )
+    assert restored["public_policies"] == grants["policies"] and not restored["metadata_writable"]
+    assert (
+        restored["document_digests_checked"] == upgrade["before"]["documents_awaiting_review"] > 0
+    )
+    assert restored["rows_unchanged"] >= upgrade["before"]["audit_events"] > 0
+    assert (
+        restored["unchanged_data_tables"] + 1 + len(restored["empty_new_tables_with_rls"])
+        == grants["public_tables"]
+    )
+    assert set(restored["empty_new_tables_with_rls"]) == {
+        "wallet_members",
+        "wallet_grants",
+        "expense_allocations",
+        "expense_rules",
+    }
     assert len({row["archive_sha256"] for row in native["files"]}) == 4
     assert all(row["bytes"] > 0 and row["github_bytes"] > 0 for row in native["files"])
     assert {row["artifact_name"] for row in native["files"]} == {
@@ -108,6 +131,24 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
         for app in ["merchant", "consumer"]
         for target in ["android-debug", "ios-simulator"]
     }
+
+
+def test_monitoring_records_alarm_and_recovery_without_identifying_input():
+    result = read("ops-probe.json")
+    assert result["application_commit"] == read("staging-check.json")["application_commit"]
+    assert result["identifying_input_retained"] is False
+    bad = result["rejected_sample"]
+    assert bad["metrics"]["database_sample_valid"] == 0
+    assert bad["alerts"] == ["database_sample_unavailable"]
+    good = result["recovered"]
+    assert good["alerts"] == []
+    metrics = good["metrics"]
+    assert metrics["database_sample_valid"] == 1 and metrics["api_requests"] > 0
+    assert metrics["api_5xx"] == metrics["web_probe_errors"] == metrics["anonymous_successes"] == 0
+    assert metrics["api_max_ms"] >= metrics["api_p95_ms"] > 0
+    assert 0 <= metrics["sync_unacknowledged"] <= metrics["sync_pending"]
+    assert 0 <= metrics["backup_file_age_seconds"] <= 86400
+    assert all(type(value) is int for obj in (bad, good) for value in obj["metrics"].values())
 
 
 PROFILES = {

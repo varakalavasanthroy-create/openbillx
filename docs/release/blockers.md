@@ -2,7 +2,7 @@
 
 Read the [acceptance report](acceptance-report.md) alongside the full [stage backlog](../implementation/backlog.md).
 
-The [72 outstanding instructions](../requirements/review-matrix.csv) each identify their next action. Filter the status column for in_progress. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on one web notice awaiting review for client-only 0.0.1.
+The [70 outstanding instructions](../requirements/review-matrix.csv) each identify their next action. Filter the status column for in_progress. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on one web notice awaiting review for client-only 0.0.1.
 
 ## Stage 01 · Research and requirements
 
@@ -34,7 +34,7 @@ Verify provider callbacks, rate limits, remote receipts and approved templates i
 
 ## Stage 08 · Consumer wallet
 
-Group allocation, richer budget exports, offline mobile wallet startup and full privacy request fulfillment remain. Delivery is limited to the in-app inbox.
+All eight original wallet instructions have local evidence. Signed device acceptance, upload malware screening, reliable offline startup, privacy request fulfillment and an independent review of sharing and retention are still required. Notifications use the in-app inbox.
 
 ## Stage 09 · Android and iOS
 

@@ -180,6 +180,7 @@ PROFILES = {
     "restricted-0016-2.json": 4,
     "checkout-registers-1.json": 4,
     "checkout-registers-2.json": 4,
+    **{f"identity-registers-{trial}.json": 4 for trial in range(1, 5)},
 }
 
 
@@ -253,11 +254,14 @@ def test_latency_and_resource_samples_cover_each_workload():
         assert usage["postgres_delta"]["wal_bytes"] > 0
         assert usage["postgres_delta"]["blocks_read"] >= 0
         if file in PROFILES:
+            policies = 46
+            if file.startswith(("restricted-0016-", "checkout-registers-")):
+                policies = 53
+            elif file.startswith("identity-registers-"):
+                policies = 80
             assert report["runtime"] == {
                 "role": "grove_runtime",
-                "active_policies": 53
-                if file.startswith(("restricted-0016-", "checkout-registers-"))
-                else 46,
+                "active_policies": policies,
                 "bypass": False,
             }
             assert samples["store_listing"]["parallel"] == 1
@@ -274,7 +278,15 @@ def test_latency_and_resource_samples_cover_each_workload():
                     durations = observations[group]
                     assert durations["calls"] >= samples[operation]["operations"]
                     assert 0 < durations["p95_ms"] <= durations["total_ms"]
-            if file.startswith("checkout-registers-"):
+            if file in ("identity-registers-1.json", "identity-registers-2.json"):
+                # The first sampler counted the account function in the other group.
+                replay = profiles["offline_reconnect"]
+                assert replay["locking"]["calls"] >= sales
+                assert replay["other"]["calls"] == 4 * sales
+            if file.startswith("checkout-registers-") or file in (
+                "identity-registers-3.json",
+                "identity-registers-4.json",
+            ):
                 replay = profiles["offline_reconnect"]
                 # Background cleanup can add a locking call to the engine-wide sample.
                 assert replay["locking"]["calls"] >= 2 * sales
@@ -369,3 +381,15 @@ def test_identity_migration_matches_deployed_policy_and_recovery():
     assert set(files) == names and len(evidence["migration_files"]) == len(names)
     for name in names:
         assert files[name] == hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+
+
+def test_profile_counts_only_writing_session_lookups_as_locks(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from resilience_drill import locking_call
+
+    lookup = "SELECT * FROM public.grove_session_account(%(token_hash)s, %(writing)s, %(at_time)s)"
+    assert locking_call(lookup, {"writing": True})
+    assert not locking_call(lookup, {"writing": False})
+    assert not locking_call(lookup, None)
+    assert not locking_call("SELECT 1", {"writing": True})
+    assert locking_call("select id from tenants for update", ())

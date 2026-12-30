@@ -23,3 +23,7 @@ At cdd0f13, five CLI tests passed on each hosted runner. The [test cases](../../
 [POS files (ubuntu-latest)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52770890553/job/163335077108) · [POS files (windows-latest)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52770890553/job/163335077165) · [POS files (macos-latest)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52770890553/job/163335077168)
 
 The [API test](../../tests/test_pos_checkout.py) on Linux verifies one invoice, two sale movements, the same idempotency key on retry and a pending queue after session revocation. There is no printer driver, native application installer or tested integration with a real device. A hosted runner does not establish permissions or physical compatibility at a merchant site.
+
+## Hosted runner availability
+
+The [PR run at cf1ab92](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52819799458) passed on all three platforms. GitHub canceled the [branch macOS job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52819790896/job/163502312733) before any step ran and reported hosted Apple silicon capacity constraints. The Python file tests now use the standard macOS 26 Intel runner alongside Ubuntu and Windows. The runner selection does not change the file formats or grant physical device access.

@@ -1,5 +1,27 @@
 # Checkout capacity and recovery drill
 
+## Four registers at migration 0017
+
+All four trials ran the API from cf1ab92 with 80 active policies on the restricted PostgreSQL role. Each used a separate database, four registers and a concurrent store reader. The table reports milliseconds at the 95th percentile. These short, in-process tests ran on a shared Linux machine. They cannot establish sustained checkout capacity at a store.
+
+| Trial | Checkout | Stores | PDF | Search | Dashboard | Callback | Upload | OCR | Replay |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Trial 1](identity-registers-1.json) | 363.54 | 101.02 | 60.86 | 253.1 | 88.7 | 133.54 | 230.08 | 377.22 | 167.35 |
+| [Trial 2](identity-registers-2.json) | 548.46 | 143.72 | 88.81 | 96.31 | 165.6 | 230.92 | 230.16 | 341.68 | 140.98 |
+| [Trial 3](identity-registers-3.json) | 332.27 | 75.81 | 100.78 | 239.59 | 128.61 | 267.09 | 92.91 | 368.81 | 309.66 |
+| [Trial 4](identity-registers-4.json) | 349.28 | 56.3 | 140.35 | 163.85 | 57.32 | 118.64 | 323.92 | 367.23 | 103.25 |
+| Local target | 500 | 250 | 250 | 250 | 250 | 250 | 250 | 2000 | 250 |
+
+Trial 1 missed the search target, trial 2 missed checkout, trial 3 missed callback and replay, and trial 4 missed upload. Across 480 sales and 480 retries, the four restores matched the original records with zero lost or duplicate rows. Each trial reconciled 120 invoices, 121 movements, 120 journals, 120 points entries, eight documents and one sandbox payment with one recorded provider event. Each also tested a failed migration, unavailable storage, worker exit with a locked job, disabled sandbox callbacks and a database restart. The slowest database recovery was 1.743 seconds. The slowest worker recovery was 1.33 seconds and the slowest dump restore and comparison took 2.731 seconds. Live services and device recovery remain unverified.
+
+Trials 1 and 2 classified only explicit SQL text containing `FOR UPDATE` as a locking call. Migration 0017 moved one account lock into the session lookup function. The [profiler](../../scripts/resilience_drill.py) in trials 3 and 4 also counts this function when the API requests a write lock. The five reads on each completed replay include both account and tenant locking. The database wait sampler is separate from this SQL classification. The correction does not change application transactions.
+
+To reproduce, use a bootstrapped Linux checkout with Docker and run the following from the repository root.
+
+```sh
+PYTHONPATH=services/api .venv/bin/python scripts/resilience_drill.py --registers 4 --profile --sales 120
+```
+
 ## Checkout at c7a962c
 
 Use the command below for the same four-register profile. Both PostgreSQL 17 runs used 120 sales and retries with 53 active policies. Each recovery compared invoices, stock, journals, rewards, payment events and documents. There were zero request errors or missing or duplicate rows in the measured workloads. Timings are p95 in milliseconds.

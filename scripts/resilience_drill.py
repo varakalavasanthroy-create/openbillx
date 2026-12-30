@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
@@ -128,6 +129,16 @@ def sample_waits(db, finished):
     return totals
 
 
+def locking_call(statement, parameters):
+    """Count locks taken inside the session lookup as well as explicit row locks."""
+    sql = statement.upper()
+    return "FOR UPDATE" in sql or (
+        "PUBLIC.GROVE_SESSION_ACCOUNT(" in sql
+        and isinstance(parameters, Mapping)
+        and parameters.get("writing") is True
+    )
+
+
 @contextmanager
 def database_profile(dsn, profile):
     """Measure completed cursor calls and independently observe pending PostgreSQL locks."""
@@ -141,7 +152,7 @@ def database_profile(dsn, profile):
 
     def end(conn, cursor, statement, parameters, context, many):
         duration = (CLOCK() - conn.info.pop("drill_start")) * 1000
-        category = "locking" if "FOR UPDATE" in statement.upper() else "other"
+        category = "locking" if locking_call(statement, parameters) else "other"
         with lock:
             groups[category].append(duration)
 

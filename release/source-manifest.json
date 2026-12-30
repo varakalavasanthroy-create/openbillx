@@ -29,7 +29,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "b83aabc3fd810d3b74f9a640f374e8e1cea69865cf22c8f2b3ef0b0c2a455ab2"
+    "sha256": "79a7abaf755836c642998bf16b93e4f35a60a0ff222f08b1864e55625b7cfd33"
   },
   {
     "path": ".gitignore",
@@ -1053,7 +1053,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-13.md",
-    "sha256": "d4f4cff7b4d5ddc62f700aa1cd06e6b88ca776930979aad2ac75a48f5df78da2"
+    "sha256": "16295158f0e2a8766bea0c5a5bacf3b943a4c90f7368113161bd093966b2d705"
   },
   {
     "path": "docs/implementation/handoffs/stage-14.md",
@@ -1089,7 +1089,7 @@
   },
   {
     "path": "docs/integrations/pos-compatibility.md",
-    "sha256": "a9927a984e9629237c2f63f9d09ec5d2494d5deaced70865342ea79975232ff9"
+    "sha256": "976c2f0b252343d55f9dcb27c940597528eaddc90a3aab0c77e75cecf38978e7"
   },
   {
     "path": "docs/integrations/provider-matrix.csv",
@@ -1248,6 +1248,22 @@
     "sha256": "50c68c6e762e4f37eeb08127f925aa4f22c0a0059ce303a6be4e1834756d4d6a"
   },
   {
+    "path": "docs/quality/identity-registers-1.json",
+    "sha256": "b635199d7cab8debc170c5f29aaf60734a59d7d5ebe0d877a152dfa5dd34f43b"
+  },
+  {
+    "path": "docs/quality/identity-registers-2.json",
+    "sha256": "8ba68e42a06a529b13d195bc4b1db4fe33e079140ffc904ee5a5e90d0ffe4239"
+  },
+  {
+    "path": "docs/quality/identity-registers-3.json",
+    "sha256": "414c6043b2f170eba1fe6fa3ac376f768faef1277da6c55756e34b3e366cb474"
+  },
+  {
+    "path": "docs/quality/identity-registers-4.json",
+    "sha256": "a12a8dd5794b46eb7c2e135fd319b91d33b192521c1a06975062c52c34df2970"
+  },
+  {
     "path": "docs/quality/identity-scope-tests.xml",
     "sha256": "9964b5ed3902126a8dbf7f2076e2427e056f6aef1eb844c5a86f1138eaca658c"
   },
@@ -1369,7 +1385,7 @@
   },
   {
     "path": "docs/quality/recovery-and-load.md",
-    "sha256": "05d626667b7928320140364277328c1a58da2241941b41e6be4b72ce9b77870c"
+    "sha256": "9bc64bf79cbf3f07c78726b46c67fcf24412ae7a90e1234e2dc3423967aab1e5"
   },
   {
     "path": "docs/quality/redeploy-restore.json",
@@ -2341,7 +2357,7 @@
   },
   {
     "path": "scripts/resilience_drill.py",
-    "sha256": "bad59bf6c89b1ba472fd63deecfa1bb0b158ee7c0ea675fa566272cc748b1714"
+    "sha256": "11dec726680fdd0ad6b7bbdee252c6989f5664fea1edfb849580a12c63bd7b3e"
   },
   {
     "path": "scripts/review_matrix.py",
@@ -2677,7 +2693,7 @@
   },
   {
     "path": "tests/test_drill_evidence.py",
-    "sha256": "4f895f1dcf3c953f39c53cf26ae02985eca7891925765b84cb6b9f41cfe8dfbd"
+    "sha256": "121a4799b51c32417dbfd80c2c586964682d9ced80bfdf346a6f0ab8417a908e"
   },
   {
     "path": "tests/test_engagement.py",
@@ -2769,7 +2785,7 @@
   },
   {
     "path": "tests/test_release_readiness.py",
-    "sha256": "569fd076c8cb05658b29f952c0ee94099dea075795fbcd7d789aec78ea965f35"
+    "sha256": "97d7239c15f2320d27f1f8f0353ecf292de486bc39222546d53bad7276e2008c"
   },
   {
     "path": "tests/test_reward_policy.py",

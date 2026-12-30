@@ -10,6 +10,8 @@ The SQLite recovery test compares ledger, stock, refund and document rows. It re
 
 ## Current revision
 
+The [migration 0017 profile](../../quality/recovery-and-load.md) covers four sets of 120 sales, worker exit, storage and database faults, repeated provider events and replay. Each set reconciled on restore. The revised profiler recognizes both explicit row locks and the write path inside the session lookup function. All four trials missed at least one latency target. Sustained capacity, actual provider availability and physical device reconnection require separate verification.
+
 The [monitoring guide](../../ops/monitoring.md) explains the one-shot private dashboard and alert file. The [staging probe](../../quality/ops-probe.json) rejected identifying input and cleared the alarm after a fresh aggregate arrived. Its recovery window contained 902 API log entries, 126 client errors and no server errors. The application tests deliberately exercise authentication failures, validation and permission boundaries. The [response guide](../../ops/incident-response.md) covers breach triage, evidence handling, privacy requests and recovery. Independent assessment, scheduled collection and delivery to an on-call team remain open.
 
 The [restricted database benchmark](../../quality/recovery-and-load.md) used 120 sales and 120 retries per run. A new comparison verifies the account and tenant locks while cutting ordinary SQL calls on the replay path. Four follow-up trials met the existing local p95 thresholds. One pre-change trial missed the reconnect target. The [proxy check](../../quality/private-proxy.json) measures requests through the deployed web server. A sustained capacity decision still needs dedicated hardware and a production traffic model.

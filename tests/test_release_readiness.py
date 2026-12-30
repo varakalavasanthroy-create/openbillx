@@ -233,6 +233,14 @@ def test_ci_workflows_keep_checks_unprivileged_and_pinned():
         "scripts/release_readiness.py --ci",
     ):
         assert any(name in line for line in commands), name
+    checks = yaml.safe_load((workflows / "ci.yml").read_text())
+    pos = checks["jobs"]["pos-files"]
+    assert set(pos["strategy"]["matrix"]["os"]) == {
+        "macos-26-intel",
+        "ubuntu-latest",
+        "windows-latest",
+    }
+    assert any("tests/test_pos_files.py" in step.get("run", "") for step in pos["steps"])
     builds = yaml.safe_load((workflows / "build-artifacts.yml").read_text())
     # PyYAML reads the unquoted workflow key "on" as True.
     triggers = builds.get("on", builds.get(True))

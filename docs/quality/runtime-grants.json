@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-12-30T07:35:38.211087+00:00",
+  "checked_utc": "2026-12-30T13:47:37.967204+00:00",
   "synthetic": true,
   "secure_cookie_required": true,
   "revocation_probe": {
@@ -13,23 +13,23 @@
     "workers": 4,
     "store_reads": {
       "count": 120,
-      "p95_ms": 126.16,
-      "maximum_ms": 254.84
+      "p95_ms": 230.56,
+      "maximum_ms": 716.41
     },
     "checkout_replays": {
       "count": 120,
-      "p95_ms": 229.0,
-      "maximum_ms": 421.53
+      "p95_ms": 455.6,
+      "maximum_ms": 959.58
     },
     "invoices_after_replay": 1
   },
-  "application_commit": "35d4cdae5bbe635f987ec53adb542f0f32a7f6a2",
+  "application_commit": "63b5d20b390529c7169644c29f5eeff960dd378d",
   "api_timing_ms": {
-    "requests": 461,
-    "p95": 150,
-    "maximum": 422
+    "requests": 467,
+    "p95": 312,
+    "maximum": 2642
   },
-  "checks_passed": 40,
+  "checks_passed": 42,
   "version": "0016",
   "role": "grove_runtime",
   "metadata_select_before": true,

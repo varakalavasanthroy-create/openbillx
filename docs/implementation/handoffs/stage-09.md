@@ -20,6 +20,10 @@ Both clients accept authenticator or backup codes and block API redirects. Switc
 
 The Flutter client sends quoted prices and uses integer minor units for inclusive and exclusive previews. The merchant selects a store. Offline sales retain user and tenant scope. A lost session clears credentials. The consumer view supports search and deadlines. See the [build guide](../../mobile/build.md).
 
+## Simulator and debug comparison
+
+The [new comparison](../../quality/mobile/comparison.json) covers two builds with the same Flutter application sources. The first used Apple silicon for the iOS simulator. The second used Intel. All Android package entries matched, but the complete APK bytes differed. Both simulator bundles had seven changed files. See [build instructions and interpretation](../../mobile/build.md). Device testing and release signing remain open.
+
 ## Remaining work
 
 Full mobile workflows, barcode and camera integration, printers, verified deep links, push, translations, airplane-mode device tests and production signing remain. Native build results are separate from physical device acceptance.

@@ -21,4 +21,4 @@ Compound instructions and individually tested behaviors overlap. These counts do
 
 See the [deployment evidence](evidence-summary.md) for stage, platform and source counts. Test IDs include [feature checks](../quality/pg-features.xml), [requirement checks](../quality/requirements-tests.xml), [SQLite](../quality/api-tests.xml) and [PostgreSQL](../quality/postgres-tests.xml) reports. The same test may run on both databases.
 
-The [Chromium run](../quality/browser-results.json) recorded 10 expected outcomes, 0 unexpected, 0 flaky and 0 skipped. Browser results apply to the web app only. [Mobile checks](../release/acceptance-report.md) distinguish package tests, native builds and physical device coverage.
+The [Chromium run](../quality/browser-results.json) recorded 11 expected outcomes, 0 unexpected, 0 flaky and 0 skipped. Browser results apply to the web app only. [Mobile checks](../release/acceptance-report.md) distinguish package tests, native builds and physical device coverage.

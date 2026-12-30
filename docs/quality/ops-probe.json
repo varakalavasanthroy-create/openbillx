@@ -1,21 +1,21 @@
 {
   "scope": "Private staging with synthetic data. Withheld the database sample and supplied a synthetic identifier to the collector. Restored a fresh aggregate from a read-only query. The private alert file and structured history reflected both states. No external delivery.",
-  "application_commit": "35d4cdae5bbe635f987ec53adb542f0f32a7f6a2",
+  "application_commit": "63b5d20b390529c7169644c29f5eeff960dd378d",
   "rejected_sample": {
     "metrics": {
-      "observed_seconds": 1798616198,
+      "observed_seconds": 1798638466,
       "database_sample_valid": 0,
-      "api_requests": 769,
+      "api_requests": 899,
       "api_5xx": 0,
-      "api_4xx": 105,
-      "api_p95_ms": 125,
-      "api_max_ms": 601,
+      "api_4xx": 123,
+      "api_p95_ms": 350,
+      "api_max_ms": 2585,
       "web_probes": 3,
       "web_probe_errors": 0,
       "anonymous_successes": 0,
-      "web_probe_max_ms": 17,
-      "web_probe_median_ms": 13,
-      "backup_file_age_seconds": 215
+      "web_probe_max_ms": 150,
+      "web_probe_median_ms": 35,
+      "backup_file_age_seconds": 227
     },
     "alerts": [
       "database_sample_unavailable"
@@ -23,9 +23,9 @@
   },
   "recovered": {
     "metrics": {
-      "observed_seconds": 1798616198,
+      "observed_seconds": 1798638468,
       "database_sample_valid": 1,
-      "sample_time_seconds": 1798616198,
+      "sample_time_seconds": 1798638468,
       "database_connections": 7,
       "connection_limit": 100,
       "ocr_failed": 0,
@@ -33,21 +33,21 @@
       "ocr_queue_seconds": 0,
       "delivery_queue_seconds": 0,
       "reminder_queue_seconds": 0,
-      "sync_pending": 80,
-      "sync_unacknowledged": 73,
+      "sync_pending": 110,
+      "sync_unacknowledged": 103,
       "message_dead_letters": 0,
-      "campaign_estimate_paise": 14,
-      "api_requests": 772,
+      "campaign_estimate_paise": 20,
+      "api_requests": 902,
       "api_5xx": 0,
-      "api_4xx": 108,
-      "api_p95_ms": 125,
-      "api_max_ms": 601,
+      "api_4xx": 126,
+      "api_p95_ms": 343,
+      "api_max_ms": 2585,
       "web_probes": 3,
       "web_probe_errors": 0,
       "anonymous_successes": 0,
-      "web_probe_max_ms": 16,
-      "web_probe_median_ms": 11,
-      "backup_file_age_seconds": 215
+      "web_probe_max_ms": 208,
+      "web_probe_median_ms": 71,
+      "backup_file_age_seconds": 229
     },
     "alerts": []
   },

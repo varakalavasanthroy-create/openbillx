@@ -17,7 +17,7 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
     native = read("mobile/build-artifacts.json")
     assert native["commit"] == deploy["application_commit"]
     assert deploy["secure_cookie_required"] and deploy["synthetic"]
-    assert len(set(deploy["passed"])) == len(deploy["passed"]) == 40
+    assert len(set(deploy["passed"])) == len(deploy["passed"]) == 42
     assert set(deploy["passed"]) >= {
         "private profile and contact search",
         "single-use rewards link and feedback inbox",
@@ -40,6 +40,8 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
         "currency-isolated category allocation and CSV",
         "single-use private group invitation",
         "field selection and membership revocation",
+        "scoped movement cursor after checkout replay",
+        "catalog stock reconciles with uncosted valuation",
     }
     proxy = read("private-proxy.json")
     assert proxy["synthetic"] and proxy["secure_cookie_required"]
@@ -56,7 +58,7 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
     grants = read("runtime-grants.json")
     assert grants["application_commit"] == deploy["application_commit"]
     assert grants["synthetic"] and grants["version"] == "0016"
-    assert grants["checks_passed"] == 40 and grants["role"] == "grove_runtime"
+    assert grants["checks_passed"] == 42 and grants["role"] == "grove_runtime"
     assert grants["metadata_select_before"] and grants["metadata_select_after"]
     assert not grants["metadata_writable_before"] and not grants["metadata_writable_after"]
     assert grants["record_counts_unchanged"] and grants["policies"] == 53
@@ -105,7 +107,7 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
         deploy["passed"]
     )
     restored = read("staging-restore.json")
-    assert restored["synthetic"] and restored["application_commit"] == native["commit"]
+    assert restored["synthetic"] and restored["application_commit"] == upgrade["commit"]
     assert (
         restored["version_before"] == upgrade["from"] and restored["version_after"] == upgrade["to"]
     )
@@ -124,6 +126,23 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
         "expense_allocations",
         "expense_rules",
     }
+    update = deploy["redeployment"]
+    assert update["from"] == upgrade["commit"] and update["to"] == native["commit"]
+    assert update["before"] == update["after"]
+    assert update["schema"] == restart["schema"]
+    assert update["after"]["rls_policies"] == grants["policies"]
+    drill = read("redeploy-restore.json")
+    assert drill["synthetic"] and drill["application_commit"] == native["commit"]
+    assert drill["version_before"] == drill["version_after"] == update["schema"]
+    assert drill["unchanged_data_tables"] + 1 == grants["public_tables"]
+    assert drill["rows_unchanged"] >= update["before"]["audit_events"] > 0
+    assert drill["document_digests_checked"] == update["before"]["documents_awaiting_review"] > 0
+    assert not drill["metadata_writable"] and drill["public_policies"] == grants["policies"]
+    assert set(drill["wallet_tables_with_rls"]) == set(restored["empty_new_tables_with_rls"])
+    comparison = read("mobile/comparison.json")
+    assert [b["commit"] for b in comparison["builds"]] == [update["from"], update["to"]]
+    assert comparison["builds"][-1]["run"] == native["run"]
+    assert {x["filename"] for x in comparison["files"]} == {x["filename"] for x in native["files"]}
     assert len({row["archive_sha256"] for row in native["files"]}) == 4
     assert all(row["bytes"] > 0 and row["github_bytes"] > 0 for row in native["files"])
     assert {row["artifact_name"] for row in native["files"]} == {

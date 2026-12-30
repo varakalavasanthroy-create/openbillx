@@ -35,3 +35,13 @@ The build workflow uses the standard macOS 26 Apple silicon runner by default. I
 The fallback uses the [standard macOS 26 Intel image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md). The selector only changes the simulator runner. Both apps still require the unsigned simulator build and artifact upload. Record which architecture ran. A simulator build cannot establish physical device behavior, a signed archive or App Store eligibility.
 
 Set the repository variable `ENABLE_MACOS_BUILDS` to `false` when runners are unavailable. Treat any skipped build as missing evidence. Neither workflow uses store credentials.
+
+## Compare two verified developer builds
+
+The Flutter application and mobile-core sources were unchanged between [35d4cda](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52703874535) and [63b5d20](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52758672470). Both jobs used Flutter 3.50.2. The simulator jobs ran on Apple silicon and Intel respectively. Both sets of bundle properties reported Xcode build 17F113, iPhone simulator SDK 26.5 and a minimum OS version of 15.0.
+
+The [file comparison](../quality/mobile/comparison.json) found 155 identical regular entries in the consumer APK and 156 in the merchant APK. The full APK bytes differed. In both iOS bundles, 55 files matched and seven changed, including the kernel snapshot, compiled assets and application framework. These jobs do not isolate the cause of any difference. A file-level match does not establish a reproducible signed package.
+
+To reproduce, place each run's four original ZIPs in its own directory using the filenames in the corresponding build-artifacts.json manifest. Obtain that trusted manifest from [the earlier record](https://github.com/varakalavasanthroy-create/openbillx/blob/9971d08/docs/quality/mobile/build-artifacts.json) or the [latest record](../quality/mobile/build-artifacts.json). Check the listed run, artifact ID and SHA-256 against GitHub before using them. The workflow keeps uploads for seven days.
+
+Run `python3 scripts/compare_mobile_builds.py FIRST_DIRECTORY SECOND_DIRECTORY` with Python 3.12. It checks both archive and payload digests, then compares file names and regular file contents in memory. Timestamps, archive ordering, signatures outside APK entries, permissions and symbolic links are outside the file comparison. Retain the full payload hashes separately. No AAB, signed release APK, iOS device archive or store submission is evidenced by these developer builds.

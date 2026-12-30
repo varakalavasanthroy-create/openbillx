@@ -214,6 +214,26 @@ def verify(base, origin, secure=True, revocation_cycles=1, profile_stores=False)
         )
         assert request("GET", "/accounting/trial-balance", shop).json()["balanced"]
         checks.extend(["inventory", "tax and idempotency", "balanced journals"])
+        filters = {"store_id": store["id"], "product_id": product["id"], "limit": 1}
+        history = "/inventory/history"
+        page = request("GET", history, shop, params=filters).json()
+        assert len(page) == 1 and page[0]["quantity_text"] == "-1.000"
+        cursor = {**filters, "before_id": page[0]["id"]}
+        previous = request("GET", history, shop, params=cursor).json()
+        assert len(previous) == 1 and previous[0]["quantity_text"] == "2.000"
+        assert not request(
+            "GET", history, shop, params={**cursor, "before_id": previous[0]["id"]}
+        ).json()
+        request("GET", history, shop, 404, params={**cursor, "before_id": "unknown"})
+        checks.append("scoped movement cursor after checkout replay")
+        scope = {"store_id": store["id"]}
+        valuation = request("GET", "/inventory/valuation", shop, params=scope).json()
+        item = valuation["lines"][0]
+        assert item["sku"] == "SAMPLE" and item["quantity"] == "1.000"
+        assert item["value_minor"] is None and valuation["unvalued_products"] == 1
+        product_page = request("GET", "/products", shop, params=scope).json()
+        assert product_page[0]["stock"] == "1.000"
+        checks.append("catalog stock reconciles with uncosted valuation")
         token = invoice["receipt_token"]
         for suffix, signature in [("qr", b"\x89PNG"), ("pdf", b"%PDF")]:
             assert request("GET", f"/receipts/{token}/{suffix}").content.startswith(signature)

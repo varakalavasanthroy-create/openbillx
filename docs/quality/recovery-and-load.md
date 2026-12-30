@@ -47,7 +47,7 @@ The sampler reads pending locks from the disposable database every ten milliseco
 
 ### Web proxy
 
-At migration 0016 a [separate private staging check](private-proxy.json) sent four concurrent clients through the web proxy. All 120 store reads returned the expected store and all 120 retries returned the original invoice with no new receipt token. Only one invoice remained. The read p95 was 126.16 ms and the replay p95 was 229 ms. Earlier measurements at migration 0015 were 42.14 ms and 68.97 ms. These runs used a shared host under different loads and cannot isolate the cause of the change. The earlier 30.6-second upstream delay under competing system load remains a deployment risk.
+At migration 0016 a [separate private staging check](private-proxy.json) sent four concurrent clients through the web proxy. All 120 store reads returned the expected store and all 120 retries returned the original invoice with no new receipt token. Only one invoice remained. The read p95 was 230.56 ms and the replay p95 was 455.60 ms. This replay missed the 250 ms target. An earlier run of the same schema on revision 35d4cda measured 126.16 ms and 229 ms. Earlier measurements at migration 0015 were 42.14 ms and 68.97 ms. These runs used a shared host under different loads and cannot isolate the cause of the change. The earlier 30.6-second upstream delay under competing system load remains a deployment risk.
 
 ## Migration permission check
 

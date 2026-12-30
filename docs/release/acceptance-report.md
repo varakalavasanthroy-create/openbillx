@@ -1,6 +1,6 @@
 # OpenBillX staging acceptance
 
-[Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from e4a581a. [Application revision 35d4cda](https://github.com/varakalavasanthroy-create/openbillx/commit/35d4cdae5bbe635f987ec53adb542f0f32a7f6a2) is running on private staging for synthetic tests. **Production remains blocked.**
+[Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from e4a581a. [Application revision 63b5d20](https://github.com/varakalavasanthroy-create/openbillx/commit/63b5d20b390529c7169644c29f5eeff960dd378d) is running on private staging for synthetic tests. **Production remains blocked.**
 
 The [requirement register](../requirements/review-matrix.csv) records 71 of 141 original instructions with complete local evidence. 23 of the 93 previously open instructions now have passing local coverage. The other 70 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
 
@@ -14,13 +14,13 @@ The [customer guide](../ops/customer-engagement.md) describes duplicate review, 
 
 ## Regression results
 
-The [pull request checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52705351766), [branch checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52705346454) and [build jobs](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52703874535) passed. The database and browser reports cover f90c4a1. The native and container builds cover 35d4cda. Both revisions have identical application, dependency and image sources. The [archive record](../quality/hosted-checks.json) lists the original SHA-256 values. The workflow keeps passing test reports for seven days.
+The [pull request checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52758635477), [branch checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52758626994) and [build jobs](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52758672470) passed. The database, browser, native and container reports cover 63b5d20. The initial build run was cancelled. The manual replacement ran all five build jobs with the Intel simulator option. The [archive record](../quality/hosted-checks.json) lists the original SHA-256 values. The workflow keeps passing test reports for seven days.
 
 | Check | Observed result | Evidence |
 |---|---|---|
-| SQLite | 144 passed, six PostgreSQL-only cases skipped | [JUnit](../quality/api-tests.xml) |
-| PostgreSQL 17 | 149 passed, one SQLite-only case skipped | [JUnit](../quality/postgres-tests.xml) |
-| Chromium | Ten scenarios passed, including category allocation, group revocation, campaign scheduling, consent withdrawal, offline replay and checkout | [Browser report](../quality/browser-results.json) |
+| SQLite | 147 passed, six PostgreSQL-only cases skipped | [JUnit](../quality/api-tests.xml) |
+| PostgreSQL 17 | 152 passed, one SQLite-only case skipped | [JUnit](../quality/postgres-tests.xml) |
+| Chromium | Eleven scenarios passed, including branch inventory, category allocation, group revocation, campaign scheduling, consent withdrawal, offline replay and checkout | [Browser report](../quality/browser-results.json) |
 | Wallet | No installation eligibility errors, horizontal overflow or automated WCAG A and AA findings on the tested wallet page at 390 and 1280 pixels. Reward enrollment had keyboard focus coverage. | [Local Chromium check](../quality/wallet-pwa.json) |
 | Android and iOS | Both Android debug and both unsigned iOS simulator bundles passed checksum and nested file inspection | [Mobile digests](../quality/mobile/build-artifacts.json) |
 | Recovery | The isolated PostgreSQL restore matched 32 populated tables, migration 0016 and 53 public policies | [Restore record](../quality/postgres-restore.txt) |
@@ -35,9 +35,11 @@ The operator stopped writes, preserved a PostgreSQL dump and private documents, 
 
 A [separate restore of that staging backup](../quality/staging-restore.json) reached 0015 on a disposable PostgreSQL 17 cluster. Seven original counts matched. The application verified all 18 retained document digests. Running the restricted migration again preserved the ordered row digests of all 1,632 records across 49 existing data tables. The four new tables were empty with active row security under the runtime role. The schema version table remained read-only to that role.
 
-An early post-restart check exposed a receipt revocation race. FastAPI had sent success before the database committed. The [transaction tests](../../tests/test_commit_boundary.py) reproduced that ordering and verified that a failed commit can no longer acknowledge a write. The patched API now completes the transaction before response headers are sent. All 40 [staging checks](../quality/staging-check.json) passed before and after a service and database restart. The final probe passed all 40 again.
+The 63b5d20 redeployment kept schema 0016 and retained the measured counts. A [second isolated restore](../quality/redeploy-restore.json) matched the saved counts, verified all 24 retained document digests and preserved 2,333 rows across all 53 data tables after reapplying the restricted migration. The new stock checks read the sale and opening balance on different pages. The catalog and valuation each showed one unit after replay, without assigning a price to missing cost data.
 
-The [web proxy probe](../quality/private-proxy.json) tested 20 receipt revocations and immediately received 404 for all 20 direct reads and all 20 verification attempts. Four clients sent 120 store reads and 120 checkout retries without issuing another invoice. Read p95 was 126.16 ms and retry p95 was 229 ms. The full probe made 461 API requests. Its p95 was 150 ms and its maximum was 422 ms.
+An early post-restart check exposed a receipt revocation race. FastAPI had sent success before the database committed. The [transaction tests](../../tests/test_commit_boundary.py) reproduced that ordering and verified that a failed commit can no longer acknowledge a write. The patched API now completes the transaction before response headers are sent. All 42 [staging checks](../quality/staging-check.json) passed before and after a service and database restart. The final probe passed all 42 again.
+
+The [web proxy probe](../quality/private-proxy.json) tested 20 receipt revocations and immediately received 404 for all 20 direct reads and all 20 verification attempts. Four clients sent 120 store reads and 120 checkout retries without issuing another invoice. Read p95 was 230.56 ms and retry p95 was 455.60 ms. The latter missed the 250 ms target. The full probe made 467 API requests. Its p95 was 312 ms and its maximum was 2,642 ms.
 
 An earlier store read returned HTTP 500 through the web proxy when the upstream request took 30.6 seconds during competing local tests. The latest runs cannot rule out recurrence at higher load.
 
@@ -55,7 +57,9 @@ Staging initially allowed the API role to change the Alembic version table throu
 
 ## Developer builds
 
-The [container job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52703874535/job/163109527774) checked the development stack. For historical context, the prior [connected-client exercise](../quality/connected-clients.md) used one disposable API for the web and both Flutter clients. The [OCR language trial](../quality/ocr-language-trial.json) still requires human verification. Earlier Hindi samples missed two of three printed totals.
+The [package comparison](../quality/mobile/comparison.json) found differences in every complete debug APK and simulator package across the two builds. See [build details](../mobile/build.md) for file-level results.
+
+The [container job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52758672470/job/163293696548) checked the development stack. For historical context, the prior [connected-client exercise](../quality/connected-clients.md) used one disposable API for the web and both Flutter clients. The [OCR language trial](../quality/ocr-language-trial.json) still requires human verification. Earlier Hindi samples missed two of three printed totals.
 
 ## Reproduction
 

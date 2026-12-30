@@ -16,6 +16,8 @@ Choose **Track average cost per store** at product creation for perpetual costin
 
 Existing products have unknown cost. The Inventory page excludes them from the costed total and counts them separately. Do not treat the total as a full balance sheet. Enter a costed adjustment when no average exists. Review adjustment balances and receipt accruals with the accountant.
 
+In **Inventory**, select the store and expand **Review product balances and movements**. Search for a product by name or SKU. The total covers the entire store even when you filter the list. **Uncosted** means that no carrying value is recorded. Select **Movements** to see the newest quantity and value changes in India time. Use **Older movements** to continue or **Refresh store operations** to reload the latest balances.
+
 ## Checkout and receipts
 
 Select a store, add items and confirm quantities, totals and cash received. Only server acceptance issues an invoice. Open its private QR receipt or download the PDF. Replacing a link invalidates the previous link. Consumers can sign in and claim a receipt once.

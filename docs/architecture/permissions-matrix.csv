@@ -1,6 +1,7 @@
 resource,actor,scope,limitation
 checkout,owner manager cashier,assigned store,only owner or manager applies discounts
 inventory and catalog import,owner manager inventory,assigned stock and tenant catalog,catalog edits affect all stores
+stock value and movement history,owner manager inventory accountant,assigned stores,accountant reads via API only
 stock transfer,owner manager inventory,both participating stores,requires permission at dispatch and receipt
 gross and net reports,owner manager accountant,assigned stores,issue date includes subsequent returns
 customer metrics,owner manager,assigned invoice data,customer directory is tenant wide

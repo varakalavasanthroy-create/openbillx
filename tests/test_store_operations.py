@@ -277,3 +277,23 @@ def test_perpetual_cost_receipts_sale_return_and_transfer(client, shop):
     assert value(target) == 151
     assert value(store) + value(target) == accounts()["inventory"] == 602
     assert accounts()["inventory_in_transit"] == 0
+
+    # Reconcile the same product through a physical count after the partial returns.
+    count = {
+        "store_id": store,
+        "reason": "Breakage after dispatch",
+        "lines": [{"product_id": product, "expected_quantity": "3", "counted_quantity": "2"}],
+    }
+    for replayed in (False, True):
+        checked = operation(client, headers, "/api/v1/inventory/stocktakes", "cost-recount", count)
+        assert checked.status_code == 201 and checked.json()["replayed"] is replayed
+    for location_id, units, paise, movements in [(store, 2, 301, 7), (target, 1, 151, 1)]:
+        ledger = client.get(
+            "/api/v1/inventory/history",
+            params={"store_id": location_id, "product_id": product},
+            headers=headers,
+        ).json()
+        assert len(ledger) == movements
+        assert sum(Decimal(row["quantity_text"]) for row in ledger) == units
+        assert sum(row["value_minor"] for row in ledger) == value(location_id) == paise
+    assert accounts()["inventory"] == 452

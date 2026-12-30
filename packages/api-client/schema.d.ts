@@ -1814,7 +1814,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Stock History */
+        /**
+         * Stock History
+         * @description Page through authorized stock movements, newest first. A cursor belongs to its filter.
+         */
         get: operations["stock_history_api_v1_inventory_history_get"];
         put?: never;
         post?: never;
@@ -7805,6 +7808,10 @@ export interface operations {
         parameters: {
             query?: {
                 offset?: number;
+                store_id?: string | null;
+                product_id?: string | null;
+                before_id?: string | null;
+                limit?: number;
             };
             header?: {
                 "x-tenant"?: string | null;

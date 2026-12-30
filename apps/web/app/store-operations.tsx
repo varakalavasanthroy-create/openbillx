@@ -1,7 +1,8 @@
 "use client";
 
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
-import { api, Product, Store, money } from "./api";
+import { api, Product, Store } from "./api";
+import { StockReport, type Valuation } from "./stock-report";
 import { Field, Panel as Card, value, paise } from "./ui";
 
 type Props = {
@@ -95,10 +96,7 @@ export function StoreOperations({
   role,
   onChange,
 }: Props) {
-  const [valuation, setValuation] = useState<{
-    costed_value_minor: number;
-    unvalued_products: number;
-  } | null>(null);
+  const [valuation, setValuation] = useState<Valuation | null>(null);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
@@ -116,11 +114,7 @@ export function StoreOperations({
         api<Supplier[]>("/suppliers", {}, tenant),
         api<Order[]>("/purchases", {}, tenant),
         api<Transfer[]>("/inventory/transfers", {}, tenant),
-        api<{ costed_value_minor: number; unvalued_products: number }>(
-          "/inventory/valuation?store_id=" + store,
-          {},
-          tenant,
-        ),
+        api<Valuation>("/inventory/valuation?store_id=" + store, {}, tenant),
         orderId
           ? api<{ outstanding: Outstanding[] }>(
               `/purchases/${orderId}/receipts`,
@@ -188,10 +182,12 @@ export function StoreOperations({
   return (
     <div className="stack">
       {valuation && (
-        <p>
-          Stock at cost · {money(valuation.costed_value_minor)} · Products
-          without cost excluded ({valuation.unvalued_products})
-        </p>
+        <StockReport
+          tenant={tenant}
+          store={store}
+          name={storeName(store)}
+          valuation={valuation}
+        />
       )}
       {message && <p role="status">{message}</p>}
       {error && (

@@ -48,6 +48,7 @@ for name in (
     "trading-tests.xml",
     "pg-features.xml",
     "requirements-tests.xml",
+    "inventory-tests.xml",
     "connected-tests.xml",
     "ops-tests.xml",
 ):

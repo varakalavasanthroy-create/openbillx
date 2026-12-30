@@ -5,7 +5,7 @@ from io import StringIO
 
 from fastapi import APIRouter, Depends, Header
 from pydantic import Field, ValidationError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import db as m
@@ -26,6 +26,23 @@ COLUMNS = [
     "reorder_level",
     "track_cost",
 ]
+
+
+def page_stock(db, ctx, store_id, products):
+    """Aggregate only the requested page after the caller has authorized the store."""
+    if not store_id or not products:
+        return {}
+    stock = m.Stock
+    rows = db.execute(
+        select(stock.product_id, func.sum(stock.quantity))
+        .where(
+            scope(ctx, stock),
+            stock.store_id == store_id,
+            stock.product_id.in_([p.id for p in products]),
+        )
+        .group_by(stock.product_id)
+    )
+    return {key: format(quantity, ".3f") for key, quantity in rows}
 
 
 class Catalog(Input):

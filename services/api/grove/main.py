@@ -523,12 +523,10 @@ def products(
         query.order_by(m.Product.name, m.Product.id)
         .offset(max(0, offset))
         .limit(min(max(1, limit), 200))
-    )
+    ).all()
+    balances = catalog.page_stock(db, ctx, store_id, rows)
     return [
-        {
-            **output(row),
-            "stock": str(stock_balance(db, ctx.tenant.id, store_id, row.id)) if store_id else None,
-        }
+        {**output(row), "stock": balances.get(row.id, "0.000") if store_id else None}
         for row in rows
     ]
 
@@ -559,6 +557,8 @@ def stock_adjust(data: s.StockInput, ctx=Depends(context), db: DbSession = Depen
 
 class ValuationLine(TypedDict):
     product_id: str
+    sku: str
+    unit: str
     name: str
     quantity: str
     value_minor: int | None
@@ -570,16 +570,28 @@ def valuation(store_id: str, ctx=Depends(context), db: DbSession = Depends(datab
     owned(db, m.Store, store_id, ctx)
     rows = db.execute(
         select(
-            m.Product.id, m.Product.name, func.sum(m.Stock.quantity), func.sum(m.Stock.value_minor)
+            m.Product.id,
+            m.Product.name,
+            m.Product.sku,
+            m.Product.unit,
+            func.sum(m.Stock.quantity),
+            func.sum(m.Stock.value_minor),
         )
         .join(m.Stock, m.Stock.product_id == m.Product.id)
         .where(scope(ctx, m.Product), scope(ctx, m.Stock), m.Stock.store_id == store_id)
-        .group_by(m.Product.id, m.Product.name)
+        .group_by(m.Product.id, m.Product.name, m.Product.sku, m.Product.unit)
         .order_by(m.Product.name, m.Product.id)
     )
     lines: list[ValuationLine] = [
-        {"product_id": key, "name": name, "quantity": str(qty), "value_minor": value}
-        for key, name, qty, value in rows
+        {
+            "product_id": key,
+            "name": name,
+            "sku": sku,
+            "unit": unit,
+            "quantity": str(qty),
+            "value_minor": value,
+        }
+        for key, name, sku, unit, qty, value in rows
     ]
     return {
         "lines": lines,
@@ -591,9 +603,39 @@ def valuation(store_id: str, ctx=Depends(context), db: DbSession = Depends(datab
 
 
 @app.get("/api/v1/inventory/history")
-def stock_history(offset: int = 0, ctx=Depends(context), db: DbSession = Depends(database)):
+def stock_history(
+    offset: int = 0,
+    store_id: str | None = None,
+    product_id: str | None = None,
+    before_id: str | None = None,
+    limit: int = Query(100, ge=1, le=200),
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+):
+    """Page through authorized stock movements, newest first. A cursor belongs to its filter."""
     permit(ctx, "owner", "manager", "inventory", "accountant")
-    return listed(db, m.Stock, ctx, offset)
+    stock = m.Stock
+    query = select(stock).where(scope(ctx, stock))
+    if store_id is not None:
+        owned(db, m.Store, store_id, ctx)
+        query = query.where(stock.store_id == store_id)
+    if product_id is not None:
+        owned(db, m.Product, product_id, ctx)
+        query = query.where(stock.product_id == product_id)
+    if before_id is not None:
+        if offset:
+            fail("Use either a movement cursor or an offset", 422)
+        cursor = db.scalar(query.where(stock.id == before_id))
+        if cursor is None:
+            fail("Record not found", 404)
+        query = query.where(
+            (stock.created_at < cursor.created_at)
+            | ((stock.created_at == cursor.created_at) & (stock.id > cursor.id))
+        )
+    rows = db.scalars(
+        query.order_by(stock.created_at.desc(), stock.id).offset(max(0, offset)).limit(limit)
+    )
+    return [{**output(row), "quantity_text": format(row.quantity, ".3f")} for row in rows]
 
 
 @app.post("/api/v1/inventory/transfer")

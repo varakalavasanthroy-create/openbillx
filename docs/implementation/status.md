@@ -13,7 +13,7 @@ The [completion plan](../requirements/completion-plan.md) links each remaining i
 | [03](handoffs/stage-03.md) | Development environment | Check contract drift, disposable seeds and isolated recovery | PASS for local development |
 | [04](handoffs/stage-04.md) | Identity and APIs | Correlate restricted audit entries with transactional lifecycle events | PARTIAL |
 | [05](handoffs/stage-05.md) | Billing and receipts | Download provisional copies and enforce expiring receipt links | PASS for local checkout and receipts |
-| [06](handoffs/stage-06.md) | Merchant and inventory | Compare daily, store and product metrics against issued sales | PASS for core merchant workflow |
+| [06](handoffs/stage-06.md) | Merchant and inventory | Filter store balances by SKU and review movement quantities and costs | PASS for core merchant workflow |
 | [07](handoffs/stage-07.md) | CRM and loyalty | Review audience and consent, manage support, issue coupons and check customer rewards | PARTIAL |
 | [08](handoffs/stage-08.md) | Consumer wallet | Verify receipt claims, corrections, budgets, allocations and revocable group sharing | PASS for the local web wallet |
 | [09](handoffs/stage-09.md) | Android and iOS | Verify two Android debug and two iOS simulator bundles | PARTIAL |

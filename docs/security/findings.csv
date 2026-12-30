@@ -3,7 +3,7 @@ B105,LOW,services/api/grove/identity_features.py,157,Response field label or nul
 B105,LOW,services/api/grove/identity_features.py,159,Response field label or null token. No embedded credential.,reviewed_low
 B105,LOW,services/api/grove/main.py,309,Response field label or null token. No embedded credential.,reviewed_low
 B105,LOW,services/api/grove/main.py,322,Response field label or null token. No embedded credential.,reviewed_low
-B105,LOW,services/api/grove/main.py,694,Response field label or null token. No embedded credential.,reviewed_low
+B105,LOW,services/api/grove/main.py,736,Response field label or null token. No embedded credential.,reviewed_low
 B404,LOW,services/api/grove/ocr.py,5,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low
 B607,LOW,services/api/grove/ocr.py,24,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low
 B603,LOW,services/api/grove/ocr.py,24,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low

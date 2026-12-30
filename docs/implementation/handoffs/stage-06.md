@@ -14,6 +14,12 @@ Migration 0008 adds optional per-store moving average valuation for new items. P
 
 [Catalog import](../../architecture/import-schema.md) reports row errors and commits a validated batch atomically with a replay key. Store and date filters on the sales summary reject inaccessible stores and inverted intervals.
 
+For REQ-S06-005, the [inventory ledger](../../architecture/inventory-ledger.md) documents the store report, scoped history cursor and one grouped balance query per catalog page. The [metric dictionary](../../architecture/metric-dictionary.md) describes the existing sales calculations for REQ-S06-006. The report preserves the distinction between an unknown value and a recorded zero. A cashier cannot read the cost endpoints. No schema migration or third-party dependency was added.
+
+On Linux with Python 3.12.14, run `PYTHONPATH=services/api .venv/bin/pytest -q tests/test_inventory_ledger.py tests/test_store_operations.py`. The [eight SQLite tests](../../quality/inventory-tests.xml) passed. The new catalog and movement tests also passed on PostgreSQL 17.12. They verify one stock query for 200 products, exact fractions, permission denials and pagination across new arrivals. The accounting example ends with two units worth 301 paise and one transferred unit worth 151 paise. The combined value matches the 452 paise inventory account after a replayed stocktake.
+
+With the migrated API and production web build running locally, `CHROMIUM_PATH=/usr/bin/chromium npx playwright test inventory.spec.ts` passed in Chromium using Node 24.22.3. It checked retry after a failed history request and a branch switch at mobile width. Roll back the web view, API and generated contracts together. Existing movements remain unchanged.
+
 ## Remaining work
 
 Legacy cost conversion, purchase invoice matching, batch, serial and expiry tracking, shifts, advanced reporting and broader administration remain.

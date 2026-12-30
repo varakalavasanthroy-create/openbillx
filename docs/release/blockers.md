@@ -2,7 +2,7 @@
 
 Read the [acceptance report](acceptance-report.md) alongside the full [stage backlog](../implementation/backlog.md).
 
-The [70 outstanding instructions](../requirements/review-matrix.csv) each identify their next action. Filter the status column for in_progress. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on one web notice awaiting review for client-only 0.0.1.
+The [generated completion plan](../requirements/completion-plan.md) lists the current count by stage. Filter the [requirement register](../requirements/review-matrix.csv) by in_progress to see each next action. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on one web notice awaiting review for client-only 0.0.1.
 
 ## Stage 01 · Research and requirements
 
@@ -50,7 +50,7 @@ Live gateway, IRP and bank access, external refunds, supplier invoice matching, 
 
 ## Stage 12 · Advanced integrations and verticals
 
-Kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, live Account Aggregator approval and authorized vendor or printer integrations remain.
+Device pairing, encrypted queue provisioning, kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, live Account Aggregator approval and authorized vendor or printer integrations remain.
 
 ## Stage 13 · Security and deployment
 

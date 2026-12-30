@@ -24,7 +24,7 @@ The opt-in [file agent](../../../services/pos-agent/README.md) accepts validated
 
 ## Remaining work
 
-Kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, live Account Aggregator approval and authorized vendor or printer integrations remain.
+Device pairing, encrypted queue provisioning, kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, live Account Aggregator approval and authorized vendor or printer integrations remain.
 
 ## Reproduction and evidence
 

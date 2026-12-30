@@ -809,7 +809,7 @@
   },
   {
     "path": "docs/architecture/dependency-audit.md",
-    "sha256": "341642a51380bfbd8bf5b23d7f8805c2075d3dbe92f398a6aa81f23bf7bbe7aa"
+    "sha256": "d99ecfcd11e789b3fad17397241b9e77a3589736d94cfd73755e9b135cd9c0fc"
   },
   {
     "path": "docs/architecture/erd.md",
@@ -849,7 +849,7 @@
   },
   {
     "path": "docs/compliance/license-policy.md",
-    "sha256": "641916c50813fd377470605dc05add0f0ceffbbce22a074ed18d5256a0979446"
+    "sha256": "f4d6d3cde04c44987c9c024d3885b67e7a4cce4d3b323abf4d824e551a802a19"
   },
   {
     "path": "docs/compliance/mobile-dependencies.csv",
@@ -1049,7 +1049,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-12.md",
-    "sha256": "4ee8dfc77bc2023423cdbaac7bd669a3920245c572b73bc2dbfad3ad2c3d0f3a"
+    "sha256": "07dc31d8428105a6dd0013974e35fcc53835a8a8c4c348cd7975bb374d3d7ea2"
   },
   {
     "path": "docs/implementation/handoffs/stage-13.md",
@@ -1469,7 +1469,7 @@
   },
   {
     "path": "docs/release/blockers.md",
-    "sha256": "f9a280d80da1ef87f9e7418101587d6a6aba48c69dbae75c5ff52c9ca60abe12"
+    "sha256": "b30f25335f97f3599a1d9b7c74a511b3db7d74e3f8e478830035f938d51ba0b9"
   },
   {
     "path": "docs/release/publication-checklist.md",

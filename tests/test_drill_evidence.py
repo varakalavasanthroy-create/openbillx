@@ -393,3 +393,28 @@ def test_profile_counts_only_writing_session_lookups_as_locks(monkeypatch):
     assert not locking_call(lookup, None)
     assert not locking_call("SELECT 1", {"writing": True})
     assert locking_call("select id from tenants for update", ())
+
+
+def test_ios_developer_artifacts_follow_launch_and_relaunch():
+    proof = read("mobile/simulator-checks.json")
+    manifest = read("mobile/simulator-artifacts.json")
+    assert proof["commit"] == manifest["commit"] and len(proof["commit"]) == 40
+    assert proof["run"] == manifest["run"] and proof["run"].endswith(str(proof["run_id"]))
+    assert len(proof["simulators"]) == 2
+    assert {row["role"] for row in proof["simulators"]} == {"merchant", "consumer"}
+    files = {item["artifact_name"]: item for item in manifest["files"]}
+    assert len(files) == 4 and len({item["artifact_id"] for item in files.values()}) == 4
+    for row in proof["simulators"]:
+        assert row["launch"] and row["relaunch"] and row["success"]
+        assert row["job_id"] > 0 and row["runtime"].startswith(
+            "com.apple.CoreSimulator.SimRuntime.iOS-"
+        )
+        role = row["role"]
+        ios = files[f"mobile-{role}-ios-simulator"]
+        android = files[f"mobile-{role}-android-debug"]
+        assert ios["bundle_id"] == row["app_id"] == f"dev.openbillx.{role}"
+        assert ios["platform"] == "iphonesimulator"
+        assert "lib/arm64-v8a/libflutter.so" in android["verified_members"]
+        for item in (ios, android):
+            assert item["bytes"] > 0 and item["github_bytes"] > 0
+            assert len(item["archive_sha256"]) == len(item["member_sha256"]) == 64

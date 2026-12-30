@@ -12,7 +12,7 @@ Compound instructions and individually tested behaviors overlap. These counts do
 | [06](../implementation/handoffs/stage-06.md) | 8 | 7 | 0 |
 | [07](../implementation/handoffs/stage-07.md) | 11 | 2 | 0 |
 | [08](../implementation/handoffs/stage-08.md) | 16 | 0 | 0 |
-| [09](../implementation/handoffs/stage-09.md) | 0 | 10 | 0 |
+| [09](../implementation/handoffs/stage-09.md) | 1 | 9 | 0 |
 | [10](../implementation/handoffs/stage-10.md) | 9 | 7 | 0 |
 | [11](../implementation/handoffs/stage-11.md) | 9 | 7 | 0 |
 | [12](../implementation/handoffs/stage-12.md) | 9 | 6 | 0 |

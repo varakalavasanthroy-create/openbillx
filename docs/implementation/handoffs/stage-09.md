@@ -12,7 +12,7 @@ Flutter labels distinguish inclusive products. CI builds debug APKs and macOS 26
 
 A 320 by 568 widget test reproduced a six-pixel overflow on both sign-in forms before opening the keyboard. The form now scrolls independently of the authenticated lists. The [regression tests](../../../packages/mobile-core/test/compact_login_test.dart) enter synthetic input in all three fields, confirm that both secrets remain masked and bring the sign-in button into view with the keyboard open.
 
-The [simulator workflow](../../mobile/build.md#check-startup-on-a-fresh-iphone-simulator) now requires startup and relaunch checks on a fresh iPhone before packaging either iOS bundle. Consult the run for the tested revision. Physical devices, store identities and release signing remain outstanding.
+The [simulator workflow](../../mobile/build.md#check-startup-on-a-fresh-iphone-simulator) now requires startup and relaunch checks on a fresh iPhone before packaging either iOS bundle. At 4e315ab both roles passed [two launches each](../../quality/mobile/simulator-checks.json). The verification applies to the signed-out screen. The local developer checks for REQ-S09-009 do not establish stage acceptance. Physical devices, store identities and release signing remain outstanding.
 
 ## Prior runner availability
 

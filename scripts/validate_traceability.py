@@ -54,6 +54,7 @@ for name in (
     "aa-tests.xml",
     "pos-agent-tests.xml",
     "identity-scope-tests.xml",
+    "simulator-runner-tests.xml",
 ):
     suite = ET.parse(root / "docs/quality" / name)
     assert not list(suite.iter("failure")) and not list(suite.iter("error")), name

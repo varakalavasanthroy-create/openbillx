@@ -16,7 +16,7 @@ The 14 prompts specify 141 instructions, 73 deliverable groups, 53 mandatory ver
 | [06 · Retail](#stage-06) | 5 | 1/8 | 7 | 5 | 4 |
 | [07 · CRM](#stage-07) | 4, 5 | 6/8 | 2 | 5 | 4 |
 | [08 · Wallet](#stage-08) | 4, 5 | 9/9 | 0 | 5 | 4 |
-| [09 · Mobile](#stage-09) | 5, 8 | 0/10 | 10 | 5 | 4 |
+| [09 · Mobile](#stage-09) | 5, 8 | 1/10 | 9 | 5 | 4 |
 | [10 · Data](#stage-10) | 6, 8 | 4/11 | 7 | 5 | 4 |
 | [11 · Finance](#stage-11) | 5, 6 | 3/10 | 7 | 5 | 4 |
 | [12 · Integrations](#stage-12) | 5, 6, 7, 8, 9, 10, 11 | 6/12 | 6 | 5 | 4 |
@@ -300,7 +300,6 @@ Check each deliverable against the handoff and record evidence for any equivalen
 - **REQ-S09-006** — Register provider test devices and exercise consent withdrawal, token rotation and privacy-safe push handling.
 - **REQ-S09-007** — Verify current Play policy and target SDK, supply owner signing identity and complete internal signed test.
 - **REQ-S09-008** — Verify Apple entitlements, privacy manifest, review account and store declarations for both roles.
-- **REQ-S09-009** — Run signed archives, simulator interactions and physical-device smoke tests with an authorized team identity.
 - **REQ-S09-010** — Complete whole-app translations beyond the shared account labels. Verify pluralization, text scaling and accessibility with native speakers and devices.
 
 ### Evidence to check

@@ -1,0 +1,88 @@
+{
+  "release_commit": "366c88c40c8b2376bed8eeb95b802c04dbb2120d",
+  "application_commit": "f9d22d4aa97b1d54b572ed9b04d02d32203aea39",
+  "synthetic": true,
+  "stats": {
+    "startTime": "2026-12-30T19:30:30.410Z",
+    "duration": 73357.938,
+    "expected": 12,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "scope": "Eleven Chromium cases used the private web and API stack behind a temporary loopback TLS proxy. The consent demo ran on a separate loopback port and stopped after the test. Staging used the configured origin and randomly generated synthetic passwords. No external ingress, certificate issuance, bank or physical device acceptance.",
+  "tests": [
+    {
+      "source": "tests/e2e/aa-sandbox.spec.ts",
+      "title": "local synthetic collections require consent and ignore late results after withdrawal",
+      "passed": true,
+      "duration_ms": 4446
+    },
+    {
+      "source": "tests/e2e/administration.spec.ts",
+      "title": "an owner can disable the kitchen, paginate the wallet and split an expense",
+      "passed": true,
+      "duration_ms": 4761
+    },
+    {
+      "source": "tests/e2e/care.spec.ts",
+      "title": "wallet items, coverage and confirmed renewals stay private across reloads",
+      "passed": true,
+      "duration_ms": 4174
+    },
+    {
+      "source": "tests/e2e/controls.spec.ts",
+      "title": "merchant kitchen, private split, deadline and recovery key",
+      "passed": true,
+      "duration_ms": 4991
+    },
+    {
+      "source": "tests/e2e/engagement.spec.ts",
+      "title": "owner reviews a campaign and a linked customer can withdraw and unlink",
+      "passed": true,
+      "duration_ms": 4882
+    },
+    {
+      "source": "tests/e2e/expense-groups.spec.ts",
+      "title": "split, export and revoke a private wallet snapshot",
+      "passed": true,
+      "duration_ms": 7144
+    },
+    {
+      "source": "tests/e2e/inventory.spec.ts",
+      "title": "inventory balances, movement history and costs stay with the selected store",
+      "passed": true,
+      "duration_ms": 7368
+    },
+    {
+      "source": "tests/e2e/offline-reload.spec.ts",
+      "title": "enabled store catalog survives an offline reload and syncs one provisional sale",
+      "passed": true,
+      "duration_ms": 6199
+    },
+    {
+      "source": "tests/e2e/registers.spec.ts",
+      "title": "two isolated tills reconnect in reverse order after a lost acknowledgement",
+      "passed": true,
+      "duration_ms": 7849
+    },
+    {
+      "source": "tests/e2e/registers.spec.ts",
+      "title": "unpaid checkout, buyer review request and a manually verified bank transfer",
+      "passed": true,
+      "duration_ms": 4019
+    },
+    {
+      "source": "tests/e2e/staff.spec.ts",
+      "title": "owner invites a cashier to one branch and can revoke access",
+      "passed": true,
+      "duration_ms": 3797
+    },
+    {
+      "source": "tests/e2e/workflow.spec.ts",
+      "title": "merchant checkout, offline replay, consumer claim and responsive accessibility",
+      "passed": true,
+      "duration_ms": 10388
+    }
+  ]
+}

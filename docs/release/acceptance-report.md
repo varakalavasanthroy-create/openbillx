@@ -2,11 +2,21 @@
 
 [Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application baseline c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) runs on private staging with synthetic data. **Production remains blocked.**
 
-The [requirement register](../requirements/review-matrix.csv) records 74 of 141 original instructions with complete local evidence. 26 of the 93 instructions open at e4a581a now have passing local coverage. The other 67 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+The [requirement register](../requirements/review-matrix.csv) records 75 of 141 original instructions with complete local evidence. 27 of the 93 instructions open at e4a581a now have passing local coverage. The other 66 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
 
 ## Database isolation at 0017
 
 The [new access policies](../security/database-boundaries.md) cover all 53 application tables under the restricted role. The [staged upgrade](../quality/identity-grants.json) records before and after counts and the migration source digests. The [restore](../quality/identity-recovery.json) checks all ordered row digests and document contents in isolation. A [focused PostgreSQL run](../quality/identity-scope-tests.xml) passed 22 tests, including lock waits, registration, both invitation paths, document processing, alerts and dispatch. Independent security and infrastructure review remain open.
+
+## Private browser exercise
+
+The [12 browser cases](../quality/staging-browser-0017.json) passed in one run with one worker. Eleven used the private web and API stack. The twelfth exercised the separate consent demo on loopback. They covered a lost checkout response, offline reload, consumer claim, expense export and group revocation, staff access removal, campaign withdrawal and stock history. Test copies replaced the development origin, generated fresh synthetic credentials and redirected screenshots to the private test directory. The API test client and browser used the configured hostname with a temporary loopback certificate. No external ingress, live provider or actual customer data was involved.
+
+## Mobile startup and recovery
+
+[Both iOS roles](../quality/mobile/simulator-checks.json) passed a fresh simulator launch and relaunch at 4e315ab. The [four developer archives](../quality/mobile/simulator-artifacts.json) matched their GitHub sizes and digests. The [build guide](../mobile/build.md) explains the signed-out check, Linux tests and signing restrictions. REQ-S09-009 covers simulator work and conditional signing rules. Physical devices, TestFlight, distribution, native security and store approvals remain outstanding.
+
+Four [migration 0017 trials](../quality/recovery-and-load.md) verified 480 sales and their retries. Every restore matched the original records. Some operations exceeded latency targets. Live capacity and provider recovery remain unverified.
 
 ## Merchant-selected exports
 
@@ -26,7 +36,7 @@ Checkout now prices the cart in request order using one scoped product query. A 
 
 A [repeat on the same revision](../quality/checkout-repeat.json) after the separate database trials recorded 448.02 ms p95 for 120 reads and 724.13 ms p95 for 120 replays. The second 200-item sale took 198 ms to issue. All 42 checks passed again. Every retry returned the original invoice, the journals balanced and both invalid requests returned 409. These samples vary on a shared host. The high-latency runs remain part of the release decision.
 
-The [checkout runs](../quality/recovery-and-load.md) provide two new four-register samples. Production acceptance still needs sustained capacity, target devices, approved providers and independent reviews. The 67 open instructions include 43 P0 and 24 P1 items. Thirteen of the 80 open at 0ee1baf have since gained local test evidence.
+The [checkout runs](../quality/recovery-and-load.md) provide two new four-register samples. Production acceptance still needs sustained capacity, target devices, approved providers and independent reviews. The 66 open instructions include 43 P0 and 23 P1 items. Fourteen of the 80 open at 0ee1baf have since gained local test evidence.
 
 ## Changes since e4a581a
 

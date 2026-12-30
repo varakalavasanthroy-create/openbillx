@@ -104,10 +104,17 @@ def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monke
     assert not release.quality_checks(pins)
     drill = quality / "postgres-restore.txt"
     complete = drill.read_text()
-    for item in ("audit_events", "wallet_profiles", "delivery_clock", "private_actions"):
+    for item in (
+        "audit_events",
+        "wallet_profiles",
+        "delivery_clock",
+        "private_actions",
+        "wallet_grants",
+        "expense_allocations",
+    ):
         drill.write_text(complete.replace(item, "other"))
         assert any("PostgreSQL restore" in error for error in release.quality_checks(pins))
-    drill.write_text(complete.replace("46 public", "146 public"))
+    drill.write_text(complete.replace("53 public", "153 public"))
     assert any("PostgreSQL restore" in error for error in release.quality_checks(pins))
     drill.write_text(complete)
     for name in ("web", "python"):
@@ -123,7 +130,7 @@ def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monke
     data["results"].append({"test_id": "synthetic", "issue_severity": "HIGH"})
     target.write_text(json.dumps(data))
     (quality / "restore-drill.json").write_text("{}")
-    (quality / "postgres-restore.txt").write_text("Migration 0015")
+    (quality / "postgres-restore.txt").write_text("Migration 0016")
     (quality / "api-tests.xml").write_text("<testsuite/>")
     (quality / "postgres-tests.xml").write_text(
         "<testsuite><testcase><skipped/></testcase></testsuite>"

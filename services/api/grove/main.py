@@ -32,6 +32,7 @@ from . import (
     directory,
     engagement,
     events,
+    expenses,
     insights,
     kitchen,
     loyalty,
@@ -42,6 +43,7 @@ from . import (
     rewards,
     settlements,
     wallet_features,
+    wallet_groups,
 )
 from . import db as m
 from . import schemas as s
@@ -80,6 +82,8 @@ app = FastAPI(
     version="0.1.0",
     max_body_size=6 * 1024 * 1024,
 )
+app.include_router(expenses.router)
+app.include_router(wallet_groups.router)
 app.include_router(private_files.router)
 app.include_router(care.router)
 app.include_router(directory.router)
@@ -256,7 +260,7 @@ def receipt_by_token(db, token, lock=False):
     return invoice
 
 
-SCHEMA = "0015"
+SCHEMA = "0016"
 
 
 @app.get("/health/live")
@@ -1558,6 +1562,8 @@ def wallet(
 @app.post("/api/v1/wallet", status_code=201)
 def wallet_create(data: s.WalletInput, account=Depends(user), db: DbSession = Depends(database)):
     row = m.WalletReceipt(user_id=account.id, **data.model_dump(mode="json"))
+    if "category" not in data.model_fields_set:
+        expenses.categorize(db, row)
     db.add(row)
     db.flush()
     return output(row)
@@ -1586,6 +1592,7 @@ def claim(data: s.Claim, account=Depends(user), db: DbSession = Depends(database
         provenance="issuer",
         currency=invoice.snapshot.get("currency", "INR"),
     )
+    expenses.categorize(db, row)
     db.add(row)
     db.flush()
     return output(row)
@@ -1704,15 +1711,7 @@ def budgets(account=Depends(user), db: DbSession = Depends(database)):
     rows = list(db.scalars(select(m.Budget).where(m.Budget.user_id == account.id).limit(100)))
     if not rows:
         return []
-    spending = defaultdict(int)
-    receipts = db.execute(
-        select(m.WalletReceipt, m.Invoice)
-        .outerjoin(m.Invoice, m.Invoice.id == m.WalletReceipt.invoice_id)
-        .where(m.WalletReceipt.user_id == account.id)
-    )
-    for receipt, invoice in receipts:
-        key = (receipt.purchased_on[:7], receipt.category, receipt.currency)
-        spending[key] += net_wallet_amount(receipt, invoice)
+    spending = expenses.spending(db, account, rows)
     return [
         {**output(row), "spent_minor": spending[(row.month, row.category, row.currency)]}
         for row in rows
@@ -1870,6 +1869,8 @@ def review_document(
     if doc.state != "review_required":
         fail("Wait for a completed extraction before confirming", 409)
     receipt = m.WalletReceipt(user_id=account.id, provenance="reviewed_scan", **values)
+    if "category" not in data.model_fields_set:
+        expenses.categorize(db, receipt)
     db.add(receipt)
     db.flush()
     db.add(

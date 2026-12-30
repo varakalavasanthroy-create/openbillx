@@ -550,3 +550,44 @@ class ContactChannel(TenantRecord):
     customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"), index=True)
     kind: Mapped[str] = mapped_column(String(12))
     address: Mapped[str] = mapped_column(String(254))
+
+
+class ExpenseRule(Record):
+    __tablename__ = "expense_rules"
+    __table_args__ = (UniqueConstraint("user_id", "merchant_key", "currency"),)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    merchant_key: Mapped[str] = mapped_column(String(600))
+    merchant: Mapped[str] = mapped_column(String(200))
+    currency: Mapped[str] = mapped_column(String(3))
+    category: Mapped[str] = mapped_column(String(60))
+
+
+class ExpenseAllocation(Record):
+    __tablename__ = "expense_allocations"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    receipt_id: Mapped[str] = mapped_column(ForeignKey("wallet_receipts.id"), unique=True)
+    net_minor: Mapped[int] = mapped_column(BigInteger)
+    mode: Mapped[str] = mapped_column(String(16))
+    item_digest: Mapped[str | None] = mapped_column(String(64))
+    parts: Mapped[list] = mapped_column(JSON)
+
+
+class WalletMember(Record):
+    __tablename__ = "wallet_members"
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    recipient_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"), index=True)
+    group_name: Mapped[str] = mapped_column(String(60))
+    label: Mapped[str] = mapped_column(String(60))
+    token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[int] = mapped_column(BigInteger)
+    state: Mapped[str] = mapped_column(String(12))
+
+
+class WalletGrant(Record):
+    __tablename__ = "wallet_grants"
+    __table_args__ = (UniqueConstraint("member_id", "receipt_id"),)
+    owner_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    recipient_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    member_id: Mapped[str] = mapped_column(ForeignKey("wallet_members.id"))
+    receipt_id: Mapped[str] = mapped_column(ForeignKey("wallet_receipts.id"))
+    snapshot: Mapped[dict] = mapped_column(JSON)

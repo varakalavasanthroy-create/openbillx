@@ -80,6 +80,63 @@ def store_probe(request, shop, headers, data, invoice, store):
     }
 
 
+def private_wallet_probe(request, owner, guest, address):
+    receipt = request(
+        "POST",
+        "/wallet",
+        owner,
+        201,
+        json={
+            "merchant": "Synthetic cafe",
+            "purchased_on": "2026-04-05",
+            "currency": "USD",
+            "amount_minor": 101,
+            "notes": "Never shared",
+        },
+    ).json()
+    path = "/expenses/allocations/" + receipt["id"]
+    split = {
+        "mode": "basis_points",
+        "currency": "USD",
+        "expected_minor": 101,
+        "parts": [{"category": "Food", "units": 5000}, {"category": "Travel", "units": 5000}],
+    }
+    request("PUT", path, guest, 404, json=split)
+    result = request("PUT", path, owner, json=split).json()
+    assert [r["amount_minor"] for r in result["parts"]] == [51, 50]
+    month = {"month": "2026-04", "currency": "USD"}
+    summary = request("GET", "/expenses/monthly", owner, params=month).json()
+    assert summary["total_minor"] == 101 and summary["conversion"] == "none"
+    csv = request("GET", "/expenses/monthly.csv", owner, params=month).text
+    assert '"Food","51"' in csv and '"Travel","50"' in csv and "Never shared" not in csv
+    assert request("GET", "/expenses/monthly", guest, params=month).json()["total_minor"] == 0
+    group = "/wallet-groups"
+    member = request(
+        "POST",
+        group + "/invitations",
+        owner,
+        201,
+        json={"group_name": "Private group", "label": "Reader", "email": address},
+    ).json()
+    accept = {"code": member["code"]}
+    request("POST", group + "/accept", owner, 404, json=accept)
+    request("POST", group + "/accept", guest, json=accept)
+    request("POST", group + "/accept", guest, 404, json=accept)
+    assert not request("GET", group, guest).json()["incoming"]
+    target = group + "/members/" + member["id"]
+    grant = request(
+        "PUT", target + "/receipts/" + receipt["id"], owner, json={"fields": ["merchant"]}
+    ).json()
+    row = request("GET", group, guest).json()["incoming"][0]
+    assert row == {
+        "group_name": "Private group",
+        "id": grant["id"],
+        "snapshot": {"merchant": "Synthetic cafe"},
+    }
+    request("DELETE", target, owner)
+    assert not request("GET", group, guest).json()["incoming"]
+
+
 def verify(base, origin, secure=True, revocation_cycles=1, profile_stores=False):
     if not 1 <= revocation_cycles <= 50:
         raise ValueError("Use between one and fifty receipt revocation cycles")
@@ -104,6 +161,8 @@ def verify(base, origin, secure=True, revocation_cycles=1, profile_stores=False)
                 raise RuntimeError("Private response lacks no-store")
             return response
 
+        addresses = []
+
         def register(business):
             user = {
                 "name": "Staging verifier",
@@ -111,6 +170,7 @@ def verify(base, origin, secure=True, revocation_cycles=1, profile_stores=False)
                 "password": secrets.token_urlsafe(32),
                 "business": business,
             }
+            addresses.append(user["email"])
             resp = request("POST", "/auth/register", json=user, code=201)
             flags = resp.headers["set-cookie"].lower()
             assert "httponly" in flags and "samesite" in flags and ("secure" in flags or not secure)
@@ -439,6 +499,14 @@ def verify(base, origin, secure=True, revocation_cycles=1, profile_stores=False)
             time.sleep(2)
         assert tombstone["state"] == "deleted"
         checks.append("private document deletion job")
+        private_wallet_probe(request, consumer, shop, addresses[0])
+        checks.extend(
+            [
+                "currency-isolated category allocation and CSV",
+                "single-use private group invitation",
+                "field selection and membership revocation",
+            ]
+        )
         return {
             "checked_utc": datetime.now(UTC).isoformat(),
             "passed": checks,

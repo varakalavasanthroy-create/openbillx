@@ -656,12 +656,16 @@
     "sha256": "5774e4adca97cb479070a70ce9cd2fef59db715abceca69e9808bca263a68f6d"
   },
   {
+    "path": "apps/web/app/expenses.tsx",
+    "sha256": "d54e3505b4584e161f37a161a1e541515aa3a95310cb65926ffe3a2f50721330"
+  },
+  {
     "path": "apps/web/app/financial-tools.tsx",
     "sha256": "17590c6d54e1917c44432af7dc28f6888b0e1c3b34eb800839e8e1daf8bcc2ab"
   },
   {
     "path": "apps/web/app/globals.css",
-    "sha256": "125e169f7cffce93d370b21c6f34cd827a2514cbc55eea0a49f507ad05667339"
+    "sha256": "d7ef68c0755c3b1167fdca229729869c26a1c26f00b45e29e44a3273463ce678"
   },
   {
     "path": "apps/web/app/identity-settings.tsx",
@@ -697,7 +701,7 @@
   },
   {
     "path": "apps/web/app/page.tsx",
-    "sha256": "938746b8e15a67b7879e27dc0eef2ae3688f941e53388ce64c10bf9eac9a7aa0"
+    "sha256": "9d2b211689d59170b0f24795dd9195802cd3ca8f701c062a6f83f42120cfeba7"
   },
   {
     "path": "apps/web/app/protection.tsx",
@@ -1241,7 +1245,7 @@
   },
   {
     "path": "docs/quality/postgres-restore.txt",
-    "sha256": "de2622ad32bc72a1849d9cb2ca5e5f4dde0ffbc20b4fe48c540330c1255751a6"
+    "sha256": "9836532f4c0eee246ef1bfe45c4f01cd1fecbaf6127ea5f9a211e37f93108a7a"
   },
   {
     "path": "docs/quality/postgres-tests.xml",
@@ -1333,7 +1337,7 @@
   },
   {
     "path": "docs/quality/sast.json",
-    "sha256": "d60fc79808699de7e8d537fdb922d6bf7995a3e8a08903bdc6cda1820db547b9"
+    "sha256": "889bf2aa6edf73a6e90a523d0ce187e878682d0818479d0f6e33818ad8aa93e2"
   },
   {
     "path": "docs/quality/staging-check.json",
@@ -1897,7 +1901,7 @@
   },
   {
     "path": "docs/security/findings.csv",
-    "sha256": "3eeded4607549157af0553bf275cef5ab88092a5718f680698d98327f40c337c"
+    "sha256": "5c6bda5f93aae67fea2dc40b80826764357ced5f69806f52bda8ee105c38fa63"
   },
   {
     "path": "docs/security/remediation.md",
@@ -1989,11 +1993,11 @@
   },
   {
     "path": "packages/api-client/openapi.json",
-    "sha256": "2ab94377582a0f39079dae40b1ad3348f2390e61063db187af875505b833a90f"
+    "sha256": "111b17f26b669dda9ad601452567d1fc0c1de72a8d31d78e5bc34c08220705a1"
   },
   {
     "path": "packages/api-client/schema.d.ts",
-    "sha256": "39ee62543c4b61976493b28c74a07a7698e85f628708f7d6a79221f90269528f"
+    "sha256": "311193ed19e5d50436facd898f3d82dba757cefd3e58fed11a6b6ee665f3ef1b"
   },
   {
     "path": "packages/locales/README.md",
@@ -2101,7 +2105,7 @@
   },
   {
     "path": "scripts/check_postgres_recovery.sh",
-    "sha256": "6254895188844dab8d59c196e61c53fe49574cfc7949ba78be9697fa58b55e7e"
+    "sha256": "07531496fddbcdfbd1f2ee0a2f1695b277e22b6be4c022c73eb2ee8ad435cdbb"
   },
   {
     "path": "scripts/check_secrets.sh",
@@ -2153,7 +2157,7 @@
   },
   {
     "path": "scripts/release_readiness.py",
-    "sha256": "1d92091595ac476352f476758ca5a953d579c11ac85453f5a7398c274a45d7c0"
+    "sha256": "3bf9a08565222e2227667b49138ba675589eafef9eb713acca6c77c2efd77609"
   },
   {
     "path": "scripts/report_coverage.py",
@@ -2177,7 +2181,7 @@
   },
   {
     "path": "scripts/staging_check.py",
-    "sha256": "81cf2a1cf590cb8757c2cd07a37c13753d48067ec329b401c92d307467408d5d"
+    "sha256": "b2c6991051094d7210885e50e6d35be59c5490422ea67a21be00a19d171a44c4"
   },
   {
     "path": "scripts/validate_traceability.py",
@@ -2209,7 +2213,7 @@
   },
   {
     "path": "services/api/grove/db.py",
-    "sha256": "743b21fae234f56c9316f62161b4535c0891e4e93f055eb605138d4214733e9d"
+    "sha256": "b6e22db0d82a376b737c778b26efa3c4bb8786752433a11fa36be45b6ac7bbf5"
   },
   {
     "path": "services/api/grove/delivery.py",
@@ -2236,12 +2240,16 @@
     "sha256": "c3e57f72440773aa14344d36cc00c0503b90ff8187c50d542906c6dbffcc4fe3"
   },
   {
+    "path": "services/api/grove/expenses.py",
+    "sha256": "d6f90e3411469021abeddaf770f6db76c9bda1def822b88af3e3445b5ec62093"
+  },
+  {
     "path": "services/api/grove/extraction.py",
     "sha256": "68f2133493cabfa545e942b2f42710d98895bbc492592da1d8ec814a5171795a"
   },
   {
     "path": "services/api/grove/identity_features.py",
-    "sha256": "bfe696c27e1f45e842f4a3fd2e995ef892fda8c73179ce44c1f0d4e7dc36f32e"
+    "sha256": "c64073da9515ea7e0785107fbbd3560f598c64842ef4c58851c96d105a70f74a"
   },
   {
     "path": "services/api/grove/insights.py",
@@ -2257,7 +2265,7 @@
   },
   {
     "path": "services/api/grove/main.py",
-    "sha256": "b0437009b9b0f7bec2c1be20c1885d6331d8fb8d702daffc368867e3e63f72e2"
+    "sha256": "14fff43a56d4dd47329ecddb445de1e1c0e71c4b607f51a11cf33a64e2bd4305"
   },
   {
     "path": "services/api/grove/media.py",
@@ -2273,7 +2281,7 @@
   },
   {
     "path": "services/api/grove/portable.py",
-    "sha256": "dfbbeed2606ab71e9c4741ae523a132f4cbb2c4537793b46e91f11523ace7dc5"
+    "sha256": "a9fbed8a5a4b428d43f58c953b1ac106f512dec277d4ebf8135814f02d83022e"
   },
   {
     "path": "services/api/grove/private_files.py",
@@ -2289,7 +2297,7 @@
   },
   {
     "path": "services/api/grove/schemas.py",
-    "sha256": "4b09ae39effe2fdc40d80d981ea4e80d84b83c338958713e03892c10ef5b57a5"
+    "sha256": "186a4df02d1b1fbe0551bd2cad1c1b49054afdc7b59b32e40578750e4d8f4112"
   },
   {
     "path": "services/api/grove/settlements.py",
@@ -2306,6 +2314,10 @@
   {
     "path": "services/api/grove/wallet_features.py",
     "sha256": "f14509c13fc1aa1dd15941af3151d2be4e1cf882a655260eac16c48a71ae151f"
+  },
+  {
+    "path": "services/api/grove/wallet_groups.py",
+    "sha256": "d940413ccb5db8772618f2a74db823bda2783d6a6ce3691ca3b7e18e1c16a320"
   },
   {
     "path": "services/api/migrations/env.py",
@@ -2372,6 +2384,10 @@
     "sha256": "24864ad4c7f7684ff0d75d3c49191dec188ef96e3ac90abe609e345b3571d000"
   },
   {
+    "path": "services/api/migrations/versions/0016_private_expenses.py",
+    "sha256": "999485478e8d1f8b8308bc14905d0bea6247966f4a72b88b73be9f8de6e41a42"
+  },
+  {
     "path": "services/pos-agent/README.md",
     "sha256": "eb131862e9a55a906ebfbc12da501751131a719da6c9d98b6fb8b948e56558a1"
   },
@@ -2418,6 +2434,10 @@
   {
     "path": "tests/e2e/engagement.spec.ts",
     "sha256": "78f0212320d0b8cf40f05e8757a607919853f3abf08b3300ba8e77caad5aca02"
+  },
+  {
+    "path": "tests/e2e/expense-groups.spec.ts",
+    "sha256": "dadcfd027fb030227078f169b0e97daf10a64a99eff923548874742f57bbb051"
   },
   {
     "path": "tests/e2e/offline-reload.spec.ts",
@@ -2496,6 +2516,10 @@
     "sha256": "2ff6e641bd25453d24a75fb1fd1dd1e06bb135681704ed0323ff229be3c2b378"
   },
   {
+    "path": "tests/test_private_expenses.py",
+    "sha256": "c84b693ce74f3cf05ab09b8310d1e068779893cfda103e931c29d812ee507d74"
+  },
+  {
     "path": "tests/test_private_files.py",
     "sha256": "da63eed55ce652db8ea10e663eb7a3d85ad33dd6634940e123a47ef4e0af2581"
   },
@@ -2513,7 +2537,7 @@
   },
   {
     "path": "tests/test_release_readiness.py",
-    "sha256": "cad3be1ff00930636c55252f8b79c7b52620622ccd51587c138b906852a7069e"
+    "sha256": "af327d942bda01140edb4024d9a7a43d4f433aa8d1096763897b7066ee67442d"
   },
   {
     "path": "tests/test_reward_policy.py",

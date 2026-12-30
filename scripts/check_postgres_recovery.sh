@@ -62,9 +62,20 @@ with TestClient(app) as client:
         json={"expected_minor":10500,"people":[{"name":"A"},{"name":"B"}]}).json()
     assert client.post(url+"/plan/"+plan["id"]+"/events",headers={**h,"Idempotency-Key":"recovery-004"},
         json={"participant":"A","action":"settled"}).is_success
+    client.cookies.clear()
+    recipient="recovery-wallet@example.test"
+    guest=client.post("/api/v1/auth/register",json={"name":"Recovery reader","email":recipient,"password":secrets.token_urlsafe(24)}).json()
+    gh={"Authorization":"Bearer "+guest["access_token"]}
+    assert client.put("/api/v1/expenses/rules",headers=h,json={"merchant":"Recovery","currency":"INR","category":"Test"}).is_success
+    assert client.put("/api/v1/expenses/allocations/"+receipt["id"],headers=h,json={"expected_minor":10500,"currency":"INR","mode":"basis_points","parts":[{"category":"Goods","units":6000},{"category":"Other","units":4000}]}).is_success
+    member=post("wallet-groups/invitations",email=recipient,group_name="Family",label="Guest")
+    assert client.post("/api/v1/wallet-groups/accept",headers=gh,json={"code":member["code"]}).is_success
+    assert client.put("/api/v1/wallet-groups/members/"+member["id"]+"/receipts/"+receipt["id"],headers=h,json={"fields":["merchant"]}).is_success
+    assert client.get("/api/v1/wallet-groups",headers=gh).json()["incoming"][0]["snapshot"]=={"merchant":"Recovery"}
+
 PY
 docker exec "$container" pg_dump -U grove -Fc recovery_source | docker exec -i "$container" pg_restore --exit-on-error -U grove -d recovery_restored
-for table in products invoices journals stock_movements bank_entries account_security wallet_receipts reminders split_plans split_events audit_events outbox wallet_profiles care_records delivery_clock wallet_alerts private_actions customers contact_channels customer_events consents conversations reward_links integration_status campaigns campaign_reviews local_deliveries work_ticks; do
+for table in products invoices journals stock_movements bank_entries account_security wallet_receipts reminders split_plans split_events audit_events outbox wallet_profiles care_records delivery_clock wallet_alerts private_actions customers contact_channels customer_events consents conversations reward_links integration_status campaigns campaign_reviews local_deliveries work_ticks expense_rules expense_allocations wallet_members wallet_grants; do
 
   snapshot() {
     docker exec "$container" psql -U grove -d "$1" -At -v ON_ERROR_STOP=1 -c \

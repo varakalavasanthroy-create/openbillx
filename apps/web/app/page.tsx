@@ -20,6 +20,7 @@ import {
 } from "./engagement";
 import { PurchaseCare, RenewalPanel } from "./wallet-care";
 import { DocumentTools } from "./document-tools";
+import { ExpenseReport, ReceiptExpenses, WalletGroups } from "./expenses";
 import { WalletFilters } from "./wallet-filters";
 import { WalletActions, ReminderFeed } from "./wallet-actions";
 import { CodeField, Recover, Protection } from "./protection";
@@ -2181,6 +2182,7 @@ export default function Workspace() {
                           <button type="submit">Save receipt details</button>
                         </Form>
                       </details>
+                      <ReceiptExpenses id={row.id} />
                       <WalletActions
                         id={row.id}
                         currency={row.currency}
@@ -2231,9 +2233,11 @@ export default function Workspace() {
                         merchant: value(data, "merchant"),
                         purchased_on: value(data, "date"),
                         amount_minor: paise(data, "amount"),
+                        currency: value(data, "currency"),
                       };
                       const suggestion = await api<{
                         duplicates: string[];
+                        basis: string;
                         category: string;
                         truncated: boolean;
                       }>("/wallet/suggestions", {
@@ -2252,22 +2256,26 @@ export default function Workspace() {
                         throw new Error(
                           "No purchase was added. You can review your entries above.",
                         );
-                      let category = value(data, "category");
+                      let category = value(data, "category").trim();
+                      if (!category && suggestion.basis === "saved_rule")
+                        category = suggestion.category;
                       if (
-                        category === "Other" &&
+                        !category &&
                         suggestion.category !== "Other" &&
                         window.confirm(
                           "Use the suggested category “" +
                             suggestion.category +
-                            "”? Cancel to keep Other.",
+                            "”? Cancel to use Other.",
                         )
                       )
                         category = suggestion.category;
+                      else if (!category && suggestion.category !== "Other")
+                        category = "Other";
                       await api("/wallet", {
                         method: "POST",
                         body: JSON.stringify({
                           ...purchase,
-                          category,
+                          ...(category ? { category } : {}),
                           notes: value(data, "notes"),
                         }),
                       });
@@ -2275,18 +2283,26 @@ export default function Workspace() {
                     }}
                   >
                     <Field label="Merchant" name="merchant" />
+                    <label className="field">
+                      Purchase currency
+                      <select name="currency" defaultValue="INR">
+                        {["INR", "USD", "EUR", "GBP", "AUD", "CAD"].map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </select>
+                    </label>
                     <Field label="Purchase date" name="date" type="date" />
                     <Field
-                      label="Total · INR"
+                      label="Total · two decimal places"
                       name="amount"
                       type="number"
                       min="0"
                       step="0.01"
                     />
                     <Field
-                      label="Category"
+                      label="Category · leave blank for rules"
                       name="category"
-                      defaultValue="Other"
+                      required={false}
                     />
                     <Field
                       label="Notes · optional"
@@ -2320,59 +2336,74 @@ export default function Workspace() {
           )}
           {view === "Budgets" && (
             <div className="split-layout">
-              <Panel title="Monthly plans">
-                {budgets.map((row) => (
-                  <div className="budget" key={row.id}>
-                    <div>
-                      <strong>{row.category}</strong>
-                      <span>{row.month}</span>
+              <div className="stack">
+                <Panel title="Monthly plans">
+                  {budgets.map((row) => (
+                    <div className="budget" key={row.id}>
+                      <div>
+                        <strong>{row.category}</strong>
+                        <span>{row.month}</span>
+                      </div>
+                      <p>
+                        {money(row.spent_minor, row.currency)} of{" "}
+                        {money(row.limit_minor, row.currency)}
+                      </p>
+                      <progress
+                        aria-label={row.category + " budget used"}
+                        value={row.spent_minor}
+                        max={row.limit_minor || 1}
+                      />
                     </div>
-                    <p>
-                      {money(row.spent_minor, row.currency)} of{" "}
-                      {money(row.limit_minor, row.currency)}
-                    </p>
-                    <progress
-                      aria-label={row.category + " budget used"}
-                      value={row.spent_minor}
-                      max={row.limit_minor || 1}
+                  ))}
+                  {!budgets.length && (
+                    <Empty>
+                      Set a budget for a category to follow your spending.
+                    </Empty>
+                  )}
+                </Panel>
+                <WalletGroups key={profile.user.id} />
+              </div>
+              <div className="stack">
+                <Panel title="Set a budget">
+                  <Form
+                    onSubmit={async (data) => {
+                      await api("/budgets", {
+                        method: "POST",
+                        body: JSON.stringify({
+                          month: value(data, "month"),
+                          category: value(data, "category"),
+                          limit_minor: paise(data, "amount"),
+                          currency: value(data, "currency"),
+                        }),
+                      });
+                      await refresh();
+                    }}
+                  >
+                    <label className="field">
+                      Budget currency
+                      <select name="currency" defaultValue="INR">
+                        {["INR", "USD", "EUR", "GBP", "AUD", "CAD"].map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <Field label="Month" name="month" type="month" />
+                    <Field
+                      label="Category · match your receipt category"
+                      name="category"
                     />
-                  </div>
-                ))}
-                {!budgets.length && (
-                  <Empty>
-                    Set a budget for a category to follow your spending.
-                  </Empty>
-                )}
-              </Panel>
-              <Panel title="Set a budget">
-                <Form
-                  onSubmit={async (data) => {
-                    await api("/budgets", {
-                      method: "POST",
-                      body: JSON.stringify({
-                        month: value(data, "month"),
-                        category: value(data, "category"),
-                        limit_minor: paise(data, "amount"),
-                      }),
-                    });
-                    await refresh();
-                  }}
-                >
-                  <Field label="Month" name="month" type="month" />
-                  <Field
-                    label="Category · match your receipt category"
-                    name="category"
-                  />
-                  <Field
-                    label="Monthly limit · INR"
-                    name="amount"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                  />
-                  <button className="primary full">Save budget</button>
-                </Form>
-              </Panel>
+                    <Field
+                      label="Monthly limit"
+                      name="amount"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                    />
+                    <button className="primary full">Save budget</button>
+                  </Form>
+                </Panel>
+                <ExpenseReport key={profile.user.id} />
+              </div>
             </div>
           )}
           {view === "Accounting" && (

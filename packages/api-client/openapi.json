@@ -5,6 +5,566 @@
     "version": "0.1.0"
   },
   "paths": {
+    "/api/v1/expenses/rules": {
+      "get": {
+        "tags": [
+          "Private expenses"
+        ],
+        "summary": "List Rules",
+        "operationId": "list_rules_api_v1_expenses_rules_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Private expenses"
+        ],
+        "summary": "Put Rule",
+        "operationId": "put_rule_api_v1_expenses_rules_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/grove__expenses__Rule"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expenses/rules/{rule_id}": {
+      "delete": {
+        "tags": [
+          "Private expenses"
+        ],
+        "summary": "Remove Rule",
+        "operationId": "remove_rule_api_v1_expenses_rules__rule_id__delete",
+        "parameters": [
+          {
+            "name": "rule_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rule Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expenses/allocations/{receipt_id}": {
+      "get": {
+        "tags": [
+          "Private expenses"
+        ],
+        "summary": "Review",
+        "operationId": "review_api_v1_expenses_allocations__receipt_id__get",
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receipt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Private expenses"
+        ],
+        "summary": "Allocate",
+        "operationId": "allocate_api_v1_expenses_allocations__receipt_id__put",
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receipt Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Allocation"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Private expenses"
+        ],
+        "summary": "Clear Allocation",
+        "operationId": "clear_allocation_api_v1_expenses_allocations__receipt_id__delete",
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receipt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expenses/monthly": {
+      "get": {
+        "tags": [
+          "Private expenses"
+        ],
+        "summary": "Monthly",
+        "operationId": "monthly_api_v1_expenses_monthly_get",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{3}-(0[1-9]|1[0-2])$",
+              "title": "Month"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "title": "Currency"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expenses/monthly.csv": {
+      "get": {
+        "tags": [
+          "Private expenses"
+        ],
+        "summary": "Export",
+        "operationId": "export_api_v1_expenses_monthly_csv_get",
+        "parameters": [
+          {
+            "name": "month",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{3}-(0[1-9]|1[0-2])$",
+              "title": "Month"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "title": "Currency"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet-groups": {
+      "get": {
+        "tags": [
+          "Wallet groups"
+        ],
+        "summary": "Groups",
+        "operationId": "groups_api_v1_wallet_groups_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet-groups/invitations": {
+      "post": {
+        "tags": [
+          "Wallet groups"
+        ],
+        "summary": "Invite",
+        "operationId": "invite_api_v1_wallet_groups_invitations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Invitation"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet-groups/accept": {
+      "post": {
+        "tags": [
+          "Wallet groups"
+        ],
+        "summary": "Accept",
+        "operationId": "accept_api_v1_wallet_groups_accept_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Accept"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet-groups/members/{member_id}": {
+      "delete": {
+        "tags": [
+          "Wallet groups"
+        ],
+        "summary": "Remove",
+        "operationId": "remove_api_v1_wallet_groups_members__member_id__delete",
+        "parameters": [
+          {
+            "name": "member_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Member Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet-groups/members/{member_id}/receipts/{receipt_id}": {
+      "put": {
+        "tags": [
+          "Wallet groups"
+        ],
+        "summary": "Share",
+        "operationId": "share_api_v1_wallet_groups_members__member_id__receipts__receipt_id__put",
+        "parameters": [
+          {
+            "name": "member_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Member Id"
+            }
+          },
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Receipt Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Selection"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wallet-groups/receipts/{grant_id}": {
+      "delete": {
+        "tags": [
+          "Wallet groups"
+        ],
+        "summary": "Revoke",
+        "operationId": "revoke_api_v1_wallet_groups_receipts__grant_id__delete",
+        "parameters": [
+          {
+            "name": "grant_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Grant Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/documents/{document_id}/extraction": {
       "get": {
         "tags": [
@@ -8536,6 +9096,22 @@
   },
   "components": {
     "schemas": {
+      "Accept": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 32,
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code"
+        ],
+        "title": "Accept"
+      },
       "Adjustment": {
         "properties": {
           "delta": {
@@ -8610,6 +9186,60 @@
           "modules"
         ],
         "title": "AdminStatus"
+      },
+      "Allocation": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "items",
+              "basis_points",
+              "amounts"
+            ],
+            "title": "Mode"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency"
+          },
+          "expected_minor": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Expected Minor"
+          },
+          "item_digest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item Digest"
+          },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/Part"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Parts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode",
+          "currency",
+          "expected_minor",
+          "parts"
+        ],
+        "title": "Allocation"
       },
       "Annotation": {
         "properties": {
@@ -8768,6 +9398,7 @@
           },
           "limit_minor": {
             "type": "integer",
+            "maximum": 9007199254740991.0,
             "minimum": 0.0,
             "title": "Limit Minor"
           }
@@ -9475,6 +10106,37 @@
         ],
         "title": "ImportBatch"
       },
+      "Invitation": {
+        "properties": {
+          "group_name": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Group Name"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Label"
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 5,
+            "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+            "title": "Email"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "group_name",
+          "label",
+          "email"
+        ],
+        "title": "Invitation"
+      },
       "InvitationAccept": {
         "properties": {
           "email": {
@@ -9867,6 +10529,29 @@
           "quantity"
         ],
         "title": "OrderLine"
+      },
+      "Part": {
+        "properties": {
+          "category": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Category"
+          },
+          "units": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Units"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "category",
+          "units"
+        ],
+        "title": "Part"
       },
       "Participant": {
         "properties": {
@@ -10769,41 +11454,6 @@
         ],
         "title": "ReviewedReceipt"
       },
-      "Rule": {
-        "properties": {
-          "field": {
-            "type": "string",
-            "enum": [
-              "recency_days",
-              "frequency",
-              "monetary_minor"
-            ],
-            "title": "Field"
-          },
-          "operator": {
-            "type": "string",
-            "enum": [
-              "at_least",
-              "at_most"
-            ],
-            "title": "Operator"
-          },
-          "value": {
-            "type": "integer",
-            "maximum": 1000000000000000.0,
-            "minimum": 0.0,
-            "title": "Value"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "field",
-          "operator",
-          "value"
-        ],
-        "title": "Rule"
-      },
       "Sale": {
         "properties": {
           "coupon": {
@@ -10973,7 +11623,7 @@
           },
           "rules": {
             "items": {
-              "$ref": "#/components/schemas/Rule"
+              "$ref": "#/components/schemas/grove__insights__Rule"
             },
             "type": "array",
             "maxItems": 6,
@@ -10989,6 +11639,32 @@
           "rules"
         ],
         "title": "Segment"
+      },
+      "Selection": {
+        "properties": {
+          "fields": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "merchant",
+                "purchased_on",
+                "amount_minor",
+                "warranty_until",
+                "return_until"
+              ]
+            },
+            "type": "array",
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Fields"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "fields"
+        ],
+        "title": "Selection"
       },
       "SplitInput": {
         "properties": {
@@ -11747,6 +12423,70 @@
           "days_before"
         ],
         "title": "Preference"
+      },
+      "grove__expenses__Rule": {
+        "properties": {
+          "merchant": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Merchant"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Currency"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Category"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "merchant",
+          "currency",
+          "category"
+        ],
+        "title": "Rule"
+      },
+      "grove__insights__Rule": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "enum": [
+              "recency_days",
+              "frequency",
+              "monetary_minor"
+            ],
+            "title": "Field"
+          },
+          "operator": {
+            "type": "string",
+            "enum": [
+              "at_least",
+              "at_most"
+            ],
+            "title": "Operator"
+          },
+          "value": {
+            "type": "integer",
+            "maximum": 1000000000000000.0,
+            "minimum": 0.0,
+            "title": "Value"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "field",
+          "operator",
+          "value"
+        ],
+        "title": "Rule"
       },
       "grove__rewards__Claim": {
         "properties": {

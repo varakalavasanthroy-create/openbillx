@@ -1538,3 +1538,51 @@ details.engagement {
   background: #eff7f4;
   color: #164537;
 }
+
+.expense-box {
+  padding: 0 1.3rem 1.3rem;
+}
+.expense-box, .expense-entry, .receipt-expenses {
+  display: grid;
+  gap: .75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.expense-box summary, .receipt-expenses summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding-block: .5rem;
+}
+.expense-box form, .receipt-expenses form {
+  margin: .5rem 0;
+}
+.expense-entry {
+  padding-block: .75rem;
+  border-top: 1px solid var(--line, #cad7d5);
+}
+.expense-check {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding-block: .35rem;
+}
+.expense-check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  min-height: 0;
+}
+.expense-chart {
+  min-width: 0;
+  table-layout: fixed;
+  width: 100%;
+}
+.expense-chart td, .expense-chart th, .expense-chart caption {
+  white-space: normal;
+  text-align: left;
+  padding: .5rem .25rem;
+}
+.expense-chart progress {
+  display: block;
+  width: 100%;
+  margin-top: .4rem;
+}

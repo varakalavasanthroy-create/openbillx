@@ -125,7 +125,7 @@ class BudgetInput(Input):
     month: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
     category: str = Field(min_length=1, max_length=60)
     currency: str = Field(default="INR", pattern=r"^[A-Z]{3}$")
-    limit_minor: int = Field(ge=0)
+    limit_minor: int = Field(strict=True, ge=0, le=2**53 - 1)
 
 
 class StoreAccess(Input):

@@ -174,11 +174,25 @@ def export_account(
     db: DbSession = Depends(database),
 ):
     from .rewards import rewards
+    from .wallet_groups import summary
 
     response.headers["Content-Disposition"] = 'attachment; filename="openbillx-account.json"'
     return {
         "schema": "openbillx.account-export.v1",
         "rewards": rewards(account, db),
+        "wallet_groups": summary(db, account),
+        "expense_rules": export_rows(
+            db,
+            m.ExpenseRule,
+            m.ExpenseRule.user_id == account.id,
+            ("id", "merchant", "category", "currency"),
+        ),
+        "expense_allocations": export_rows(
+            db,
+            m.ExpenseAllocation,
+            m.ExpenseAllocation.user_id == account.id,
+            ("id", "receipt_id", "mode", "net_minor", "parts"),
+        ),
         "exported_at": jsonable_encoder(m.now()),
         "account": {
             "id": account.id,

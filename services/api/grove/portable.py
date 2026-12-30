@@ -164,7 +164,16 @@ RULES = {
 
 @router.post("/wallet/suggestions")
 def suggest(data: Candidate, account=Depends(user), db: Session = Depends(database)):
+    from .expenses import merchant_key
+
     name = key(data.merchant)
+    custom = db.scalar(
+        select(m.ExpenseRule.category).where(
+            m.ExpenseRule.user_id == account.id,
+            m.ExpenseRule.merchant_key == merchant_key(data.merchant),
+            m.ExpenseRule.currency == data.currency,
+        )
+    )
     table = m.WalletReceipt
     owned = (
         select(table.id, table.merchant, table.category)
@@ -190,8 +199,14 @@ def suggest(data: Candidate, account=Depends(user), db: Session = Depends(databa
     terms = set(re.findall(r"\w+", name))
     rule = next((label for label, words in RULES.items() if terms & words), None)
     return {
-        "category": category or rule or "Other",
-        "basis": "your_labels" if category else "keyword" if rule else "unknown",
+        "category": custom or category or rule or "Other",
+        "basis": "saved_rule"
+        if custom
+        else "your_labels"
+        if category
+        else "keyword"
+        if rule
+        else "unknown",
         "duplicates": duplicates,
         "truncated": len(same_day) > 500,
     }

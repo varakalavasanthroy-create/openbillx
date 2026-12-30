@@ -1097,7 +1097,7 @@
   },
   {
     "path": "docs/mobile/build.md",
-    "sha256": "a914ab7ca0774f3ff7b97a56f9291ddcbc37a2e03367f65d248695dda2f6ddd8"
+    "sha256": "91886e388358c9ca7bebf5b533b92f84a6a2a246b9240d9434b6a18d8a4e60d5"
   },
   {
     "path": "docs/mobile/wallet-sync.md",
@@ -2277,7 +2277,7 @@
   },
   {
     "path": "scripts/check_login.swift",
-    "sha256": "31669506999edc0e9066c7cf4202e267409618194bce617d8a89075470348f96"
+    "sha256": "f8f9cd2400f3472cc56b63f042fca21c0121c544ac6ac8dc48187d9a7bb019b7"
   },
   {
     "path": "scripts/check_postgres_recovery.sh",
@@ -2369,7 +2369,7 @@
   },
   {
     "path": "scripts/smoke_ios.py",
-    "sha256": "4a85cad683c46daf487374f66b0916de7fc5c3adc9444a46d384efdc1b231804"
+    "sha256": "170f041e0d7b894ba4119272cdfce35b59d8604979d2b8959d624d066579d3c9"
   },
   {
     "path": "scripts/stage_plan.py",
@@ -2725,7 +2725,7 @@
   },
   {
     "path": "tests/test_ios_smoke.py",
-    "sha256": "cf8ed778d1fe5e132b77f955c548253eb9ad8e72fe926ad08aea16507fffe3cc"
+    "sha256": "a7c037e72cafd318d847c86115237e99af3276bebfe83f6d66c064ef27153e91"
   },
   {
     "path": "tests/test_mobile_archives.py",

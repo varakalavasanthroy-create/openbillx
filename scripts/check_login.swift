@@ -18,4 +18,9 @@ let text = (request.results ?? []).compactMap {
     $0.topCandidates(1).first?.string.lowercased()
 }.joined(separator: " ")
 let expected = [role, "email", "password"]
-exit(expected.allSatisfy { text.contains($0) } ? 0 : 1)
+let missing = expected.filter { !text.contains($0) }
+if !missing.isEmpty {
+    print("Waiting for " + missing.joined(separator: ", "))
+    exit(1)
+}
+exit(0)

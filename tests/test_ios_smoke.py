@@ -60,11 +60,19 @@ def test_simulator_relaunch_and_cleanup_on_screen_failure(monkeypatch, tmp_path)
 
     monkeypatch.setattr(runner, "simctl", simulate)
     monkeypatch.setattr(runner.subprocess, "run", Mock())
+
+    def start(command, **kwargs):
+        assert command[:4] == ["xcrun", "simctl", "launch", "disposable"]
+        assert kwargs["stdout"] == runner.subprocess.DEVNULL
+        commands.append(("launch", "disposable"))
+        return Mock(returncode=0, poll=Mock(return_value=0))
+
+    monkeypatch.setattr(runner.subprocess, "Popen", start)
     check = Mock(side_effect=[None, RuntimeError("no sign-in form")])
     monkeypatch.setattr(runner, "confirm_screen", check)
     with pytest.raises(RuntimeError, match="no sign-in form"):
         runner.smoke("mobile-consumer", tmp_path)
-    assert check.call_count == 2 and check.call_args.args[-1] == "Wallet"
+    assert check.call_count == 2 and check.call_args.args[-2] == "Wallet"
     assert [c[0] for c in commands] == [
         "list",
         "create",
@@ -87,11 +95,33 @@ def test_relaunch_discards_the_first_screenshot(tmp_path, monkeypatch):
         assert args[:3] == ("io", "disposable", "screenshot")
         assert not screen.exists()
         snapshots.append(1)
+        if len(snapshots) == 1:
+            screen.write_bytes(b"partial")
+            raise runner.subprocess.TimeoutExpired("screenshot", 90)
         screen.write_bytes(b"second launch")
 
     monkeypatch.setattr(runner, "simctl", capture)
     monkeypatch.setattr(runner.time, "sleep", lambda _: None)
     results = Mock(side_effect=[Mock(returncode=1), Mock(returncode=0)])
     monkeypatch.setattr(runner.subprocess, "run", results)
-    runner.confirm_screen("disposable", "reader", screen, "Wallet")
-    assert len(snapshots) == results.call_count == 2
+    runner.confirm_screen("disposable", "reader", screen, "Wallet", Mock(poll=Mock(return_value=0)))
+    assert len(snapshots) == 3 and results.call_count == 2
+
+
+def test_failed_simulator_launch_cannot_accept_an_old_frame(tmp_path, monkeypatch):
+    proc = Mock(poll=Mock(return_value=42), args=["xcrun", "simctl", "launch"])
+    capture = Mock()
+    monkeypatch.setattr(runner, "simctl", capture)
+    with pytest.raises(runner.subprocess.CalledProcessError):
+        runner.confirm_screen("disposable", "reader", tmp_path / "old.png", "Merchant", proc)
+    capture.assert_not_called()
+
+
+def test_stalled_launch_is_reaped_if_screen_check_fails(monkeypatch):
+    proc = Mock(poll=Mock(return_value=None))
+    monkeypatch.setattr(runner.subprocess, "Popen", Mock(return_value=proc))
+    with pytest.raises(RuntimeError, match="screen failed"):
+        with runner.launching("disposable", "dev.openbillx.consumer"):
+            raise RuntimeError("screen failed")
+    proc.kill.assert_called_once()
+    proc.wait.assert_called_once()

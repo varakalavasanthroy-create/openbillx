@@ -5,6 +5,7 @@ import json
 import plistlib
 import subprocess
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -32,17 +33,57 @@ def phone_configuration(devices):
 
 def simctl(*args, timeout=90):
     print(f"simctl {args[0]} (limit {timeout}s)", flush=True)
-    return subprocess.check_output(["xcrun", "simctl", *args], text=True, timeout=timeout).strip()
+    cmd = ["xcrun", "simctl", *args]
+    if args[0] in ("list", "create"):
+        return subprocess.check_output(cmd, text=True, timeout=timeout).strip()
+    subprocess.run(cmd, stdout=subprocess.DEVNULL, check=True, timeout=timeout)
+    return ""
 
 
-def confirm_screen(device, reader, screen, title):
-    deadline = time.monotonic() + 150
+@contextmanager
+def launching(device, bundle_id):
+    # Do not wait for a stdout pipe to close before observing the simulator.
+    command = [
+        "xcrun",
+        "simctl",
+        "launch",
+        device,
+        bundle_id,
+        "-AppleLanguages",
+        "(en)",
+        "-AppleLocale",
+        "en_US",
+    ]
+    print(f"Starting {bundle_id}", flush=True)
+    process = subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+    try:
+        yield process
+        process.wait(timeout=60)
+        if process.returncode:
+            raise subprocess.CalledProcessError(process.returncode, command)
+    finally:
+        if process.poll() is None:
+            process.kill()
+            process.wait()
+
+
+def confirm_screen(device, reader, screen, title, process):
+    deadline = time.monotonic() + 360
     while time.monotonic() < deadline:
-        time.sleep(2)
+        status = process.poll()
+        if status:
+            raise subprocess.CalledProcessError(status, process.args)
+        time.sleep(3)
         screen.unlink(missing_ok=True)
-        simctl("io", device, "screenshot", str(screen), timeout=45)
-        result = subprocess.run([reader, screen, title], timeout=45)
+        try:
+            simctl("io", device, "screenshot", str(screen), timeout=90)
+            result = subprocess.run([reader, screen, title], timeout=90)
+        except subprocess.TimeoutExpired:
+            # Discard any partial capture before trying again within this phase.
+            print("Timed out reading a simulator frame. Retrying.", flush=True)
+            continue
         if result.returncode == 0:
+            print(f"Observed {title} sign-in screen", flush=True)
             return
         if result.returncode != 1:
             raise RuntimeError("The local screen reader failed")
@@ -69,17 +110,8 @@ def smoke(app, bundle):
             simctl("bootstatus", device, "-b", timeout=480)
             simctl("install", device, str(bundle), timeout=360)
             for phase in ("launch", "relaunch"):
-                simctl(
-                    "launch",
-                    device,
-                    expected,
-                    "-AppleLanguages",
-                    "(en)",
-                    "-AppleLocale",
-                    "en_US",
-                    timeout=180,
-                )
-                confirm_screen(device, reader, screen, TITLES[app])
+                with launching(device, expected) as process:
+                    confirm_screen(device, reader, screen, TITLES[app], process)
                 # A crash after rendering must still fail this phase.
                 simctl("terminate", device, expected)
                 print(

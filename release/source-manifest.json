@@ -2117,7 +2117,7 @@
   },
   {
     "path": "scripts/resilience_drill.py",
-    "sha256": "e5051203c1c72d72d13a6b222c989ae8ead4cf6ac55f73bbf98e12c69315ac7e"
+    "sha256": "b71cd1fb061b1874f4a91aa1798638e7f84127ac115087b0933e971d3185b7e8"
   },
   {
     "path": "scripts/review_matrix.py",
@@ -2129,7 +2129,7 @@
   },
   {
     "path": "scripts/staging_check.py",
-    "sha256": "029b2630b10e021b7c495c9eee0d6a21bfcbd6d13efbba12806f3b867a21ac34"
+    "sha256": "81cf2a1cf590cb8757c2cd07a37c13753d48067ec329b401c92d307467408d5d"
   },
   {
     "path": "scripts/validate_traceability.py",
@@ -2145,7 +2145,7 @@
   },
   {
     "path": "services/api/grove/auth.py",
-    "sha256": "7737aa7e3474604ce3faebb08a2c97ffb870568e0a35f3898b963ac1810948c2"
+    "sha256": "2f30f85eed6c0ea011f5a06f080999622ce3cbc3ce52f8eaf2f2307b584e34ac"
   },
   {
     "path": "services/api/grove/care.py",
@@ -2470,6 +2470,10 @@
   {
     "path": "tests/test_reward_policy.py",
     "sha256": "c733bfa1bcae789e31da8b372782b4de44f81b9963b882886d99e2b449ebd0f8"
+  },
+  {
+    "path": "tests/test_session_lock.py",
+    "sha256": "582039e15ec974affbf39bf93e96b336ca06980033413f3634620ed6c43c838d"
   },
   {
     "path": "tests/test_stage_evidence.py",

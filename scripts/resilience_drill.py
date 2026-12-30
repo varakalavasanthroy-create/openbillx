@@ -17,10 +17,12 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from pathlib import Path
+from threading import Event, Lock
 
 import psycopg
 import psycopg.sql
 from fastapi.testclient import TestClient
+from sqlalchemy import event
 from staging_check import sample
 
 CLOCK = time.perf_counter
@@ -106,6 +108,64 @@ def run_batch(count, threads, task):
     return metrics, [result for _, result in observed]
 
 
+def sample_waits(db, finished):
+    # Sample only this disposable database. Never retain SQL, parameters, keys or session IDs.
+    totals = {"samples": 0, "with_waiters": 0, "peak_waiters": 0, "oldest_observed_ms": 0.0}
+    while not finished.is_set():
+        row = db.execute(
+            """SELECT count(*), COALESCE(max(EXTRACT(epoch FROM clock_timestamp() - waitstart) * 1000), 0)
+               FROM pg_locks WHERE NOT granted AND pid IN (
+                 SELECT pid FROM pg_stat_activity WHERE datname = current_database()
+               )"""
+        ).fetchone()
+        assert row
+        count, oldest = row
+        totals["samples"] += 1
+        totals["with_waiters"] += int(count > 0)
+        totals["peak_waiters"] = max(totals["peak_waiters"], count)
+        totals["oldest_observed_ms"] = max(totals["oldest_observed_ms"], round(float(oldest), 2))
+        finished.wait(0.01)
+    return totals
+
+
+@contextmanager
+def database_profile(dsn, profile):
+    """Measure completed cursor calls and independently observe pending PostgreSQL locks."""
+    from grove.db import engine
+
+    lock = Lock()
+    groups = {"locking": [], "other": []}
+
+    def start(conn, cursor, statement, parameters, context, many):
+        conn.info["drill_start"] = CLOCK()
+
+    def end(conn, cursor, statement, parameters, context, many):
+        duration = (CLOCK() - conn.info.pop("drill_start")) * 1000
+        category = "locking" if "FOR UPDATE" in statement.upper() else "other"
+        with lock:
+            groups[category].append(duration)
+
+    finished = Event()
+    with psycopg.connect(dsn, autocommit=True) as db, ThreadPoolExecutor(max_workers=1) as pool:
+        event.listen(engine, "before_cursor_execute", start)
+        event.listen(engine, "after_cursor_execute", end)
+        try:
+            waits = pool.submit(sample_waits, db, finished)
+            yield
+        finally:
+            finished.set()
+            event.remove(engine, "after_cursor_execute", end)
+            event.remove(engine, "before_cursor_execute", start)
+        profile["locks"] = waits.result()
+    for group, samples in groups.items():
+        samples.sort()
+        profile[group] = {
+            "calls": len(samples),
+            "total_ms": round(sum(samples), 2),
+            "p95_ms": round(samples[math.ceil(len(samples) * 0.95) - 1], 2) if samples else 0,
+        }
+
+
 def db_counters(dsn):
     with psycopg.connect(dsn) as db:
         row = db.execute(
@@ -137,7 +197,7 @@ def history(dsn):
         return result
 
 
-def drill(client, container, host, files, registers):
+def drill(client, container, host, files, registers, sales, profile):
     from grove import main
 
     dsn = host + "/drill"
@@ -176,7 +236,7 @@ def drill(client, container, host, files, registers):
     line = {"product_id": item["id"], "quantity": "1"}
     request(
         "inventory/adjust",
-        {**line, "store_id": store, "reason": "Fixture", "quantity": "100"},
+        {**line, "store_id": store, "reason": "Fixture", "quantity": str(sales + 60)},
         expected=201,
     )
     sale = {"store_id": store, "lines": [line], "customer_id": buyer, "tender": "external_pending"}
@@ -191,8 +251,29 @@ def drill(client, container, host, files, registers):
         assert row["total_minor"] == 11801
         return row
 
-    stats["checkout"], invoices = run_batch(40, registers, issue)
-    assert len({r["id"] for r in invoices}) == 40
+    database_samples = {}
+
+    @contextmanager
+    def observe(workload):
+        if not profile:
+            yield
+            return
+        database_samples[workload] = {}
+        with database_profile(dsn, database_samples[workload]):
+            yield
+
+    def read_stores(_):
+        assert [r["id"] for r in request("stores").json()] == [store]
+
+    with observe("checkout"):
+        if profile:
+            with ThreadPoolExecutor(max_workers=1) as reader:
+                reads = reader.submit(run_batch, sales, 1, read_stores)
+                stats["checkout"], invoices = run_batch(sales, registers, issue)
+                stats["store_listing"], _ = reads.result()
+        else:
+            stats["checkout"], invoices = run_batch(sales, registers, issue)
+    assert len({r["id"] for r in invoices}) == sales
 
     def render(i):
         token = invoices[i]["receipt_token"]
@@ -205,7 +286,7 @@ def drill(client, container, host, files, registers):
 
     def summary(_):
         report = request("reports/summary").json()
-        assert report["invoice_count"] == 40 and report["gross_sales_minor"] == 40 * 11801
+        assert report["invoice_count"] == sales and report["gross_sales_minor"] == sales * 11801
 
     stats["receipt_pdf"], _ = run_batch(24, 3, render)
     stats["catalog_search"], _ = run_batch(64, 4, lookup)
@@ -236,7 +317,8 @@ def drill(client, container, host, files, registers):
     os.environ.pop("SANDBOX_WEBHOOK_SECRET", None)
     callback(0, 409)
     os.environ["SANDBOX_WEBHOOK_SECRET"] = secret
-    stats["sandbox_retries"], results = run_batch(24, 4, callback)
+    with observe("sandbox_retries"):
+        stats["sandbox_retries"], results = run_batch(24, registers if profile else 4, callback)
     assert sum(row.get("ignored") == "duplicate" for row in results) == 23
     fault["unconfigured_provider"] = "409, then 1 accepted and 23 duplicates after configuration"
 
@@ -286,25 +368,17 @@ def drill(client, container, host, files, registers):
     )
     assert main.FILES == files
     sql = "EXPLAIN (FORMAT JSON) SELECT * FROM invoices WHERE tenant_id=%s AND idempotency_key=%s"
-    with psycopg.connect(dsn) as db:
+    with psycopg.connect(os.environ["DATABASE_URL"].replace("+psycopg", "", 1)) as db:
+        db.execute("SELECT set_config('grove.tenant_id', %s, true)", (invoices[0]["tenant_id"],))
         plan = db.execute(sql, (invoices[0]["tenant_id"], "offline-0000")).fetchone()
         assert plan
         access = plan[0][0]["Plan"]["Node Type"]
-    end = db_counters(dsn)
-    usage = {
-        "api_driver_cpu_seconds": round(time.process_time() - cpu, 3),
-        "duration_seconds": round(CLOCK() - started, 3),
-        "driver_max_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
-        "postgres_delta": {k: end[k] - v for k, v in before.items()},
-        "retry_query_plan": access,
-    }
-
     original = history(dsn)
     assert {k: v[0] for k, v in original.items()} == {
-        "invoices": 40,
-        "stock_movements": 41,
-        "journals": 40,
-        "points": 40,
+        "invoices": sales,
+        "stock_movements": sales + 1,
+        "journals": sales,
+        "points": sales,
         "provider_events": 1,
         "sandbox_payments": 1,
         "documents": 8,
@@ -330,10 +404,21 @@ def drill(client, container, host, files, registers):
         replay = issue(i)
         assert replay["replayed"] and replay["id"] == invoices[i]["id"]
 
-    stats["offline_reconnect"], _ = run_batch(40, 4, resync)
+    with observe("offline_reconnect"):
+        stats["offline_reconnect"], _ = run_batch(sales, registers if profile else 4, resync)
     assert callback(0)["ignored"] == "duplicate"
     assert history(dsn) == original
     assert request("accounting/trial-balance").json()["balanced"]
+    end = db_counters(dsn)
+    usage = {
+        "api_driver_cpu_seconds": round(time.process_time() - cpu, 3),
+        "duration_seconds": round(CLOCK() - started, 3),
+        "driver_max_rss_kib": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
+        "postgres_delta": {k: end[k] - v for k, v in before.items()},
+        "retry_query_plan": access,
+        "window": "from checkout through reconnect and trial balance",
+    }
+
     dump = docker("exec", container, "pg_dump", "-U", "drill", "-Fc", "drill")
     documents = {p.name: p.read_bytes() for p in files.iterdir()}
     recover = CLOCK()
@@ -370,10 +455,45 @@ def drill(client, container, host, files, registers):
         "cpu_quota": Path("/sys/fs/cgroup/cpu.max").read_text().strip(),
         "memory_limit_bytes": Path("/sys/fs/cgroup/memory.max").read_text().strip(),
         "workload": stats,
+        "database_profile": database_samples,
         "resources": usage,
         "recovery": fault,
         "rows_verified": {k: v[0] for k, v in original.items()},
     }
+
+
+def prepare_runtime(container, host):
+    """Apply the deployment roles before migrating as owner. Never benchmark as owner."""
+    password = secrets.token_hex(32)
+    init = Path(__file__).resolve().parents[1] / "infra/postgres/01-runtime.sh"
+    docker(
+        "exec",
+        "-i",
+        "-e",
+        "GROVE_DB_PASSWORD",
+        "-e",
+        "POSTGRES_DB=drill",
+        container,
+        "sh",
+        "-s",
+        env={**os.environ, "GROVE_DB_PASSWORD": password},
+        input=init.read_bytes(),
+    )
+    subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], check=True)
+    address = host.rsplit("@", 1)[1]
+    runtime = f"grove_runtime:{password}@{address}/drill"
+    with psycopg.connect("postgresql://" + runtime) as db:
+        role = db.execute(
+            "SELECT NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname = current_user"
+        ).fetchone()
+        assert role and role[0]
+        row = db.execute(
+            """SELECT count(*), bool_and(row_security_active(format('%I.%I', schemaname, tablename)::regclass))
+               FROM pg_policies WHERE schemaname = 'public'"""
+        ).fetchone()
+        assert row and row[0] > 0 and row[1]
+    os.environ["DATABASE_URL"] = "postgresql+psycopg://" + runtime
+    return {"role": "grove_runtime", "active_policies": row[0], "bypass": False}
 
 
 def main():
@@ -381,16 +501,24 @@ def main():
         raise SystemExit("Run this standalone with assertions enabled")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--registers", type=int, choices=(1, 4), default=4)
+    parser.add_argument("--sales", type=int, choices=(40, 120), default=40)
+    parser.add_argument(
+        "--profile",
+        action="store_true",
+        help="Run a concurrent store reader, match retry workers to registers and sample database activity",
+    )
     args = parser.parse_args()
     with disposable() as (container, host), tempfile.TemporaryDirectory() as directory:
         files = Path(directory) / "files"
         os.environ["DOCUMENT_DIR"] = str(files)
         os.environ["APP_ENV"] = "development"
-        subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], check=True)
+        runtime = prepare_runtime(container, host)
         from grove.main import app
 
         with TestClient(app, raise_server_exceptions=False) as client:
-            print(json.dumps(drill(client, container, host, files, args.registers), indent=2))
+            report = drill(client, container, host, files, args.registers, args.sales, args.profile)
+            report["runtime"] = runtime
+            print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":

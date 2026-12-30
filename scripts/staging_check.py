@@ -10,6 +10,7 @@ import ipaddress
 import json
 import secrets
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from urllib.parse import urlsplit
 
@@ -48,7 +49,38 @@ def local(url):
     return url
 
 
-def verify(base, origin, secure=True, revocation_cycles=1):
+def store_probe(request, shop, headers, data, invoice, store):
+    """Read the private listing while retrying the same completed sale through the web proxy."""
+
+    def pair(_):
+        listing = request("GET", "/stores", shop)
+        assert [row["id"] for row in listing.json()] == [store["id"]]
+        retry = request("POST", "/pos/checkout", headers, 201, json=data)
+        row = retry.json()
+        assert row["replayed"] and row["id"] == invoice["id"] and row["receipt_token"] is None
+        return (listing.elapsed.total_seconds(), retry.elapsed.total_seconds())
+
+    def summary(values):
+        ordered = sorted(round(value * 1000, 2) for value in values)
+        return {
+            "count": len(ordered),
+            "p95_ms": ordered[(len(ordered) * 95 - 1) // 100],
+            "maximum_ms": ordered[-1],
+        }
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        times = list(pool.map(pair, range(120)))
+    report = request("GET", "/reports/summary", shop).json()
+    assert report["invoice_count"] == 1 and report["gross_sales_minor"] == invoice["total_minor"]
+    return {
+        "workers": 4,
+        "store_reads": summary(r[0] for r in times),
+        "checkout_replays": summary(r[1] for r in times),
+        "invoices_after_replay": report["invoice_count"],
+    }
+
+
+def verify(base, origin, secure=True, revocation_cycles=1, profile_stores=False):
     if not 1 <= revocation_cycles <= 50:
         raise ValueError("Use between one and fifty receipt revocation cycles")
     with httpx.Client(
@@ -116,6 +148,9 @@ def verify(base, origin, secure=True, revocation_cycles=1):
         replay = request("POST", "/pos/checkout", headers, 201, json=data).json()
         assert (
             invoice["id"] == replay["id"] and replay["replayed"] and invoice["total_minor"] == 11801
+        )
+        proxy = (
+            store_probe(request, shop, headers, data, invoice, store) if profile_stores else None
         )
         assert request("GET", "/accounting/trial-balance", shop).json()["balanced"]
         checks.extend(["inventory", "tax and idempotency", "balanced journals"])
@@ -414,6 +449,7 @@ def verify(base, origin, secure=True, revocation_cycles=1):
                 "wait_between_revoke_and_verify": False,
                 "last_link_revoked": True,
             },
+            **({"store_probe": proxy} if proxy else {}),
             "api_timing_ms": {
                 "requests": len(timings),
                 "p95": sorted(timings)[(len(timings) * 95 - 1) // 100],
@@ -436,11 +472,23 @@ if __name__ == "__main__":
         default=1,
         help="Immediate revoke and verify checks per synthetic receipt, from 1 to 50",
     )
+    cli.add_argument(
+        "--profile-stores",
+        action="store_true",
+        help="Run 120 private store reads and 120 checkout retries across four workers",
+    )
     args = cli.parse_args()
     if not __debug__:
         raise SystemExit("Checks require Python assertions")
     print(
         json.dumps(
-            verify(args.base, args.origin, not args.development, args.revocation_cycles), indent=2
+            verify(
+                args.base,
+                args.origin,
+                not args.development,
+                args.revocation_cycles,
+                args.profile_stores,
+            ),
+            indent=2,
         )
     )

@@ -53,28 +53,30 @@ def user(request: Request, db: DbSession = Depends(database)):
     )
     if not token:
         fail("Sign in required", 401)
-    session = db.scalar(
-        select(LoginSession).where(
-            LoginSession.token_hash == digest(token),
-            LoginSession.expires_at > int(time.time()),
-        )
+    token_hash = digest(token)
+    query = (
+        select(User)
+        .join(LoginSession, LoginSession.user_id == User.id)
+        .where(LoginSession.token_hash == token_hash, LoginSession.expires_at > int(time.time()))
     )
-    account = db.get(User, session.user_id) if session else None
-    if account and request.method not in ("GET", "HEAD", "OPTIONS"):
-        account = db.scalar(
-            select(User)
-            .where(User.id == account.id)
-            .with_for_update()
-            .execution_options(populate_existing=True)
-        )
-        session = db.scalar(
-            select(LoginSession).where(
-                LoginSession.token_hash == digest(token),
+    writing = request.method not in ("GET", "HEAD", "OPTIONS")
+    if writing:
+        query = query.with_for_update(of=User).execution_options(populate_existing=True)
+    account = db.scalar(query)
+    if not account or account.disabled:
+        fail("Session expired or revoked", 401)
+    if writing:
+        # A logout or expiry may have occurred while waiting on the user row.
+        # Check again in a fresh statement after acquiring the lock.
+        active = db.scalar(
+            select(LoginSession.id).where(
+                LoginSession.token_hash == token_hash,
+                LoginSession.user_id == account.id,
                 LoginSession.expires_at > int(time.time()),
             )
         )
-    if not session or not account or account.disabled:
-        fail("Session expired or revoked", 401)
+        if not active:
+            fail("Session expired or revoked", 401)
     if db.get_bind().dialect.name == "postgresql":
         db.execute(
             text("SELECT set_config('grove.user_id', :user, true)"),
@@ -97,18 +99,21 @@ def context(
     db: DbSession = Depends(database),
     x_tenant: str | None = Header(default=None),
 ):
-    query = select(Membership).where(Membership.user_id == account.id)
+    query = (
+        select(Membership, Tenant)
+        .join(Tenant, Tenant.id == Membership.tenant_id)
+        .where(Membership.user_id == account.id)
+        .order_by(Membership.created_at, Membership.id)
+        .limit(1)
+    )
     if x_tenant:
         query = query.where(Membership.tenant_id == x_tenant)
-    member = db.scalar(query.order_by(Membership.created_at))
-    if not member:
-        fail("Merchant membership required", 403)
-    tenant_query = select(Tenant).where(Tenant.id == member.tenant_id)
     if request.method not in ("GET", "HEAD", "OPTIONS"):
-        tenant_query = tenant_query.with_for_update()
-    tenant = db.scalar(tenant_query)
-    if tenant is None:
+        query = query.with_for_update(of=Tenant)
+    selected = db.execute(query).first()
+    if not selected:
         fail("Merchant membership required", 403)
+    member, tenant = selected
     if db.get_bind().dialect.name == "postgresql":
         db.execute(
             text("SELECT set_config('grove.tenant_id', :tenant, true)"),

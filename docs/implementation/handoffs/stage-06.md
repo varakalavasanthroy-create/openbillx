@@ -20,6 +20,12 @@ On Linux with Python 3.12.14, run `PYTHONPATH=services/api .venv/bin/pytest -q t
 
 With the migrated API and production web build running locally, `CHROMIUM_PATH=/usr/bin/chromium npx playwright test inventory.spec.ts` passed in Chromium using Node 24.22.3. It checked retry after a failed history request and a branch switch at mobile width. Roll back the web view, API and generated contracts together. Existing movements remain unchanged.
 
+## Sales comparison
+
+For REQ-S06-007, the merchant can compare issued amounts by date, store and SKU, open a group to inspect invoice lines, and export matching lines across all pages. See the [metric dictionary](../../architecture/metric-dictionary.md). The two [focused tests](../../quality/issued-tests.xml) in `tests/test_issued_sales.py` passed on SQLite and PostgreSQL 17. They reconcile a discounted sale after a partial return, reject oversized reports and check role, branch and account restrictions after a grant changes.
+
+The Chromium scenario in `tests/e2e/issued-sales.spec.ts` passed with a production web build. It checks network retry, denied exports, branch and SKU filtering, paging, a CSV spanning pages and a 375 pixel viewport. Roll back the page, report router and generated contract together. This change adds no database migration. Shift controls and manager review remain open.
+
 ## Remaining work
 
 Legacy cost conversion, purchase invoice matching, batch, serial and expiry tracking, shifts, advanced reporting and broader administration remain.

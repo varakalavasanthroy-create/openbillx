@@ -203,7 +203,7 @@ Check each deliverable against the handoff and record evidence for any equivalen
 - **REQ-S06-003** — Finish variant groups, barcode aliases, units, supplier and batch lifecycle controls across locations.
 - **REQ-S06-004** — Complete partial PO and batch expiry traceability with cancellation, transfer receipt and reconciliation tests.
 - **REQ-S06-005** — Add category and expiry reporting. Reconcile concurrent sales, partial returns and retries by batch and store.
-- **REQ-S06-007** — Connect date, store and SKU comparisons to accessible chart tables and authorized full exports.
+- **REQ-S06-007** — Complete shift opening and closing, cash count discrepancies, manager review and per-device session tracking.
 - **REQ-S06-008** — Finish merchant receipt customization, staff notification defaults and store-scoped operational preferences.
 
 ### Evidence to check

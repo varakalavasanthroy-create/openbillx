@@ -18,6 +18,12 @@ Existing products have unknown cost. The Inventory page excludes them from the c
 
 In **Inventory**, select the store and expand **Review product balances and movements**. Search for a product by name or SKU. The total covers the entire store even when you filter the list. **Uncosted** means that no carrying value is recorded. Select **Movements** to see the newest quantity and value changes in India time. Use **Older movements** to continue or **Refresh store operations** to reload the latest balances.
 
+## Compare sales
+
+In **Overview**, use **Filter sales by date or store**, then open **Compare issued sales**. Choose issue date, store or SKU. Select a group to inspect the matching invoice numbers and amounts. Gross sales include tax and unpaid invoices. Use **Net sales** to include later returns.
+
+To limit the comparison to a product, enter its exact code and choose **Apply SKU**. Clear the code and apply again to include every product. **Export all matching lines** downloads the current results across every page in paise. It checks access again. Keep the file private. Narrow the dates or select a store if the report exceeds 10,000 lines.
+
 ## Checkout and receipts
 
 Select a store, add items and confirm quantities, totals and cash received. Only server acceptance issues an invoice. Open its private QR receipt or download the PDF. Replacing a link invalidates the previous link. Consumers can sign in and claim a receipt once.

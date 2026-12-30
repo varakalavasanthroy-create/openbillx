@@ -8,6 +8,8 @@ import csv
 import hashlib
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -216,6 +218,39 @@ def blockers(rows, evidence):
     return results
 
 
+def current_scan_issues(recorded, fresh):
+    """Compare all findings, including low severity. Timing fields are not significant."""
+
+    def findings(scan):
+        keys = ("filename", "line_number", "test_id", "issue_severity", "issue_confidence", "code")
+        return sorted(tuple(row[key] for key in keys) for row in scan["results"])
+
+    if fresh.get("errors") or not fresh.get("metrics", {}).get("_totals", {}).get("loc"):
+        return ["Current static scan missing or incomplete"]
+    if findings(recorded) != findings(fresh):
+        return ["Current Bandit findings differ from the reviewed report"]
+    return []
+
+
+def check_current_services():
+    # Bandit uses exit code 1 when findings exist. Review them against the tracked report.
+    result = subprocess.run(
+        [sys.executable, "-m", "bandit", "-q", "-r", "services", "-f", "json"],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        timeout=180,
+        check=False,
+    )
+    if result.returncode not in (0, 1):
+        return ["Could not run the current static scan"]
+    recorded = json.loads((ROOT / "docs/quality/sast.json").read_text())
+    try:
+        fresh = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        return ["Current static scan did not return a JSON report"]
+    return current_scan_issues(recorded, fresh)
+
+
 def quality_checks(pins):
     """Fail closed on missing evidence, known findings or a changed dependency graph."""
     from urllib.parse import unquote
@@ -232,11 +267,30 @@ def quality_checks(pins):
     if scan.get("errors") or not scan.get("metrics", {}).get("_totals", {}).get("loc"):
         issues.append("Static scan missing or incomplete")
     findings = read("docs/security/findings.csv")
-    reviewed = {
-        (r["path"], r["line"], r["scanner_id"], r["severity"].upper())
-        for r in findings
-        if r["review"].strip() and r["status"] in {"reviewed_low", "fixed_and_retested"}
-    }
+    reviewed = set()
+    for row in findings:
+        severity, status = row["severity"].upper(), row["status"]
+        if not row["review"].strip():
+            continue
+        if not (
+            status == "fixed_and_retested"
+            or (status == "reviewed_low" and severity == "LOW")
+            or (
+                status == "reviewed_constant_sql"
+                and severity == "MEDIUM"
+                and row["scanner_id"] == "B608"
+                and row["path"].startswith("services/api/migrations/versions/")
+            )
+        ):
+            continue
+        source = (ROOT / row["path"]).resolve()
+        if not source.is_relative_to(ROOT / "services") or not source.is_file():
+            issues.append("Static review has no matching service file")
+            continue
+        if hashlib.sha256(source.read_bytes()).hexdigest() != row.get("source_sha256"):
+            issues.append("Static review is stale for " + row["path"])
+            continue
+        reviewed.add((row["path"], row["line"], row["scanner_id"], severity))
     for result in scan["results"]:
         location = (
             result.get("filename"),
@@ -389,6 +443,7 @@ def main():
     ):
         issues.append("Mobile dependencies require review")
     if args.ci:
+        issues.extend(check_current_services())
         print(f"Matched Python, web and mobile inventories. {pending_notices} open web notices.")
         if issues:
             raise SystemExit("\n".join(issues))

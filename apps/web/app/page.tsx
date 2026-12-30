@@ -8,6 +8,7 @@ import {
 import { StoreAccess } from "./store-access";
 import { StoreOperations } from "./store-operations";
 import { Ask, Segments } from "./insights";
+import { IssuedSales } from "./issued-sales";
 import { DemandReview } from "./demand";
 import { Kitchen } from "./kitchen";
 import {
@@ -1118,6 +1119,19 @@ export default function Workspace() {
                   </section>
                 ))}
               </div>
+              {canReport && (
+                <IssuedSales
+                  key={JSON.stringify([
+                    profile.user.id,
+                    tenant,
+                    reportRange,
+                    store,
+                  ])}
+                  tenant={tenant}
+                  range={reportRange}
+                  store={store}
+                />
+              )}
               <Ask key={tenant} tenant={tenant} />
               {store && ["owner", "manager"].includes(role) && (
                 <DemandReview

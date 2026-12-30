@@ -11,11 +11,13 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from . import db as m
+from . import sales_reports
 from . import schemas as s
 from .auth import context, database, permit, require_all_stores, scope
 from .domain import audit, fail
 
 router = APIRouter(prefix="/api/v1")
+router.include_router(sales_reports.router)
 IST = ZoneInfo("Asia/Kolkata")
 LIMIT = 10000
 QUESTION = re.compile(

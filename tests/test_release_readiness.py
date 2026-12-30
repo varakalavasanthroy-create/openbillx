@@ -100,7 +100,22 @@ def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monke
     shutil.copyfile(
         release.ROOT / "docs/security/findings.csv", tmp_path / "docs/security/findings.csv"
     )
+    for row in release.read("docs/security/findings.csv"):
+        source = tmp_path / row["path"]
+        source.parent.mkdir(exist_ok=True, parents=True)
+        shutil.copyfile(release.ROOT / row["path"], source)
     monkeypatch.setattr(release, "ROOT", tmp_path)
+    assert not release.quality_checks(pins)
+    policy = tmp_path / "services/api/migrations/versions/0017_identity_scope.py"
+    original = policy.read_bytes()
+    policy.write_bytes(original + b"\n")
+    assert any("review is stale" in error for error in release.quality_checks(pins))
+    policy.write_bytes(original)
+    reviews = tmp_path / "docs/security/findings.csv"
+    contents = reviews.read_text()
+    reviews.write_text(contents.replace("reviewed_constant_sql", "reviewed_low"))
+    assert any("no matching review" in error for error in release.quality_checks(pins))
+    reviews.write_text(contents)
     assert not release.quality_checks(pins)
     drill = quality / "postgres-restore.txt"
     complete = drill.read_text()
@@ -260,3 +275,17 @@ def test_ci_workflows_keep_checks_unprivileged_and_pinned():
     assert {"scripts/smoke_ios.py", "scripts/check_login.swift"} <= set(triggers["push"]["paths"])
     setup = (root / "docs/mobile/build.md").read_text()
     assert "flutter emulators --launch" in setup and "xcrun simctl boot" in setup
+
+
+def test_current_service_findings_must_match_reviewed_scan():
+    import json
+
+    report = json.loads((release.ROOT / "docs/quality/sast.json").read_text())
+    assert not release.current_scan_issues(report, {**report, "generated_at": "later"})
+    for change in [
+        {"errors": ["scan interrupted"]},
+        {"metrics": {}},
+        {"results": report["results"][:-1]},
+        {"results": report["results"] + [{**report["results"][0], "filename": "changed.py"}]},
+    ]:
+        assert release.current_scan_issues(report, {**report, **change})

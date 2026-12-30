@@ -16,6 +16,14 @@ Read the [store ledger](inventory-ledger.md) for on-hand quantities and inventor
 
 A return can change an earlier period's net figure. Use the [accounting rules](accounting-posting-rules.md) and payment records for cash movement and settlement. A refund recorded against an invoice does not establish that money reached the customer.
 
+## Issued sales by day, store and SKU
+
+The Overview comparison and CSV use `/api/v1/reports/issued-lines` and `/api/v1/reports/issued-lines.csv`. They share the summary's inclusive date and store filters. The optional SKU filter matches the exact code at issue time. Only owners, managers and accountants with access to the store can read the lines. A fresh export checks the caller's current grants and records an audit event.
+
+Each row holds an invoice number, issue date, current store label and ID, product name and SKU at issue, quantity, unit, currency and three paise amounts. Taxable value plus tax equals the gross line amount. Unfiltered lines reconcile to gross sales for the same window even after a return. Each group counts distinct invoices. Adding invoice counts across SKUs can count the same invoice twice. The bar for each row compares its gross sales with the largest group across all pages. No customer details, operator identifiers or receipt links are included.
+
+Choose a shorter interval or a single store if the window contains more than 10,000 lines before SKU filtering. Both endpoints reject an oversized window to avoid presenting an incomplete total. CSV amounts are integers and formula-like labels are escaped. Reopening the comparison refreshes the data. An export can include new invoices issued since the page was opened.
+
 ## Trading analysis
 
 `GET /api/v1/analytics/trading` covers 1 to 31 calendar days including today, starting at midnight in Asia/Kolkata and ending just before the request time. It limits the window to 10,000 invoices. Daily, hourly and store groups include only buckets with activity.

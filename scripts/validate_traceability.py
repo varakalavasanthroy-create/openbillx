@@ -49,6 +49,7 @@ for name in (
     "pg-features.xml",
     "requirements-tests.xml",
     "inventory-tests.xml",
+    "issued-tests.xml",
     "connected-tests.xml",
     "ops-tests.xml",
     "aa-tests.xml",

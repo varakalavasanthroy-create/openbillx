@@ -6,7 +6,7 @@ Gate is PARTIAL.
 
 Recorded API suites exercise isolation, replay, concurrency, exact totals and financial immutability. Browser tests cover desktop/phone checkout, offline retry, claim, refund and accounting. Dependency scans, a local benchmark and an isolated SQLite restore drill are provided.
 
-The SQLite recovery test compares ledger, stock, refund and document rows. It rejects corrupt images and existing restore destinations. CI keeps pip-audit enabled and runs the Chromium suite.
+The SQLite recovery test compares ledger, stock, refund and document rows. It rejects corrupt images and existing restore destinations. CI keeps pip-audit enabled and runs the Chromium suite. Its [static scan check](../../security/remediation.md) compares fresh Bandit results with the recorded findings and verifies the reviewed service files by digest. A test changes a migration without changing any flagged line and confirms that approval for the previous source no longer applies.
 
 ## Current revision
 

@@ -1,12 +1,19 @@
-scanner_id,severity,path,line,review,status
-B105,LOW,services/api/grove/identity_features.py,157,Response field label or null token. No embedded credential.,reviewed_low
-B105,LOW,services/api/grove/identity_features.py,159,Response field label or null token. No embedded credential.,reviewed_low
-B105,LOW,services/api/grove/main.py,309,Response field label or null token. No embedded credential.,reviewed_low
-B105,LOW,services/api/grove/main.py,322,Response field label or null token. No embedded credential.,reviewed_low
-B105,LOW,services/api/grove/main.py,736,Response field label or null token. No embedded credential.,reviewed_low
-B404,LOW,services/api/grove/ocr.py,5,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low
-B607,LOW,services/api/grove/ocr.py,24,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low
-B603,LOW,services/api/grove/ocr.py,24,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low
-B404,LOW,services/api/grove/private_files.py,8,"Fixed Poppler commands, stdin only, no shell, bounded CPU, memory, output and timeout. Keep Poppler patched.",reviewed_low
-B603,LOW,services/api/grove/private_files.py,60,"Fixed Poppler commands, stdin only, no shell, bounded CPU, memory, output and timeout. Keep Poppler patched.",reviewed_low
-B105,LOW,services/api/grove/protection.py,201,Response field label or null token. No embedded credential.,reviewed_low
+scanner_id,severity,path,line,review,status,source_sha256
+B105,LOW,services/api/grove/identity_features.py,157,Response field label or null token. No embedded credential.,reviewed_low,c64073da9515ea7e0785107fbbd3560f598c64842ef4c58851c96d105a70f74a
+B105,LOW,services/api/grove/identity_features.py,159,Response field label or null token. No embedded credential.,reviewed_low,c64073da9515ea7e0785107fbbd3560f598c64842ef4c58851c96d105a70f74a
+B105,LOW,services/api/grove/main.py,311,Response field label or null token. No embedded credential.,reviewed_low,10cb2c01f789863f8ce18b5d1cf20dc47cf9a1a2a2165f6e909a1f27bbdbaeb5
+B105,LOW,services/api/grove/main.py,325,Response field label or null token. No embedded credential.,reviewed_low,10cb2c01f789863f8ce18b5d1cf20dc47cf9a1a2a2165f6e909a1f27bbdbaeb5
+B105,LOW,services/api/grove/main.py,780,Response field label or null token. No embedded credential.,reviewed_low,10cb2c01f789863f8ce18b5d1cf20dc47cf9a1a2a2165f6e909a1f27bbdbaeb5
+B404,LOW,services/api/grove/ocr.py,5,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,eb003dc203db5ea918f1a9dd1615b7e40dc8d0443d832a68b2ed72545676b49e
+B607,LOW,services/api/grove/ocr.py,25,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,eb003dc203db5ea918f1a9dd1615b7e40dc8d0443d832a68b2ed72545676b49e
+B603,LOW,services/api/grove/ocr.py,25,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,eb003dc203db5ea918f1a9dd1615b7e40dc8d0443d832a68b2ed72545676b49e
+B404,LOW,services/api/grove/private_files.py,8,"Fixed Poppler commands, stdin only, no shell, bounded CPU, memory, output and timeout. Keep Poppler patched.",reviewed_low,b082a858937efde1d8d45c32ba4d73dece0a58f2db89c569d9c25696b7b982fd
+B603,LOW,services/api/grove/private_files.py,61,"Fixed Poppler commands, stdin only, no shell, bounded CPU, memory, output and timeout. Keep Poppler patched.",reviewed_low,b082a858937efde1d8d45c32ba4d73dece0a58f2db89c569d9c25696b7b982fd
+B105,LOW,services/api/grove/protection.py,203,Response field label or null token. No embedded credential.,reviewed_low,a06d065b9313ec7ec85bd5b704b2e92ed14b5ea899b57dc6f0507eb2f2aa0166
+B105,LOW,services/api/migrations/versions/0017_identity_scope.py,23,The literal names the transaction setting for a session hash. It contains no credential.,reviewed_low,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,48,"The account, email and live-session predicates expand only fixed current_setting expressions and a fixed timestamp comparison.",reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,50,The membership lookup inserts the fixed tenant setting expression into the policy definition.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,66,The merchant membership predicate inserts a fixed user setting expression at migration time.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,69,The rewards predicate inserts a fixed user setting expression at migration time.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,72,The work queue predicate compares a fixed task setting expression to the literal dispatch.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,79,The alert predicate uses a fixed user setting expression with a clock ID relationship.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876

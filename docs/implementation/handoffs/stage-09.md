@@ -10,6 +10,8 @@ Flutter labels distinguish inclusive products. CI builds debug APKs and macOS 26
 
 ## Current revision
 
+For REQ-S09-009, GitHub [reported a runner capacity failure](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52710174911) before either simulator build started. The [build guide](../../mobile/build.md) describes the optional standard Intel runner when Apple silicon capacity is unavailable. The local workflow test verifies that both targets still require an unsigned simulator build. This change does not establish signing, simulator interaction or device coverage. No signing identity or store credentials are supplied.
+
 The shared Flutter package now provides design tokens and initial account labels in four languages. The [wallet window](../../mobile/wallet-sync.md) limits foreground memory, discards stale responses and avoids durable receipt caching. Ten shared and two app tests passed. Native review and physical-device trials are outstanding.
 
 Both clients accept authenticator or backup codes and block API redirects. Switching a merchant workspace isolates the store, catalog and provisional queue. Sign-out checks every business. The consumer client restricts pasted receipt links to the configured web origin. Release builds require operator-supplied Android signing credentials.

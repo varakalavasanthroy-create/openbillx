@@ -25,7 +25,7 @@
   },
   {
     "path": ".github/workflows/build-artifacts.yml",
-    "sha256": "29c8db1d541d50c160210964009d1589942ea312f07b54dab1035759564ef206"
+    "sha256": "b10860fe528f92ea37895913fa134201b82e1cd828d7c058620d359d4f93c63a"
   },
   {
     "path": ".github/workflows/ci.yml",
@@ -1037,7 +1037,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-09.md",
-    "sha256": "b1e08079e90569553bf109f4558e25dbf6d287a1dc5db5d4bc769cf15f525980"
+    "sha256": "fbb6fafcd5c97971b41d7ab0a966d41e636d6078d49a2a97b6d4a08b6b646d2d"
   },
   {
     "path": "docs/implementation/handoffs/stage-10.md",
@@ -1093,7 +1093,7 @@
   },
   {
     "path": "docs/mobile/build.md",
-    "sha256": "a0d888b8734c276349e3e25cd3e729e7f730d3997fe3998048c29afa9e6fad39"
+    "sha256": "670c47469de14067ba47d92253728c726a5243dcec0a952afb0fe655db80d69e"
   },
   {
     "path": "docs/mobile/wallet-sync.md",
@@ -2601,7 +2601,7 @@
   },
   {
     "path": "tests/test_release_readiness.py",
-    "sha256": "af327d942bda01140edb4024d9a7a43d4f433aa8d1096763897b7066ee67442d"
+    "sha256": "5e85fb033788081d765fb801534f07c649540eb7fd60e35e9a757b276a910f59"
   },
   {
     "path": "tests/test_reward_policy.py",

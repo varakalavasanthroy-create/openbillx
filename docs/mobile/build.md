@@ -30,4 +30,8 @@ On Linux or macOS install Android Studio, the required Android SDK, platform too
 
 On macOS install Xcode and an iOS simulator runtime, select the installed Xcode developer directory and run `xcrun simctl list devices available`. Boot a stopped simulator with `xcrun simctl boot <UDID>`, then `open -a Simulator`. Run `flutter devices` and `flutter run -d <UDID> --dart-define=API_URL=http://127.0.0.1:8004`. These loopback settings are for debug sessions only.
 
-The build workflow uses macOS 26 runners by default. Set the repository variable `ENABLE_MACOS_BUILDS` to `false` when runners are unavailable. Treat any skipped build as missing evidence. Neither workflow uses store credentials.
+The build workflow uses the standard macOS 26 Apple silicon runner by default. If GitHub reports that a hosted arm64 runner could not acquire a job, open **Actions → Build test artifacts → Run workflow** on the intended branch and select **Use the standard Intel macOS 26 runner**. The equivalent CLI command is `gh workflow run build-artifacts.yml --ref BRANCH -f intel_simulator=true`. Check the selected commit before dispatch. A new run supersedes the previous build on that branch.
+
+The fallback uses the [standard macOS 26 Intel image](https://github.com/actions/runner-images/blob/main/images/macos/macos-26-Readme.md). The selector only changes the simulator runner. Both apps still require the unsigned simulator build and artifact upload. Record which architecture ran. A simulator build cannot establish physical device behavior, a signed archive or App Store eligibility.
+
+Set the repository variable `ENABLE_MACOS_BUILDS` to `false` when runners are unavailable. Treat any skipped build as missing evidence. Neither workflow uses store credentials.

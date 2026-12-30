@@ -233,7 +233,15 @@ def test_ci_workflows_keep_checks_unprivileged_and_pinned():
         "scripts/release_readiness.py --ci",
     ):
         assert any(name in line for line in commands), name
-    ios = yaml.safe_load((workflows / "build-artifacts.yml").read_text())["jobs"]["ios-simulator"]
-    assert ios["runs-on"].startswith("macos-") and "ENABLE_MACOS_BUILDS" in ios["if"]
+    builds = yaml.safe_load((workflows / "build-artifacts.yml").read_text())
+    # PyYAML reads the unquoted workflow key "on" as True.
+    triggers = builds.get("on", builds.get(True))
+    selector = triggers["workflow_dispatch"]["inputs"]["intel_simulator"]
+    assert selector["type"] == "boolean" and selector["default"] is False
+    ios = builds["jobs"]["ios-simulator"]
+    assert ios["runs-on"] == "macos-26${{ inputs.intel_simulator && '-intel' || '' }}"
+    assert "ENABLE_MACOS_BUILDS" in ios["if"]
+    assert set(ios["strategy"]["matrix"]["app"]) == {"mobile-merchant", "mobile-consumer"}
+    assert any("--simulator --debug --no-codesign" in step.get("run", "") for step in ios["steps"])
     setup = (root / "docs/mobile/build.md").read_text()
     assert "flutter emulators --launch" in setup and "xcrun simctl boot" in setup

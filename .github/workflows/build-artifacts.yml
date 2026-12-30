@@ -12,6 +12,12 @@ on:
       - "requirements.lock"
       - "package-lock.json"
   workflow_dispatch:
+    inputs:
+      intel_simulator:
+        description: Use the standard Intel macOS 26 runner for both iOS simulator builds
+        type: boolean
+        required: false
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -56,7 +62,7 @@ jobs:
           retention-days: 7
   ios-simulator:
     if: vars.ENABLE_MACOS_BUILDS != 'false'
-    runs-on: macos-26
+    runs-on: macos-26${{ inputs.intel_simulator && '-intel' || '' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false

@@ -11,6 +11,7 @@ from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session
 
 from . import db as m
+from .access import bind_scope
 from .auth import context, database, permit, require_all_stores, scope
 from .delivery import format_local
 from .domain import audit, fail
@@ -379,6 +380,7 @@ def local_sink(payload):
 
 
 def process_due(db, now, sink=local_sink):
+    bind_scope(db, "task", "dispatch")
     tick = m.WorkTick
     tenant = db.scalar(
         select(m.Tenant.id)
@@ -391,6 +393,7 @@ def process_due(db, now, sink=local_sink):
     if not tenant:
         return False
     set_tenant(db, tenant)
+    bind_scope(db, "task", "")
     status = integration(db, tenant)
     for timer in list(
         db.scalars(

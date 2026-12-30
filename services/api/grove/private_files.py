@@ -20,6 +20,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import db as m
+from .access import bind_scope
 from .auth import database, user
 from .care import record
 from .domain import fail
@@ -258,6 +259,7 @@ def remove(document_id: str, account=Depends(user), db: Session = Depends(databa
 
 def purge(db: Session, storage: LocalDocuments):
     """Deletion is repeatable after a crash between unlink and database commit."""
+    bind_scope(db, "task", "purge")
     rows = list(
         db.scalars(
             select(m.Document)
@@ -267,6 +269,8 @@ def purge(db: Session, storage: LocalDocuments):
             .with_for_update(skip_locked=True)
         )
     )
+    if rows:
+        bind_scope(db, "document_batch", ",".join(row.id for row in rows))
     count = 0
     for row in rows:
         try:
@@ -276,6 +280,9 @@ def purge(db: Session, storage: LocalDocuments):
         else:
             row.state = "deleted"
             count += 1
+    if rows:
+        db.flush()
+        bind_scope(db, "document_batch", "")
     return count
 
 

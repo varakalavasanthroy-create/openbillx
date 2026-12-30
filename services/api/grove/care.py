@@ -11,6 +11,7 @@ from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from . import db as m
+from .access import bind_scope
 from .auth import database, user
 from .domain import fail, request_digest
 from .schemas import Input
@@ -227,7 +228,10 @@ def replace_alert(db, account, kind, resource_id, end, preference):
         db.delete(existing)
         db.flush()
         if clock:
+            bind_scope(db, "detached_clock", clock.id)
             db.delete(clock)
+            db.flush()
+            bind_scope(db, "detached_clock", "")
     if due is not None:
         clock = m.DeliveryClock(due_at=due)
         db.add(clock)
@@ -268,6 +272,7 @@ def refresh_receipt(db, account, receipt, kind):
 
 def deliver_due(db: Session, now: int):
     """One atomic state transition per job, even across retries or multiple workers."""
+    bind_scope(db, "task", "reminders")
     table = m.DeliveryClock
     ids = list(
         db.scalars(

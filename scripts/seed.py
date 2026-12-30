@@ -2,8 +2,9 @@
 
 import os
 
+from grove.access import bind_scope
 from grove.auth import passwords
-from grove.db import Customer, Membership, Product, Session, Stock, Store, Tenant, User
+from grove.db import Customer, Membership, Product, Session, Stock, Store, Tenant, User, uid
 from sqlalchemy import select
 
 password = os.environ.get("SEED_PASSWORD")
@@ -11,10 +12,13 @@ if not password or len(password) < 12:
     raise SystemExit("Set SEED_PASSWORD to a unique password of at least 12 characters.")
 with Session.begin() as db:
     email = "owner@example.test"
+    bind_scope(db, "lookup_email", email)
     if db.scalar(select(User).where(User.email == email)):
         raise SystemExit("Synthetic owner already exists. Existing records preserved.")
-    tenant = Tenant(name="OpenBillX General Store")
-    user = User(email=email, name="Demo Owner", password_hash=passwords.hash(password))
+    tenant = Tenant(id=uid(), name="OpenBillX General Store")
+    user = User(id=uid(), email=email, name="Demo Owner", password_hash=passwords.hash(password))
+    bind_scope(db, "user_id", user.id)
+    bind_scope(db, "tenant_id", tenant.id)
     db.add_all([tenant, user])
     db.flush()
     store = Store(tenant_id=tenant.id, name="Main store", address="Synthetic demonstration store")

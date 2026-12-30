@@ -54,18 +54,30 @@ def user(request: Request, db: DbSession = Depends(database)):
     if not token:
         fail("Sign in required", 401)
     token_hash = digest(token)
-    query = (
-        select(User)
-        .join(LoginSession, LoginSession.user_id == User.id)
-        .where(LoginSession.token_hash == token_hash, LoginSession.expires_at > int(time.time()))
-    )
     writing = request.method not in ("GET", "HEAD", "OPTIONS")
-    if writing:
-        query = query.with_for_update(of=User).execution_options(populate_existing=True)
-    account = db.scalar(query)
+    postgres = db.get_bind().dialect.name == "postgresql"
+    if postgres:
+        statement = (
+            select(User)
+            .from_statement(
+                text("SELECT * FROM public.grove_session_account(:token_hash, :writing, :at_time)")
+            )
+            .execution_options(populate_existing=True)
+        )
+        account = db.scalar(
+            statement, {"token_hash": token_hash, "writing": writing, "at_time": int(time.time())}
+        )
+    else:
+        query = (
+            select(User)
+            .join(LoginSession, LoginSession.user_id == User.id)
+            .where(
+                LoginSession.token_hash == token_hash, LoginSession.expires_at > int(time.time())
+            )
+        )
+        account = db.scalar(query)
     if not account or account.disabled:
         fail("Session expired or revoked", 401)
-    postgres = db.get_bind().dialect.name == "postgresql"
     if writing:
         # A logout or expiry may have occurred while waiting on the user row.
         # Check again in a fresh statement after acquiring the lock.

@@ -47,6 +47,7 @@ from . import (
 )
 from . import db as m
 from . import schemas as s
+from .access import bind_scope, guard_runtime
 from .auth import (
     DUMMY_HASH,
     context,
@@ -104,6 +105,8 @@ app.include_router(catalog.router)
 app.include_router(store_operations_router)
 origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
 protection.validate_production(origins)
+if os.getenv("APP_ENV") == "production":
+    guard_runtime(m.engine)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
@@ -260,7 +263,7 @@ def receipt_by_token(db, token, lock=False):
     return invoice
 
 
-SCHEMA = "0016"
+SCHEMA = "0017"
 
 
 @app.get("/health/live")
@@ -278,10 +281,12 @@ def ready(db: DbSession = Depends(database)):
 
 def create_account(db, data):
     account = m.User(
+        id=m.uid(),
         email=data.email.lower(),
         name=data.name,
         password_hash=passwords.hash(data.password),
     )
+    bind_scope(db, "user_id", account.id)
     db.add(account)
     db.flush()
     return account
@@ -291,13 +296,10 @@ def create_account(db, data):
 def register(data: s.Register, response: Response, db: DbSession = Depends(database)):
     account = create_account(db, data)
     if data.business:
-        tenant = m.Tenant(name=data.business)
+        tenant = m.Tenant(id=m.uid(), name=data.business)
+        bind_scope(db, "tenant_id", tenant.id)
         db.add(tenant)
         db.flush()
-        if db.get_bind().dialect.name == "postgresql":
-            db.execute(
-                text("SELECT set_config('grove.tenant_id', :tenant, true)"), {"tenant": tenant.id}
-            )
         events.enqueue(db, tenant.id, "tenant.created", tenant.id)
         db.add_all(
             [
@@ -311,6 +313,7 @@ def register(data: s.Register, response: Response, db: DbSession = Depends(datab
 
 @app.post("/api/v1/auth/login")
 def login(data: protection.Login, response: Response, db: DbSession = Depends(database)):
+    bind_scope(db, "lookup_email", data.email.lower())
     account = db.scalar(select(m.User).where(m.User.email == data.email.lower()).with_for_update())
     valid = passwords.verify(data.password, account.password_hash if account else DUMMY_HASH)
     if not valid or not account or account.disabled:
@@ -435,6 +438,7 @@ def invite(data: s.InvitationInput, ctx=Depends(context), db: DbSession = Depend
 def accept_invitation(
     data: s.InvitationAccept, response: Response, db: DbSession = Depends(database)
 ):
+    bind_scope(db, "invitation_hash", digest(data.token))
     invite = db.scalar(
         select(m.Invitation).where(m.Invitation.token_hash == digest(data.token)).with_for_update()
     )
@@ -446,6 +450,7 @@ def accept_invitation(
     ):
         fail("Invalid invitation", 400)
     account = create_account(db, data)
+    bind_scope(db, "tenant_id", invite.tenant_id)
     invite.accepted = True
     db.add(
         m.Membership(
@@ -460,6 +465,7 @@ def accept_invitation(
 
 @app.post("/api/v1/memberships/join", status_code=201)
 def join_business(data: s.Claim, account=Depends(user), db: DbSession = Depends(database)):
+    bind_scope(db, "invitation_hash", digest(data.token))
     invitation = db.scalar(
         select(m.Invitation).where(m.Invitation.token_hash == digest(data.token)).with_for_update()
     )
@@ -476,6 +482,7 @@ def join_business(data: s.Claim, account=Depends(user), db: DbSession = Depends(
         )
     ):
         fail("Already a member. Ask the owner to change store access.", 409)
+    bind_scope(db, "tenant_id", invitation.tenant_id)
     member = m.Membership(
         tenant_id=invitation.tenant_id,
         user_id=account.id,
@@ -484,11 +491,6 @@ def join_business(data: s.Claim, account=Depends(user), db: DbSession = Depends(
     )
     db.add(member)
     invitation.accepted = True
-    if db.get_bind().dialect.name == "postgresql":
-        db.execute(
-            text("SELECT set_config('grove.tenant_id', :tenant, true)"),
-            {"tenant": invitation.tenant_id},
-        )
     db.flush()
     db.add(
         m.Audit(
@@ -685,7 +687,9 @@ def price_cart(data, ctx, db):
         fail("Combine duplicate product lines")
     products = {
         item.id: item
-        for item in db.scalars(select(m.Product).where(scope(ctx, m.Product), m.Product.id.in_(ids)))
+        for item in db.scalars(
+            select(m.Product).where(scope(ctx, m.Product), m.Product.id.in_(ids))
+        )
     }
     if len(products) != len(ids):
         fail("Record not found", 404)
@@ -1733,18 +1737,17 @@ def share(
     db: DbSession = Depends(database),
 ):
     wallet_owned(db, receipt_id, account)
-    recipient = db.scalar(select(m.User).where(m.User.email == email.lower()))
-    if not recipient or recipient.id == account.id:
+    bind_scope(db, "lookup_email", email.lower())
+    recipient = db.scalar(select(m.User.id).where(m.User.email == email.lower()))
+    if not recipient or recipient == account.id:
         fail("Choose another registered recipient")
     row = db.scalar(
-        select(m.Share).where(
-            m.Share.receipt_id == receipt_id, m.Share.recipient_id == recipient.id
-        )
+        select(m.Share).where(m.Share.receipt_id == receipt_id, m.Share.recipient_id == recipient)
     )
     if row:
         row.revoked = False
     else:
-        row = m.Share(receipt_id=receipt_id, owner_id=account.id, recipient_id=recipient.id)
+        row = m.Share(receipt_id=receipt_id, owner_id=account.id, recipient_id=recipient)
         db.add(row)
     db.flush()
     care.record(db, account, "share.granted", row.id)

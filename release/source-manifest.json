@@ -769,7 +769,7 @@
   },
   {
     "path": "compose.production.yaml",
-    "sha256": "f07cb9d9ba490ab88069ad28bdb6a2343f79f0efaf70e54d512ae21337abdc0a"
+    "sha256": "039b444fffdf656776b17bccb05b2a0b44a2dac5de960483663d87916ad2345e"
   },
   {
     "path": "compose.yaml",
@@ -2277,7 +2277,7 @@
   },
   {
     "path": "scripts/migrate_runtime.py",
-    "sha256": "d7978d0ad3eb4f8d7eb5268d9b823d026715de9aac632200eef05170ed2c81ab"
+    "sha256": "238500bdfc7b46d30a2ca28360d017b526b74cd68ff19739656921d4703c282b"
   },
   {
     "path": "scripts/mobile_inventory.py",
@@ -2321,7 +2321,7 @@
   },
   {
     "path": "scripts/seed.py",
-    "sha256": "e51d56f795abb08d4e0ce95c8d95e5b17d960f4a49da711ec00901de992bab66"
+    "sha256": "65c060538bafc220649559b5aab670533a6cbde3fd80f49fc63e88ce73b09981"
   },
   {
     "path": "scripts/stage_plan.py",
@@ -2344,12 +2344,16 @@
     "sha256": "a5626a0c22cb3aaf0a5fa75d6afcc7ddf881c29d740b426ef2b915af38ad16cd"
   },
   {
+    "path": "services/api/grove/access.py",
+    "sha256": "b8586945c58baf2b9ed161abb122be17ff2d1613681935a52baa2d612066d97c"
+  },
+  {
     "path": "services/api/grove/auth.py",
-    "sha256": "9cf8ce44c9161853db4f1dcee68451e957b94a22aba70486406b82ec2d7684e1"
+    "sha256": "f0023baff11160fbe9a1a53aeef03b9a1ef60891622ac915229f8d54d085addd"
   },
   {
     "path": "services/api/grove/care.py",
-    "sha256": "78231ba245344725f21a7b03b92840d99c0d593c93d728a5016af28673df2991"
+    "sha256": "892567628f9e560b9e9ba9c798c1a050ca3520aed5ab03778c53147a9eb34999"
   },
   {
     "path": "services/api/grove/catalog.py",
@@ -2381,7 +2385,7 @@
   },
   {
     "path": "services/api/grove/engagement.py",
-    "sha256": "bda2e8ffe9c8ab100b1b3fec7f91df1672f650660ada602b21eed705aaee4f73"
+    "sha256": "482651a63520d7823f5d9f3560eeeb926316c56a5d45180779df332b51e98922"
   },
   {
     "path": "services/api/grove/events.py",
@@ -2413,7 +2417,7 @@
   },
   {
     "path": "services/api/grove/main.py",
-    "sha256": "dea88796d45515b3e585afb5c3e66f37c61d5ec23b977be8b3ed215cbd6534b0"
+    "sha256": "10cb2c01f789863f8ce18b5d1cf20dc47cf9a1a2a2165f6e909a1f27bbdbaeb5"
   },
   {
     "path": "services/api/grove/media.py",
@@ -2425,7 +2429,7 @@
   },
   {
     "path": "services/api/grove/ocr.py",
-    "sha256": "88365116bb390ad1ab93c13e0e5f2565ce90a4c2593c459da44c910fd85d7b3c"
+    "sha256": "eb003dc203db5ea918f1a9dd1615b7e40dc8d0443d832a68b2ed72545676b49e"
   },
   {
     "path": "services/api/grove/portable.py",
@@ -2433,15 +2437,15 @@
   },
   {
     "path": "services/api/grove/private_files.py",
-    "sha256": "6b2e3bc2e71124cec66bfadd07f84d413a546f3c52cfbab1c594281ac1fe1aee"
+    "sha256": "b082a858937efde1d8d45c32ba4d73dece0a58f2db89c569d9c25696b7b982fd"
   },
   {
     "path": "services/api/grove/protection.py",
-    "sha256": "ec976e923546a577f5450390683599d7a3892ce0577a79c2cfc77150659bc96d"
+    "sha256": "a06d065b9313ec7ec85bd5b704b2e92ed14b5ea899b57dc6f0507eb2f2aa0166"
   },
   {
     "path": "services/api/grove/rewards.py",
-    "sha256": "0782a4f8d970a192713b3a31221ad1c8eeb060ad6944a7932e07715c65560afb"
+    "sha256": "840502c67e184a6eff787386ac6354425e0280b9c3a5501f19324a5e8da41565"
   },
   {
     "path": "services/api/grove/schemas.py",
@@ -2536,6 +2540,10 @@
     "sha256": "999485478e8d1f8b8308bc14905d0bea6247966f4a72b88b73be9f8de6e41a42"
   },
   {
+    "path": "services/api/migrations/versions/0017_identity_scope.py",
+    "sha256": "b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876"
+  },
+  {
     "path": "services/pos-agent/README.md",
     "sha256": "e718fc572352bc81c8bbf57a7e3ce5acc225ffee128338f4a55fbd9034ceacc8"
   },
@@ -2549,7 +2557,7 @@
   },
   {
     "path": "tests/conftest.py",
-    "sha256": "d023484e6d28604946e9e89c2ffe44fcacf3c65acc8218925ab5e23faf4ba2ff"
+    "sha256": "2b32bb044a1f6b7c20c362f460def2ea9f971fc901883a1f061f0c01df533b7c"
   },
   {
     "path": "tests/connected/clients_test.dart",
@@ -2652,6 +2660,10 @@
     "sha256": "b83d9dab780193eb27b8d25baface0c8ea7cc3f99fa21d5763bdce95a9873d3d"
   },
   {
+    "path": "tests/test_identity_scope.py",
+    "sha256": "19ce9d11970406cbcf86108ce7ba8c3926cf30a62e25dc8f8593a99e99220043"
+  },
+  {
     "path": "tests/test_integrity.py",
     "sha256": "fb5b8613ed8455a6ae5ad3da20af06626749076ca8ce0dcf68c316bc51e22e8c"
   },
@@ -2729,7 +2741,7 @@
   },
   {
     "path": "tests/test_runtime_migration.py",
-    "sha256": "a4536e3849b018cd814d31fbd5c24c92752833656965af1f00d71365125a4df1"
+    "sha256": "52354852cf65afc5d41328232395ba149d50ddd5b88e1a4694aa6d99f68685c8"
   },
   {
     "path": "tests/test_session_lock.py",

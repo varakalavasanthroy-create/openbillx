@@ -13,6 +13,7 @@ from sqlalchemy import delete, select, text
 from sqlalchemy.orm import Session
 
 from . import db as m
+from .access import bind_scope
 from .auth import database, passwords, user
 from .domain import digest, fail
 from .identity_features import locked_account
@@ -180,6 +181,7 @@ def issue_key(
 
 @router.post("/recover")
 def recover(data: Recovery, db: Session = Depends(database)):
+    bind_scope(db, "lookup_email", data.email.lower())
     account = db.scalar(select(m.User).where(m.User.email == data.email.lower()).with_for_update())
     if not account or account.disabled:
         fail("Invalid recovery credentials", 401)

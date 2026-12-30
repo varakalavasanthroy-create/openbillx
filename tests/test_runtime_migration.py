@@ -63,3 +63,21 @@ def test_runtime_migration_rejects_row_security_bypass(connection):
     connection.execute(text("ALTER ROLE grove_runtime BYPASSRLS"))
     with pytest.raises(RuntimeError, match="separate restricted"):
         migration.upgrade(connection)
+
+
+def test_production_guard_and_runtime_ownership(connection):
+    from grove.access import RUNTIME_CHECK
+
+    migration.upgrade(connection)
+    assert not connection.scalar(text(RUNTIME_CHECK))
+    connection.execute(text("SET LOCAL ROLE grove_runtime"))
+    assert connection.scalar(text(RUNTIME_CHECK))
+    connection.execute(text("RESET ROLE"))
+    connection.execute(text("ALTER TABLE invitations DISABLE ROW LEVEL SECURITY"))
+    with pytest.raises(RuntimeError, match="without row security"):
+        migration.upgrade(connection)
+    connection.execute(text("ALTER TABLE invitations ENABLE ROW LEVEL SECURITY"))
+    connection.execute(text("CREATE ROLE test_privileged NOLOGIN BYPASSRLS"))
+    connection.execute(text("GRANT test_privileged TO grove_runtime"))
+    with pytest.raises(RuntimeError, match="inherited privileged"):
+        migration.upgrade(connection)

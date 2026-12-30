@@ -53,8 +53,8 @@ class Claim(Input):
 @router.post("/claim")
 def claim(data: Claim, account=Depends(user), db: Session = Depends(database)):
     tenant = data.code.split(".")[0]
-    db.scalar(select(m.Tenant.id).where(m.Tenant.id == tenant).with_for_update())
     set_tenant(db, tenant)
+    db.scalar(select(m.Tenant.id).where(m.Tenant.id == tenant).with_for_update())
     link = db.scalar(
         select(m.RewardLink).where(
             m.RewardLink.tenant_id == tenant,
@@ -87,8 +87,8 @@ def active_link(db, account, lid):
     )
     if not tenant:
         fail("Rewards not found", 404)
-    db.scalar(select(m.Tenant.id).where(m.Tenant.id == tenant).with_for_update())
     set_tenant(db, tenant)
+    db.scalar(select(m.Tenant.id).where(m.Tenant.id == tenant).with_for_update())
     link = db.scalar(
         select(m.RewardLink).where(
             m.RewardLink.id == lid,

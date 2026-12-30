@@ -15,5 +15,7 @@ services:
       COOKIE_SECURE: 'true'
   worker:
     restart: unless-stopped
+    environment:
+      APP_ENV: production
   db:
     restart: unless-stopped

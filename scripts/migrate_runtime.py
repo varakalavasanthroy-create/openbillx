@@ -16,9 +16,28 @@ def upgrade(connection):
         )
     ):
         raise RuntimeError("Create a separate restricted grove_runtime role before migrating")
+    if connection.scalar(
+        text(
+            """SELECT EXISTS (
+                 SELECT 1 FROM pg_roles r
+                 WHERE (r.rolsuper OR r.rolcreatedb OR r.rolcreaterole OR r.rolreplication OR r.rolbypassrls)
+                   AND pg_has_role('grove_runtime',r.oid,'MEMBER'))"""
+        )
+    ):
+        raise RuntimeError("Review inherited privileged roles before migrating")
     config = Config("alembic.ini")
     config.attributes["connection"] = connection
     command.upgrade(config, "head")
+    if connection.scalar(
+        text(
+            """SELECT EXISTS (
+                 SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
+                 WHERE n.nspname='public' AND c.relkind IN ('r','p')
+                   AND (pg_has_role('grove_runtime', c.relowner, 'MEMBER')
+                     OR (c.relname <> 'alembic_version' AND NOT c.relrowsecurity)))"""
+        )
+    ):
+        raise RuntimeError("Runtime must not own tables or access tables without row security")
     # Default grants for application tables must not include writes to schema history.
     connection.execute(text("REVOKE ALL ON TABLE public.alembic_version FROM grove_runtime"))
     connection.execute(text("GRANT SELECT ON TABLE public.alembic_version TO grove_runtime"))

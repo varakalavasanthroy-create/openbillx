@@ -9,6 +9,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.exc import OperationalError
 
+from .access import bind_scope
 from .db import Document, Session
 from .extraction import fields as fields
 from .extraction import parse_tsv
@@ -70,6 +71,7 @@ def run_once():
     with Session.begin() as db:
         notified = deliver_due(db, int(time.time()))
     with Session.begin() as db:
+        bind_scope(db, "task", "ocr")
         row = db.scalar(
             select(Document)
             .where(Document.state == "pending")
@@ -79,6 +81,7 @@ def run_once():
         )
         if not row:
             return bool(notified or worked)
+        bind_scope(db, "document_batch", row.id)
         directory = Path(os.getenv("DOCUMENT_DIR", "./data/documents"))
         try:
             from .private_files import LocalDocuments
@@ -116,6 +119,12 @@ def work(poll=run_once, sleep=time.sleep, stopping=None):
 
 if __name__ == "__main__":
     import argparse
+
+    if os.getenv("APP_ENV") == "production":
+        from .access import guard_runtime
+        from .db import engine
+
+        guard_runtime(engine)
 
     parser = argparse.ArgumentParser()
     parser.add_argument("--once", action="store_true")

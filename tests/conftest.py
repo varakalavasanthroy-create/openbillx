@@ -26,11 +26,21 @@ def migrated_database(tmp_path_factory):
     from sqlalchemy import text
 
     with engine.begin() as connection:
-        # The wallet SELECT policy depends on shares, which is dropped first.
+        # Remove cross-table dependencies before resetting this disposable database.
         if connection.dialect.name == "postgresql" and connection.scalar(
             text("SELECT to_regclass('wallet_receipts')")
         ):
-            connection.execute(text("DROP POLICY IF EXISTS shared_read ON wallet_receipts"))
+            connection.execute(
+                text("DROP FUNCTION IF EXISTS public.grove_session_account(text,boolean,bigint)")
+            )
+            for table, policy in connection.execute(
+                text("SELECT tablename,policyname FROM pg_policies WHERE schemaname='public'")
+            ).all():
+                if table in m.Base.metadata.tables:
+                    quote = connection.dialect.identifier_preparer.quote_identifier
+                    connection.execute(
+                        text(f"DROP POLICY {quote(policy)} ON public.{quote(table)}")
+                    )
         m.Base.metadata.drop_all(connection)
         connection.execute(text("DROP TABLE IF EXISTS alembic_version"))
         config = Config("alembic.ini")

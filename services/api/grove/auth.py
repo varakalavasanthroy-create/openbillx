@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from fastapi import Depends, Header, Request
 from pwdlib import PasswordHash
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session as DbSession
 
 from .db import LoginSession, Membership, Session, Store, Tenant, User
@@ -65,19 +65,26 @@ def user(request: Request, db: DbSession = Depends(database)):
     account = db.scalar(query)
     if not account or account.disabled:
         fail("Session expired or revoked", 401)
+    postgres = db.get_bind().dialect.name == "postgresql"
     if writing:
         # A logout or expiry may have occurred while waiting on the user row.
         # Check again in a fresh statement after acquiring the lock.
+        # Bind the transaction's RLS identity only for a still-active session.
+        identity = (
+            func.set_config("grove.user_id", LoginSession.user_id, True)
+            if postgres
+            else LoginSession.user_id
+        )
         active = db.scalar(
-            select(LoginSession.id).where(
+            select(identity).where(
                 LoginSession.token_hash == token_hash,
                 LoginSession.user_id == account.id,
                 LoginSession.expires_at > int(time.time()),
             )
         )
-        if not active:
+        if active != account.id:
             fail("Session expired or revoked", 401)
-    if db.get_bind().dialect.name == "postgresql":
+    elif postgres:
         db.execute(
             text("SELECT set_config('grove.user_id', :user, true)"),
             {"user": account.id},

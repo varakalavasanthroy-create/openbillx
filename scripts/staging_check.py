@@ -80,6 +80,81 @@ def store_probe(request, shop, headers, data, invoice, store):
     }
 
 
+def full_cart_probe(request, shop):
+    """Use a new synthetic merchant to exercise the 200-line checkout limit and replay."""
+    store = request("GET", "/stores", shop).json()[0]["id"]
+    other = request("POST", "/stores", shop, 201, json={"name": "Other branch"}).json()["id"]
+    supplier = request("POST", "/suppliers", shop, 201, json={"name": "Cart fixture"}).json()
+    csv_text = "sku,name,price_minor,tax_bps,tax_inclusive,unit,hsn,reorder_level,track_cost\n"
+    csv_text += "".join(
+        f"PACK-{i:03},Pack {i},{100 + i},0,false,unit,,0,false\n" for i in range(200)
+    )
+    review = request("POST", "/products/import-preview", shop, json={"csv_text": csv_text}).json()
+    assert not review["errors"]
+
+    def keyed():
+        return {**shop, "Idempotency-Key": secrets.token_hex(16)}
+
+    catalog = request(
+        "POST",
+        "/products/import",
+        keyed(),
+        201,
+        json={"csv_text": csv_text, "preview_id": review["preview_id"]},
+    ).json()
+    assert catalog["created"] == 200
+    lines = [{"product_id": item, "quantity": "1"} for item in reversed(catalog["product_ids"])]
+    for start in (0, 100):
+        order = request(
+            "POST",
+            "/purchases",
+            keyed(),
+            201,
+            json={
+                "supplier_id": supplier["id"],
+                "store_id": store,
+                "lines": lines[start : start + 100],
+            },
+        ).json()
+        request("POST", "/purchases/" + order["id"] + "/receive", shop)
+    sale = {"store_id": store, "lines": lines}
+    target = "/pos/checkout"
+    headers = keyed()
+    preview = request("POST", "/pos/preview", shop, json=sale)
+    issued = request("POST", target, headers, 201, json=sale)
+    receipt = issued.json()
+    assert receipt["snapshot"]["lines"] == preview.json()["lines"]
+    assert [item["product_id"] for item in receipt["snapshot"]["lines"]] == [
+        line["product_id"] for line in lines
+    ]
+    assert receipt["total_minor"] == sum(range(100, 300))
+    replay = request("POST", target, headers, 201, json=sale)
+    assert replay.json()["id"] == receipt["id"] and replay.json()["receipt_token"] is None
+    assert replay.json()["replayed"]
+    # Stock is exhausted. A new key must fail and the original key cannot change branch.
+    blocked = request("POST", target, keyed(), 409, json=sale)
+    assert "Insufficient" in blocked.json()["detail"]
+    changed = request("POST", target, headers, 409, json={**sale, "store_id": other})
+    assert "Idempotency" in changed.json()["detail"]
+    products = request("GET", "/products", shop, params={"store_id": store, "limit": 200}).json()
+    assert len(products) == 200 and all(row["stock"] == "0.000" for row in products)
+    assert len(request("GET", "/invoices", shop).json()) == 1
+    assert request("GET", "/accounting/trial-balance", shop).json()["balanced"]
+    return {
+        "items": len(lines),
+        "amount_minor": receipt["total_minor"],
+        "invoice_count": 1,
+        "zero_balances": len(products),
+        "changed_branch": changed.status_code,
+        "exhausted_stock": blocked.status_code,
+        "balanced": True,
+        "elapsed_ms": {
+            label: round(response.elapsed.total_seconds() * 1000)
+            for label, response in (("preview", preview), ("issue", issued), ("replay", replay))
+        },
+    }
+
+
 def private_wallet_probe(request, owner, guest, address):
     receipt = request(
         "POST",
@@ -137,7 +212,7 @@ def private_wallet_probe(request, owner, guest, address):
     assert not request("GET", group, guest).json()["incoming"]
 
 
-def verify(base, origin, secure=True, revocation_cycles=1, profile_stores=False):
+def verify(base, origin, secure=True, revocation_cycles=1, profile_stores=False, full_cart=False):
     if not 1 <= revocation_cycles <= 50:
         raise ValueError("Use between one and fifty receipt revocation cycles")
     with httpx.Client(
@@ -527,7 +602,9 @@ def verify(base, origin, secure=True, revocation_cycles=1, profile_stores=False)
                 "field selection and membership revocation",
             ]
         )
+        cart = full_cart_probe(request, register("Synthetic full cart")) if full_cart else None
         return {
+            **({"full_cart": cart} if cart else {}),
             "checked_utc": datetime.now(UTC).isoformat(),
             "passed": checks,
             "revocation_probe": {
@@ -565,6 +642,11 @@ if __name__ == "__main__":
         action="store_true",
         help="Run 120 private store reads and 120 checkout retries across four workers",
     )
+    cli.add_argument(
+        "--full-cart",
+        action="store_true",
+        help="Import, receive, sell and retry 200 products at a separate synthetic merchant",
+    )
     args = cli.parse_args()
     if not __debug__:
         raise SystemExit("Checks require Python assertions")
@@ -576,6 +658,7 @@ if __name__ == "__main__":
                 not args.development,
                 args.revocation_cycles,
                 args.profile_stores,
+                args.full_cart,
             ),
             indent=2,
         )

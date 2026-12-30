@@ -676,15 +676,22 @@ def transfer(
     return {"reference": ref}
 
 
-def sale_totals(data, ctx, db):
-    owned(db, m.Store, data.store_id, ctx)
+def price_cart(data, ctx, db):
+    """Price an authorized store's cart in request order."""
     if data.customer_id:
         owned(db, m.Customer, data.customer_id, ctx)
-    if len({line.product_id for line in data.lines}) != len(data.lines):
+    ids = {line.product_id for line in data.lines}
+    if len(ids) != len(data.lines):
         fail("Combine duplicate product lines")
+    products = {
+        item.id: item
+        for item in db.scalars(select(m.Product).where(scope(ctx, m.Product), m.Product.id.in_(ids)))
+    }
+    if len(products) != len(ids):
+        fail("Record not found", 404)
     lines = []
     for line in data.lines:
-        product = owned(db, m.Product, line.product_id, ctx)
+        product = products[line.product_id]
         if not product.active:
             fail("Product is inactive")
         if line.quote is not None and any(
@@ -694,14 +701,40 @@ def sale_totals(data, ctx, db):
         if line.discount_minor:
             permit(ctx, "owner", "manager")
         lines.append((product, line.quantity, line.discount_minor))
-    return calculate(
+    totals = calculate(
         loyalty.apply(db, ctx, data, lines), data.place_of_supply != ctx.tenant.state_code
     )
+    return totals, products
+
+
+def sale_costs(db, ctx, data, products):
+    # The tenant write lock covers this snapshot through posting. Each item occurs once.
+    stock = m.Stock
+    rows = db.execute(
+        select(stock.product_id, func.sum(stock.quantity), func.sum(stock.value_minor))
+        .where(
+            scope(ctx, stock),
+            stock.store_id == data.store_id,
+            stock.product_id.in_(list(products)),
+        )
+        .group_by(stock.product_id)
+    )
+    balances = {key: (quantity, value) for key, quantity, value in rows}
+    costs = {}
+    for line in data.lines:
+        quantity, value = balances.get(line.product_id, (0, None))
+        if quantity < line.quantity:
+            fail("Insufficient stock. Review this provisional sale.", 409)
+        if products[line.product_id].track_cost:
+            costs[line.product_id] = costing.average_value(quantity, value, -line.quantity)
+    return costs
 
 
 @app.post("/api/v1/pos/preview")
 def preview(data: s.Sale, ctx=Depends(context), db: DbSession = Depends(database)):
-    return sale_totals(data, ctx, db)
+    owned(db, m.Store, data.store_id, ctx)
+    totals, _ = price_cart(data, ctx, db)
+    return totals
 
 
 @app.post("/api/v1/pos/checkout", status_code=201)
@@ -715,13 +748,20 @@ def checkout(
     permit(ctx, "owner", "manager", "cashier")
     if x_checkout_actor is not None and x_checkout_actor != ctx.user.id:
         fail("This queued sale belongs to a different account", 403)
-    owned(db, m.Store, data.store_id, ctx)
-    previous = db.scalar(
-        select(m.Invoice).where(
-            scope(ctx, m.Invoice),
-            m.Invoice.idempotency_key == idempotency_key,
+    # Keys span a tenant. A change to another permitted store must still conflict.
+    selected = db.execute(
+        select(m.Store, m.Invoice)
+        .outerjoin(
+            m.Invoice,
+            (m.Invoice.tenant_id == m.Store.tenant_id)
+            & scope(ctx, m.Invoice)
+            & (m.Invoice.idempotency_key == idempotency_key),
         )
-    )
+        .where(scope(ctx, m.Store), m.Store.id == data.store_id)
+    ).one_or_none()
+    if selected is None:
+        fail("Record not found", 404)
+    store, previous = selected
     # Preserve the exact pre-quote digest for old pending and already-issued sales.
     payload = data.model_dump(mode="json")
     if payload["coupon"] is None:
@@ -736,10 +776,8 @@ def checkout(
         return {**output(previous), "replayed": True, "receipt_token": None}
     if datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat() <= ctx.tenant.locked_through:
         fail("Accounting period is locked", 409)
-    totals = sale_totals(data, ctx, db)
-    for line in data.lines:
-        if stock_balance(db, ctx.tenant.id, data.store_id, line.product_id) < line.quantity:
-            fail("Insufficient stock. Review this provisional sale.", 409)
+    totals, products = price_cart(data, ctx, db)
+    costs = sale_costs(db, ctx, data, products)
     ctx.tenant.sequence += 1
     today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
     year = today.year if today.month >= 4 else today.year - 1
@@ -753,7 +791,7 @@ def checkout(
         "gstin": ctx.tenant.gstin,
         "state_code": ctx.tenant.state_code,
         "place_of_supply": data.place_of_supply,
-        "store": output(owned(db, m.Store, data.store_id, ctx)),
+        "store": output(store),
         "number": number,
         "issued_on": today.isoformat(),
         "tender": data.tender,
@@ -791,8 +829,7 @@ def checkout(
         )
         audit(db, ctx, "coupon.used", invoice.id)
     for line in data.lines:
-        product = owned(db, m.Product, line.product_id, ctx)
-        value = costing.average(db, ctx, data.store_id, product, -line.quantity)
+        value = costs.get(line.product_id)
         movement = m.Stock(
             tenant_id=ctx.tenant.id,
             product_id=line.product_id,

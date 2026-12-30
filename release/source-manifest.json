@@ -2245,7 +2245,7 @@
   },
   {
     "path": "scripts/staging_check.py",
-    "sha256": "e2b3c36f6617e40526d0ac21c1072b912c3451d81d678f8ceeb73625f06d3bd2"
+    "sha256": "749f406fc57b2ca88cc5a0e4dca3da1be1abd50339b5384b7c24368f893611dc"
   },
   {
     "path": "scripts/validate_traceability.py",
@@ -2261,7 +2261,7 @@
   },
   {
     "path": "services/api/grove/auth.py",
-    "sha256": "2f30f85eed6c0ea011f5a06f080999622ce3cbc3ce52f8eaf2f2307b584e34ac"
+    "sha256": "9cf8ce44c9161853db4f1dcee68451e957b94a22aba70486406b82ec2d7684e1"
   },
   {
     "path": "services/api/grove/care.py",
@@ -2273,7 +2273,7 @@
   },
   {
     "path": "services/api/grove/costing.py",
-    "sha256": "ff610fdeb41d1ca8ace191d5e12777a5dcc2451c8750f6af2f24f97a5bed6576"
+    "sha256": "9426bca9f76dd71bebd728774d3c1a31daa830009af0f1d6503bd272820255e2"
   },
   {
     "path": "services/api/grove/db.py",
@@ -2321,7 +2321,7 @@
   },
   {
     "path": "services/api/grove/kitchen.py",
-    "sha256": "c6f0c0b37635f1ed165130f919c0b4eda6aea18fff8ad2021e41b81cf5a1dc85"
+    "sha256": "a0269bf015229958f0f4be4958ae42653ff20e2da58b723cf62aa0a5b2668654"
   },
   {
     "path": "services/api/grove/loyalty.py",
@@ -2329,7 +2329,7 @@
   },
   {
     "path": "services/api/grove/main.py",
-    "sha256": "23ddda4f76e5cb5046cb5d0172b7a8c4726785a087cab4b7f2cf637c3fa3acec"
+    "sha256": "dea88796d45515b3e585afb5c3e66f37c61d5ec23b977be8b3ed215cbd6534b0"
   },
   {
     "path": "services/api/grove/media.py",
@@ -2526,6 +2526,10 @@
   {
     "path": "tests/test_analysis_controls.py",
     "sha256": "1ee26a2f508c5b1e45ee3e0d0f3c0e046dec50193ef7c5e917b172d5b1fd4837"
+  },
+  {
+    "path": "tests/test_cart_queries.py",
+    "sha256": "c3188339113128e437a686d322264a289db79c28f098317ed5f00c315c1d7496"
   },
   {
     "path": "tests/test_commit_boundary.py",

@@ -23,7 +23,10 @@ def valuation(db, ctx, store_id, product_id):
 def average(db, ctx, store_id, product, delta):
     if not product.track_cost:
         return None
-    quantity, value = valuation(db, ctx, store_id, product.id)
+    return average_value(*valuation(db, ctx, store_id, product.id), delta)
+
+
+def average_value(quantity, value, delta):
     if not quantity or value is None or quantity + delta < 0:
         fail("A costed adjustment is required when there is no stock", 409)
     return minor(Decimal(value) * delta / quantity)

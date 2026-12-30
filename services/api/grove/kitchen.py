@@ -48,7 +48,7 @@ def open_ticket(
     ctx=Depends(context),
     db: Session = Depends(database),
 ):
-    from .main import sale_totals
+    from .main import price_cart
 
     authorize(ctx, db, data.store_id)
     fingerprint = request_digest({"actor": ctx.user.id, "ticket": data.model_dump(mode="json")})
@@ -64,7 +64,7 @@ def open_ticket(
             fail("Ticket key already used", 409)
         return details(previous)
     sale = Sale(**data.model_dump(exclude={"table"}))
-    totals = sale_totals(sale, ctx, db)
+    totals, _ = price_cart(sale, ctx, db)
     row = m.VerticalRecord(
         tenant_id=ctx.tenant.id,
         kind="kitchen_ticket",

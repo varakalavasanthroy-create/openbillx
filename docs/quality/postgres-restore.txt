@@ -31,5 +31,5 @@ expense_rules 1 rows matched
 expense_allocations 1 rows matched
 wallet_members 1 rows matched
 wallet_grants 1 rows matched
-Migration 0016
-53 public schema policies
+Migration 0017
+80 public schema policies

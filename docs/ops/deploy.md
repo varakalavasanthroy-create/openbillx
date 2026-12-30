@@ -78,4 +78,13 @@ docker compose -f compose.yaml -f compose.production.yaml up -d --wait --wait-ti
 
 If the migration fails, keep traffic paused. Verify the owner, runtime role, inherited memberships, public grants and schema privileges. Restore the previous compatible service only after checking migration history and data. Do not grant schema ownership to the runtime account.
 
-The [private staging check](../quality/runtime-grants.json) found 53 policies on 45 of 54 public tables. The migration version, users, sessions, memberships, tenants, invitations, documents, delivery clock and work ticks do not have row security enabled. Some support authentication and background work that begins outside a tenant context. Review application permissions, service separation and access to those nine tables before a release. A count of policies alone cannot establish isolation.
+The [0016 baseline](../quality/runtime-grants.json) found 53 policies on 45 application tables. The [0017 checks](../quality/identity-grants.json) cover all 53 application tables, including identity and job routing. Migration history retains separate read-only access.
+
+## Upgrade to 0017
+
+Use the [database boundary guide](../security/database-boundaries.md) to review the new access paths. No new credentials, data tables or external connections are required. Five indexes are created. Measure the effect of index construction on a restore of production-sized data before scheduling downtime.
+
+1. Pause writes. Stop the web, API and worker, then back up the database, private documents, existing configuration and matching 0016 application together. Rehearse restoration and run the migration against a copy first.
+2. Use the updated Compose profiles, migration command and application images together. Recreate the migration service as above. The migration creates a security-invoker session lookup and enables 80 policies across 53 application tables. The production API and worker now verify their database role on connection. Recreate the worker to pick up its production setting.
+3. Before resuming writes, compare invoice, refund, journal, stock, wallet, document, audit and outbox totals. Confirm migration 0017, no runtime writes to migration history and no visible application records on a fresh unscoped runtime connection. Check login, invitation replay, receipt claims, worker delivery and private document processing with synthetic fixtures.
+4. If acceptance fails, keep services offline. Restore the matched database and documents to separate storage, reconcile revocations and any writes after the cutoff and resume only with the matching previous configuration and service versions. Never disable a policy to get a health check to pass.

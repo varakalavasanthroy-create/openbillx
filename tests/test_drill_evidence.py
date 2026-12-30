@@ -65,11 +65,7 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
     assert grants["row_security_tables"] == 45 and grants["public_tables"] == 54
     assert grants["revocation_probe"] == deploy["revocation_probe"]
     assert grants["checked_utc"] == deploy["rechecked_utc"]
-    for name in ("compose.production.yaml", "scripts/migrate_runtime.py"):
-        assert (
-            grants["migration_files"][name]
-            == hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
-        )
+    assert grants["migration_files"] == read("identity-grants.json")["prior_migration_files"]
     restart = deploy["restart"]
     assert restart["application_commit"] == native["commit"]
     assert restart["schema"] == "0016" and restart["runtime_restricted"]
@@ -340,3 +336,36 @@ def test_checkout_rollout_keeps_stock_and_ledger_balanced():
     assert operations["rejected_sample"]["alerts"] == ["database_sample_unavailable"]
     assert operations["recovered"]["alerts"] == []
     assert operations["recovered"]["metrics"]["api_5xx"] == 0
+
+
+def test_identity_migration_matches_deployed_policy_and_recovery():
+    evidence = read("identity-grants.json")
+    restored = read("identity-recovery.json")
+    assert evidence["synthetic"] and restored["synthetic"]
+    assert restored["application_commit"] == evidence["application_commit"]
+    assert restored["backup_reference"] == "rev-" + evidence["application_commit"][:7]
+    assert evidence["role"] == "grove_runtime"
+    assert evidence["metadata_select"] and not evidence["metadata_writable"]
+    assert evidence["before"]["version"] == "0016" and evidence["before"]["policies"] == 53
+    assert evidence["after"]["version"] == "0017" and evidence["after"]["policies"] == 80
+    assert evidence["after"]["protected_tables"] == 53 and evidence["after"]["public_tables"] == 54
+    assert evidence["before"]["counts"] == evidence["after"]["counts"]
+    assert len(evidence["before"]["counts"]) == 7
+    assert evidence["restart_counts_equal"]
+    before = evidence["before_restart"]["passed"]
+    assert len(set(before)) == 42 and before == evidence["after_restart"]["passed"]
+    assert restored["version_before"] == "0016" and restored["version_after"] == "0017"
+    assert restored["public_policies"] == 80 and restored["unchanged_data_tables"] == 53
+    assert restored["rows_unchanged"] > 0 and restored["document_digests_checked"] > 0
+    assert restored["unscoped_rows"] == 0 and not restored["metadata_writable"]
+    assert len(restored["additional_protected_tables"]) == 8
+    names = {
+        "compose.production.yaml",
+        "scripts/migrate_runtime.py",
+        "services/api/migrations/versions/0017_identity_scope.py",
+        "services/api/grove/access.py",
+    }
+    files = {entry["path"]: entry["sha256"] for entry in evidence["migration_files"]}
+    assert set(files) == names and len(evidence["migration_files"]) == len(names)
+    for name in names:
+        assert files[name] == hashlib.sha256((ROOT / name).read_bytes()).hexdigest()

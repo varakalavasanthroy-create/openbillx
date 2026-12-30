@@ -1,6 +1,6 @@
 # Customer engagement on a self-hosted installation
 
-Run the standard API, migration service, web service and OCR worker described in [deployment](deploy.md). The worker also runs the local messaging queue. Check readiness at migration 0016 before taking traffic. The database and private document backup must come from the same stopped-write window. A rollback restores both together. Avoid deleting invoices or editing event history.
+Run the standard API, migration service, web service and OCR worker described in [deployment](deploy.md). The worker also runs the local messaging queue. Check readiness at migration 0017 before taking traffic. The database and private document backup must come from the same stopped-write window. A rollback restores both together. Avoid deleting invoices or editing event history.
 
 ## Access and enrollment
 

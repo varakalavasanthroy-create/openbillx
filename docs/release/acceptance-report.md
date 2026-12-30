@@ -2,7 +2,11 @@
 
 [Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application baseline c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) runs on private staging with synthetic data. **Production remains blocked.**
 
-The [requirement register](../requirements/review-matrix.csv) records 73 of 141 original instructions with complete local evidence. 25 of the 93 instructions open at e4a581a now have passing local coverage. The other 68 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+The [requirement register](../requirements/review-matrix.csv) records 74 of 141 original instructions with complete local evidence. 26 of the 93 instructions open at e4a581a now have passing local coverage. The other 67 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+
+## Database isolation at 0017
+
+The [new access policies](../security/database-boundaries.md) cover all 53 application tables under the restricted role. The [staged upgrade](../quality/identity-grants.json) records before and after counts and the migration source digests. The [restore](../quality/identity-recovery.json) checks all ordered row digests and document contents in isolation. A [focused PostgreSQL run](../quality/identity-scope-tests.xml) passed 22 tests, including lock waits, registration, both invitation paths, document processing, alerts and dispatch. Independent security and infrastructure review remain open.
 
 ## Merchant-selected exports
 
@@ -22,7 +26,7 @@ Checkout now prices the cart in request order using one scoped product query. A 
 
 A [repeat on the same revision](../quality/checkout-repeat.json) after the separate database trials recorded 448.02 ms p95 for 120 reads and 724.13 ms p95 for 120 replays. The second 200-item sale took 198 ms to issue. All 42 checks passed again. Every retry returned the original invoice, the journals balanced and both invalid requests returned 409. These samples vary on a shared host. The high-latency runs remain part of the release decision.
 
-The [checkout runs](../quality/recovery-and-load.md) provide two new four-register samples. Production acceptance still needs sustained capacity, target devices, approved providers and independent reviews. The 68 open instructions include 44 P0 and 24 P1 items. Twelve of the 80 open at 0ee1baf have since gained local test evidence.
+The [checkout runs](../quality/recovery-and-load.md) provide two new four-register samples. Production acceptance still needs sustained capacity, target devices, approved providers and independent reviews. The 67 open instructions include 43 P0 and 24 P1 items. Thirteen of the 80 open at 0ee1baf have since gained local test evidence.
 
 ## Changes since e4a581a
 
@@ -43,7 +47,7 @@ The [pull request checks](https://github.com/varakalavasanthroy-create/openbillx
 | Chromium | Eleven scenarios passed, including branch inventory, category allocation, group revocation, campaign scheduling, consent withdrawal, offline replay and checkout | [Browser report](../quality/browser-results.json) |
 | Wallet | No installation eligibility errors, horizontal overflow or automated WCAG A and AA findings on the tested wallet page at 390 and 1280 pixels. Reward enrollment had keyboard focus coverage. | [Local Chromium check](../quality/wallet-pwa.json) |
 | Android and iOS | Both Android debug and both unsigned iOS simulator bundles passed checksum and nested file inspection | [Mobile digests](../quality/mobile/checkout-artifacts.json) |
-| Recovery | The isolated PostgreSQL restore matched 32 populated tables, migration 0016 and 53 public policies | [Restore record](../quality/postgres-restore.txt) |
+| Recovery | The isolated PostgreSQL restore matched 32 populated tables, migration 0017 and 80 public policies | [Restore record](../quality/postgres-restore.txt) |
 | Security | Hosted pip-audit and npm audit reported no known vulnerabilities at scan time. Eleven low-severity Bandit findings remain reviewed. | [Findings](../security/findings.csv) |
 | Redistribution | The upstream notice for ten sharp-libvips variants matched their recorded source commit. The client-only 0.0.1 attribution remains unresolved. Native redistribution requires independent review. | [License policy](../compliance/license-policy.md) |
 
@@ -73,7 +77,7 @@ A ninth four-register [migration trial](../quality/restricted-grants.json) prese
 
 ## Migration permissions
 
-Staging initially allowed the API role to change the Alembic version table through default grants. The [production migration command](../../scripts/migrate_runtime.py) runs the upgrade and restricts version access in one transaction. The [PostgreSQL tests](../../tests/test_runtime_migration.py) exercise repeat upgrades, denied writes, inherited access and row-security bypass. The [deployed check](../quality/runtime-grants.json) preserved record counts and verified read-only migration access before and after this upgrade. The runtime has 53 policies on 45 of 54 public tables. Review the nine tables outside row security before release.
+Staging initially allowed the API role to change the Alembic version table through default grants. The [production migration command](../../scripts/migrate_runtime.py) runs the upgrade and restricts version access in one transaction. The [PostgreSQL tests](../../tests/test_runtime_migration.py) exercise repeat upgrades, denied writes, inherited access and row-security bypass. The [deployed check](../quality/runtime-grants.json) preserved record counts and verified read-only migration access before and after this upgrade. The 0016 baseline had 53 policies on 45 application tables. Migration 0017 covers all 53 application tables with 80 policies. Alembic history remains read-only to the application. Independent review of these rules and infrastructure permissions is outstanding.
 
 ## Developer builds
 
@@ -101,4 +105,4 @@ Back up the database and private documents together. Migration 0007 adds staff a
 Migration 0014 adds private wallet profiles and care records, delivery clocks and alerts, append-only activity and raster digests. Migration 0013 adds audit and event correlation, scoped indexes and tenant module settings. See the [upgrade procedure](../ops/deploy.md) before maintenance. Migration 0010 adds wallet policies, reviewed scan imports and campaign audiences. Migration 0011 creates append-only bank entries. Migration 0012 adds account protection, reminder preferences, campaign limits and append-only split plans and events. Protect the [independent MFA key](../ops/account-security.md) before enrollment. Restore the matched prior database, documents and application revision to roll back. Reconcile any later transactions before accepting new writes. The isolated PostgreSQL drill upgraded 0009 through 0014. All seventeen tested tables matched, including the new private records.
 
 
-Migration 0016 adds allocation rules, expense splits, private memberships and snapshots. It preserves existing receipt categories. Migration 0015 adds the directory, scoped support records, reward links, immutable campaign reviews and delivery timers. See [deployment and rollback](../ops/deploy.md) and [recovery](../ops/backup-restore.md) before restarting workers.
+Migration 0017 restricts identity and job access and adds five indexes. Migration 0016 adds allocation rules, expense splits, private memberships and snapshots. It preserves existing receipt categories. Migration 0015 adds the directory, scoped support records, reward links, immutable campaign reviews and delivery timers. See [deployment and rollback](../ops/deploy.md) and [recovery](../ops/backup-restore.md) before restarting workers.

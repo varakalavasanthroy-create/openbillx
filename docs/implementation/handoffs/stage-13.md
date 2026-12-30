@@ -16,11 +16,11 @@ The [restricted database benchmark](../../quality/recovery-and-load.md) used 120
 
 Full database and browser jobs retain passing reports for seven days. The hosted runs used the standard test timeouts. A local competing workload triggered a proxy timeout during one staging run. See [acceptance](../../release/acceptance-report.md) before interpreting these checks as evidence of capacity.
 
-The [restore drill](../../quality/postgres-restore.txt) compares 32 populated tables at migration 0016 with 53 row policies. The [SQLite drill](../../../tests/test_recovery.py) validates the raster digest, skips removed proofs and refuses damaged input. The API startup path retries interrupted deletion and the OCR worker handles due private alerts.
+The [restore drill](../../quality/postgres-restore.txt) compares 32 populated tables at migration 0017 with 80 row policies. The [SQLite drill](../../../tests/test_recovery.py) validates the raster digest, skips removed proofs and refuses damaged input. The API startup path retries interrupted deletion and the OCR worker handles due private alerts.
 
 The private stack passed 42 checks before and after restart. Recreating the stopped migration service before startup avoids the stale revision failure found on an earlier release. The [upgrade steps](../../ops/deploy.md) include this dependency. See [repeat measurements](../../quality/recovery-and-load.md) before interpreting checkout capacity.
 
-Production startup requires secure cookies, an exact HTTPS site origin, PostgreSQL and a persistent key. Readiness checks migration 0016. The OCR worker rejects substituted files and retries database outages with capped delays. The [backup utility](../../ops/backup-restore.md) seals a completed archive with GnuPG and refuses damaged inputs or existing destinations. See [deployment](../../ops/deploy.md).
+Production startup requires secure cookies, an exact HTTPS site origin, PostgreSQL and a persistent key. Readiness checks migration 0017. Each production API and worker connection verifies the restricted role and active row security. The OCR worker rejects substituted files and retries database outages with capped delays. The [backup utility](../../ops/backup-restore.md) seals a completed archive with GnuPG and refuses damaged inputs or existing destinations. See [deployment](../../ops/deploy.md).
 
 ## Earlier work
 

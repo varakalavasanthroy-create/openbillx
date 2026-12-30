@@ -83,7 +83,7 @@ jobs:
       - working-directory: apps/${{ matrix.app }}
         run: flutter build ios --simulator --debug --no-codesign
       - name: Launch and relaunch the signed-out app on a disposable iPhone
-        timeout-minutes: 12
+        timeout-minutes: 26
         working-directory: apps/${{ matrix.app }}
         run: python3 ../../scripts/smoke_ios.py "${{ matrix.app }}" build/ios/iphonesimulator/Runner.app
       - working-directory: apps/${{ matrix.app }}

@@ -25,7 +25,7 @@
   },
   {
     "path": ".github/workflows/build-artifacts.yml",
-    "sha256": "fe9165c4c51f4559ec0b59197f73298f553ccbc1c9a70ecd20c1e0179e7ce086"
+    "sha256": "454f9bcadbba39e45f57a5f06809e5009131ecaf978539b41badbda5a3c9132c"
   },
   {
     "path": ".github/workflows/ci.yml",
@@ -1097,7 +1097,7 @@
   },
   {
     "path": "docs/mobile/build.md",
-    "sha256": "4054206d89295437e4b21ca0bbf4421d153032ad6c72576976adca0b96362292"
+    "sha256": "a914ab7ca0774f3ff7b97a56f9291ddcbc37a2e03367f65d248695dda2f6ddd8"
   },
   {
     "path": "docs/mobile/wallet-sync.md",
@@ -2369,7 +2369,7 @@
   },
   {
     "path": "scripts/smoke_ios.py",
-    "sha256": "392b8b0fd3f7e6c3ec4332ba21c06dfea630be42a85744e6e2840a8f47555544"
+    "sha256": "4a85cad683c46daf487374f66b0916de7fc5c3adc9444a46d384efdc1b231804"
   },
   {
     "path": "scripts/stage_plan.py",
@@ -2725,7 +2725,7 @@
   },
   {
     "path": "tests/test_ios_smoke.py",
-    "sha256": "4340648d9898f2bc194a4e9209c4ba71fc4aca0d06f5d17837b1681ef9d0c017"
+    "sha256": "cf8ed778d1fe5e132b77f955c548253eb9ad8e72fe926ad08aea16507fffe3cc"
   },
   {
     "path": "tests/test_mobile_archives.py",

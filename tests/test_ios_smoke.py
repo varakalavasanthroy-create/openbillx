@@ -50,6 +50,8 @@ def test_simulator_relaunch_and_cleanup_on_screen_failure(monkeypatch, tmp_path)
 
     def simulate(command, *args, **kwargs):
         commands.append((command, *args))
+        if command == "install":
+            assert 90 < kwargs["timeout"] <= 360
         if command == "list":
             return devices
         if command == "create":
@@ -74,3 +76,22 @@ def test_simulator_relaunch_and_cleanup_on_screen_failure(monkeypatch, tmp_path)
         "shutdown",
         "delete",
     ]
+
+
+def test_relaunch_discards_the_first_screenshot(tmp_path, monkeypatch):
+    screen = tmp_path / "login.png"
+    screen.write_bytes(b"first launch")
+    snapshots = []
+
+    def capture(*args, **kwargs):
+        assert args[:3] == ("io", "disposable", "screenshot")
+        assert not screen.exists()
+        snapshots.append(1)
+        screen.write_bytes(b"second launch")
+
+    monkeypatch.setattr(runner, "simctl", capture)
+    monkeypatch.setattr(runner.time, "sleep", lambda _: None)
+    results = Mock(side_effect=[Mock(returncode=1), Mock(returncode=0)])
+    monkeypatch.setattr(runner.subprocess, "run", results)
+    runner.confirm_screen("disposable", "reader", screen, "Wallet")
+    assert len(snapshots) == results.call_count == 2

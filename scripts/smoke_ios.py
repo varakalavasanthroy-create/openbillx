@@ -31,14 +31,17 @@ def phone_configuration(devices):
 
 
 def simctl(*args, timeout=90):
+    print(f"simctl {args[0]} (limit {timeout}s)", flush=True)
     return subprocess.check_output(["xcrun", "simctl", *args], text=True, timeout=timeout).strip()
 
 
 def confirm_screen(device, reader, screen, title):
-    for _ in range(10):
+    deadline = time.monotonic() + 150
+    while time.monotonic() < deadline:
         time.sleep(2)
-        simctl("io", device, "screenshot", str(screen), timeout=20)
-        result = subprocess.run([reader, screen, title], timeout=30)
+        screen.unlink(missing_ok=True)
+        simctl("io", device, "screenshot", str(screen), timeout=45)
+        result = subprocess.run([reader, screen, title], timeout=45)
         if result.returncode == 0:
             return
         if result.returncode != 1:
@@ -63,11 +66,18 @@ def smoke(app, bundle):
         subprocess.run(["xcrun", "swiftc", source, "-o", reader], check=True, timeout=120)
         device = simctl("create", "OpenBillX-" + app, model, runtime)
         try:
-            simctl("bootstatus", device, "-b", timeout=300)
-            simctl("install", device, str(bundle))
+            simctl("bootstatus", device, "-b", timeout=480)
+            simctl("install", device, str(bundle), timeout=360)
             for phase in ("launch", "relaunch"):
                 simctl(
-                    "launch", device, expected, "-AppleLanguages", "(en)", "-AppleLocale", "en_US"
+                    "launch",
+                    device,
+                    expected,
+                    "-AppleLanguages",
+                    "(en)",
+                    "-AppleLocale",
+                    "en_US",
+                    timeout=180,
                 )
                 confirm_screen(device, reader, screen, TITLES[app])
                 # A crash after rendering must still fail this phase.

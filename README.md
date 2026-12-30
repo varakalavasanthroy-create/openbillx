@@ -137,7 +137,7 @@ Three open issues cover the next checks for this developer build. The [product b
 - **P2 · Store tools.** Test split payments, on-device voice billing and demand forecasting with synthetic sales data.
 - **P3 · Partner integrations.** Explore signed wallet passes and Account Aggregator reconciliation with [authorized partners](docs/integrations/partner-requirements.md).
 
-[Stage-by-stage blockers](docs/release/blockers.md) · [Release criteria](docs/quality/release-gates.md) · [Requirements tracker](docs/requirements/traceability.csv)
+[Completion plan](docs/requirements/completion-plan.md) · [Stage-by-stage blockers](docs/release/blockers.md) · [Release criteria](docs/quality/release-gates.md) · [Requirements tracker](docs/requirements/traceability.csv)
 
 ## Testing
 

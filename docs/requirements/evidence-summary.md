@@ -2,7 +2,9 @@
 
 Use the [complete matrix](review-matrix.csv) to filter by owner, prerequisite, target, test or remaining work. The [source matrix](source-matrix.csv) joins the benchmark, every competitor and all priority stories to a specific requirement and its evidence. The [milestones](../implementation/milestones.csv) describe stage exits. A milestone priority applies to the exit, while individual opportunity priorities come from the research report.
 
-The tracker has 203 rows. Of the 141 original instructions, 71 have complete local evidence. Separately, 62 narrower behaviors have their own tests. These overlap and do not add up to product coverage. There are 70 open rows. No live integration has been verified.
+The tracker has 203 rows. Of the 141 original instructions, 71 have local test evidence. Separate checks have evidence for 62 of 62 narrower behaviors. These overlap and do not add up to product coverage. There are 70 open rows. No live integration has been verified.
+
+Follow the [completion plan](completion-plan.md) for dependencies, remaining work, mandatory cases and acceptance gates.
 
 ## Platform scopes
 

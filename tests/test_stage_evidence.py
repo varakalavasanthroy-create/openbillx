@@ -318,6 +318,44 @@ def test_release_guidance_and_independent_branding():
     subprocess.run([sys.executable, str(ROOT / "scripts/check_docs.py")], check=True, cwd=ROOT)
 
 
+def test_plan_preserves_original_scope_and_detects_tracking_drift(tmp_path, monkeypatch):
+    import pytest
+
+    monkeypatch.syspath_prepend(str(ROOT / "scripts"))
+    from stage_plan import parse_stage, reconcile
+
+    prompts = DOCS / "research/input"
+    tracker = rows("requirements/traceability.csv")
+    stages = reconcile(prompts, tracker)
+    plan = content("requirements/completion-plan.md")
+    assert len(stages) == 14 and sum(len(s.ids()) for s in stages) == 141
+    assert sum(len(s.deliverables) for s in stages) == 73
+    assert sum(len(s.cases) for s in stages) == 53
+    for stage in stages:
+        assert stage.gate in plan
+        assert all(item in plan for item in stage.deliverables + stage.cases)
+    original = next(r for r in tracker if r["requirement_id"] == "REQ-S05-001")
+    others = [r for r in tracker if r is not original]
+    for replacement in (
+        [],
+        [original, original],
+        [dict(original, requirement="Only part of the original task")],
+        [dict(original, stage="3")],
+        [dict(original, source_file=stages[0].source)],
+        [original, dict(original, requirement_id="REQ-S05-099")],
+    ):
+        with pytest.raises(ValueError, match="REQ-S05-"):
+            reconcile(prompts, others + replacement)
+
+    first = stages[0]
+    fixture = tmp_path / first.source
+    source = (prompts / first.source).read_text()
+    for mandatory in (first.deliverables[0], first.cases[0], first.gate):
+        fixture.write_text(source.replace(mandatory, ""))
+        with pytest.raises(ValueError):
+            parse_stage(fixture, 1)
+
+
 def test_review_matrix_all_sources_and_evidence():
     sys.path.insert(0, str(ROOT / "scripts"))
     try:

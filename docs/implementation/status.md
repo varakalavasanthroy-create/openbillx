@@ -4,6 +4,8 @@ OpenBillX is a developer build. The table records the work verified or documente
 
 The [private staging exercise](../quality/staging-check.json) passed 40 checks before and after a full service restart at schema 0016. The [source and platform summary](../requirements/evidence-summary.md) covers 71 locally evidenced instructions and 70 open ones. Use the [complete register](../requirements/review-matrix.csv) for the next verification step in each row.
 
+The [completion plan](../requirements/completion-plan.md) links each remaining instruction to its stage, owner, dependencies, deliverables and required tests. The release check compares the original prompts with the tracker before it evaluates approvals.
+
 | Stage | Area | Latest work | Local acceptance |
 |---|---|---|---|
 | [01](handoffs/stage-01.md) | Research and requirements | Index source claims, priorities, uncertainty and dependencies | PASS for inventory |

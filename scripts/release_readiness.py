@@ -366,7 +366,11 @@ def main():
     args = parser.parse_args()
     pins = check_licenses()
     evidence = json.loads((ROOT / "docs/release/reviews.json").read_text())
-    gaps = blockers(read("docs/requirements/traceability.csv"), evidence)
+    from stage_plan import reconcile
+
+    rows = read("docs/requirements/traceability.csv")
+    reconcile(ROOT / "docs/research/input", rows)
+    gaps = blockers(rows, evidence)
     issues = quality_checks(pins)
     pending_notices = check_client_notices()
     audit = json.loads((ROOT / "docs/quality/python-audit.json").read_text())

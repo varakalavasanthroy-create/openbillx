@@ -5,6 +5,8 @@ import io
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from stage_plan import completion_plan, outstanding, reconcile
+
 ROOT = Path(__file__).resolve().parents[1] / "docs"
 
 
@@ -23,7 +25,11 @@ def csv_string(fields, rows):
 
 def render():
     tracker = read("requirements/traceability.csv")
+    prompts = reconcile(ROOT / "research/input", tracker)
     requirements = {r["requirement_id"]: r for r in tracker}
+    original_ids = {key for stage in prompts for key in stage.ids()}
+    originals = [row for row in tracker if row["requirement_id"] in original_ids]
+    checks = [row for row in tracker if row["requirement_id"] not in original_ids]
     stages = {r["stage"]: r for r in read("implementation/milestones.csv")}
     gaps = read("requirements/gap-matrix.csv")
     profiles = read("research/profiles.csv")
@@ -108,13 +114,14 @@ def render():
         "source_id name priority feature relationship evidence_id classification url evidence_scope target_platform requirement_id stage requirement implementation_paths test_ids status live_verified blocker handoff".split(),
         related,
     )
-    numbers = Counter(row["status"] for row in tracker)
     lines = [
         "# Evidence and deployment scope",
         "",
         "Use the [complete matrix](review-matrix.csv) to filter by owner, prerequisite, target, test or remaining work. The [source matrix](source-matrix.csv) joins the benchmark, every competitor and all priority stories to a specific requirement and its evidence. The [milestones](../implementation/milestones.csv) describe stage exits. A milestone priority applies to the exit, while individual opportunity priorities come from the research report.",
         "",
-        f"The tracker has {len(tracker)} rows. Of the 141 original instructions, {sum(r['status'] == 'tested' for r in tracker if r['requirement_id'].startswith('REQ-S') and r['requirement_id'][5].isdigit())} have complete local evidence. Separately, 62 narrower behaviors have their own tests. These overlap and do not add up to product coverage. There are {numbers['in_progress']} open rows. No live integration has been verified.",
+        f"The tracker has {len(tracker)} rows. Of the {len(originals)} original instructions, {sum(r['status'] == 'tested' for r in originals)} have local test evidence. Separate checks have evidence for {sum(r['status'] == 'tested' for r in checks)} of {len(checks)} narrower behaviors. These overlap and do not add up to product coverage. There are {sum(map(outstanding, tracker))} open rows. No live integration has been verified.",
+        "",
+        "Follow the [completion plan](completion-plan.md) for dependencies, remaining work, mandatory cases and acceptance gates.",
         "",
         "## Platform scopes",
         "",
@@ -140,7 +147,7 @@ def render():
     )
     for platform in sorted({name for group in surfaces.values() for name in group.split(";")}):
         group = [key for key, value in surfaces.items() if platform in value.split(";")]
-        remaining = sum(item["status"] != "tested" for item in table if item["stage"] in group)
+        remaining = sum(outstanding(item) for item in originals if item["stage"] in group)
         lines.append(f"| {platform} | {', '.join(group)} | {remaining} |")
     lines.extend(
         [
@@ -167,6 +174,7 @@ def render():
         ]
     )
     return {
+        "completion-plan.md": completion_plan(prompts, stages, requirements),
         "review-matrix.csv": matrix,
         "source-matrix.csv": sources,
         "evidence-summary.md": "\n".join(lines),

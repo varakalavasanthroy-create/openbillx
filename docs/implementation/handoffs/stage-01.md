@@ -14,6 +14,8 @@ The [source index](../../research/source-index.csv) preserves line references. T
 
 The validator joins every [source profile](../../research/profiles.csv) to a dated retrieval, a stable design requirement and a stage. Shared targets consolidate similar capabilities. E001 through E005 illustrate receipt, POS, messaging, wallet and ERP evidence. The separate benchmark contains 29 areas. All 15 priorities have an actor, preconditions, workflow, exception path, retention consideration, accessibility check and acceptance example. Unresolved claims and their validation steps remain visible. See the [verification limits](../../research/source-verification.md).
 
+The [completion plan](../../requirements/completion-plan.md) preserves the scope of all 14 original prompts. The release and traceability checks reject a missing, renumbered or abbreviated instruction even if the supporting test count stays the same. See the [stage 14 handoff](stage-14.md) for reproduction.
+
 ## Remaining work
 
 Several prices, app identities, product limitations and complaint claims remain unverified. Recheck the observation log before relying on them. Confirm country and plan restrictions before making market comparisons.

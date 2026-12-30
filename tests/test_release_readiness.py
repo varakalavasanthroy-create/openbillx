@@ -243,5 +243,12 @@ def test_ci_workflows_keep_checks_unprivileged_and_pinned():
     assert "ENABLE_MACOS_BUILDS" in ios["if"]
     assert set(ios["strategy"]["matrix"]["app"]) == {"mobile-merchant", "mobile-consumer"}
     assert any("--simulator --debug --no-codesign" in step.get("run", "") for step in ios["steps"])
+    ios_commands = [step.get("run", "") for step in ios["steps"]]
+    build = next(i for i, cmd in enumerate(ios_commands) if "flutter build ios" in cmd)
+    smoke = next(i for i, cmd in enumerate(ios_commands) if "scripts/smoke_ios.py" in cmd)
+    package = next(i for i, cmd in enumerate(ios_commands) if "tar -czf" in cmd)
+    assert build < smoke < package
+    assert not ios["steps"][smoke].get("continue-on-error", False)
+    assert {"scripts/smoke_ios.py", "scripts/check_login.swift"} <= set(triggers["push"]["paths"])
     setup = (root / "docs/mobile/build.md").read_text()
     assert "flutter emulators --launch" in setup and "xcrun simctl boot" in setup

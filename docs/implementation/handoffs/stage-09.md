@@ -8,7 +8,13 @@ Two Flutter apps share an authenticated API client, secure token store, merchant
 
 Flutter labels distinguish inclusive products. CI builds debug APKs and macOS 26 simulator apps, with bounded retries for transient Android dependency downloads.
 
-## Current revision
+## Sign-in on small screens
+
+A 320 by 568 widget test reproduced a six-pixel overflow on both sign-in forms before opening the keyboard. The form now scrolls independently of the authenticated lists. The [regression tests](../../../packages/mobile-core/test/compact_login_test.dart) enter synthetic input in all three fields, confirm that both secrets remain masked and bring the sign-in button into view with the keyboard open.
+
+The [simulator workflow](../../mobile/build.md#check-startup-on-a-fresh-iphone-simulator) now requires startup and relaunch checks on a fresh iPhone before packaging either iOS bundle. Consult the run for the tested revision. Physical devices, store identities and release signing remain outstanding.
+
+## Prior runner availability
 
 For REQ-S09-009, GitHub [reported a runner capacity failure](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52710174911) before either simulator build started. The [build guide](../../mobile/build.md) describes the optional standard Intel runner when Apple silicon capacity is unavailable. The local workflow test verifies that both targets still require an unsigned simulator build. This change does not establish signing, simulator interaction or device coverage. No signing identity or store credentials are supplied.
 

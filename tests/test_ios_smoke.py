@@ -1,0 +1,76 @@
+"""Exercise the simulator runner's safety checks without using a developer device."""
+
+import importlib.util
+import json
+import plistlib
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+
+path = Path(__file__).resolve().parents[1] / "scripts/smoke_ios.py"
+spec = importlib.util.spec_from_file_location("smoke_ios", path)
+runner = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(runner)
+
+IOS = "com.apple.CoreSimulator.SimRuntime.iOS-"
+PHONE = "com.apple.CoreSimulator.SimDeviceType.iPhone-16"
+AVAILABLE = {"deviceTypeIdentifier": PHONE, "isAvailable": True, "udid": "personal"}
+
+
+def test_only_available_iphone_profiles_are_selected():
+    devices = {
+        IOS + "18-4": [AVAILABLE],
+        IOS + "26-1": [AVAILABLE],
+        IOS + "26-2": [{**AVAILABLE, "isAvailable": False}],
+        IOS + "26-3": [{**AVAILABLE, "deviceTypeIdentifier": "iPad"}],
+        "watchOS-27": [AVAILABLE],
+    }
+    assert runner.phone_configuration(devices) == (PHONE, IOS + "26-1")
+    with pytest.raises(RuntimeError):
+        runner.phone_configuration({IOS + "26-2": devices[IOS + "26-2"]})
+
+
+def test_ios_smoke_rejects_device_builds_and_wrong_role(tmp_path, monkeypatch):
+    simctl = Mock()
+    monkeypatch.setattr(runner, "simctl", simctl)
+    for platform, role in (("iphoneos", "consumer"), ("iphonesimulator", "merchant")):
+        info = {"DTPlatformName": platform, "CFBundleIdentifier": "dev.openbillx." + role}
+        (tmp_path / "Info.plist").write_bytes(plistlib.dumps(info))
+        with pytest.raises(ValueError):
+            runner.smoke("mobile-consumer", tmp_path)
+    simctl.assert_not_called()
+
+
+def test_simulator_relaunch_and_cleanup_on_screen_failure(monkeypatch, tmp_path):
+    info = {"DTPlatformName": "iphonesimulator", "CFBundleIdentifier": "dev.openbillx.consumer"}
+    (tmp_path / "Info.plist").write_bytes(plistlib.dumps(info))
+    devices = json.dumps({"devices": {IOS + "26-1": [AVAILABLE]}})
+    commands = []
+
+    def simulate(command, *args, **kwargs):
+        commands.append((command, *args))
+        if command == "list":
+            return devices
+        if command == "create":
+            return "disposable"
+        assert args[0] == "disposable"
+
+    monkeypatch.setattr(runner, "simctl", simulate)
+    monkeypatch.setattr(runner.subprocess, "run", Mock())
+    check = Mock(side_effect=[None, RuntimeError("no sign-in form")])
+    monkeypatch.setattr(runner, "confirm_screen", check)
+    with pytest.raises(RuntimeError, match="no sign-in form"):
+        runner.smoke("mobile-consumer", tmp_path)
+    assert check.call_count == 2 and check.call_args.args[-1] == "Wallet"
+    assert [c[0] for c in commands] == [
+        "list",
+        "create",
+        "bootstatus",
+        "install",
+        "launch",
+        "terminate",
+        "launch",
+        "shutdown",
+        "delete",
+    ]

@@ -25,7 +25,7 @@
   },
   {
     "path": ".github/workflows/build-artifacts.yml",
-    "sha256": "b10860fe528f92ea37895913fa134201b82e1cd828d7c058620d359d4f93c63a"
+    "sha256": "fe9165c4c51f4559ec0b59197f73298f553ccbc1c9a70ecd20c1e0179e7ce086"
   },
   {
     "path": ".github/workflows/ci.yml",
@@ -1037,7 +1037,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-09.md",
-    "sha256": "70cfc34329a7ea898b1932f62e627aecf3562bf56da16ddc54f8f9b672971599"
+    "sha256": "57a4ca0f0972e4dc841e184d221a808150b595eced5ee58cf80ed701d8be4a75"
   },
   {
     "path": "docs/implementation/handoffs/stage-10.md",
@@ -1097,7 +1097,7 @@
   },
   {
     "path": "docs/mobile/build.md",
-    "sha256": "2ed37481286c85f852f118982e4f5c7002cbd977cf7a474a7fc1f25b3212b91a"
+    "sha256": "4054206d89295437e4b21ca0bbf4421d153032ad6c72576976adca0b96362292"
   },
   {
     "path": "docs/mobile/wallet-sync.md",
@@ -2197,7 +2197,7 @@
   },
   {
     "path": "packages/mobile-core/lib/mobile_core.dart",
-    "sha256": "2a4a5c9db6271e3d0b7dbd5d426442e213bfecc1a6377980ddf30adeb46b284c"
+    "sha256": "d9f7b318c8aad63ae3635f155bcfde04d6798a1a218930c2ee9d83c5c553784e"
   },
   {
     "path": "packages/mobile-core/lib/presentation.dart",
@@ -2210,6 +2210,10 @@
   {
     "path": "packages/mobile-core/pubspec.yaml",
     "sha256": "d1dec9835fdf8919cc839fd313a51098f66c8b0871b6cb2938f28b57bf92c7d4"
+  },
+  {
+    "path": "packages/mobile-core/test/compact_login_test.dart",
+    "sha256": "1556066aac51dc1e6a93f434f80df5b0b4561b4bf60bb3f8733ef807859a843e"
   },
   {
     "path": "packages/mobile-core/test/mobile_core_test.dart",
@@ -2254,6 +2258,10 @@
   {
     "path": "scripts/check_docs.py",
     "sha256": "c7ba2e31ed19fea3f2b9fc4b2fcd00542f7dbbc1f2815ab8e496430f12e4e8ed"
+  },
+  {
+    "path": "scripts/check_login.swift",
+    "sha256": "31669506999edc0e9066c7cf4202e267409618194bce617d8a89075470348f96"
   },
   {
     "path": "scripts/check_postgres_recovery.sh",
@@ -2342,6 +2350,10 @@
   {
     "path": "scripts/seed.py",
     "sha256": "65c060538bafc220649559b5aab670533a6cbde3fd80f49fc63e88ce73b09981"
+  },
+  {
+    "path": "scripts/smoke_ios.py",
+    "sha256": "392b8b0fd3f7e6c3ec4332ba21c06dfea630be42a85744e6e2840a8f47555544"
   },
   {
     "path": "scripts/stage_plan.py",
@@ -2696,6 +2708,10 @@
     "sha256": "7f762c25d13cf99c105f60136f87fb098723def513db7df8457e6285b2050d1a"
   },
   {
+    "path": "tests/test_ios_smoke.py",
+    "sha256": "4340648d9898f2bc194a4e9209c4ba71fc4aca0d06f5d17837b1681ef9d0c017"
+  },
+  {
     "path": "tests/test_mobile_archives.py",
     "sha256": "7a45aae60deec798371cf3548a25728f4dbad475f368e048b62a588b16c09827"
   },
@@ -2753,7 +2769,7 @@
   },
   {
     "path": "tests/test_release_readiness.py",
-    "sha256": "517f12e0411c802eebad58b72cf80d9cdc8117c4f798ef20e131bf9f47283105"
+    "sha256": "569fd076c8cb05658b29f952c0ee94099dea075795fbcd7d789aec78ea965f35"
   },
   {
     "path": "tests/test_reward_policy.py",

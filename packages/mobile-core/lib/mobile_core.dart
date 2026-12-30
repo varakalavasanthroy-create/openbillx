@@ -293,9 +293,9 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
     try {
       api.token = await storage.read(key: 'session');
       if (mounted && api.token != null) await perform(load);
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
-        setState(() => message = 'Secure session storage unavailable. $error');
+        setState(() => message = 'Secure session storage unavailable.');
       }
     }
   }
@@ -533,6 +533,60 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
         'Deletion request recorded for operator identity and retention review.';
   }
 
+  List<Widget> get _status => [
+    if (busy) const LinearProgressIndicator(),
+    if (message.isNotEmpty)
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Text(message, semanticsLabel: 'Status $message'),
+      ),
+  ];
+
+  Widget _signInPanel(BuildContext context) => SingleChildScrollView(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ..._status,
+        const SizedBox(height: 30),
+        Text(
+          'Your daily workspace',
+          style: Theme.of(context).textTheme.headlineMedium,
+        ),
+        const SizedBox(height: 20),
+        TextField(
+          controller: email,
+          textInputAction: TextInputAction.next,
+          keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.email],
+          decoration: const InputDecoration(labelText: 'Email address'),
+        ),
+        TextField(
+          controller: password,
+          textInputAction: TextInputAction.next,
+          obscureText: true,
+          autofillHints: const [AutofillHints.password],
+          decoration: const InputDecoration(labelText: 'Password'),
+        ),
+        const SizedBox(height: 20),
+        TextField(
+          controller: oneTimeCode,
+          autofillHints: const [AutofillHints.oneTimeCode],
+          obscureText: true,
+          decoration: const InputDecoration(
+            labelText: 'Authenticator or backup code (if enabled)',
+          ),
+        ),
+        FilledButton(
+          onPressed: busy ? null : () => perform(login),
+          child: Text(labels.signIn),
+        ),
+        const Text(
+          'Create your account through the web workspace. Use API_URL to configure your server.',
+        ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
@@ -555,50 +609,10 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (busy) const LinearProgressIndicator(),
-                if (message.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    child: Text(message, semanticsLabel: 'Status $message'),
-                  ),
-                if (userId == null) ...[
-                  const SizedBox(height: 30),
-                  Text(
-                    'Your daily workspace',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 20),
-                  TextField(
-                    controller: email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(
-                      labelText: 'Email address',
-                    ),
-                  ),
-                  TextField(
-                    controller: password,
-                    obscureText: true,
-                    autofillHints: const [AutofillHints.password],
-                    decoration: const InputDecoration(labelText: 'Password'),
-                  ),
-                  const SizedBox(height: 20),
-                  TextField(
-                    controller: oneTimeCode,
-                    autofillHints: const [AutofillHints.oneTimeCode],
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Authenticator or backup code (if enabled)',
-                    ),
-                  ),
-                  FilledButton(
-                    onPressed: busy ? null : () => perform(login),
-                    child: Text(labels.signIn),
-                  ),
-                  const Text(
-                    'Create your account through the web workspace. Use API_URL to configure your server.',
-                  ),
-                ] else if (widget.merchant) ...[
+                if (userId != null) ..._status,
+                if (userId == null)
+                  Expanded(child: _signInPanel(context))
+                else if (widget.merchant) ...[
                   if (memberships.length > 1)
                     DropdownButton<String>(
                       value: api.tenant,

@@ -8,6 +8,8 @@ on:
       - "infra/docker/**"
       - "compose.yaml"
       - "services/api/**"
+      - "scripts/smoke_ios.py"
+      - "scripts/check_login.swift"
       - "apps/web/**"
       - "requirements.lock"
       - "package-lock.json"
@@ -80,6 +82,10 @@ jobs:
         run: flutter pub get
       - working-directory: apps/${{ matrix.app }}
         run: flutter build ios --simulator --debug --no-codesign
+      - name: Launch and relaunch the signed-out app on a disposable iPhone
+        timeout-minutes: 12
+        working-directory: apps/${{ matrix.app }}
+        run: python3 ../../scripts/smoke_ios.py "${{ matrix.app }}" build/ios/iphonesimulator/Runner.app
       - working-directory: apps/${{ matrix.app }}
         run: tar -czf simulator-app.tar.gz -C build/ios/iphonesimulator Runner.app
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

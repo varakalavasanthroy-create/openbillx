@@ -58,3 +58,18 @@ The [c7a962c build](https://github.com/varakalavasanthroy-create/openbillx/actio
 | merchant-ios-simulator | 60 | 2 | false |
 
 The Android builds are debug packages and the iOS builds target simulators. Independent signing, device tests and reproducibility of distributable binaries remain open.
+
+## Check startup on a fresh iPhone simulator
+
+After building the unsigned app, run the corresponding command from its app directory on macOS with Xcode, an installed iOS simulator runtime and Python 3.9 or later.
+
+```sh
+# In apps/mobile-merchant
+python3 ../../scripts/smoke_ios.py mobile-merchant build/ios/iphonesimulator/Runner.app
+# In apps/mobile-consumer
+python3 ../../scripts/smoke_ios.py mobile-consumer build/ios/iphonesimulator/Runner.app
+```
+
+The [runner](../../scripts/smoke_ios.py) checks the bundle ID and platform. It selects a locally available iPhone configuration, creates a separate simulator, installs the app and launches it twice. The [local Vision check](../../scripts/check_login.swift) looks for the expected role, email and password labels on each launch. Terminating the process must succeed both times. The runner deletes its temporary screenshots and its own simulator. It does not use an existing device, enter credentials, upload screenshots or sign a build. A missing runtime, failed launch or unreadable screen blocks the simulator artifact. Inspect the job log for both launch results.
+
+At the repository root, run `cd packages/mobile-core && flutter test test/compact_login_test.dart` for a separate widget test. A 320 by 568 logical pixel viewport with a simulated 255 pixel keyboard verifies that the email field, masked password, masked one-time code and sign-in control remain reachable. The [connected test](../../tests/connected/verify.py) covers synthetic authenticated work against a disposable API. These checks leave physical keyboards, assistive technology, real Keychain behavior, signing, TestFlight and store review open.

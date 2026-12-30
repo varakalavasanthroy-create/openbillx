@@ -50,7 +50,7 @@ Live gateway, IRP and bank access, external refunds, supplier invoice matching, 
 
 ## Stage 12 · Advanced integrations and verticals
 
-Kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, AA and authorized vendor or printer integrations remain.
+Kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, live Account Aggregator approval and authorized vendor or printer integrations remain.
 
 ## Stage 13 · Security and deployment
 

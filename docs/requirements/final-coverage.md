@@ -22,7 +22,7 @@ See the [joined source matrix](source-matrix.csv) for feature scope, code, test 
 | [GAP-012 · AI Sales/Demand Forecasting & NL-to-SQL Analytics](user-stories/GAP-012.md) | P2 | web, API | [10](../implementation/handoffs/stage-10.md) | REQ-AI-002 | in_progress |
 | [GAP-013 · Retail Media (CPG-Sponsored Receipt Coupons)](user-stories/GAP-013.md) | P2 | web, Android, iOS | [12](../implementation/handoffs/stage-12.md) | REQ-S12-008 | not_started |
 | [GAP-014 · Google/Apple Wallet Warranty & Loyalty Passes](user-stories/GAP-014.md) | P3 | Android, iOS, API | [12](../implementation/handoffs/stage-12.md) | REQ-S12-009 | not_started |
-| [GAP-015 · RBI Account Aggregator (AA) Reconciliation](user-stories/GAP-015.md) | P3 | API, web | [12](../implementation/handoffs/stage-12.md) | REQ-S12-010 | not_started |
+| [GAP-015 · RBI Account Aggregator (AA) Reconciliation](user-stories/GAP-015.md) | P3 | API, web | [12](../implementation/handoffs/stage-12.md) | REQ-S12-010 | tested_synthetic_only |
 
 ## Benchmark and competitors
 

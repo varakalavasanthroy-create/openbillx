@@ -2,7 +2,7 @@
 
 OpenBillX is a developer build. The table records the work verified or documented in each stage. PASS applies only to the named local acceptance scope in that handoff. Each stage retains its full backlog. PARTIAL means that checks or features in the acceptance gate remain open. See the [acceptance report](../release/acceptance-report.md), [open requirements](../release/blockers.md), [risk register](risk-register.md) and [historical checkpoint](recovery-checkpoint.md).
 
-The [private staging exercise](../quality/checkout-deployment.json) passed 42 checks before and after a full service restart at schema 0016. The [source and platform summary](../requirements/evidence-summary.md) covers 71 locally evidenced instructions and 70 open ones. Use the [complete register](../requirements/review-matrix.csv) for the next verification step in each row.
+The [private staging exercise](../quality/checkout-deployment.json) passed 42 checks before and after a full service restart at schema 0016. The [source and platform summary](../requirements/evidence-summary.md) covers 72 locally evidenced instructions and 69 open ones. Use the [complete register](../requirements/review-matrix.csv) for the next verification step in each row.
 
 The [completion plan](../requirements/completion-plan.md) links each remaining instruction to its stage, owner, dependencies, deliverables and required tests. The release check compares the original prompts with the tracker before it evaluates approvals.
 
@@ -19,6 +19,6 @@ The [completion plan](../requirements/completion-plan.md) links each remaining i
 | [09](handoffs/stage-09.md) | Android and iOS | Verify two Android debug and two iOS simulator bundles | PARTIAL |
 | [10](handoffs/stage-10.md) | OCR and AI | Inspect structured receipt candidates, confidence, locations and arithmetic before saving | PARTIAL |
 | [11](handoffs/stage-11.md) | Payments and accounting | Document settlement identities and verify retry-safe accounting | PASS for manual accounting and matching |
-| [12](handoffs/stage-12.md) | Advanced integrations and verticals | Control optional modules and enforce tenant and kitchen restrictions | PARTIAL |
+| [12](handoffs/stage-12.md) | Advanced integrations and verticals | Review synthetic deposits with expiring consent, revocation and conflict quarantine | PARTIAL |
 | [13](handoffs/stage-13.md) | Security and deployment | Measure restricted database workloads and test redacted monitoring, revocation and recovery | PARTIAL |
 | [14](handoffs/stage-14.md) | Documentation and release | Publish a test and dependency register and enforce release checks | PARTIAL |

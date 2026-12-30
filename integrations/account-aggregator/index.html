@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OpenBillX · Collection review</title>
+    <link rel="stylesheet" href="/demo.css" />
+    <script src="/demo.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <div class="frame">
+        <b>OpenBillX</b><span>Account Aggregator sandbox</span>
+      </div>
+    </header>
+    <main class="frame">
+      <p class="label">Synthetic data only</p>
+      <h1>Review collections</h1>
+      <p class="lead">
+        Compare sample deposits with Demo shop’s collections. All activity stays
+        in this local session. The receipt wallet works independently.
+      </p>
+      <div class="columns">
+        <section aria-labelledby="permission">
+          <h2 id="permission">Account access</h2>
+          <p id="state">Starting demo…</p>
+          <button id="retry" hidden>Check current access</button>
+          <div id="choices">
+            <fieldset>
+              <legend>Choose sample accounts</legend>
+              <label><input id="a" type="checkbox" /> Account A</label>
+              <label><input id="b" type="checkbox" /> Account B</label>
+            </fieldset>
+            <label for="window">Statement dates</label>
+            <select id="window">
+              <option value="month">1–30 April 2026</option>
+              <option value="second-half">16–30 April 2026</option>
+            </select>
+            <p>
+              Allow Demo shop to compare deposit dates, references and amounts
+              for five minutes or up to 12 refreshes. Each request appears in
+              Activity. Withdraw at any time to clear the results.
+            </p>
+            <button id="approve" disabled>Allow sample access</button>
+          </div>
+          <div id="active" hidden>
+            <p id="scope"></p>
+            <button id="refresh">Refresh statement</button>
+            <div id="narrow"></div>
+            <button id="withdraw" class="secondary">Withdraw all access</button>
+          </div>
+        </section>
+        <section aria-labelledby="result">
+          <h2 id="result" tabindex="-1">Statement review</h2>
+          <p role="status" id="notice" tabindex="-1">Waiting for approval.</p>
+          <div id="rows"></div>
+          <p class="note">
+            Only exact matches can be marked reviewed. This demo never posts
+            entries, moves money or connects to a bank.
+          </p>
+          <h2>Activity</h2>
+          <ol id="history"></ol>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

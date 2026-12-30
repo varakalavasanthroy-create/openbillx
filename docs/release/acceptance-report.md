@@ -2,7 +2,11 @@
 
 [Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application revision c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) runs on private staging with synthetic data. **Production remains blocked.**
 
-The [requirement register](../requirements/review-matrix.csv) records 71 of 141 original instructions with complete local evidence. 23 of the 93 instructions open at e4a581a now have passing local coverage. The other 70 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+The [requirement register](../requirements/review-matrix.csv) records 72 of 141 original instructions with complete local evidence. 24 of the 93 instructions open at e4a581a now have passing local coverage. The other 69 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+
+## Synthetic reconciliation
+
+[REQ-S12-010](../integrations/account-aggregator.md) covers official consent and participant research, a provider-neutral interface, and an isolated synthetic sandbox. [Six Python tests](../quality/aa-tests.xml) and a [Chromium workflow](../quality/aa-browser.json) passed. No banking service is enabled. The simulator runs separately on loopback and the receipt wallet works with the service absent. Live access requires regulated participants and independent approval.
 
 ## Checkout and recovery at c7a962c
 
@@ -14,7 +18,7 @@ Checkout now prices the cart in request order using one scoped product query. A 
 
 A [repeat on the same revision](../quality/checkout-repeat.json) after the separate database trials recorded 448.02 ms p95 for 120 reads and 724.13 ms p95 for 120 replays. The second 200-item sale took 198 ms to issue. All 42 checks passed again. Every retry returned the original invoice, the journals balanced and both invalid requests returned 409. These samples vary on a shared host. The high-latency runs remain part of the release decision.
 
-The [checkout runs](../quality/recovery-and-load.md) provide two new four-register samples. Production acceptance still needs sustained capacity, target devices, approved providers and independent reviews. The 70 open instructions include 46 P0 and 24 P1 items. Ten of the 80 open at 0ee1baf have since gained local test evidence.
+The [checkout runs](../quality/recovery-and-load.md) provide two new four-register samples. Production acceptance still needs sustained capacity, target devices, approved providers and independent reviews. The 69 open instructions include 45 P0 and 24 P1 items. Eleven of the 80 open at 0ee1baf have since gained local test evidence.
 
 ## Changes since e4a581a
 

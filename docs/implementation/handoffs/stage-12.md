@@ -10,6 +10,8 @@ The canonical POS adapter is covered by a duplicate import and changed-payload t
 
 ## Current revision
 
+The [synthetic Account Aggregator simulator](../../../integrations/account-aggregator/README.md) exercises account and date limits, withdrawal during retrieval, conflict quarantine, expiry and human review. [RBI research](../../integrations/account-aggregator.md) documents the unresolved live conditions. This is a separate loopback application. No bank or provider connection is configured.
+
 The tenant owner can enable record types and disable the restaurant workflow after closing active tickets. [Module controls](../../ops/modules.md) list review gaps for each vertical. Enabling a record type never authorizes external or regulated activity.
 
 The checkout kitchen panel sends a cart to a table, lists active tickets by store, advances their state and previews integer guest shares. Tickets do not reserve inventory. A cashier must complete the sale independently.
@@ -20,7 +22,7 @@ The opt-in [file agent](../../../services/pos-agent/README.md) accepts validated
 
 ## Remaining work
 
-Kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, AA and authorized vendor or printer integrations remain.
+Kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, live Account Aggregator approval and authorized vendor or printer integrations remain.
 
 ## Reproduction and evidence
 

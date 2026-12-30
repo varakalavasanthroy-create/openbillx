@@ -10,6 +10,8 @@ Migration 0007 adds staff store lists, invitation scope, provider events and ref
 
 ## Current revision
 
+[Migration permissions](../../ops/deploy.md) now protect the Alembic version table in the production profile. The restricted staging account can read the current version and has no write access to migration history. Session expiry and logout are rechecked after the account lock. The broader policy review remains open for authentication, document and background work.
+
 The [private receipt store](../../ops/private-receipts.md) saves a resampled or re-encoded image for the signed-in owner. A short-lived ticket and the same authenticated account are required for viewing it. File events have an append-only history. An API cleanup job retries interrupted removals. Malware scanning infrastructure, encrypted deployment volumes and privacy fulfillment still need operator review.
 
 Migration 0013 adds request correlation to new audit and lifecycle records. HTTP request IDs are server-generated. [Access and retention](../../compliance/retention-policy-draft.md) and [delivery semantics](../../../integrations/README.md) document restrictions, retries and acknowledgement. Sensitive identifiers remain private.

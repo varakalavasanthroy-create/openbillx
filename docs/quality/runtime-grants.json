@@ -1,0 +1,46 @@
+{
+  "application_commit": "69b3f8510f1651b7965e6d59881b430bbe23868f",
+  "checked_utc": "2026-12-30T07:16:04.815280+00:00",
+  "synthetic": true,
+  "version": "0015",
+  "role": "grove_runtime",
+  "metadata_select_before": true,
+  "metadata_select_after": true,
+  "metadata_writable_before": true,
+  "metadata_writable_after": false,
+  "public_tables": 50,
+  "row_security_tables": 41,
+  "policies": 46,
+  "record_counts_unchanged": true,
+  "checks_passed": 37,
+  "api_timing_ms": {
+    "requests": 444,
+    "p95": 80,
+    "maximum": 315
+  },
+  "store_probe": {
+    "workers": 4,
+    "store_reads": {
+      "count": 120,
+      "p95_ms": 59.61,
+      "maximum_ms": 107.56
+    },
+    "checkout_replays": {
+      "count": 120,
+      "p95_ms": 96.93,
+      "maximum_ms": 122.12
+    },
+    "invoices_after_replay": 1
+  },
+  "revocation_probe": {
+    "cycles": 20,
+    "immediate_verify_404": 20,
+    "immediate_read_404": 20,
+    "wait_between_revoke_and_verify": false,
+    "last_link_revoked": true
+  },
+  "migration_files": {
+    "compose.production.yaml": "f07cb9d9ba490ab88069ad28bdb6a2343f79f0efaf70e54d512ae21337abdc0a",
+    "scripts/migrate_runtime.py": "d7978d0ad3eb4f8d7eb5268d9b823d026715de9aac632200eef05170ed2c81ab"
+  }
+}

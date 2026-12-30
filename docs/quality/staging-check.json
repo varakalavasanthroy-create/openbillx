@@ -1,5 +1,5 @@
 {
-  "checked_utc": "2026-12-28T06:52:55.849304+00:00",
+  "checked_utc": "2026-12-30T07:10:18.516444+00:00",
   "passed": [
     "web",
     "anonymous rejection",
@@ -39,37 +39,49 @@
     "single-page PDF raster and duplicate handling",
     "private document deletion job"
   ],
+  "revocation_probe": {
+    "cycles": 20,
+    "immediate_verify_404": 20,
+    "immediate_read_404": 20,
+    "wait_between_revoke_and_verify": false,
+    "last_link_revoked": true
+  },
   "api_timing_ms": {
-    "requests": 105,
-    "p95": 567,
-    "maximum": 1321,
+    "requests": 109,
+    "p95": 49,
+    "maximum": 241,
     "store_listing": [
-      209
+      19
     ]
   },
   "synthetic": true,
   "secure_cookie_required": true,
-  "application_commit": "dd2b7de4e1f958f9cf02ad9f18325baf27489325",
+  "application_commit": "69b3f8510f1651b7965e6d59881b430bbe23868f",
   "scope": "Private staging via non-loopback HTTP on the web port. Issuer links and cookie attributes use the configured HTTPS origin. No external provider calls.",
-  "before_restart_utc": "2026-12-28T06:51:10.030680+00:00",
+  "before_restart_utc": "2026-12-30T07:09:21.559247+00:00",
   "earlier_runs": {
-    "previous_application_commit": "8ba96dfdcf98a84381b754d1a5146a4401ca28a0",
-    "checked_utc": "2026-12-27T06:45:04.330089+00:00",
+    "previous_application_commit": "dd2b7de4e1f958f9cf02ad9f18325baf27489325",
+    "checked_utc": "2026-12-28T06:52:55.849304+00:00",
     "earlier": {
-      "previous_application_commit": "f4e5674080270a4b783944347b3194b6445d447b",
-      "checked_utc": "2026-12-27T05:54:48.081480+00:00",
+      "previous_application_commit": "8ba96dfdcf98a84381b754d1a5146a4401ca28a0",
+      "checked_utc": "2026-12-27T06:45:04.330089+00:00",
       "earlier": {
-        "previous_application_commit": "849069330b4d056089ed30aa7e3982c5bfb6aa00",
-        "checked_utc": "2026-12-26T05:20:38.210260+00:00",
+        "previous_application_commit": "f4e5674080270a4b783944347b3194b6445d447b",
+        "checked_utc": "2026-12-27T05:54:48.081480+00:00",
         "earlier": {
-          "application_commit": "88ffd3d59db13364c976dd8bf3415f9cf7df0783",
-          "checked_utc": "2026-12-23T05:25:54.282473+00:00",
-          "repeated_utc": "2026-12-26T05:05:53.175737+00:00"
+          "previous_application_commit": "849069330b4d056089ed30aa7e3982c5bfb6aa00",
+          "checked_utc": "2026-12-26T05:20:38.210260+00:00",
+          "earlier": {
+            "application_commit": "88ffd3d59db13364c976dd8bf3415f9cf7df0783",
+            "checked_utc": "2026-12-23T05:25:54.282473+00:00",
+            "repeated_utc": "2026-12-26T05:05:53.175737+00:00"
+          }
         }
       }
-    }
+    },
+    "prior_workspace_resume": "2026-12-30T06:56:15.828891+00:00"
   },
-  "source_revision": "dd2b7de4e1f958f9cf02ad9f18325baf27489325",
+  "source_revision": "69b3f8510f1651b7965e6d59881b430bbe23868f",
   "source_check": "Matched API and migration files to the application commit. Built the standalone web client for the Compose API. Private staging reused base images with read-only application mounts and Poppler binaries.",
   "upgrade": {
     "from": "0014",
@@ -99,14 +111,14 @@
     "commit": "525e6ec5c26dec61b54c561bf8f58159b261e85f"
   },
   "restart": {
-    "application_commit": "dd2b7de4e1f958f9cf02ad9f18325baf27489325",
+    "application_commit": "69b3f8510f1651b7965e6d59881b430bbe23868f",
     "retained_counts": {
-      "invoices": 11,
-      "refunds": 10,
-      "journals": 21,
-      "stock_movements": 32,
-      "documents_awaiting_review": 10,
-      "wallet_receipts": 11,
+      "invoices": 17,
+      "refunds": 15,
+      "journals": 32,
+      "stock_movements": 49,
+      "documents_awaiting_review": 15,
+      "wallet_receipts": 16,
       "rls_policies": 46
     },
     "schema": "0015",
@@ -117,51 +129,170 @@
     "recovery": "Stopped web, API and worker services, restarted PostgreSQL and brought the application back with its existing volumes. Verified retained counts and repeated the synthetic suite."
   },
   "patch_retained_counts": {
-    "invoices": 10,
-    "refunds": 9,
-    "journals": 19,
-    "stock_movements": 29,
-    "documents_awaiting_review": 9,
-    "wallet_receipts": 10,
+    "invoices": 16,
+    "refunds": 14,
+    "journals": 30,
+    "stock_movements": 46,
+    "documents_awaiting_review": 14,
+    "wallet_receipts": 15,
     "rls_policies": 46,
-    "audit_events": 103,
-    "outbox": 29
+    "audit_events": 331,
+    "outbox": 61
   },
   "timings_before_restart": {
-    "requests": 106,
-    "p95": 624,
-    "maximum": 1835,
+    "requests": 110,
+    "p95": 64,
+    "maximum": 291,
     "store_listing": [
-      174
+      19
     ]
   },
-  "revocation_probe": {
-    "cycles": 20,
-    "immediate_verify_404": 20,
-    "immediate_read_404": 20,
-    "wait_between_revoke_and_verify": false,
-    "last_link_revoked": true
+  "rechecked_utc": "2026-12-30T07:10:33.400235+00:00",
+  "revocation_checked_utc": "2026-12-30T07:10:33.400235+00:00",
+  "timings_after_restart_probe": {
+    "requests": 441,
+    "p95": 58,
+    "maximum": 226,
+    "store_listing": [
+      15,
+      41,
+      69,
+      75,
+      83,
+      22,
+      22,
+      30,
+      32,
+      34,
+      25,
+      27,
+      33,
+      23,
+      22,
+      25,
+      29,
+      30,
+      24,
+      30,
+      20,
+      29,
+      31,
+      38,
+      23,
+      23,
+      22,
+      20,
+      16,
+      31,
+      35,
+      25,
+      93,
+      96,
+      104,
+      20,
+      27,
+      42,
+      30,
+      29,
+      25,
+      23,
+      21,
+      22,
+      25,
+      26,
+      26,
+      24,
+      18,
+      16,
+      19,
+      19,
+      21,
+      27,
+      23,
+      26,
+      23,
+      29,
+      25,
+      26,
+      31,
+      31,
+      26,
+      20,
+      32,
+      26,
+      26,
+      19,
+      21,
+      22,
+      25,
+      26,
+      23,
+      26,
+      26,
+      21,
+      25,
+      38,
+      31,
+      30,
+      31,
+      25,
+      18,
+      24,
+      26,
+      30,
+      27,
+      36,
+      31,
+      30,
+      19,
+      31,
+      22,
+      21,
+      31,
+      34,
+      29,
+      25,
+      26,
+      27,
+      24,
+      30,
+      23,
+      20,
+      25,
+      25,
+      27,
+      32,
+      27,
+      21,
+      22,
+      26,
+      26,
+      31,
+      33,
+      37,
+      24,
+      18,
+      21,
+      22,
+      26
+    ]
+  },
+  "store_probe": {
+    "workers": 4,
+    "store_reads": {
+      "count": 120,
+      "p95_ms": 42.14,
+      "maximum_ms": 103.76
+    },
+    "checkout_replays": {
+      "count": 120,
+      "p95_ms": 68.97,
+      "maximum_ms": 126.59
+    },
+    "invoices_after_replay": 1
   },
   "prior_findings": [
     "A store read exceeded the proxy timeout during simultaneous test workloads. Capacity remains unverified.",
     "Before the transaction patch, an immediate verification succeeded after revocation was acknowledged. The patch commits before sending headers."
-  ],
-  "rechecked_utc": "2026-12-30T06:56:15.828891+00:00",
-  "timings_after_resume": {
-    "requests": 108,
-    "p95": 67,
-    "maximum": 297,
-    "store_listing": [
-      29
-    ]
-  },
-  "revocation_checked_utc": "2026-12-30T06:57:32.361254+00:00",
-  "revocation_timing_ms": {
-    "requests": 203,
-    "p95": 38,
-    "maximum": 312,
-    "store_listing": [
-      21
-    ]
-  }
+  ]
 }

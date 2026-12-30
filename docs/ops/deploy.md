@@ -56,3 +56,20 @@ Drain traffic and stop the worker, API and web processes. Back up PostgreSQL in 
 Stop writes and back up the database and private files together. Verify the archive inventory and keep the previous application bundle. Restore a rehearsal copy with the matching documents before trusting a backup. Stage the new API, migration, worker and web code as a unit. Apply the Alembic upgrade using the owner role. Check that readiness expects 0015 and that the runtime role is neither superuser nor exempt from row security. This schema has 46 public policies. Compare invoice, journal, stock, document and wallet counts before resuming requests.
 
 The new customer and messaging tables start empty. Existing campaign previews are never promoted to deliveries. Review [sandbox setup and recovery](customer-engagement.md) before activating any test queue. If the upgrade fails, take services offline and restore the matching application, database and documents. The downgrade is intentionally unsupported.
+
+## Migration permissions
+
+Use `compose.yaml` with `compose.production.yaml` for the restricted staging and production profile. Its migration service mounts [the migration command](../../scripts/migrate_runtime.py) read-only. Deploy this file with the Compose definitions. Recreate the migration service when switching from the development command or an older image. Running a previously created container can reuse its old command.
+
+The owner runs the upgrade and grants the API and worker read access to the Alembic version table in one transaction. The command removes direct write privileges on this table and refuses privileged roles, inherited write access and permission to create tables in the public schema. The plain development migration does not apply this step. Apply the restricted profile after a restore or a development upgrade before accepting traffic.
+
+With writes stopped and a verified backup available, use the same Compose project and environment as the running stack. Start a healthy database first. Run the commands from the checkout root.
+
+```sh
+docker compose -f compose.yaml -f compose.production.yaml up --no-deps --force-recreate --exit-code-from migrate migrate
+docker compose -f compose.yaml -f compose.production.yaml up -d --wait --wait-timeout 240 api worker web
+```
+
+If the migration fails, keep traffic paused. Verify the owner, runtime role, inherited memberships, public grants and schema privileges. Restore the previous compatible service only after checking migration history and data. Do not grant schema ownership to the runtime account.
+
+The [private staging check](../quality/runtime-grants.json) found 46 policies on 41 of 50 public tables. The migration version, users, sessions, memberships, tenants, invitations, documents, delivery clock and work ticks do not have row security enabled. Some support authentication and background work that begins outside a tenant context. Review application permissions, service separation and access to those nine tables before a release. A count of policies alone cannot establish isolation.

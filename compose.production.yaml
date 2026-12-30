@@ -1,4 +1,8 @@
 services:
+  migrate:
+    volumes:
+      - ./scripts/migrate_runtime.py:/app/migrate_runtime.py:ro
+    command: [python, /app/migrate_runtime.py]
   web:
     restart: unless-stopped
   api:

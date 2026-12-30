@@ -10,6 +10,8 @@ The SQLite recovery test compares ledger, stock, refund and document rows. It re
 
 ## Current revision
 
+The [restricted database benchmark](../../quality/recovery-and-load.md) used 120 sales and 120 retries per run. A new comparison verifies the account and tenant locks while cutting ordinary SQL calls on the replay path. Four follow-up trials met the existing local p95 thresholds. One pre-change trial missed the reconnect target. The [proxy check](../../quality/private-proxy.json) measures requests through the deployed web server. A sustained capacity decision still needs dedicated hardware and a production traffic model.
+
 Full database and browser jobs retain passing reports for seven days. The hosted runs used the standard test timeouts. A local competing workload triggered a proxy timeout during one staging run. See [acceptance](../../release/acceptance-report.md) before interpreting these checks as evidence of capacity.
 
 The [restore drill](../../quality/postgres-restore.txt) compares 28 tables at migration 0015 with 46 row policies. The [SQLite drill](../../../tests/test_recovery.py) validates the raster digest, skips removed proofs and refuses damaged input. The API startup path retries interrupted deletion and the OCR worker handles due private alerts.
@@ -30,6 +32,6 @@ Complete mobile and container security review, independent application-role revi
 
 See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
 
-## Synthetic recovery and timing
+## Historical synthetic recovery and timing
 
 The [two PostgreSQL runs](../../quality/recovery-and-load.md) tested rollback, an OCR worker exit, a database restart, storage failure, disabled sandbox callbacks, replay, and restoration of records and documents. The four-register checkout p95 of 2.14 seconds missed the 500 ms local target. The single-register repeat reached 212 ms. Reproduce with the [drill](../../../scripts/resilience_drill.py) and use the report's resource limits before comparing results.

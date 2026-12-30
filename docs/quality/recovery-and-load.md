@@ -1,5 +1,54 @@
 # Checkout capacity and recovery drill
 
+## Restricted database profiles at migration 0015
+
+Trials 1 to 4 measured application dd2b7de. Trials 5 to 8 repeated the same workload after consolidating the user and membership lookups in 69b3f85. Each batch kept both account and tenant row locks. The separate session check runs after acquiring the account lock, so expiring a session or signing out still blocks a waiting checkout. [Regression tests](../../tests/test_session_lock.py) cover both events.
+
+Eight independent PostgreSQL 17 trials used the same four-vCPU, 16 GiB x86-64 Cloud quota. Each used 32 products, one merchant account, one store, one buyer, 120 checkouts of one product and 120 store reads from another client during checkout. Each database restarted before all 120 sales were retried. The benchmark replayed one signed sandbox event 24 times, queued eight documents and interrupted a worker. It also checked 24 receipt PDFs, 64 searches and 40 dashboard reads per trial.
+
+The API and OCR worker ran as grove_runtime. The drill checked the role for superuser and bypass privileges and verified that row security applied to the tables covered by all 46 public policies. The database owner ran migrations, sampling, recovery and record comparisons. Earlier drills used the owner for application requests. All eight trials kept the authorization checks, stock controls, idempotency keys and transaction boundaries used by the application.
+
+The latency columns give p95 in milliseconds. The last column counts samples with at least one blocked database lock during checkout. Each one-register comparison also used one worker for each retry batch.
+
+| Run | Registers | Sales/s | Checkout | Stores | Reconnect | Callback | OCR worker | Samples with lock waits |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [Trial 1](restricted-4-1.json) | 4 | 24.03 | 231.39 | 45.22 | 104.32 | 197.77 | 267.33 | 374 / 380 |
+| [Trial 2](restricted-1-1.json) | 1 | 19.07 | 91.19 | 36.95 | 36.42 | 36.64 | 257.42 | 0 / 494 |
+| [Trial 3](restricted-4-2.json) | 4 | 23.82 | 257.5 | 48.33 | 92.15 | 90.62 | 186.56 | 361 / 367 |
+| [Trial 4](restricted-4-3.json) | 4 | 24.53 | 208.76 | 37.21 | 334.84 | 81.46 | 213.47 | 356 / 364 |
+| [Trial 5](restricted-new-4-1.json) | 4 | 23.39 | 270.79 | 48.68 | 81.72 | 85.49 | 266.41 | 369 / 376 |
+| [Trial 6](restricted-new-1-1.json) | 1 | 26.61 | 56.29 | 29.18 | 78.86 | 35.06 | 251.67 | 0 / 369 |
+| [Trial 7](restricted-new-4-2.json) | 4 | 13.87 | 470.55 | 108.43 | 105.12 | 86.47 | 256.21 | 522 / 529 |
+| [Trial 8](restricted-new-4-3.json) | 4 | 24.98 | 200.71 | 39.24 | 94.76 | 83.56 | 402.49 | 362 / 368 |
+
+All 960 checkouts and 960 retries reconciled. Each trial retained one provider event and restored all seven compared tables and eight document digests. Trial 4 missed the 250 ms replay target at 334.84 ms. In the four repeat trials after the change, p95 values met the existing local goals of less than 500 ms for checkout, 250 ms for reads and retries, and two seconds for each printed OCR job. The JSON records include throughput, error percentage, median, p95 and p99. An unexpected response stops the drill. The deliberate storage error and disabled provider are outside the timed request batches.
+
+### Contention
+
+The first four-register trial spent 143.67 ms at p95 on SQL calls containing FOR UPDATE, compared with 3.15 ms for other cursor calls. The single-register checkout had no waits in 494 lock samples. The retry lookup used an index scan each time. These observations identify lock contention on the shared checkout path. They do not identify the exact share of time spent on each row. Authentication and tenant locks prevent revoked users and competing tills from making conflicting changes. Keep those protections and scope any future read cache by tenant, store, permission and invalidation state. The application does not share a private sales response cache across requests.
+
+The first replay batch used 960 ordinary cursor calls and 240 locking calls. Trial 5 used 600 ordinary calls and 240 locking calls for the same 120 retries. This reduces database round trips. Checkout latency varied across runs. The sample cannot establish a sustained speed improvement or production capacity.
+
+The sampler reads pending locks from the disposable database every ten milliseconds plus query time. It can miss short waits. Cursor times include network and driver overhead. It saves no SQL text, inputs or user identifiers. CPU and peak memory measure the API test process. PostgreSQL block, cache and WAL counters cover checkout through reconnect and trial balance, including restart and comparison overhead. This is a short in-process workload on shared hardware. Dedicated multi-store trials, sustained traffic, provider outages and operator approval remain open.
+
+### Web proxy
+
+A [separate private staging check](private-proxy.json) sent four concurrent clients through the web proxy. All 120 store reads returned the expected store and all 120 retries returned the original invoice with no new receipt token. Only one invoice remained. The read p95 was 42.14 ms and the replay p95 was 68.97 ms. The earlier 30.6-second upstream delay under competing system load remains a deployment risk.
+
+## Migration permission check
+
+A [ninth trial](restricted-grants.json) also used the production migration command and four registers. It retained all 120 sales, replayed all 120 requests, and restored the same seven table groups and eight files. The reconnect p95 was 99.63 ms and checkout p95 was 285.53 ms. Sandbox callback retry p95 reached **300.93 ms**, above the 250 ms local target. The sampler observed pending locks in 54 of 57 callback samples. The tests do not establish the cause of the difference. Callback latency and sustained capacity remain open for operational acceptance. The local benchmark requirement covers measurement and iteration only.
+
+### Reproduce the profiles
+
+Run the following commands on a Linux host with cgroup v2, a local Docker Engine, PostgreSQL 17 Alpine, Tesseract and the project development dependencies. Run four registers, one register and then four registers twice more with a new output file each time. Use only a synthetic staging deployment for the proxy check.
+
+```sh
+PYTHONPATH=services/api .venv/bin/python scripts/resilience_drill.py --registers 4 --sales 120 --profile
+PYTHONPATH=services/api .venv/bin/python scripts/resilience_drill.py --registers 1 --sales 120 --profile
+.venv/bin/python scripts/staging_check.py --base "$PRIVATE_HTTP_BASE" --origin "$PUBLIC_WEB_URL" --revocation-cycles 20 --profile-stores
+```
+
 ## Earlier measurements on f4e5674
 
 Trial 4 is the single-register comparison. It ran between trials 1 and 2. All 160 new checkouts and all 160 reconnect retries completed without unexpected errors across four independent databases. Each trial used the same 32-product, one-store workload and four-core, 16 GiB shared Cloud quota. Every retry returned the original invoice. The service uses tenant-scoped filters and indexes, bounded reads, idempotent requests and row locking. The database selected an index scan for the retry query. No authorization or accounting controls were disabled.

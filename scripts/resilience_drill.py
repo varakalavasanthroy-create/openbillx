@@ -479,7 +479,9 @@ def prepare_runtime(container, host):
         env={**os.environ, "GROVE_DB_PASSWORD": password},
         input=init.read_bytes(),
     )
-    subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], check=True)
+    subprocess.run(
+        [sys.executable, str(Path(__file__).with_name("migrate_runtime.py"))], check=True
+    )
     address = host.rsplit("@", 1)[1]
     runtime = f"grove_runtime:{password}@{address}/drill"
     with psycopg.connect("postgresql://" + runtime) as db:

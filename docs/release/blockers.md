@@ -2,7 +2,7 @@
 
 Read the [acceptance report](acceptance-report.md) alongside the full [stage backlog](../implementation/backlog.md).
 
-The [73 outstanding instructions](../requirements/review-matrix.csv) each identify their next action. Filter the status column for in_progress. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on one web notice awaiting review for client-only 0.0.1.
+The [72 outstanding instructions](../requirements/review-matrix.csv) each identify their next action. Filter the status column for in_progress. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on one web notice awaiting review for client-only 0.0.1.
 
 ## Stage 01 · Research and requirements
 
@@ -54,7 +54,7 @@ Kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and
 
 ## Stage 13 · Security and deployment
 
-Complete mobile and container security review, independent application-role review, load and recovery objectives, TLS ingress, offsite encrypted backups and monitoring remain. Production deployment requires operator approval.
+Complete mobile and container security review, independent application-role review, dedicated multi-store load and recovery validation, TLS ingress, offsite encrypted backups and monitoring remain. Production deployment requires operator approval.
 
 ## Stage 14 · Documentation and release
 

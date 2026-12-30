@@ -1,8 +1,8 @@
 # OpenBillX staging acceptance
 
-[Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application revision dd2b7de](https://github.com/varakalavasanthroy-create/openbillx/commit/dd2b7de4e1f958f9cf02ad9f18325baf27489325) is running on private staging for synthetic tests. **Production remains blocked.**
+[Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application revision 69b3f85](https://github.com/varakalavasanthroy-create/openbillx/commit/69b3f8510f1651b7965e6d59881b430bbe23868f) is running on private staging for synthetic tests. **Production remains blocked.**
 
-The [requirement register](../requirements/review-matrix.csv) records 68 of 141 original instructions with complete local evidence. Seven of the 80 previously open instructions now have passing local coverage. The other 73 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+The [requirement register](../requirements/review-matrix.csv) records 69 of 141 original instructions with complete local evidence. Eight of the 80 previously open instructions now have passing local coverage. The other 72 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
 
 ## Changes since 0ee1baf
 
@@ -10,12 +10,12 @@ The [customer guide](../ops/customer-engagement.md) describes duplicate review, 
 
 ## Regression results
 
-The [pull request checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52242455622), [branch checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52242450035) and [build jobs](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52242449993) passed. The database and browser evidence comes from GitHub's complete runs. The [archive record](../quality/hosted-checks.json) lists the original SHA-256 values. The workflow keeps passing test reports for seven days.
+The [pull request checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52700394617), [branch checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52700388943) and [build jobs](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52700388993) passed. The database and browser evidence comes from GitHub's complete runs. The [archive record](../quality/hosted-checks.json) lists the original SHA-256 values. The workflow keeps passing test reports for seven days.
 
 | Check | Observed result | Evidence |
 |---|---|---|
-| SQLite | 133 passed, two PostgreSQL-only cases skipped | [JUnit](../quality/api-tests.xml) |
-| PostgreSQL 17 | 134 passed, one SQLite-only case skipped | [JUnit](../quality/postgres-tests.xml) |
+| SQLite | 134 passed, three PostgreSQL-only cases skipped | [JUnit](../quality/api-tests.xml) |
+| PostgreSQL 17 | 136 passed, one SQLite-only case skipped | [JUnit](../quality/postgres-tests.xml) |
 | Chromium | Nine scenarios passed, including campaign scheduling, withdrawal, offline replay, merchant and consumer flows | [Browser report](../quality/browser-results.json) |
 | Wallet | No installation eligibility errors, horizontal overflow or automated WCAG A and AA findings on the tested wallet page at 390 and 1280 pixels. Reward enrollment had keyboard focus coverage. | [Local Chromium check](../quality/wallet-pwa.json) |
 | Android and iOS | Both Android debug and both unsigned iOS simulator bundles passed checksum and nested file inspection | [Mobile digests](../quality/mobile/build-artifacts.json) |
@@ -29,15 +29,25 @@ The full hosted suites supersede the interrupted local database runs. An earlier
 
 The operator stopped writes, preserved a PostgreSQL dump and private documents, then applied migration 0015. The upgrade retained all measured counts and added eight access policies. The application uses existing runtime images with read-only application mounts, pinned Python additions and Poppler. The runtime database role has neither superuser nor row-security bypass privileges.
 
-An early post-restart check exposed a receipt revocation race. FastAPI had sent success before the database committed. The [transaction tests](../../tests/test_commit_boundary.py) reproduced that ordering and verified that a failed commit can no longer acknowledge a write. The patched API now completes the transaction before response headers are sent. All 37 [staging checks](../quality/staging-check.json) passed before and after a service and database restart, then again after the Cloud workspace resumed.
+An early post-restart check exposed a receipt revocation race. FastAPI had sent success before the database committed. The [transaction tests](../../tests/test_commit_boundary.py) reproduced that ordering and verified that a failed commit can no longer acknowledge a write. The patched API now completes the transaction before response headers are sent. All 37 [staging checks](../quality/staging-check.json) passed before and after a service and database restart. The final probe passed all 37 again.
 
-A separate run of the same suite rotated and revoked a receipt through 20 cycles. All 20 immediate verification requests and all 20 direct reads of revoked links returned 404 without waiting or retrying. This run included 203 API requests. Its p95 was 38 ms and the maximum was 312 ms.
+The [web proxy probe](../quality/private-proxy.json) tested 20 receipt revocations and immediately received 404 for all 20 direct reads and all 20 verification attempts. Four clients sent 120 store reads and 120 checkout retries without issuing another invoice. Read p95 was 42.14 ms and retry p95 was 68.97 ms. The full probe made 441 API requests. Its p95 was 58 ms and its maximum was 226 ms.
 
-An earlier store read returned HTTP 500 through the web proxy when the upstream request took 30.6 seconds during competing local tests. Store reads in the patched runs took 174 ms before restart, 209 ms after restart and 29 ms after Cloud resume. Concurrent capacity and production latency remain unproven. The [earlier load tests](../quality/performance-results.md) also have unresolved targets.
+An earlier store read returned HTTP 500 through the web proxy when the upstream request took 30.6 seconds during competing local tests. The latest runs cannot rule out recurrence at higher load.
+
+## Restricted database comparison
+
+The [benchmark](../quality/recovery-and-load.md) covers eight trials of 120 sales each on a shared four-vCPU, 16 GiB host. A four-register reconnect trial exceeded the 250 ms retry target at 334.84 ms. The API now joins accounts to sessions and memberships to tenants. It still locks both rows and checks session validity after waiting. [Expiry and concurrent logout tests](../../tests/test_session_lock.py) verified that a waiting checkout cannot issue an invoice after session revocation. All four follow-up trials met the local p95 targets. Production sizing, sustained traffic and independent operational acceptance remain open.
+
+A ninth four-register [migration trial](../quality/restricted-grants.json) preserved every checkout and replay. The callback p95 reached 300.93 ms against the 250 ms local target. This remains a performance risk.
+
+## Migration permissions
+
+Staging initially allowed the API role to change the Alembic version table through default grants. The [production migration command](../../scripts/migrate_runtime.py) runs the upgrade and restricts version access in one transaction. The [PostgreSQL tests](../../tests/test_runtime_migration.py) exercise repeat upgrades, denied writes, inherited access and row-security bypass. The [deployed check](../quality/runtime-grants.json) preserved record counts and verified that the runtime role could still read the version after losing write access. All 37 checks passed again over 444 API requests. Review the nine tables outside row security before release.
 
 ## Developer builds
 
-The [container job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52242449993/job/161554818465) checked the development stack. For historical context, the prior [connected-client exercise](../quality/connected-clients.md) used one disposable API for the web and both Flutter clients. The [OCR language trial](../quality/ocr-language-trial.json) still requires human verification. Earlier Hindi samples missed two of three printed totals.
+The [container job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52700388993/job/163098089815) checked the development stack. For historical context, the prior [connected-client exercise](../quality/connected-clients.md) used one disposable API for the web and both Flutter clients. The [OCR language trial](../quality/ocr-language-trial.json) still requires human verification. Earlier Hindi samples missed two of three printed totals.
 
 ## Reproduction
 
@@ -49,7 +59,7 @@ The [container job](https://github.com/varakalavasanthroy-create/openbillx/actio
 
 
 6. With the synthetic web stack running, run `CHROMIUM_PATH=/usr/bin/chromium node scripts/check_wallet_pwa.mjs http://localhost:3000`. This check creates a private test account and purchase. It requires a regular temporary Chromium profile.
-7. Run `bash scripts/check_postgres_recovery.sh` on an isolated Docker host. On synthetic private staging, run `.venv/bin/python scripts/staging_check.py --base "$PRIVATE_HTTP_BASE" --origin "$PUBLIC_WEB_URL" --revocation-cycles 20`. The test creates synthetic history. Never use real customers.
+7. Run `bash scripts/check_postgres_recovery.sh` on an isolated Docker host. On synthetic private staging, run `.venv/bin/python scripts/staging_check.py --base "$PRIVATE_HTTP_BASE" --origin "$PUBLIC_WEB_URL" --revocation-cycles 20 --profile-stores`. The test creates synthetic history. Never use real customers.
 8. Run `make production-check` and review the [remaining requirements](blockers.md). A passing CI build does not authorize a public launch.
 
 ## Upgrade and rollback

@@ -1,5 +1,6 @@
 """Reject incomplete drill records. Run scripts/resilience_drill.py to reproduce them."""
 
+import hashlib
 import json
 from pathlib import Path
 
@@ -37,6 +38,33 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
         "confirmed month-end renewal",
         "owner tags and stale revision rejection",
     }
+    proxy = read("private-proxy.json")
+    assert proxy["synthetic"] and proxy["secure_cookie_required"]
+    assert proxy["application_commit"] == deploy["application_commit"]
+    assert proxy["revocation_probe"] == deploy["revocation_probe"]
+    assert proxy["checks_passed"] == len(deploy["passed"])
+    assert proxy["api_timing_ms"]["requests"] >= 440
+    probe = proxy["store_probe"]
+    assert probe == deploy["store_probe"]
+    assert probe["workers"] == 4 and probe["invoices_after_replay"] == 1
+    for key in ("store_reads", "checkout_replays"):
+        assert probe[key]["count"] == 120
+        assert 0 < probe[key]["p95_ms"] <= probe[key]["maximum_ms"]
+    grants = read("runtime-grants.json")
+    assert grants["application_commit"] == deploy["application_commit"]
+    assert grants["synthetic"] and grants["version"] == "0015"
+    assert grants["checks_passed"] == 37 and grants["role"] == "grove_runtime"
+    assert grants["metadata_select_before"] and grants["metadata_select_after"]
+    assert grants["metadata_writable_before"] and not grants["metadata_writable_after"]
+    assert grants["record_counts_unchanged"] and grants["policies"] == 46
+    assert grants["row_security_tables"] == 41 and grants["public_tables"] == 50
+    assert grants["revocation_probe"] == deploy["revocation_probe"]
+    assert grants["checked_utc"] > deploy["rechecked_utc"]
+    for name in ("compose.production.yaml", "scripts/migrate_runtime.py"):
+        assert (
+            grants["migration_files"][name]
+            == hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+        )
     restart = deploy["restart"]
     assert restart["application_commit"] == native["commit"]
     assert restart["schema"] == "0015" and restart["runtime_restricted"]
@@ -51,7 +79,7 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
         "wait_between_revoke_and_verify": False,
         "last_link_revoked": True,
     }
-    for name in ("timings_before_restart", "api_timing_ms", "timings_after_resume"):
+    for name in ("timings_before_restart", "api_timing_ms", "timings_after_restart_probe"):
         timing = deploy[name]
         assert timing["requests"] >= len(deploy["passed"])
         assert 0 <= timing["p95"] <= timing["maximum"]
@@ -82,7 +110,21 @@ def test_staging_web_checks_and_native_builds_cover_same_application():
     }
 
 
+PROFILES = {
+    "restricted-4-1.json": 4,
+    "restricted-1-1.json": 1,
+    "restricted-4-2.json": 4,
+    "restricted-4-3.json": 4,
+    "restricted-new-4-1.json": 4,
+    "restricted-new-1-1.json": 1,
+    "restricted-new-4-2.json": 4,
+    "restricted-new-4-3.json": 4,
+    "restricted-grants.json": 4,
+}
+
+
 RUNS = {
+    **PROFILES,
     "resilience.json": 4,
     "resilience-single.json": 1,
     "current-perf-4.json": 4,
@@ -93,16 +135,17 @@ RUNS = {
 
 
 def test_simulated_outages_and_balanced_replay():
-    expected = {
-        "invoices": 40,
-        "stock_movements": 41,
-        "journals": 40,
-        "points": 40,
-        "provider_events": 1,
-        "sandbox_payments": 1,
-        "documents": 8,
-    }
     for name in RUNS:
+        sales = 120 if name in PROFILES else 40
+        expected = {
+            "invoices": sales,
+            "stock_movements": sales + 1,
+            "journals": sales,
+            "points": sales,
+            "provider_events": 1,
+            "sandbox_payments": 1,
+            "documents": 8,
+        }
         data = read(name)
         assert data["synthetic"] and data["postgres_major"] == 17
         assert data["rows_verified"] == expected
@@ -128,15 +171,17 @@ def test_latency_and_resource_samples_cover_each_workload():
         samples = report["workload"]
         assert samples["checkout"]["parallel"] == workers
         assert report["catalog_products"] == 32
+        sales = 120 if file in PROFILES else 40
         for name, count in {
-            "checkout": 40,
+            **({"store_listing": sales} if file in PROFILES else {}),
+            "checkout": sales,
             "receipt_pdf": 24,
             "catalog_search": 64,
             "dashboard": 40,
             "sandbox_retries": 24,
             "ocr_enqueue": 8,
             "ocr_processing": 8,
-            "offline_reconnect": 40,
+            "offline_reconnect": sales,
         }.items():
             row = samples[name]
             assert row["operations"] == count and row["error_percent"] == 0
@@ -147,3 +192,32 @@ def test_latency_and_resource_samples_cover_each_workload():
         assert usage["retry_query_plan"]
         assert usage["postgres_delta"]["wal_bytes"] > 0
         assert usage["postgres_delta"]["blocks_read"] >= 0
+        if file in PROFILES:
+            assert report["runtime"] == {
+                "role": "grove_runtime",
+                "active_policies": 46,
+                "bypass": False,
+            }
+            assert samples["store_listing"]["parallel"] == 1
+            assert usage["window"] == "from checkout through reconnect and trial balance"
+            assert usage["retry_query_plan"] == "Index Scan"
+            profiles = report["database_profile"]
+            assert set(profiles) == {"checkout", "offline_reconnect", "sandbox_retries"}
+            for operation, observations in profiles.items():
+                assert samples[operation]["parallel"] == workers
+                locks = observations["locks"]
+                assert 0 <= locks["with_waiters"] <= locks["samples"] and locks["samples"] > 0
+                assert locks["peak_waiters"] >= 0 and locks["oldest_observed_ms"] >= 0
+                for group in ("locking", "other"):
+                    durations = observations[group]
+                    assert durations["calls"] >= samples[operation]["operations"]
+                    assert 0 < durations["p95_ms"] <= durations["total_ms"]
+            if file.startswith("restricted-new-"):
+                for operation, row in samples.items():
+                    target = {"checkout": 500, "ocr_processing": 2000}.get(operation, 250)
+                    assert row["p95_ms"] < target, (file, operation, row)
+    before = read("restricted-4-1.json")["database_profile"]["offline_reconnect"]
+    after = read("restricted-new-4-1.json")["database_profile"]["offline_reconnect"]
+    assert before["locking"]["calls"] == after["locking"]["calls"] == 240
+    assert before["other"]["calls"] == 960 and after["other"]["calls"] == 600
+    assert read("restricted-4-3.json")["workload"]["offline_reconnect"]["p95_ms"] > 250

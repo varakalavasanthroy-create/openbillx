@@ -1,0 +1,33 @@
+{
+  "checked_utc": "2026-12-30T07:10:33.400235+00:00",
+  "synthetic": true,
+  "secure_cookie_required": true,
+  "revocation_probe": {
+    "cycles": 20,
+    "immediate_verify_404": 20,
+    "immediate_read_404": 20,
+    "wait_between_revoke_and_verify": false,
+    "last_link_revoked": true
+  },
+  "store_probe": {
+    "workers": 4,
+    "store_reads": {
+      "count": 120,
+      "p95_ms": 42.14,
+      "maximum_ms": 103.76
+    },
+    "checkout_replays": {
+      "count": 120,
+      "p95_ms": 68.97,
+      "maximum_ms": 126.59
+    },
+    "invoices_after_replay": 1
+  },
+  "application_commit": "69b3f8510f1651b7965e6d59881b430bbe23868f",
+  "api_timing_ms": {
+    "requests": 441,
+    "p95": 58,
+    "maximum": 226
+  },
+  "checks_passed": 37
+}

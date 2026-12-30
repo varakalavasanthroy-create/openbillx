@@ -1,5 +1,19 @@
 # Checkout capacity and recovery drill
 
+## Four registers at migration 0016
+
+The following runs used revision f90c4a1 and a disposable PostgreSQL 17 instance per trial. The API and OCR worker ran with all 53 policies active under the restricted runtime role. Run `PYTHONPATH=services/api .venv/bin/python scripts/resilience_drill.py --registers 4 --profile --sales 120` on a Linux Docker host. Timings are p95 in milliseconds.
+
+| Trial | Checkout | Dashboard | Reconnect | Sandbox retries | OCR worker |
+|---|---:|---:|---:|---:|---:|
+| [First](restricted-0016-1.json) | 437.33 | 181.30 | 202.64 | 130.86 | 411.29 |
+| [Second](restricted-0016-2.json) | 388.16 | 388.65 | 424.51 | 451.88 | 620.75 |
+| Local target | 500 | 250 | 250 | 250 | 2000 |
+
+**The second trial missed three latency targets.** Pending locks appeared in 309 of 317 reconnect samples and 63 of 69 sandbox retry samples. The oldest observed waits were 325.52 and 260.47 ms. Both retry lookups used an index. The profiler did not sample dashboard locks. Repeat on a dedicated host, separate queueing from query time and verify session revocation and duplicate protection after any optimization. These two trials cannot establish sustained capacity or identify one cause.
+
+Each run reconciled 120 sales, 120 retries, 121 stock movements, 120 journals and the single accepted sandbox event. The intentional storage error rolled back, and the invalid migration left the schema and records unchanged. The recovery step compared records and eight document digests. Neither run lost or duplicated a row.
+
 ## Restricted database profiles at migration 0015
 
 Trials 1 to 4 measured application dd2b7de. Trials 5 to 8 repeated the same workload after consolidating the user and membership lookups in 69b3f85. Each batch kept both account and tenant row locks. The separate session check runs after acquiring the account lock, so expiring a session or signing out still blocks a waiting checkout. [Regression tests](../../tests/test_session_lock.py) cover both events.

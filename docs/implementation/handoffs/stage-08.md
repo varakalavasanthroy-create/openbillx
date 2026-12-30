@@ -28,7 +28,7 @@ Owners can search claimed items, invoice numbers and dates. Confirmation of a re
 
 ## Remaining work
 
-All eight original wallet instructions have local evidence. Signed device acceptance, upload malware screening, reliable offline startup, privacy request fulfillment and an independent review of sharing and retention are still required. Notifications use the in-app inbox.
+All nine original wallet instructions have local evidence. Eight gained that evidence since e4a581a. Signed device acceptance, upload malware screening, reliable offline startup, privacy request fulfillment and an independent review of sharing and retention are still required. Notifications use the in-app inbox.
 
 ## Reproduction and evidence
 

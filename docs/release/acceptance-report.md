@@ -14,12 +14,12 @@ The [customer guide](../ops/customer-engagement.md) describes duplicate review, 
 
 ## Regression results
 
-The [pull request checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52703881964), [branch checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52703874609) and [build jobs](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52703874535) passed. The database and browser evidence comes from GitHub's complete runs. The [archive record](../quality/hosted-checks.json) lists the original SHA-256 values. The workflow keeps passing test reports for seven days.
+The [pull request checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52705351766), [branch checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52705346454) and [build jobs](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52703874535) passed. The database and browser reports cover f90c4a1. The native and container builds cover 35d4cda. Both revisions have identical application, dependency and image sources. The [archive record](../quality/hosted-checks.json) lists the original SHA-256 values. The workflow keeps passing test reports for seven days.
 
 | Check | Observed result | Evidence |
 |---|---|---|
-| SQLite | 138 passed, six PostgreSQL-only cases skipped | [JUnit](../quality/api-tests.xml) |
-| PostgreSQL 17 | 143 passed, one SQLite-only case skipped | [JUnit](../quality/postgres-tests.xml) |
+| SQLite | 144 passed, six PostgreSQL-only cases skipped | [JUnit](../quality/api-tests.xml) |
+| PostgreSQL 17 | 149 passed, one SQLite-only case skipped | [JUnit](../quality/postgres-tests.xml) |
 | Chromium | Ten scenarios passed, including category allocation, group revocation, campaign scheduling, consent withdrawal, offline replay and checkout | [Browser report](../quality/browser-results.json) |
 | Wallet | No installation eligibility errors, horizontal overflow or automated WCAG A and AA findings on the tested wallet page at 390 and 1280 pixels. Reward enrollment had keyboard focus coverage. | [Local Chromium check](../quality/wallet-pwa.json) |
 | Android and iOS | Both Android debug and both unsigned iOS simulator bundles passed checksum and nested file inspection | [Mobile digests](../quality/mobile/build-artifacts.json) |
@@ -43,7 +43,9 @@ An earlier store read returned HTTP 500 through the web proxy when the upstream 
 
 ## Restricted database comparison
 
-The [benchmark](../quality/recovery-and-load.md) covers eight trials of 120 sales each on a shared four-vCPU, 16 GiB host. A four-register reconnect trial exceeded the 250 ms retry target at 334.84 ms. The API now joins accounts to sessions and memberships to tenants. It still locks both rows and checks session validity after waiting. [Expiry and concurrent logout tests](../../tests/test_session_lock.py) verified that a waiting checkout cannot issue an invoice after session revocation. All four follow-up trials met the local p95 targets. Production sizing, sustained traffic and independent operational acceptance remain open.
+Two [fresh four-register trials](../quality/recovery-and-load.md) on schema 0016 retained all 240 sales and 240 retries. The second trial exceeded the 250 ms p95 target for dashboard reads, reconnects and sandbox callbacks. Both met the 500 ms checkout target.
+
+The earlier benchmark covers eight trials of 120 sales each on a shared four-vCPU, 16 GiB host. A four-register reconnect trial exceeded the 250 ms retry target at 334.84 ms. The API now joins accounts to sessions and memberships to tenants. It still locks both rows and checks session validity after waiting. [Expiry and concurrent logout tests](../../tests/test_session_lock.py) verified that a waiting checkout cannot issue an invoice after session revocation. All four follow-up trials met the local p95 targets. Production sizing, sustained traffic and independent operational acceptance remain open.
 
 A ninth four-register [migration trial](../quality/restricted-grants.json) preserved every checkout and replay. The callback p95 reached 300.93 ms against the 250 ms local target. This remains a performance risk.
 

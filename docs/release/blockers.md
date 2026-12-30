@@ -34,7 +34,7 @@ Verify provider callbacks, rate limits, remote receipts and approved templates i
 
 ## Stage 08 · Consumer wallet
 
-All eight original wallet instructions have local evidence. Signed device acceptance, upload malware screening, reliable offline startup, privacy request fulfillment and an independent review of sharing and retention are still required. Notifications use the in-app inbox.
+All nine original wallet instructions have local evidence. Eight gained that evidence since e4a581a. Signed device acceptance, upload malware screening, reliable offline startup, privacy request fulfillment and an independent review of sharing and retention are still required. Notifications use the in-app inbox.
 
 ## Stage 09 · Android and iOS
 

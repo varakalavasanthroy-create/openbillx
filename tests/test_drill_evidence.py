@@ -161,6 +161,8 @@ PROFILES = {
     "restricted-new-4-2.json": 4,
     "restricted-new-4-3.json": 4,
     "restricted-grants.json": 4,
+    "restricted-0016-1.json": 4,
+    "restricted-0016-2.json": 4,
 }
 
 
@@ -236,7 +238,7 @@ def test_latency_and_resource_samples_cover_each_workload():
         if file in PROFILES:
             assert report["runtime"] == {
                 "role": "grove_runtime",
-                "active_policies": 46,
+                "active_policies": 53 if file.startswith("restricted-0016-") else 46,
                 "bypass": False,
             }
             assert samples["store_listing"]["parallel"] == 1

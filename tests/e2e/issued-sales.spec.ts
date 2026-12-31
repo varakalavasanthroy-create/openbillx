@@ -81,7 +81,32 @@ test("compare issued sales, inspect matching lines and download the entire filte
   await expect(comparison).toContainText("Second branch");
   await grouping.selectOption("sku");
   await expect(comparison).toContainText("₹27.50");
-  await page.getByLabel("Exact SKU").fill("RC-1");
+  // Placeholder text is missed by some automated contrast scans.
+  const filter = page.getByLabel("Exact SKU");
+  const contrast = await filter.evaluate((input) => {
+    function luminance(rgb: string) {
+      const channels = rgb.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+      if (!channels) throw new Error("Expected an opaque sRGB color");
+      const [r, g, b] = channels.slice(1).map((value) => {
+        const v = Number(value) / 255;
+        return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    const control = getComputedStyle(input);
+    const hint = getComputedStyle(input, "::placeholder");
+    const white = luminance(control.backgroundColor);
+    const ratio = (color: string) => (white + 0.05) / (luminance(color) + 0.05);
+    return {
+      opacity: hint.opacity,
+      placeholder: ratio(hint.color),
+      border: ratio(control.borderTopColor),
+    };
+  });
+  expect(contrast.opacity).toBe("1");
+  expect(contrast.placeholder).toBeGreaterThanOrEqual(4.5);
+  expect(contrast.border).toBeGreaterThanOrEqual(3);
+  await filter.fill("RC-1");
   await page.getByRole("button", { name: "Apply SKU" }).click();
   await expect(comparison).toContainText("₹27.50");
   await grouping.selectOption("sku");

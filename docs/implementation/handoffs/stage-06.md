@@ -33,3 +33,7 @@ Legacy cost conversion, purchase invoice matching, batch, serial and expiry trac
 ## Reproduction and evidence
 
 See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
+
+## Form contrast
+
+On Chromium with a fresh SQLite database the [issued sales test](../../../tests/e2e/issued-sales.spec.ts) reproduced placeholder contrast of 2.75 to 1 on white at 3659382. The input border measured 1.34 to 1. The updated shared styles give 5.67 to 1 for the hint and 3.87 to 1 for the border. The test now reads computed colors, checks opacity and enforces minima of 4.5 and 3 respectively before exercising filtering, export and a simulated access denial. It passed on the rebuilt standalone web app. Repeat after theme changes. Review other backgrounds, focus states, screen readers and localized errors separately.

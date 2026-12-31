@@ -10,6 +10,8 @@ The SQLite recovery test compares ledger, stock, refund and document rows. It re
 
 ## Current revision
 
+The [loopback timing procedure](../../quality/recovery-and-load.md#separating-retry-timings) separates client, API and database execution time without logging requests or SQL. All eight 120-retry trials balanced at one invoice apiece. Three missed the 250 ms client p95 target. Follow up with a controlled ingress comparison on the intended host before capacity approval. Revert the profiler, tests and evidence together if needed. No change to application locking or deployment settings is required.
+
 The [migration 0017 profile](../../quality/recovery-and-load.md) covers four sets of 120 sales, worker exit, storage and database faults, repeated provider events and replay. Each set reconciled on restore. The revised profiler recognizes both explicit row locks and the write path inside the session lookup function. All four trials missed at least one latency target. Sustained capacity, actual provider availability and physical device reconnection require separate verification.
 
 The [monitoring guide](../../ops/monitoring.md) explains the one-shot private dashboard and alert file. The [staging probe](../../quality/ops-probe.json) rejected identifying input and cleared the alarm after a fresh aggregate arrived. Its recovery window contained 902 API log entries, 126 client errors and no server errors. The application tests deliberately exercise authentication failures, validation and permission boundaries. The [response guide](../../ops/incident-response.md) covers breach triage, evidence handling, privacy requests and recovery. Independent assessment, scheduled collection and delivery to an on-call team remain open.

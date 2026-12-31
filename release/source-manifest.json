@@ -673,7 +673,7 @@
   },
   {
     "path": "apps/web/app/globals.css",
-    "sha256": "1dbaca0b22d2752b42d8087cf7b64741b9a773a53eb6bd35547b4960669524aa"
+    "sha256": "7439e7cf46e71f0d39e3af0c2d3f225791708ff2d5345bcdb3006e3e7ff40b91"
   },
   {
     "path": "apps/web/app/identity-settings.tsx",
@@ -1037,7 +1037,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-06.md",
-    "sha256": "17d1d221c8c91bdd8cab21d5c6af60e879da72d12f5aa08fe55e4a98392023c4"
+    "sha256": "f2c927714ed35205fa71855394044f419fb91a260b0ceaea67a10e17d7a4e26d"
   },
   {
     "path": "docs/implementation/handoffs/stage-07.md",
@@ -1065,7 +1065,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-13.md",
-    "sha256": "eae023831b391f829da9851224f750095beb84f0ddfe78c59b562e0fbe99e0a4"
+    "sha256": "2c77347bf17e3d686cf1b78d75005451b8c5317de3f0dd216f33a6118012def0"
   },
   {
     "path": "docs/implementation/handoffs/stage-14.md",
@@ -1425,7 +1425,7 @@
   },
   {
     "path": "docs/quality/recovery-and-load.md",
-    "sha256": "3824d52711f494ca87f790b9e030cf7b669d7fbfdf7756ed3c9d018864ac88a9"
+    "sha256": "0e2754528ed7deafcd5d50cb4355970a28935f82eb53574d9306c1c55808a055"
   },
   {
     "path": "docs/quality/redeploy-restore.json",
@@ -1498,6 +1498,10 @@
   {
     "path": "docs/quality/restricted-new-4-3.json",
     "sha256": "24b688758ab427475830be121f88b0c0586c0f0654db50d03d68d074b79621e3"
+  },
+  {
+    "path": "docs/quality/retry-paths.json",
+    "sha256": "edfb6634692d98db2083ff16cf3573949857488e1fbe4825db440eab46a23a17"
   },
   {
     "path": "docs/quality/runtime-grants.json",
@@ -1617,7 +1621,7 @@
   },
   {
     "path": "docs/requirements/review-matrix.csv",
-    "sha256": "0b5e5d233f8263c2d6cbce6d616b77e289ce2a042a222c2c3b4adef821a01d35"
+    "sha256": "6d96d53946a013136d8c6a9fa308ef254558b20d246a7fc57a2972ebcac36bd9"
   },
   {
     "path": "docs/requirements/source-matrix.csv",
@@ -1625,7 +1629,7 @@
   },
   {
     "path": "docs/requirements/traceability.csv",
-    "sha256": "ddebbf75555f2503e229cf573730101702d5d527b266f51d39f1881892b02f97"
+    "sha256": "e1204ff5dbc0e859aae6631fa5f11b9b8c3100f3b029b8c48fa5ef8719947d5c"
   },
   {
     "path": "docs/requirements/user-stories/GAP-001.md",
@@ -2392,6 +2396,10 @@
     "sha256": "26a13a68b0de39c4c25bfc2a273fac1b255a477f2d5d0ac66237a87aae170312"
   },
   {
+    "path": "scripts/profile_retries.py",
+    "sha256": "d5eaad2dbd15280024f4ce530b5b6635c0fe2cb1021567a6f2817ac9fe63bf93"
+  },
+  {
     "path": "scripts/recovery.py",
     "sha256": "099aeb86a13b11088ead2ed596dcd76658babe48f0e3df420d1dfe1a64a54dc8"
   },
@@ -2729,7 +2737,7 @@
   },
   {
     "path": "tests/e2e/issued-sales.spec.ts",
-    "sha256": "fba76ef4d9bf046178eec92a538797655ed982a6f658269c6a874c0417dd2548"
+    "sha256": "9ec75cc5675285e39cb0220557e05b3ce6900b0daa845b33f4cd9314ee00dc9a"
   },
   {
     "path": "tests/e2e/offline-reload.spec.ts",
@@ -2890,6 +2898,10 @@
   {
     "path": "tests/test_release_readiness.py",
     "sha256": "638b40791a41620cfe8f640b96e71b03351401ff02958f850f789c5c0adea915"
+  },
+  {
+    "path": "tests/test_retry_profile.py",
+    "sha256": "1474abaff0d4def7d87d8ded6f5eedb809c3b759220c6dd09c3b2c78f7edeac6"
   },
   {
     "path": "tests/test_reward_policy.py",

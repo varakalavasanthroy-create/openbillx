@@ -568,7 +568,7 @@ td strong {
 input,
 select,
 textarea {
-  border: 1px solid #dce0d6;
+  border: 1px solid #7c8477;
   background: #fff;
   border-radius: 7px;
   padding: 10px 12px;
@@ -576,8 +576,10 @@ textarea {
   min-width: 0;
   max-width: 100%;
 }
-input::placeholder {
-  color: #989e93;
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
 }
 textarea {
   min-height: 100px;

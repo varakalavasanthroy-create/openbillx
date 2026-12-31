@@ -1,0 +1,794 @@
+{
+  "commit": "36593822bdf27855477fdd6fe037c29b56803494",
+  "scope": "Synthetic local HTTP trials before the field contrast change and addition of p99. The second probe freezes SQL counters at response headers.",
+  "batches": [
+    {
+      "synthetic": true,
+      "postgres_runtime": {
+        "role": "grove_runtime",
+        "active_policies": 89,
+        "bypass": false
+      },
+      "trials": [
+        {
+          "path": "direct",
+          "measurements": {
+            "stores": {
+              "client_ms": {
+                "median": 58.14,
+                "p95": 117.68,
+                "max": 307.37
+              },
+              "api_ms": {
+                "median": 53.2,
+                "p95": 110.65,
+                "max": 286.32
+              },
+              "sql_ms": {
+                "median": 22.25,
+                "p95": 53.76,
+                "max": 135.95
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 29.12,
+                "p95": 60.2,
+                "max": 153.31
+              },
+              "outside_api_ms": {
+                "median": 5.54,
+                "p95": 17.18,
+                "max": 21.97
+              },
+              "lock_queries_ms": {
+                "median": 0.0,
+                "p95": 0.0,
+                "max": 0.0
+              },
+              "over_250_ms": 2
+            },
+            "replay": {
+              "client_ms": {
+                "median": 103.8,
+                "p95": 192.46,
+                "max": 272.57
+              },
+              "api_ms": {
+                "median": 95.03,
+                "p95": 182.78,
+                "max": 266.56
+              },
+              "sql_ms": {
+                "median": 53.94,
+                "p95": 119.47,
+                "max": 169.28
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 37.84,
+                "p95": 83.26,
+                "max": 110.21
+              },
+              "outside_api_ms": {
+                "median": 5.9,
+                "p95": 17.82,
+                "max": 28.22
+              },
+              "lock_queries_ms": {
+                "median": 4.42,
+                "p95": 13.67,
+                "max": 48.04
+              },
+              "over_250_ms": 1
+            }
+          },
+          "balanced": true,
+          "probe": {
+            "workers": 4,
+            "store_reads": {
+              "count": 120,
+              "p95_ms": 117.42,
+              "maximum_ms": 306.71
+            },
+            "checkout_replays": {
+              "count": 120,
+              "p95_ms": 189.61,
+              "maximum_ms": 272.12
+            },
+            "invoices_after_replay": 1
+          }
+        },
+        {
+          "path": "proxy",
+          "measurements": {
+            "stores": {
+              "client_ms": {
+                "median": 40.99,
+                "p95": 102.79,
+                "max": 212.16
+              },
+              "api_ms": {
+                "median": 34.94,
+                "p95": 68.07,
+                "max": 206.96
+              },
+              "sql_ms": {
+                "median": 15.04,
+                "p95": 27.69,
+                "max": 183.59
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 19.52,
+                "p95": 43.02,
+                "max": 188.8
+              },
+              "outside_api_ms": {
+                "median": 5.76,
+                "p95": 13.95,
+                "max": 51.75
+              },
+              "lock_queries_ms": {
+                "median": 0.0,
+                "p95": 0.0,
+                "max": 0.0
+              },
+              "over_250_ms": 0
+            },
+            "replay": {
+              "client_ms": {
+                "median": 61.01,
+                "p95": 104.78,
+                "max": 234.15
+              },
+              "api_ms": {
+                "median": 51.85,
+                "p95": 86.27,
+                "max": 226.83
+              },
+              "sql_ms": {
+                "median": 26.68,
+                "p95": 53.76,
+                "max": 195.61
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 24.76,
+                "p95": 41.44,
+                "max": 199.23
+              },
+              "outside_api_ms": {
+                "median": 8.84,
+                "p95": 16.19,
+                "max": 75.68
+              },
+              "lock_queries_ms": {
+                "median": 2.7,
+                "p95": 7.44,
+                "max": 11.65
+              },
+              "over_250_ms": 0
+            }
+          },
+          "balanced": true,
+          "probe": {
+            "workers": 4,
+            "store_reads": {
+              "count": 120,
+              "p95_ms": 100.14,
+              "maximum_ms": 211.84
+            },
+            "checkout_replays": {
+              "count": 120,
+              "p95_ms": 102.89,
+              "maximum_ms": 233.81
+            },
+            "invoices_after_replay": 1
+          }
+        },
+        {
+          "path": "proxy",
+          "measurements": {
+            "stores": {
+              "client_ms": {
+                "median": 58.38,
+                "p95": 101.45,
+                "max": 175.25
+              },
+              "api_ms": {
+                "median": 50.39,
+                "p95": 88.51,
+                "max": 168.98
+              },
+              "sql_ms": {
+                "median": 20.81,
+                "p95": 41.02,
+                "max": 101.67
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 28.65,
+                "p95": 53.31,
+                "max": 146.98
+              },
+              "outside_api_ms": {
+                "median": 7.08,
+                "p95": 17.6,
+                "max": 32.16
+              },
+              "lock_queries_ms": {
+                "median": 0.0,
+                "p95": 0.0,
+                "max": 0.0
+              },
+              "over_250_ms": 0
+            },
+            "replay": {
+              "client_ms": {
+                "median": 86.92,
+                "p95": 149.5,
+                "max": 203.27
+              },
+              "api_ms": {
+                "median": 76.26,
+                "p95": 126.05,
+                "max": 193.13
+              },
+              "sql_ms": {
+                "median": 35.79,
+                "p95": 79.27,
+                "max": 100.74
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 35.26,
+                "p95": 67.87,
+                "max": 157.34
+              },
+              "outside_api_ms": {
+                "median": 10.31,
+                "p95": 24.65,
+                "max": 57.65
+              },
+              "lock_queries_ms": {
+                "median": 3.72,
+                "p95": 12.68,
+                "max": 23.49
+              },
+              "over_250_ms": 0
+            }
+          },
+          "balanced": true,
+          "probe": {
+            "workers": 4,
+            "store_reads": {
+              "count": 120,
+              "p95_ms": 101.22,
+              "maximum_ms": 174.87
+            },
+            "checkout_replays": {
+              "count": 120,
+              "p95_ms": 149.24,
+              "maximum_ms": 202.89
+            },
+            "invoices_after_replay": 1
+          }
+        },
+        {
+          "path": "direct",
+          "measurements": {
+            "stores": {
+              "client_ms": {
+                "median": 57.78,
+                "p95": 116.05,
+                "max": 271.92
+              },
+              "api_ms": {
+                "median": 49.18,
+                "p95": 109.63,
+                "max": 264.62
+              },
+              "sql_ms": {
+                "median": 19.94,
+                "p95": 45.82,
+                "max": 156.34
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 29.06,
+                "p95": 64.81,
+                "max": 230.19
+              },
+              "outside_api_ms": {
+                "median": 5.8,
+                "p95": 14.13,
+                "max": 23.96
+              },
+              "lock_queries_ms": {
+                "median": 0.0,
+                "p95": 0.0,
+                "max": 0.0
+              },
+              "over_250_ms": 2
+            },
+            "replay": {
+              "client_ms": {
+                "median": 98.34,
+                "p95": 227.7,
+                "max": 308.65
+              },
+              "api_ms": {
+                "median": 90.58,
+                "p95": 186.39,
+                "max": 300.53
+              },
+              "sql_ms": {
+                "median": 48.61,
+                "p95": 94.58,
+                "max": 193.87
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 37.87,
+                "p95": 86.71,
+                "max": 249.76
+              },
+              "outside_api_ms": {
+                "median": 5.39,
+                "p95": 16.95,
+                "max": 125.05
+              },
+              "lock_queries_ms": {
+                "median": 3.13,
+                "p95": 9.46,
+                "max": 17.0
+              },
+              "over_250_ms": 2
+            }
+          },
+          "balanced": true,
+          "probe": {
+            "workers": 4,
+            "store_reads": {
+              "count": 120,
+              "p95_ms": 115.59,
+              "maximum_ms": 271.46
+            },
+            "checkout_replays": {
+              "count": 120,
+              "p95_ms": 227.0,
+              "maximum_ms": 308.26
+            },
+            "invoices_after_replay": 1
+          }
+        }
+      ]
+    },
+    {
+      "synthetic": true,
+      "postgres_runtime": {
+        "role": "grove_runtime",
+        "active_policies": 89,
+        "bypass": false
+      },
+      "trials": [
+        {
+          "path": "direct",
+          "measurements": {
+            "stores": {
+              "client_ms": {
+                "median": 52.14,
+                "p95": 81.73,
+                "max": 194.76
+              },
+              "api_ms": {
+                "median": 47.54,
+                "p95": 72.74,
+                "max": 192.0
+              },
+              "sql_ms": {
+                "median": 20.35,
+                "p95": 38.28,
+                "max": 58.38
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 26.6,
+                "p95": 46.67,
+                "max": 175.06
+              },
+              "outside_api_ms": {
+                "median": 4.56,
+                "p95": 11.33,
+                "max": 15.97
+              },
+              "lock_queries_ms": {
+                "median": 0.0,
+                "p95": 0.0,
+                "max": 0.0
+              },
+              "over_250_ms": 0
+            },
+            "replay": {
+              "client_ms": {
+                "median": 88.39,
+                "p95": 128.14,
+                "max": 255.3
+              },
+              "api_ms": {
+                "median": 83.18,
+                "p95": 123.6,
+                "max": 245.76
+              },
+              "sql_ms": {
+                "median": 47.37,
+                "p95": 79.05,
+                "max": 156.3
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 33.06,
+                "p95": 61.7,
+                "max": 150.63
+              },
+              "outside_api_ms": {
+                "median": 4.61,
+                "p95": 11.29,
+                "max": 109.74
+              },
+              "lock_queries_ms": {
+                "median": 4.24,
+                "p95": 10.35,
+                "max": 20.9
+              },
+              "over_250_ms": 1
+            }
+          },
+          "balanced": true,
+          "probe": {
+            "workers": 4,
+            "store_reads": {
+              "count": 120,
+              "p95_ms": 81.46,
+              "maximum_ms": 194.31
+            },
+            "checkout_replays": {
+              "count": 120,
+              "p95_ms": 126.57,
+              "maximum_ms": 254.97
+            },
+            "invoices_after_replay": 1
+          }
+        },
+        {
+          "path": "proxy",
+          "measurements": {
+            "stores": {
+              "client_ms": {
+                "median": 108.91,
+                "p95": 216.67,
+                "max": 368.47
+              },
+              "api_ms": {
+                "median": 90.52,
+                "p95": 190.69,
+                "max": 348.69
+              },
+              "sql_ms": {
+                "median": 35.33,
+                "p95": 77.84,
+                "max": 196.53
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 52.98,
+                "p95": 106.95,
+                "max": 255.89
+              },
+              "outside_api_ms": {
+                "median": 14.38,
+                "p95": 33.29,
+                "max": 83.93
+              },
+              "lock_queries_ms": {
+                "median": 0.0,
+                "p95": 0.0,
+                "max": 0.0
+              },
+              "over_250_ms": 5
+            },
+            "replay": {
+              "client_ms": {
+                "median": 151.94,
+                "p95": 332.68,
+                "max": 386.78
+              },
+              "api_ms": {
+                "median": 131.31,
+                "p95": 283.76,
+                "max": 375.0
+              },
+              "sql_ms": {
+                "median": 62.87,
+                "p95": 150.69,
+                "max": 284.29
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 61.88,
+                "p95": 145.84,
+                "max": 290.23
+              },
+              "outside_api_ms": {
+                "median": 19.69,
+                "p95": 45.86,
+                "max": 277.87
+              },
+              "lock_queries_ms": {
+                "median": 6.19,
+                "p95": 17.68,
+                "max": 93.85
+              },
+              "over_250_ms": 15
+            }
+          },
+          "balanced": true,
+          "probe": {
+            "workers": 4,
+            "store_reads": {
+              "count": 120,
+              "p95_ms": 216.16,
+              "maximum_ms": 368.22
+            },
+            "checkout_replays": {
+              "count": 120,
+              "p95_ms": 330.3,
+              "maximum_ms": 386.26
+            },
+            "invoices_after_replay": 1
+          }
+        },
+        {
+          "path": "proxy",
+          "measurements": {
+            "stores": {
+              "client_ms": {
+                "median": 98.08,
+                "p95": 211.23,
+                "max": 418.03
+              },
+              "api_ms": {
+                "median": 83.75,
+                "p95": 189.89,
+                "max": 403.62
+              },
+              "sql_ms": {
+                "median": 34.81,
+                "p95": 69.36,
+                "max": 254.67
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 48.33,
+                "p95": 108.34,
+                "max": 354.69
+              },
+              "outside_api_ms": {
+                "median": 13.49,
+                "p95": 26.16,
+                "max": 49.88
+              },
+              "lock_queries_ms": {
+                "median": 0.0,
+                "p95": 0.0,
+                "max": 0.0
+              },
+              "over_250_ms": 3
+            },
+            "replay": {
+              "client_ms": {
+                "median": 153.19,
+                "p95": 335.91,
+                "max": 600.85
+              },
+              "api_ms": {
+                "median": 129.37,
+                "p95": 280.21,
+                "max": 574.28
+              },
+              "sql_ms": {
+                "median": 62.91,
+                "p95": 165.15,
+                "max": 385.46
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 59.32,
+                "p95": 123.09,
+                "max": 409.14
+              },
+              "outside_api_ms": {
+                "median": 19.23,
+                "p95": 46.76,
+                "max": 268.13
+              },
+              "lock_queries_ms": {
+                "median": 6.1,
+                "p95": 19.62,
+                "max": 26.45
+              },
+              "over_250_ms": 16
+            }
+          },
+          "balanced": true,
+          "probe": {
+            "workers": 4,
+            "store_reads": {
+              "count": 120,
+              "p95_ms": 205.3,
+              "maximum_ms": 417.54
+            },
+            "checkout_replays": {
+              "count": 120,
+              "p95_ms": 335.56,
+              "maximum_ms": 600.51
+            },
+            "invoices_after_replay": 1
+          }
+        },
+        {
+          "path": "direct",
+          "measurements": {
+            "stores": {
+              "client_ms": {
+                "median": 74.14,
+                "p95": 155.35,
+                "max": 317.1
+              },
+              "api_ms": {
+                "median": 66.06,
+                "p95": 146.28,
+                "max": 311.65
+              },
+              "sql_ms": {
+                "median": 25.76,
+                "p95": 64.85,
+                "max": 135.57
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 37.2,
+                "p95": 95.06,
+                "max": 246.81
+              },
+              "outside_api_ms": {
+                "median": 5.97,
+                "p95": 18.0,
+                "max": 93.95
+              },
+              "lock_queries_ms": {
+                "median": 0.0,
+                "p95": 0.0,
+                "max": 0.0
+              },
+              "over_250_ms": 3
+            },
+            "replay": {
+              "client_ms": {
+                "median": 116.15,
+                "p95": 260.8,
+                "max": 384.91
+              },
+              "api_ms": {
+                "median": 108.32,
+                "p95": 256.57,
+                "max": 378.11
+              },
+              "sql_ms": {
+                "median": 56.67,
+                "p95": 133.88,
+                "max": 240.54
+              },
+              "query_count": {
+                "median": 5,
+                "p95": 5,
+                "max": 5
+              },
+              "other_api_ms": {
+                "median": 47.45,
+                "p95": 127.95,
+                "max": 256.91
+              },
+              "outside_api_ms": {
+                "median": 5.25,
+                "p95": 15.93,
+                "max": 50.95
+              },
+              "lock_queries_ms": {
+                "median": 4.52,
+                "p95": 14.24,
+                "max": 27.82
+              },
+              "over_250_ms": 8
+            }
+          },
+          "balanced": true,
+          "probe": {
+            "workers": 4,
+            "store_reads": {
+              "count": 120,
+              "p95_ms": 154.13,
+              "maximum_ms": 316.86
+            },
+            "checkout_replays": {
+              "count": 120,
+              "p95_ms": 260.06,
+              "maximum_ms": 384.07
+            },
+            "invoices_after_replay": 1
+          }
+        }
+      ]
+    }
+  ]
+}

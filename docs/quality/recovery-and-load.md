@@ -1,5 +1,25 @@
 # Checkout capacity and recovery drill
 
+## Separating retry timings
+
+On Linux with two virtual CPUs, Python 3.12, Node 24 and PostgreSQL 17, the [two local batches](retry-paths.json) at 3659382 made 960 synthetic retries across eight trials. Both used the restricted runtime role with 89 active policies. Each trial created its own merchant, sold one item, then used four workers to read stores and replay the same sale 120 times. Every trial retained one invoice with the expected total and a balanced trial balance. This tests idempotency under contention. New sales, independent stores, HTTPS ingress, storage faults and provisioned production hardware require separate tests.
+
+| Batch | Direct API first | Standalone web first | Standalone web second | Direct API last |
+|---|---:|---:|---:|---:|
+| 1 | 192.46 | 104.78 | 149.50 | 227.70 |
+| 2 | 128.14 | 332.68 | 335.91 | 260.80 |
+
+Numbers are p95 client milliseconds for checkout retries. Three of eight trials exceeded 250 ms. On both slower web trials, API time to headers alone exceeded the target at p95. Measurements include monitoring overhead and scheduling variability. This evidence does not isolate a single cause. Preserve account and store authorization and transaction locking while investigating.
+
+From a fresh trusted checkout with dependencies installed, use a local Docker socket and leave port 8004 free. The [profiler](../../scripts/profile_retries.py) verifies the built rewrite destination and creates its own temporary database and local servers. Run one profiler at a time.
+
+```sh
+API_ORIGIN=http://127.0.0.1:8004 npm run build
+PYTHONPATH=services/api:scripts .venv/bin/python scripts/profile_retries.py > /tmp/retry-paths.json
+```
+
+The client clock covers the entire HTTP call. The API clock ends when response headers are sent. SQL time measures cursor execution, including communication with PostgreSQL. Locking statement time is a subset of SQL time and includes execution as well as waits. The remaining API time includes scheduling, other work and transaction handling. Time outside the API includes body transfer and client processing as well as any proxy. Percentiles are computed independently and cannot be added. New runs also report p99. The original batches predate that field.
+
 ## Four registers at migration 0018
 
 The [two trials at 6908627](staging-0018.json) exercised separate PostgreSQL 17 clusters with 89 active row policies. In each trial, four registers issued 120 invoices, a reader fetched stores, a simulated outage interrupted the service and the registers replayed all sales. Database restore checks matched all recorded rows, including 120 journals and 121 stock movements per trial. No missing or duplicate rows were observed.

@@ -29,3 +29,11 @@ Managed workstation installation, key custody, kitchen-to-invoice reconciliation
 ## Reproduction and evidence
 
 See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
+
+## Optional wallet offers at 0020
+
+In Campaigns, an owner or a manager with all-store access can draft one plain-text placement for rewards members. The owner explicitly approves it. Only one placement may be active, and it expires within 30 days. The public code is common to all recipients. Sharing a code carries no payment, referral reward or information about the referring person. Existing loyalty points remain separate. No external sponsor can access the system.
+
+A linked customer can opt in under My rewards after granting marketing permission. A local channel block, a new marketing decision, unlinking or withdrawing the separate sponsored purpose prevents further delivery. The customer must request the placement online. It is never printed on an invoice. A day stamp on the active link enforces a daily limit in India. It contains no offer identifier. Each response increments a total served counter and, for a valid shared code, a referral counter. No purchase or customer IDs are sent to advertisers. Reports round down to groups of five and suppress smaller counts. These numbers measure successful requests, not verified human views or purchases.
+
+See [the browser exercise](../../../tests/e2e/engagement.spec.ts) and [the API exercises](../../../tests/test_sponsored.py). This is web and API evidence for REQ-S12-008. Native placement, lawful-basis review, real sponsors and commercial terms remain outside this local acceptance.

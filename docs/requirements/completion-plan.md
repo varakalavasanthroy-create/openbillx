@@ -19,7 +19,7 @@ The 14 prompts specify 141 instructions, 73 deliverable groups, 53 mandatory ver
 | [09 · Mobile](#stage-09) | 5, 8 | 1/10 | 9 | 5 | 4 |
 | [10 · Data](#stage-10) | 6, 8 | 4/11 | 7 | 5 | 4 |
 | [11 · Finance](#stage-11) | 5, 6 | 3/10 | 7 | 5 | 4 |
-| [12 · Integrations](#stage-12) | 5, 6, 7, 8, 9, 10, 11 | 7/12 | 5 | 5 | 4 |
+| [12 · Integrations](#stage-12) | 5, 6, 7, 8, 9, 10, 11 | 8/12 | 4 | 5 | 4 |
 | [13 · Operations](#stage-13) | 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 | 6/11 | 5 | 5 | 4 |
 | [14 · Release](#stage-14) | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 | 9/12 | 3 | 5 | 4 |
 
@@ -394,7 +394,6 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 - **REQ-S12-001** — Reconcile all residual claims with verified implementation, dependency, platform or precisely stated evidence gaps.
 - **REQ-S12-006** — Complete weighted stock, pharmacy batch safeguards, variant returns and service orders on vertical-specific fixtures.
-- **REQ-S12-008** — Implement consent-aware ad placement, frequency limits, aggregate attribution and withdrawal with review.
 - **REQ-S12-009** — Integrate official pass signing, updates and revocation and test on authorized Apple and Google devices.
 - **REQ-S12-011** — Finish device inference, localization, accessibility and offline acceptance across all supported verticals.
 

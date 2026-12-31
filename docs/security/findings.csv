@@ -1,9 +1,9 @@
 scanner_id,severity,path,line,review,status,source_sha256
 B105,LOW,services/api/grove/identity_features.py,157,Response field label or null token. No embedded credential.,reviewed_low,c64073da9515ea7e0785107fbbd3560f598c64842ef4c58851c96d105a70f74a
 B105,LOW,services/api/grove/identity_features.py,159,Response field label or null token. No embedded credential.,reviewed_low,c64073da9515ea7e0785107fbbd3560f598c64842ef4c58851c96d105a70f74a
-B105,LOW,services/api/grove/main.py,317,Response field label or null token. No embedded credential.,reviewed_low,fd2c75c0b3ce3be9c31740b65ef4121f7556f5921df58cba3817d56b72e94105
-B105,LOW,services/api/grove/main.py,331,Response field label or null token. No embedded credential.,reviewed_low,fd2c75c0b3ce3be9c31740b65ef4121f7556f5921df58cba3817d56b72e94105
-B105,LOW,services/api/grove/main.py,892,Response field label or null token. No embedded credential.,reviewed_low,fd2c75c0b3ce3be9c31740b65ef4121f7556f5921df58cba3817d56b72e94105
+B105,LOW,services/api/grove/main.py,319,Response field label or null token. No embedded credential.,reviewed_low,d09054ee34806ccd17fd65acd1c72aeb352607e8abd9f23cd67c9900996dfa23
+B105,LOW,services/api/grove/main.py,333,Response field label or null token. No embedded credential.,reviewed_low,d09054ee34806ccd17fd65acd1c72aeb352607e8abd9f23cd67c9900996dfa23
+B105,LOW,services/api/grove/main.py,894,Response field label or null token. No embedded credential.,reviewed_low,d09054ee34806ccd17fd65acd1c72aeb352607e8abd9f23cd67c9900996dfa23
 B404,LOW,services/api/grove/ocr.py,5,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,eb003dc203db5ea918f1a9dd1615b7e40dc8d0443d832a68b2ed72545676b49e
 B607,LOW,services/api/grove/ocr.py,25,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,eb003dc203db5ea918f1a9dd1615b7e40dc8d0443d832a68b2ed72545676b49e
 B603,LOW,services/api/grove/ocr.py,25,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,eb003dc203db5ea918f1a9dd1615b7e40dc8d0443d832a68b2ed72545676b49e

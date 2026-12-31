@@ -8,10 +8,11 @@ import {
 import { BusinessSettings, NewBusiness } from "./business-settings";
 import { StoreAccess } from "./store-access";
 import { RegisterShifts } from "./register-shifts";
+import { SponsoredDesk } from "./sponsored";
 import { CartDictation } from "./cart-dictation";
 import { LotFields, lotData } from "./lot-report";
 import { StoreDefaults, type Defaults } from "./store-defaults";
-import { AdjustmentReview, sendAdjustment } from "./adjustments";
+import { AdjustmentReview, sendStockOrOfferRequest } from "./adjustments";
 import { StoreOperations } from "./store-operations";
 import { Ask, Segments } from "./insights";
 import { IssuedSales } from "./issued-sales";
@@ -1745,7 +1746,7 @@ export default function Workspace() {
                   <Panel title="Adjust stock">
                     <Form
                       onSubmit={async (data) => {
-                        await sendAdjustment(
+                        await sendStockOrOfferRequest(
                           tenant,
                           canManage
                             ? "/inventory/adjust"
@@ -2229,6 +2230,11 @@ export default function Workspace() {
                   <button className="primary full">Save campaign</button>
                 </Form>
               </Panel>
+              <SponsoredDesk
+                key={tenant}
+                tenant={tenant}
+                owner={role === "owner"}
+              />
               <CampaignCalendar
                 onConflict={(message) => {
                   if (

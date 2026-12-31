@@ -18,7 +18,7 @@ type Request = {
     unit_cost_minor?: number;
   };
 };
-export async function sendAdjustment(
+export async function sendStockOrOfferRequest(
   tenant: string,
   path: string,
   body: object,
@@ -107,7 +107,7 @@ export function AdjustmentReview({
                   note: value(form, "note"),
                   approve: value(form, "decision") === "approve",
                 };
-                await sendAdjustment(
+                await sendStockOrOfferRequest(
                   tenant,
                   "/inventory/adjustments/" + r.id + "/review",
                   body,

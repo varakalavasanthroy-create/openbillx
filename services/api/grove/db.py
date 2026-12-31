@@ -548,7 +548,18 @@ class CustomerEvent(TenantRecord):
     data: Mapped[dict] = mapped_column(JSON)
 
 
+class SponsoredOffer(TenantRecord):
+    __tablename__ = "sponsored_offers"
+    sponsor: Mapped[str] = mapped_column(String(60))
+    terms: Mapped[str] = mapped_column(String(180))
+    through: Mapped[str] = mapped_column(String(10))
+    state: Mapped[str] = mapped_column(String(12))
+    served: Mapped[int] = mapped_column(BigInteger, default=0)
+    referred: Mapped[int] = mapped_column(BigInteger, default=0)
+
+
 class RewardLink(TenantRecord):
+    sponsored_day: Mapped[str | None] = mapped_column(String(10))
     __tablename__ = "reward_links"
     __table_args__ = (UniqueConstraint("tenant_id", "user_id"),)
     customer_id: Mapped[str] = mapped_column(ForeignKey("customers.id"), unique=True)

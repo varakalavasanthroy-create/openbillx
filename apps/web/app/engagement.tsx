@@ -794,6 +794,8 @@ export function ReceiptQueue({ tenant, id }: { tenant: string; id: string }) {
     </details>
   );
 }
+import { WalletOffer } from "./sponsored";
+
 type Reward = Policy & {
   id: string;
   merchant: string;
@@ -835,6 +837,14 @@ export function Rewards() {
                 {r.merchant} · {r.balance} points
               </h3>
               <Offers policy={r} />
+              <WalletOffer
+                id={r.id}
+                key={[
+                  r.id,
+                  r.preferences.marketing,
+                  JSON.stringify(r.blocked),
+                ].join(":")}
+              />
               {Object.entries(r.preferences).map(([purpose, enabled]) => (
                 <Form
                   key={purpose}
@@ -949,7 +959,7 @@ export function Rewards() {
                 onSubmit={async () => {
                   if (
                     window.confirm(
-                      "Remove the link and withdraw both permissions? The merchant retains purchases, points and consent records.",
+                      "Remove the link and withdraw all rewards permissions? The merchant retains purchases, points and consent records.",
                     )
                   ) {
                     await api(path, { method: "DELETE" });

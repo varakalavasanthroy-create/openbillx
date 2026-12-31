@@ -169,7 +169,7 @@ def change(db, link, uid, purpose, granted):
         actor_id=uid,
         purpose=purpose,
         granted=granted,
-        policy_version="rewards-v1",
+        policy_version="sponsored-v1" if purpose == "sponsored_offers" else "rewards-v1",
     )
     db.add(row)
     db.flush()
@@ -203,7 +203,7 @@ def preference(lid: str, data: Preference, account=Depends(user), db: Session = 
 @router.delete("/{lid}")
 def unlink(lid: str, account=Depends(user), db: Session = Depends(database)):
     link = active_link(db, account, lid)
-    for purpose in PURPOSES:
+    for purpose in (*PURPOSES, "sponsored_offers"):
         change(db, link, account.id, purpose, False)
     db.add(m.PrivateAction(user_id=account.id, action="rewards.removed", resource_id=lid))
     record(db, link.tenant_id, link.customer_id, lid, "rewards.removed")

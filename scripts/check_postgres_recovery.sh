@@ -38,6 +38,9 @@ with TestClient(app) as client:
         request=client.post("/api/v1/"+path,headers=h,json=body)
         assert request.is_success,request.text
         return request.json()
+    from grove.lots import today
+    offer=client.post("/api/v1/sponsored",headers={**h,"Idempotency-Key":"test-offer-restore"},json={"sponsor":"Market","terms":"Review this synthetic sample","through":today()})
+    assert offer.status_code==201
     cid=post("customers",name="Test")["id"]
     post("directory/profiles/"+cid+"/channels",address="test@example.test")
     post("directory/profiles/"+cid+"/notes",note="Recovery test")
@@ -83,7 +86,7 @@ with TestClient(app) as client:
 
 PY
 docker exec "$container" pg_dump -U grove -Fc recovery_source | docker exec -i "$container" pg_restore --exit-on-error -U grove -d recovery_restored
-for table in products invoices journals stock_movements bank_entries account_security wallet_receipts reminders split_plans split_events audit_events outbox wallet_profiles care_records delivery_clock wallet_alerts private_actions customers contact_channels customer_events consents conversations reward_links integration_status campaigns campaign_reviews local_deliveries work_ticks expense_rules expense_allocations wallet_members wallet_grants organizations devices service_credentials provision_actions; do
+for table in products invoices journals stock_movements bank_entries account_security wallet_receipts reminders split_plans split_events audit_events outbox wallet_profiles care_records delivery_clock wallet_alerts private_actions customers contact_channels customer_events consents conversations reward_links integration_status campaigns campaign_reviews local_deliveries work_ticks expense_rules expense_allocations wallet_members wallet_grants organizations devices service_credentials provision_actions sponsored_offers; do
 
   snapshot() {
     docker exec "$container" psql -U grove -d "$1" -At -v ON_ERROR_STOP=1 -c \

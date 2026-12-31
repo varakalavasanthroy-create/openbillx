@@ -47,6 +47,19 @@ test("owner reviews a campaign and a linked customer can withdraw and unlink", a
   await button("Issue rewards code").click();
   const code = await page.locator(".reward-code").innerText();
   await button("Campaigns").click();
+  await page.getByText("Prepare a wallet offer").click();
+  await page.getByLabel("Sponsor name").fill("Example Farm");
+  await page
+    .getByLabel("Offer and eligibility terms")
+    .fill("Show this offer before buying tea.");
+  const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  await page.getByLabel("Offer valid through").fill(tomorrow);
+  await button("Save sponsored draft").click();
+  await page.getByLabel("I checked the sponsor").check();
+  await button("Approve sponsored offer").click();
+  await expect(
+    page.getByText("Sponsored · Example Farm · active"),
+  ).toBeVisible();
   await page.getByLabel("Campaign title").fill("Tea club");
   await page
     .getByLabel("Message", { exact: true })
@@ -93,6 +106,15 @@ test("owner reviews a campaign and a linked customer can withdraw and unlink", a
   await button("My wallet").click();
   await page.getByLabel("One-time code from the merchant").fill(code);
   await button("Link rewards").click();
+  await page.getByText("Optional sponsored offers").click();
+  await expect(button("Show today's sponsored offer")).toHaveCount(0);
+  await button("Allow sponsored offers").click();
+  await button("Show today's sponsored offer").click();
+  const slot = page.getByRole("complementary", { name: "Sponsored offer" });
+  await expect(slot).toContainText("Sponsored · Example Farm");
+  await button("Withdraw sponsored offers").click();
+  await expect(slot).toHaveCount(0);
+  await expect(button("Allow sponsored offers")).toBeVisible();
   await button("Withdraw marketing").click();
   await expect(button("Allow marketing")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });

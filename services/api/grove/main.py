@@ -38,6 +38,7 @@ from . import (
     lots,
     loyalty,
     modules,
+    offers,
     portable,
     private_files,
     protection,
@@ -110,6 +111,7 @@ app.include_router(catalog.router)
 app.include_router(store_operations_router)
 app.include_router(lots.router)
 app.include_router(shifts.router)
+app.include_router(offers.router)
 app.include_router(store_preferences.router)
 origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
 protection.validate_production(origins)

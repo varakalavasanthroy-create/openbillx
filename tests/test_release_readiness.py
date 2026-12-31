@@ -130,6 +130,7 @@ def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monke
         "devices",
         "service_credentials",
         "provision_actions",
+        "sponsored_offers",
     ):
         drill.write_text(complete.replace(item, "other"))
         assert any("PostgreSQL restore" in error for error in release.quality_checks(pins))

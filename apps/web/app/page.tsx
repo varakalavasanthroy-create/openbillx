@@ -2833,6 +2833,8 @@ function DocumentReview({
       state: string;
       result: {
         text?: string;
+        attempts?: number;
+        error?: string;
         suggested_total_minor?: number | null;
         suggested_purchased_on?: string | null;
         suggested_items?: {
@@ -2859,6 +2861,31 @@ function DocumentReview({
       {documents.map((row) => (
         <div className="ocr-result" key={row.id}>
           <strong>{row.state.replaceAll("_", " ")}</strong>
+          {row.state === "failed" && (
+            <>
+              <p role="alert">{row.result.error || "Scan failed."}</p>
+              {(row.result.attempts ?? 1) < 3 ? (
+                <Form
+                  onSubmit={async () => {
+                    await api("/documents/" + row.id + "/retry", {
+                      method: "POST",
+                      body: JSON.stringify({
+                        attempts: row.result.attempts ?? 1,
+                      }),
+                    });
+                    await load();
+                  }}
+                >
+                  <button>Retry saved scan</button>
+                </Form>
+              ) : (
+                <p>
+                  Three attempts failed. Upload a clearer image or enter this
+                  receipt manually.
+                </p>
+              )}
+            </>
+          )}
           <DocumentTools id={row.id} state={row.state} onChange={load} />
           {row.result.warnings?.some(
             (w) =>

@@ -165,6 +165,35 @@ def available(db, account, identifier, *, locked=False):
     return doc
 
 
+class RetryScan(Input):
+    attempts: int = Field(ge=1, le=3, strict=True)
+
+
+@router.post("/{document_id}/retry", status_code=202)
+def retry_scan(
+    document_id: str, data: RetryScan, account=Depends(user), db: Session = Depends(database)
+):
+    """Accept a retry once for each observed failure. Never trust new bytes from this route."""
+    doc = available(db, account, document_id, locked=True)
+    attempts = doc.result.get("attempts", 1)
+    if data.attempts != attempts:
+        fail("Scan changed. Refresh to see the latest result.", 409)
+    if doc.state == "pending" and doc.result.get("retry"):
+        return {"state": "pending", "attempts": attempts}
+    if doc.state != "failed" or attempts >= 3 or not doc.storage_digest:
+        fail("Upload a clearer document or enter its details manually.", 409)
+    try:
+        raw = store().read(doc)
+    except (OSError, ValueError):
+        fail("Stored scan is unavailable. Upload a new document.", 409)
+    if not inspect_upload(raw) or raw.startswith(b"%PDF-"):
+        fail("Only verified, sanitized images can be reprocessed", 409)
+    doc.state = "pending"
+    doc.result = {"attempts": attempts, "retry": True}
+    record(db, account, "document.retry", doc.id)
+    return {"state": "pending", "attempts": attempts}
+
+
 @router.get("/{document_id}/extraction")
 def extraction(
     document_id: str, account=Depends(user), db: Session = Depends(database)

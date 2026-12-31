@@ -2,7 +2,11 @@
 
 [Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application baseline c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) was an earlier private staging build with synthetic data. **Production remains blocked.**
 
-The [requirement register](../requirements/review-matrix.csv) records 84 of 141 original instructions with complete local evidence. 36 of the 93 instructions open at e4a581a now have passing local coverage. The other 57 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+The [requirement register](../requirements/review-matrix.csv) records 85 of 141 original instructions with complete local evidence. 37 of the 93 instructions open at e4a581a now have passing local coverage. The other 56 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+
+## Scan recovery
+
+[Scan tests](../quality/scan-tests.xml) exercise a tilted receipt, single-page PDF rasterization, file damage, ownership, retry limits and mandatory review. Receipt extraction remains local. The [OCR handoff](../implementation/handoffs/stage-10.md) lists the platform and language limitations. The readiness regression test compares the running API's expected schema with Alembic's migration head.
 
 ## Optional wallet offers at 0020
 

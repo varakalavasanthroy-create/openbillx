@@ -17,7 +17,7 @@ The 14 prompts specify 141 instructions, 73 deliverable groups, 53 mandatory ver
 | [07 · CRM](#stage-07) | 4, 5 | 6/8 | 2 | 5 | 4 |
 | [08 · Wallet](#stage-08) | 4, 5 | 9/9 | 0 | 5 | 4 |
 | [09 · Mobile](#stage-09) | 5, 8 | 1/10 | 9 | 5 | 4 |
-| [10 · Data](#stage-10) | 6, 8 | 4/11 | 7 | 5 | 4 |
+| [10 · Data](#stage-10) | 6, 8 | 5/11 | 6 | 5 | 4 |
 | [11 · Finance](#stage-11) | 5, 6 | 3/10 | 7 | 5 | 4 |
 | [12 · Integrations](#stage-12) | 5, 6, 7, 8, 9, 10, 11 | 8/12 | 4 | 5 | 4 |
 | [13 · Operations](#stage-13) | 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 | 6/11 | 5 | 5 | 4 |
@@ -323,7 +323,6 @@ Check each deliverable against the handoff and record evidence for any equivalen
 ### Remaining instructions
 
 - **REQ-S10-001** — Validate model cards, grouped counts, weight terms, privacy and evaluation rights on the original candidates.
-- **REQ-S10-003** — Finish document quarantine, deskew, multilingual layout extraction and safe retry for PDFs and damaged scans.
 - **REQ-S10-004** — Benchmark additional approved CPU engines on the same licensed and representative OCR corpus.
 - **REQ-S10-006** — Exercise capture hints, multilingual recognition and fallback under device memory and network constraints.
 - **REQ-S10-008** — Verify the local English speech draft on supported physical devices, review model and language suitability, and implement native Android and iOS access with permission and cancellation tests.

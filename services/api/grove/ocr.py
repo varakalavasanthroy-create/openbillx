@@ -13,7 +13,7 @@ from .access import bind_scope
 from .db import Document, Session
 from .extraction import fields as fields
 from .extraction import parse_tsv
-from .media import ocr_input
+from .media import prepare_ocr
 
 
 def extract(raw: bytes):
@@ -22,6 +22,7 @@ def extract(raw: bytes):
     if not 1 <= len(languages) <= 4 or not set(languages) <= {"eng", "hin", "tel", "tam"}:
         raise ValueError("Unsupported OCR languages")
     language = "+".join(languages)
+    prepared, geometry = prepare_ocr(raw)
     result = subprocess.run(
         [
             "tesseract",
@@ -34,7 +35,7 @@ def extract(raw: bytes):
             "-c",
             "tessedit_create_tsv=1",
         ],
-        input=ocr_input(raw),
+        input=prepared,
         capture_output=True,
         timeout=25,
         check=True,
@@ -53,6 +54,7 @@ def extract(raw: bytes):
     text, regions = parse_tsv(result.stdout)
     return {
         "text": text,
+        "preprocessing": geometry,
         **fields(text, regions),
         "review_required": True,
         "engine": "tesseract-" + language,
@@ -83,16 +85,18 @@ def run_once():
             return bool(notified or worked)
         bind_scope(db, "document_batch", row.id)
         directory = Path(os.getenv("DOCUMENT_DIR", "./data/documents"))
+        attempts = row.result.get("attempts", 0) + 1
         try:
             from .private_files import LocalDocuments
 
             raw = LocalDocuments(directory).read(row)
-            row.result = extract(raw)
+            row.result = {**extract(raw), "attempts": attempts}
             row.state = "review_required"
         except (OSError, subprocess.SubprocessError, ValueError):
             row.state = "failed"
             row.result = {
-                "error": "OCR failed. Retry with a clear image or enter the receipt manually."
+                "attempts": attempts,
+                "error": "OCR failed. Retry with a clear image or enter the receipt manually.",
             }
         return True
 

@@ -571,3 +571,10 @@ def test_gap_scenarios_and_operations_coverage():
     for doc, terms in requirements.items():
         for term in terms:
             assert term.lower() in content(doc).lower(), (doc, term)
+
+
+def test_readiness_tracks_the_current_migration():
+    from alembic.script import ScriptDirectory
+    from grove.main import SCHEMA
+
+    assert SCHEMA == ScriptDirectory(str(ROOT / "services/api/migrations")).get_current_head()

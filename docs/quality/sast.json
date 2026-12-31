@@ -1,6 +1,6 @@
 {
   "errors": [],
-  "generated_at": "2026-12-31T16:02:21Z",
+  "generated_at": "2026-12-31T16:06:09Z",
   "metrics": {
     "_totals": {
       "CONFIDENCE.HIGH": 5,
@@ -11,7 +11,7 @@
       "SEVERITY.LOW": 12,
       "SEVERITY.MEDIUM": 8,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 12541,
+      "loc": 12614,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -284,7 +284,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 71,
+      "loc": 115,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -310,7 +310,7 @@
       "SEVERITY.LOW": 3,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 123,
+      "loc": 127,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -349,7 +349,7 @@
       "SEVERITY.LOW": 2,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 267,
+      "loc": 292,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -943,7 +943,7 @@
       "test_name": "blacklist"
     },
     {
-      "code": "24     language = \"+\".join(languages)\n25     result = subprocess.run(\n26         [\n27             \"tesseract\",\n28             \"stdin\",\n29             \"stdout\",\n30             \"-l\",\n31             language,\n32             \"--psm\",\n33             \"6\",\n34             \"-c\",\n35             \"tessedit_create_tsv=1\",\n36         ],\n37         input=ocr_input(raw),\n38         capture_output=True,\n39         timeout=25,\n40         check=True,\n41         env={\n42             \"PATH\": \"/usr/bin:/usr/local/bin\",\n43             \"OMP_THREAD_LIMIT\": \"1\",\n44             **(\n45                 {\"TESSDATA_PREFIX\": os.environ[\"TESSDATA_PREFIX\"]}\n46                 if os.getenv(\"TESSDATA_PREFIX\")\n47                 else {}\n48             ),\n49         },\n50     )\n51     if b\"Failed loading language\" in result.stderr or b\"Error opening data file\" in result.stderr:\n",
+      "code": "25     prepared, geometry = prepare_ocr(raw)\n26     result = subprocess.run(\n27         [\n28             \"tesseract\",\n29             \"stdin\",\n30             \"stdout\",\n31             \"-l\",\n32             language,\n33             \"--psm\",\n34             \"6\",\n35             \"-c\",\n36             \"tessedit_create_tsv=1\",\n37         ],\n38         input=prepared,\n39         capture_output=True,\n40         timeout=25,\n41         check=True,\n42         env={\n43             \"PATH\": \"/usr/bin:/usr/local/bin\",\n44             \"OMP_THREAD_LIMIT\": \"1\",\n45             **(\n46                 {\"TESSDATA_PREFIX\": os.environ[\"TESSDATA_PREFIX\"]}\n47                 if os.getenv(\"TESSDATA_PREFIX\")\n48                 else {}\n49             ),\n50         },\n51     )\n52     if b\"Failed loading language\" in result.stderr or b\"Error opening data file\" in result.stderr:\n",
       "col_offset": 13,
       "end_col_offset": 5,
       "filename": "services/api/grove/ocr.py",
@@ -954,9 +954,8 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Starting a process with a partial executable path",
-      "line_number": 25,
+      "line_number": 26,
       "line_range": [
-        25,
         26,
         27,
         28,
@@ -981,14 +980,15 @@
         47,
         48,
         49,
-        50
+        50,
+        51
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html",
       "test_id": "B607",
       "test_name": "start_process_with_partial_path"
     },
     {
-      "code": "24     language = \"+\".join(languages)\n25     result = subprocess.run(\n26         [\n27             \"tesseract\",\n28             \"stdin\",\n29             \"stdout\",\n30             \"-l\",\n31             language,\n32             \"--psm\",\n33             \"6\",\n34             \"-c\",\n35             \"tessedit_create_tsv=1\",\n36         ],\n37         input=ocr_input(raw),\n38         capture_output=True,\n39         timeout=25,\n40         check=True,\n41         env={\n42             \"PATH\": \"/usr/bin:/usr/local/bin\",\n43             \"OMP_THREAD_LIMIT\": \"1\",\n44             **(\n45                 {\"TESSDATA_PREFIX\": os.environ[\"TESSDATA_PREFIX\"]}\n46                 if os.getenv(\"TESSDATA_PREFIX\")\n47                 else {}\n48             ),\n49         },\n50     )\n51     if b\"Failed loading language\" in result.stderr or b\"Error opening data file\" in result.stderr:\n",
+      "code": "25     prepared, geometry = prepare_ocr(raw)\n26     result = subprocess.run(\n27         [\n28             \"tesseract\",\n29             \"stdin\",\n30             \"stdout\",\n31             \"-l\",\n32             language,\n33             \"--psm\",\n34             \"6\",\n35             \"-c\",\n36             \"tessedit_create_tsv=1\",\n37         ],\n38         input=prepared,\n39         capture_output=True,\n40         timeout=25,\n41         check=True,\n42         env={\n43             \"PATH\": \"/usr/bin:/usr/local/bin\",\n44             \"OMP_THREAD_LIMIT\": \"1\",\n45             **(\n46                 {\"TESSDATA_PREFIX\": os.environ[\"TESSDATA_PREFIX\"]}\n47                 if os.getenv(\"TESSDATA_PREFIX\")\n48                 else {}\n49             ),\n50         },\n51     )\n52     if b\"Failed loading language\" in result.stderr or b\"Error opening data file\" in result.stderr:\n",
       "col_offset": 13,
       "end_col_offset": 5,
       "filename": "services/api/grove/ocr.py",
@@ -999,9 +999,8 @@
       },
       "issue_severity": "LOW",
       "issue_text": "subprocess call - check for execution of untrusted input.",
-      "line_number": 25,
+      "line_number": 26,
       "line_range": [
-        25,
         26,
         27,
         28,
@@ -1026,7 +1025,8 @@
         47,
         48,
         49,
-        50
+        50,
+        51
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html",
       "test_id": "B603",

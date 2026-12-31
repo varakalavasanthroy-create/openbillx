@@ -155,3 +155,7 @@ Choose **Store devices** in Settings, select the store and issue one pairing cod
 4. In Checkout, open Cash register and enter the opening float. Use your own sign-in. Search by barcode or SKU. To dictate a draft, open Voice or typed order. If no installed English (India) model is available, type a product name. Select a match, verify the unit, edit quantity and add the reviewed item. Check totals and collect the tender before recording the sale.
 5. Sync queued sales, count the drawer and close the shift. A second supervisor reviews any difference. A later correction does not rewrite a closed shift.
 6. In Settings, the owner can set receipt language, paper size, public footer, tax defaults and staff warnings per store. Confirm the applicable tax for each product. New defaults do not change issued receipts.
+
+## Recover a failed receipt scan
+
+In My wallet, refresh OCR jobs. If a scan failed, use Retry saved scan to reprocess the same inspected file. A scan can run three times in total. If the stored file is unavailable, the image is unclear or retries are exhausted, upload a clearer copy or enter the purchase manually. Check the merchant, date, items and amount before saving. Scans do not add ledger entries automatically.

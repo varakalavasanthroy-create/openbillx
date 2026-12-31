@@ -2013,6 +2013,57 @@
         }
       }
     },
+    "/api/v1/documents/{document_id}/retry": {
+      "post": {
+        "tags": [
+          "Private files"
+        ],
+        "summary": "Retry Scan",
+        "description": "Accept a retry once for each observed failure. Never trust new bytes from this route.",
+        "operationId": "retry_scan_api_v1_documents__document_id__retry_post",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetryScan"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/documents/{document_id}/extraction": {
       "get": {
         "tags": [
@@ -14947,6 +14998,22 @@
           "revision"
         ],
         "title": "Rename"
+      },
+      "RetryScan": {
+        "properties": {
+          "attempts": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 1.0,
+            "title": "Attempts"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "attempts"
+        ],
+        "title": "RetryScan"
       },
       "ReturnLine": {
         "properties": {

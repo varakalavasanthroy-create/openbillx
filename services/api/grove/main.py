@@ -273,7 +273,7 @@ def receipt_by_token(db, token, lock=False):
     return invoice
 
 
-SCHEMA = "0019"
+SCHEMA = "0020"
 
 
 @app.get("/health/live")

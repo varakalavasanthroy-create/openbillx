@@ -60,6 +60,7 @@ for name in (
     "merchant-tests.xml",
     "admin-tests.xml",
     "sponsored-tests.xml",
+    "scan-tests.xml",
     "identity-scope-tests.xml",
     "simulator-runner-tests.xml",
 ):

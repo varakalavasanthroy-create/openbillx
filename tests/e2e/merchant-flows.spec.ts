@@ -55,10 +55,20 @@ test("owner receives a pack, sells by barcode and reconciles a cash shift", asyn
   await field("Reason").fill("Opening crate");
   await click("Record adjustment");
   await expect(page.getByRole("cell", { name: "6.000" })).toBeVisible();
+  let registerReads = 0;
+  page.on("request", (request) => {
+    if (
+      request.method() === "GET" &&
+      new URL(request.url()).pathname.endsWith("/register-shifts")
+    )
+      registerReads++;
+  });
   await click("Checkout");
   await page.getByText(/Cash register ·/).click();
   await field("Register name").fill("Lane 6");
   await field("Opening cash · INR").fill("100");
+  await expect(field("Register name")).toHaveValue("Lane 6");
+  expect(registerReads).toBe(1);
   await click("Open shift");
   await expect(page.getByText("Close Lane 6")).toBeVisible();
   await page.getByPlaceholder("Product name or SKU").fill("9080706050");

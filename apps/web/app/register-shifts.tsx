@@ -35,9 +35,12 @@ export function RegisterShifts({
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
     [offset, setOffset] = useState(0),
+    [opened, setOpened] = useState(false),
     [version, reload] = useState(0);
   const pending = useRef(new Map<string, string>());
   useEffect(() => {
+    // Load once on expansion. A second fetch could unmount a half-filled count.
+    if (!opened) return;
     const controller = new AbortController();
     setError("");
     setPage(null);
@@ -56,7 +59,7 @@ export function RegisterShifts({
         if (!controller.signal.aborted) setError(e.message);
       });
     return () => controller.abort();
-  }, [store, tenant, offset, version]);
+  }, [store, tenant, offset, version, opened]);
   async function submit(path: string, data: object) {
     const body = JSON.stringify(data),
       retry = path + body;
@@ -110,7 +113,13 @@ export function RegisterShifts({
     <details
       className="report-options register-panel"
       onToggle={(e) => {
-        if (e.currentTarget.open) reload((v) => v + 1);
+        setOpened(e.currentTarget.open);
+        if (!e.currentTarget.open) {
+          setPage(null);
+          setNotice("");
+          setError("");
+          setOffset(0);
+        }
       }}
     >
       <summary>Cash register · {page?.active?.register ?? "Shifts"}</summary>

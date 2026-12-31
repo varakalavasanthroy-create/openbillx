@@ -29,7 +29,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "e248daa7feaff3e5ec7c00de904da402cfc8326f528933dde907f2a443801ae9"
+    "sha256": "4512c35fca0229fdb0d9505fd746ccc028a21ece4d1f4720fc659b22c9732a27"
   },
   {
     "path": ".github/workflows/compose-restart.yml",
@@ -737,7 +737,7 @@
   },
   {
     "path": "apps/web/app/register-shifts.tsx",
-    "sha256": "87939a57c87509aaf6d354da7937699e0f08491222db18ab3b599c785312ed56"
+    "sha256": "bf669eacf196a84169b14896d9698b789b42624cff96e6be35404e39e71ba77a"
   },
   {
     "path": "apps/web/app/sponsored.tsx",
@@ -2813,7 +2813,7 @@
   },
   {
     "path": "tests/e2e/merchant-flows.spec.ts",
-    "sha256": "8f6eba5ea870847e85c369e714ade5f734fc6a0d6f9f4ff0c2739b4e28127f38"
+    "sha256": "ec54a3b1c728044c3cde22b97b6ebeb846afbb85cf5839ab3eb81ab380b4a007"
   },
   {
     "path": "tests/e2e/offline-reload.spec.ts",

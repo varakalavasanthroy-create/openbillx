@@ -22,6 +22,14 @@ The [12 browser cases](../quality/staging-browser-0017.json) passed in one run w
 
 Four [migration 0017 trials](../quality/recovery-and-load.md) verified 480 sales and their retries. Every restore matched the original records. Some operations exceeded latency targets. Live capacity and provider recovery remain unverified.
 
+## Staging at 6908627
+
+The [schema 0018 staging record](../quality/staging-0018.json) covers synthetic tests only. All 42 core checks passed before and after restarting the web service, API, worker and database. The isolated backup restore verified 11,021 rows in 57 tables and checked all 48 retained documents. The restricted database role saw zero unscoped rows.
+
+All 14 browser cases passed, including the two-session campaign conflict. Thirteen exercised private staging through a loopback TLS proxy and one used an isolated consent demo. The command-line POS test confirmed correction, duplicate suppression, key rotation, replay and revocation. Two invoices were posted and the revoked device could not issue a third.
+
+Both extended runs denied reads and verification immediately after 20 revocations each. Each 200-line cart produced one invoice and a balanced ledger. The [four-register trials and web timings](../quality/recovery-and-load.md) still show latency misses. Hosted runners, simulators and private staging provide no independent production sign-off.
+
 ## Merchant-selected exports
 
 [REQ-S12-003](../integrations/pos-compatibility.md) covers explicit file selection, a one-time drop folder and a print fixture preview. The hosted Windows, Linux and macOS checks use temporary synthetic inputs. A separate [local API test](../quality/pos-agent-tests.xml) committed a two-product sale, dropped the response and replayed the queue. One invoice and two sale movements remained. Session revocation stopped the next sale. REQ-S12-004 adds [23 passing tests](../quality/paired-tests.xml) across the export, pairing, provisioning and replay workflows. The encrypted queue requires a separate operator session for checkout. Printer hardware, licensed vendor exports and managed key storage remain open.

@@ -1081,7 +1081,7 @@
   },
   {
     "path": "docs/implementation/status.md",
-    "sha256": "1206ae9fe393fd9218e20a55773b05e09b014822f0fa48fa0d9d3da72ab0ae6f"
+    "sha256": "fdb9224e1fe6f9b26bc486114af860543a97c5d5ac733d5c38cee1d843d51779"
   },
   {
     "path": "docs/integrations/account-aggregator.md",
@@ -1369,7 +1369,7 @@
   },
   {
     "path": "docs/quality/paired-tests.xml",
-    "sha256": "071edaf4691df1bced06b66dd2ef5875d36551f8c3c603f76c2919430bc2b5b1"
+    "sha256": "c5d0709188aea19e39df5efea566e69aa94c17c332bd6328df04fc297b12451b"
   },
   {
     "path": "docs/quality/performance-results.md",
@@ -1417,7 +1417,7 @@
   },
   {
     "path": "docs/quality/recovery-and-load.md",
-    "sha256": "9bc64bf79cbf3f07c78726b46c67fcf24412ae7a90e1234e2dc3423967aab1e5"
+    "sha256": "3824d52711f494ca87f790b9e030cf7b669d7fbfdf7756ed3c9d018864ac88a9"
   },
   {
     "path": "docs/quality/redeploy-restore.json",
@@ -1501,11 +1501,15 @@
   },
   {
     "path": "docs/quality/sast.json",
-    "sha256": "fda91035599827e623f8a37c46d0c82ebe918f504db02f55e1c4afdfd35da636"
+    "sha256": "9e118e9e9e17ed9eb73bdf145c1c25b854f08a478fa2cb89458b021dc2ca5114"
   },
   {
     "path": "docs/quality/simulator-runner-tests.xml",
     "sha256": "ee233a8a8dee8525ac1068947ae7b576b49a84afac9114612b3c50c43f9dc0af"
+  },
+  {
+    "path": "docs/quality/staging-0018.json",
+    "sha256": "eaffc4896c1ffd3005ca5dc5e0d209a801962ab8547695e70af4cd409eddee91"
   },
   {
     "path": "docs/quality/staging-browser-0017.json",
@@ -1541,7 +1545,7 @@
   },
   {
     "path": "docs/release/acceptance-report.md",
-    "sha256": "8d3ce13ddf525a551c30291de4b2301cc17270f599b26ccce557c92ed0579b57"
+    "sha256": "37b26a8d17815e7624f3c6aa32b18cd42545ffe7ec4224b8d61c5bfc83c98e5d"
   },
   {
     "path": "docs/release/blockers.md",
@@ -2649,7 +2653,7 @@
   },
   {
     "path": "services/pos-agent/README.md",
-    "sha256": "3dd0bbce82dcdc4c4a412f0d44a26e42552d71aeaa943161ebcd4dd7d3a2c597"
+    "sha256": "d5abfe6ba77847c8e3d19110c22bb929423b9ee8f8372b9e87dd00bb73952458"
   },
   {
     "path": "services/pos-agent/agent.py",
@@ -2657,7 +2661,7 @@
   },
   {
     "path": "services/pos-agent/paired.py",
-    "sha256": "3e07b039b5f8f26c0be96debd6a4a8471e768dc5864b99e591b2c95f7598c88e"
+    "sha256": "8fb6acd633d97176dd32772329738c517025b7a4326b25b5f0c7575885cb62cf"
   },
   {
     "path": "tests/api-client.test.mjs",
@@ -2825,7 +2829,7 @@
   },
   {
     "path": "tests/test_paired_files.py",
-    "sha256": "7b7e768693b86949c47ec809dc9818fc6aabdf97d143a10d93fc8ed495c36a80"
+    "sha256": "9e52e1173c8fb6f0af8dfc08be740b1977dc904978f2a2b1083a46e322b7044c"
   },
   {
     "path": "tests/test_payments.py",

@@ -1,5 +1,19 @@
 # Checkout capacity and recovery drill
 
+## Four registers at migration 0018
+
+The [two trials at 6908627](staging-0018.json) exercised separate PostgreSQL 17 clusters with 89 active row policies. In each trial, four registers issued 120 invoices, a reader fetched stores, a simulated outage interrupted the service and the registers replayed all sales. Database restore checks matched all recorded rows, including 120 journals and 121 stock movements per trial. No missing or duplicate rows were observed.
+
+| Trial | Checkout | Stores | PDF | Search | Dashboard | Callback | Upload | OCR | Replay |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 421.99 | 89.78 | 222.08 | 74.75 | 77.4 | 252.85 | 81.56 | 282.68 | 121.73 |
+| 2 | 511.38 | 111.29 | 83.46 | 117.84 | 75.45 | 139.9 | 126.71 | 509.83 | 447.38 |
+| Local target | 500 | 250 | 250 | 250 | 250 | 250 | 250 | 2000 | 250 |
+
+All figures are milliseconds at the 95th percentile. Trial 1 exceeded the callback target. Trial 2 exceeded the checkout and offline replay targets. Database sampling showed up to three concurrent waiters for checkout locks. It does not isolate the full cost of a request through the web service.
+
+Two additional runs used the deployed web proxy. Four workers read the store list and replayed the same checkout 120 times per run. Each run left a single invoice. Store listing p95 was 512.91 and 603.26 ms. Retry p95 was 770.89 and 776.02 ms. Both exceeded the 250 ms target. Keep the capacity gate open. Profile transport, database and application time separately before changing account and tenant locking, which also protects session revocation and stock.
+
 ## Four registers at migration 0017
 
 All four trials ran the API from cf1ab92 with 80 active policies on the restricted PostgreSQL role. Each used a separate database, four registers and a concurrent store reader. The table reports milliseconds at the 95th percentile. These short, in-process tests ran on a shared Linux machine. They cannot establish sustained checkout capacity at a store.

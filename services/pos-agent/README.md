@@ -42,7 +42,7 @@ Revoke the session in account settings before removal. Clear the environment var
 
 Use `paired.py` for a registered till. Install the pinned packages with `python -m pip install -c requirements.lock httpx cryptography`. Use a new database in an operator-only directory. Keep the key outside that directory. The original `agent.py` database cannot be opened or converted by this command.
 
-1. Have the owner register the till for one store under **Store devices**. A code expires in five minutes and can be redeemed once. Check the HTTPS origin, business, location and operator before pairing.
+1. Have the owner register the till for one store under **Store devices**. A code expires in five minutes and can be redeemed once. Check the HTTPS origin, business, location and operator before pairing. If an older staff account has no assigned location, pairing checks for a single accessible store before spending the code. Ask the owner to assign stores in a multi-store business.
 2. Generate a unique Fernet key with `cryptography.fernet.Fernet.generate_key()` in a trusted secret manager. Keep a protected recovery copy separate from the data. Supply the key as `OPENBILLX_QUEUE_KEY` for every invocation. Supply the operator bearer as `GROVE_ACCESS_TOKEN` for pairing and sync, and the one-use code as `OPENBILLX_PAIRING_CODE` only when pairing. Inject these into the child process privately. Do not paste secrets into command arguments or store them in scripts.
 3. Run the commands below separately. Replace the origin, IDs and paths. The status command needs only the key. The file command reads one completed CSV or JSON export in the format above, without contacting the service.
 

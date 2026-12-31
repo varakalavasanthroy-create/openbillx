@@ -101,13 +101,26 @@ def pair(state, client, base, tenant, store, code, operator, replace=False):
     expected["actor_id"] = check_id(actor["user"]["id"])
     if state and state["actor_id"] != expected["actor_id"]:
         raise ValueError("Use the original operator")
-    if not any(
-        m["tenant_id"] == tenant
-        and m["role"] in ("owner", "manager", "cashier")
-        and (m["store_ids"] is None or store in m["store_ids"])
-        for m in actor["memberships"]
-    ):
-        raise ValueError("Operator needs checkout permission for this location")
+    membership = next((m for m in actor["memberships"] if m["tenant_id"] == tenant), None)
+    if not membership or membership["role"] not in ("owner", "manager", "cashier"):
+        raise ValueError("Operator needs checkout permission for this business")
+    if membership["role"] != "owner":
+        assigned = membership["store_ids"]
+        if assigned is None:
+            # A legacy membership without assignments works only in a single-store
+            # business. Confirm scope before redeeming the owner's one-use code.
+            stores = (
+                client.get(
+                    base + "/api/v1/stores",
+                    params={"limit": 2},
+                    headers={**authorization(operator), "X-Tenant": tenant},
+                )
+                .raise_for_status()
+                .json()
+            )
+            assigned = [stores[0]["id"]] if len(stores) == 1 else []
+        if store not in assigned:
+            raise ValueError("Operator needs checkout permission for this location")
     issued = (
         client.post(base + "/api/v1/auth/device", headers=authorization(code))
         .raise_for_status()

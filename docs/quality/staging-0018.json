@@ -1,0 +1,1258 @@
+{
+  "commit": "6908627fbe25cd4cdd67ffa39eaee908146ad3fc",
+  "scope": "Private staging with synthetic records only. Browser checks use a loopback TLS proxy and an isolated consent demo. Hosted builds and independent reviews are separate.",
+  "schema": "0018",
+  "migration_preserved_counts": true,
+  "service_restart_preserved_counts": true,
+  "postgres_policies": 89,
+  "backup_restore": {
+    "synthetic": true,
+    "backup_reference": "rev-6908627",
+    "checked_utc": "2026-12-31T06:01:14.890915+00:00",
+    "scope": "Restored a private staging backup to a disposable PostgreSQL 17 cluster. Checked seven counts against the original service and all retained files against their digests. Compared ordered row digests across all data tables before and after two idempotent schema checks. Checked visibility as the restricted role with an empty transaction scope. No user or document values recorded.",
+    "version_before": "0018",
+    "version_after": "0018",
+    "unchanged_data_tables": 57,
+    "all_protected_tables": 57,
+    "organizations_checked": 102,
+    "rows_unchanged": 11021,
+    "document_digests_checked": 48,
+    "provisioning_tables": [
+      "organizations",
+      "devices",
+      "service_credentials",
+      "provision_actions"
+    ],
+    "unscoped_rows": 0,
+    "metadata_writable": false,
+    "public_policies": 89,
+    "application_commit": "6908627fbe25cd4cdd67ffa39eaee908146ad3fc"
+  },
+  "checks_before_restart": {
+    "checked_utc": "2026-12-31T06:00:33.627362+00:00",
+    "passed": [
+      "web",
+      "anonymous rejection",
+      "session flags",
+      "registration",
+      "inventory",
+      "tax and idempotency",
+      "balanced journals",
+      "scoped movement cursor after checkout replay",
+      "catalog stock reconciles with uncosted valuation",
+      "owner tags and stale revision rejection",
+      "line warranty and idempotent replay",
+      "confirmed month-end renewal",
+      "private reminder delivery and acknowledgement",
+      "filtered wallet isolation",
+      "split tax reconciliation",
+      "private profile and contact search",
+      "single-use rewards link and feedback inbox",
+      "deduplicated local receipt delivery",
+      "reviewed schedule and channel opt-out",
+      "consumer rewards export and unlink",
+      "QR and PDF",
+      "consumer claim",
+      "owner isolation",
+      "verification and revocation",
+      "owner controls",
+      "sparse demand",
+      "audit correlation",
+      "bounded analytics",
+      "store metrics",
+      "event delivery",
+      "warranty and expense budget",
+      "loyalty reversal",
+      "full return and balanced journals",
+      "private upload",
+      "OCR worker and review",
+      "typed OCR with raster coordinates",
+      "owner-only preview ticket",
+      "single-page PDF raster and duplicate handling",
+      "private document deletion job",
+      "currency-isolated category allocation and CSV",
+      "single-use private group invitation",
+      "field selection and membership revocation"
+    ],
+    "revocation_probe": {
+      "cycles": 1,
+      "immediate_verify_404": 1,
+      "immediate_read_404": 1,
+      "wait_between_revoke_and_verify": false,
+      "last_link_revoked": true
+    },
+    "api_timing_ms": {
+      "requests": 126,
+      "p95": 262,
+      "maximum": 891,
+      "store_listing": [
+        72
+      ]
+    },
+    "synthetic": true,
+    "secure_cookie_required": true
+  },
+  "checks_after_restart": {
+    "checked_utc": "2026-12-31T06:01:53.103513+00:00",
+    "passed": [
+      "web",
+      "anonymous rejection",
+      "session flags",
+      "registration",
+      "inventory",
+      "tax and idempotency",
+      "balanced journals",
+      "scoped movement cursor after checkout replay",
+      "catalog stock reconciles with uncosted valuation",
+      "owner tags and stale revision rejection",
+      "line warranty and idempotent replay",
+      "confirmed month-end renewal",
+      "private reminder delivery and acknowledgement",
+      "filtered wallet isolation",
+      "split tax reconciliation",
+      "private profile and contact search",
+      "single-use rewards link and feedback inbox",
+      "deduplicated local receipt delivery",
+      "reviewed schedule and channel opt-out",
+      "consumer rewards export and unlink",
+      "QR and PDF",
+      "consumer claim",
+      "owner isolation",
+      "verification and revocation",
+      "owner controls",
+      "sparse demand",
+      "audit correlation",
+      "bounded analytics",
+      "store metrics",
+      "event delivery",
+      "warranty and expense budget",
+      "loyalty reversal",
+      "full return and balanced journals",
+      "private upload",
+      "OCR worker and review",
+      "typed OCR with raster coordinates",
+      "owner-only preview ticket",
+      "single-page PDF raster and duplicate handling",
+      "private document deletion job",
+      "currency-isolated category allocation and CSV",
+      "single-use private group invitation",
+      "field selection and membership revocation"
+    ],
+    "revocation_probe": {
+      "cycles": 1,
+      "immediate_verify_404": 1,
+      "immediate_read_404": 1,
+      "wait_between_revoke_and_verify": false,
+      "last_link_revoked": true
+    },
+    "api_timing_ms": {
+      "requests": 132,
+      "p95": 141,
+      "maximum": 384,
+      "store_listing": [
+        52
+      ]
+    },
+    "synthetic": true,
+    "secure_cookie_required": true
+  },
+  "extended_checks": {
+    "full_cart": {
+      "items": 200,
+      "amount_minor": 39900,
+      "invoice_count": 1,
+      "zero_balances": 200,
+      "changed_branch": 409,
+      "exhausted_stock": 409,
+      "balanced": true,
+      "elapsed_ms": {
+        "preview": 42,
+        "issue": 146,
+        "replay": 52
+      }
+    },
+    "checked_utc": "2026-12-31T06:04:10.425154+00:00",
+    "passed": [
+      "web",
+      "anonymous rejection",
+      "session flags",
+      "registration",
+      "inventory",
+      "tax and idempotency",
+      "balanced journals",
+      "scoped movement cursor after checkout replay",
+      "catalog stock reconciles with uncosted valuation",
+      "owner tags and stale revision rejection",
+      "line warranty and idempotent replay",
+      "confirmed month-end renewal",
+      "private reminder delivery and acknowledgement",
+      "filtered wallet isolation",
+      "split tax reconciliation",
+      "private profile and contact search",
+      "single-use rewards link and feedback inbox",
+      "deduplicated local receipt delivery",
+      "reviewed schedule and channel opt-out",
+      "consumer rewards export and unlink",
+      "QR and PDF",
+      "consumer claim",
+      "owner isolation",
+      "verification and revocation",
+      "owner controls",
+      "sparse demand",
+      "audit correlation",
+      "bounded analytics",
+      "store metrics",
+      "event delivery",
+      "warranty and expense budget",
+      "loyalty reversal",
+      "full return and balanced journals",
+      "private upload",
+      "OCR worker and review",
+      "typed OCR with raster coordinates",
+      "owner-only preview ticket",
+      "single-page PDF raster and duplicate handling",
+      "private document deletion job",
+      "currency-isolated category allocation and CSV",
+      "single-use private group invitation",
+      "field selection and membership revocation"
+    ],
+    "revocation_probe": {
+      "cycles": 20,
+      "immediate_verify_404": 20,
+      "immediate_read_404": 20,
+      "wait_between_revoke_and_verify": false,
+      "last_link_revoked": true
+    },
+    "store_probe": {
+      "workers": 4,
+      "store_reads": {
+        "count": 120,
+        "p95_ms": 512.91,
+        "maximum_ms": 852.33
+      },
+      "checkout_replays": {
+        "count": 120,
+        "p95_ms": 770.89,
+        "maximum_ms": 950.01
+      },
+      "invoices_after_replay": 1
+    },
+    "api_timing_ms": {
+      "requests": 481,
+      "p95": 370,
+      "maximum": 950,
+      "store_listing": [
+        68,
+        78,
+        128,
+        144,
+        225,
+        80,
+        120,
+        100,
+        97,
+        158,
+        141,
+        93,
+        80,
+        79,
+        94,
+        82,
+        116,
+        99,
+        59,
+        61,
+        69,
+        87,
+        45,
+        731,
+        722,
+        65,
+        89,
+        71,
+        70,
+        87,
+        106,
+        63,
+        119,
+        103,
+        123,
+        136,
+        588,
+        193,
+        84,
+        57,
+        107,
+        852,
+        706,
+        53,
+        138,
+        54,
+        50,
+        44,
+        57,
+        47,
+        53,
+        70,
+        72,
+        95,
+        105,
+        82,
+        66,
+        45,
+        62,
+        49,
+        49,
+        57,
+        46,
+        122,
+        159,
+        109,
+        92,
+        87,
+        73,
+        61,
+        67,
+        58,
+        72,
+        78,
+        70,
+        63,
+        75,
+        113,
+        69,
+        137,
+        105,
+        112,
+        99,
+        529,
+        513,
+        30,
+        11,
+        16,
+        15,
+        24,
+        38,
+        34,
+        32,
+        41,
+        41,
+        40,
+        34,
+        51,
+        44,
+        29,
+        32,
+        25,
+        30,
+        41,
+        42,
+        43,
+        36,
+        32,
+        34,
+        31,
+        35,
+        33,
+        34,
+        40,
+        40,
+        37,
+        41,
+        40,
+        31,
+        31,
+        23,
+        28
+      ]
+    },
+    "synthetic": true,
+    "secure_cookie_required": true
+  },
+  "paired_sales": {
+    "commit": "6908627fbe25cd4cdd67ffa39eaee908146ad3fc",
+    "synthetic": true,
+    "checked_utc": "2026-12-31T06:01:57.937531+00:00",
+    "transport": "private loopback web proxy",
+    "pairing": true,
+    "quarantine_correction": true,
+    "repeated_imports_deduplicated": true,
+    "rotation_blocked_old_credential": true,
+    "replacement_recovered_pending": true,
+    "revocation_blocked_sale": true,
+    "issued": 2,
+    "unissued": 1,
+    "balanced": true,
+    "no_plaintext_identifiers_in_queue_or_output": true
+  },
+  "browser": {
+    "release_commit": "6908627fbe25cd4cdd67ffa39eaee908146ad3fc",
+    "application_commit": "6908627fbe25cd4cdd67ffa39eaee908146ad3fc",
+    "synthetic": true,
+    "stats": {
+      "startTime": "2026-12-31T06:02:00.610Z",
+      "duration": 100267.894,
+      "expected": 14,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "scope": "Thirteen Chromium cases used the private web and API stack behind a temporary loopback TLS proxy. The consent demo ran on a separate loopback port and stopped after the test. Staging used the configured origin and randomly generated synthetic passwords. No external ingress, certificate issuance, bank or physical device acceptance.",
+    "tests": [
+      {
+        "source": "tests/e2e/aa-sandbox.spec.ts",
+        "title": "local synthetic collections require consent and ignore late results after withdrawal",
+        "passed": true,
+        "duration_ms": 4129
+      },
+      {
+        "source": "tests/e2e/administration.spec.ts",
+        "title": "an owner can disable the kitchen, paginate the wallet and split an expense",
+        "passed": true,
+        "duration_ms": 4955
+      },
+      {
+        "source": "tests/e2e/care.spec.ts",
+        "title": "wallet items, coverage and confirmed renewals stay private across reloads",
+        "passed": true,
+        "duration_ms": 5067
+      },
+      {
+        "source": "tests/e2e/controls.spec.ts",
+        "title": "merchant kitchen, private split, deadline and recovery key",
+        "passed": true,
+        "duration_ms": 5092
+      },
+      {
+        "source": "tests/e2e/engagement.spec.ts",
+        "title": "owner reviews a campaign and a linked customer can withdraw and unlink",
+        "passed": true,
+        "duration_ms": 5863
+      },
+      {
+        "source": "tests/e2e/expense-groups.spec.ts",
+        "title": "split, export and revoke a private wallet snapshot",
+        "passed": true,
+        "duration_ms": 6953
+      },
+      {
+        "source": "tests/e2e/inventory.spec.ts",
+        "title": "inventory balances, movement history and costs stay with the selected store",
+        "passed": true,
+        "duration_ms": 4028
+      },
+      {
+        "source": "tests/e2e/issued-sales.spec.ts",
+        "title": "compare issued sales, inspect matching lines and download the entire filtered report",
+        "passed": true,
+        "duration_ms": 7010
+      },
+      {
+        "source": "tests/e2e/offline-reload.spec.ts",
+        "title": "enabled store catalog survives an offline reload and syncs one provisional sale",
+        "passed": true,
+        "duration_ms": 3663
+      },
+      {
+        "source": "tests/e2e/provisioning.spec.ts",
+        "title": "business creation isolates paired devices and revocation denies the previous credential",
+        "passed": true,
+        "duration_ms": 7553
+      },
+      {
+        "source": "tests/e2e/registers.spec.ts",
+        "title": "two isolated tills reconnect in reverse order after a lost acknowledgement",
+        "passed": true,
+        "duration_ms": 8607
+      },
+      {
+        "source": "tests/e2e/registers.spec.ts",
+        "title": "unpaid checkout, buyer review request and a manually verified bank transfer",
+        "passed": true,
+        "duration_ms": 7934
+      },
+      {
+        "source": "tests/e2e/staff.spec.ts",
+        "title": "owner invites a cashier to one branch and can revoke access",
+        "passed": true,
+        "duration_ms": 10556
+      },
+      {
+        "source": "tests/e2e/workflow.spec.ts",
+        "title": "merchant checkout, offline replay, consumer claim and responsive accessibility",
+        "passed": true,
+        "duration_ms": 15397
+      }
+    ]
+  },
+  "database_tests": {
+    "pgall": {
+      "passed": 202,
+      "skipped": [
+        "test_recovery_preserves_ledger_and_private_files"
+      ]
+    },
+    "sqlite": {
+      "passed": 190,
+      "skipped": [
+        "test_runtime_registration_invitation_and_session_isolation",
+        "test_private_job_document_and_clock_boundaries",
+        "test_runtime_dispatch_routing_and_consumer_link",
+        "test_postgres_rls_without_owner_bypass",
+        "test_runtime_role_checkout_and_consumer_claim",
+        "test_device_person_and_store_proof_under_restricted_role",
+        "test_restricted_provisioning_rejects_unscoped_access",
+        "test_restricted_identity_request_pages_and_conflicts",
+        "test_runtime_can_read_but_cannot_change_schema_version",
+        "test_runtime_migration_rejects_inherited_writes",
+        "test_runtime_migration_rejects_row_security_bypass",
+        "test_production_guard_and_runtime_ownership",
+        "test_postgres_rechecks_revoked_session_after_user_lock"
+      ]
+    },
+    "pgpaired": {
+      "passed": 23,
+      "skipped": []
+    },
+    "records": {
+      "passed": 31,
+      "skipped": []
+    },
+    "distinct_passing": 203
+  },
+  "production_ready": false,
+  "release_checks": {
+    "pinned_dependencies": 74,
+    "issues": [
+      "Web license inventory contains 1 entry awaiting review"
+    ],
+    "stages": [
+      {
+        "stage": 1,
+        "open": [
+          "REQ-S01-002",
+          "REQ-S01-004"
+        ],
+        "missing_review": "source review"
+      },
+      {
+        "stage": 2,
+        "open": [
+          "REQ-S02-001",
+          "REQ-S02-002",
+          "REQ-S02-003",
+          "REQ-S02-005",
+          "REQ-S02-008"
+        ],
+        "missing_review": "redistribution and license clearance"
+      },
+      {
+        "stage": 3,
+        "open": [],
+        "missing_review": "clean installation and recovery"
+      },
+      {
+        "stage": 4,
+        "open": [
+          "REQ-S04-004",
+          "REQ-S04-007",
+          "REQ-S04-010"
+        ],
+        "missing_review": "identity and privacy acceptance"
+      },
+      {
+        "stage": 5,
+        "open": [
+          "REQ-S05-001",
+          "REQ-S05-002",
+          "REQ-S05-003",
+          "REQ-S05-004",
+          "REQ-S05-005",
+          "REQ-S05-007",
+          "REQ-S05-008",
+          "REQ-S05-009"
+        ],
+        "missing_review": "tax and printer validation"
+      },
+      {
+        "stage": 6,
+        "open": [
+          "REQ-S06-001",
+          "REQ-S06-002",
+          "REQ-S06-003",
+          "REQ-S06-004",
+          "REQ-S06-005",
+          "REQ-S06-007",
+          "REQ-S06-008"
+        ],
+        "missing_review": "merchant acceptance"
+      },
+      {
+        "stage": 7,
+        "open": [
+          "REQ-S07-004",
+          "REQ-S07-007"
+        ],
+        "missing_review": "messaging consent and provider review"
+      },
+      {
+        "stage": 8,
+        "open": [],
+        "missing_review": "wallet privacy and retention"
+      },
+      {
+        "stage": 9,
+        "open": [
+          "REQ-S09-001",
+          "REQ-S09-002",
+          "REQ-S09-003",
+          "REQ-S09-004",
+          "REQ-S09-005",
+          "REQ-S09-006",
+          "REQ-S09-007",
+          "REQ-S09-008",
+          "REQ-S09-010"
+        ],
+        "missing_review": "signed device and store testing"
+      },
+      {
+        "stage": 10,
+        "open": [
+          "REQ-S10-001",
+          "REQ-S10-003",
+          "REQ-S10-004",
+          "REQ-S10-006",
+          "REQ-S10-008",
+          "REQ-S10-009",
+          "REQ-S10-011"
+        ],
+        "missing_review": "language quality and data rights"
+      },
+      {
+        "stage": 11,
+        "open": [
+          "REQ-S11-002",
+          "REQ-S11-003",
+          "REQ-S11-004",
+          "REQ-S11-006",
+          "REQ-S11-007",
+          "REQ-S11-008",
+          "REQ-S11-009"
+        ],
+        "missing_review": "financial reconciliation and partner review"
+      },
+      {
+        "stage": 12,
+        "open": [
+          "REQ-S12-001",
+          "REQ-S12-006",
+          "REQ-S12-008",
+          "REQ-S12-009",
+          "REQ-S12-011"
+        ],
+        "missing_review": "integration and vertical acceptance"
+      },
+      {
+        "stage": 13,
+        "open": [
+          "REQ-S13-002",
+          "REQ-S13-003",
+          "REQ-S13-004",
+          "REQ-S13-006",
+          "REQ-S13-007"
+        ],
+        "missing_review": "security and operational sign-off"
+      },
+      {
+        "stage": 14,
+        "open": [
+          "REQ-S14-002",
+          "REQ-S14-003",
+          "REQ-S14-009"
+        ],
+        "missing_review": "release, support and rollback authorization"
+      }
+    ]
+  },
+  "extended_repeat": {
+    "full_cart": {
+      "items": 200,
+      "amount_minor": 39900,
+      "invoice_count": 1,
+      "zero_balances": 200,
+      "changed_branch": 409,
+      "exhausted_stock": 409,
+      "balanced": true,
+      "elapsed_ms": {
+        "preview": 46,
+        "issue": 335,
+        "replay": 69
+      }
+    },
+    "checked_utc": "2026-12-31T06:06:25.971821+00:00",
+    "passed": [
+      "web",
+      "anonymous rejection",
+      "session flags",
+      "registration",
+      "inventory",
+      "tax and idempotency",
+      "balanced journals",
+      "scoped movement cursor after checkout replay",
+      "catalog stock reconciles with uncosted valuation",
+      "owner tags and stale revision rejection",
+      "line warranty and idempotent replay",
+      "confirmed month-end renewal",
+      "private reminder delivery and acknowledgement",
+      "filtered wallet isolation",
+      "split tax reconciliation",
+      "private profile and contact search",
+      "single-use rewards link and feedback inbox",
+      "deduplicated local receipt delivery",
+      "reviewed schedule and channel opt-out",
+      "consumer rewards export and unlink",
+      "QR and PDF",
+      "consumer claim",
+      "owner isolation",
+      "verification and revocation",
+      "owner controls",
+      "sparse demand",
+      "audit correlation",
+      "bounded analytics",
+      "store metrics",
+      "event delivery",
+      "warranty and expense budget",
+      "loyalty reversal",
+      "full return and balanced journals",
+      "private upload",
+      "OCR worker and review",
+      "typed OCR with raster coordinates",
+      "owner-only preview ticket",
+      "single-page PDF raster and duplicate handling",
+      "private document deletion job",
+      "currency-isolated category allocation and CSV",
+      "single-use private group invitation",
+      "field selection and membership revocation"
+    ],
+    "revocation_probe": {
+      "cycles": 20,
+      "immediate_verify_404": 20,
+      "immediate_read_404": 20,
+      "wait_between_revoke_and_verify": false,
+      "last_link_revoked": true
+    },
+    "store_probe": {
+      "workers": 4,
+      "store_reads": {
+        "count": 120,
+        "p95_ms": 603.26,
+        "maximum_ms": 848.39
+      },
+      "checkout_replays": {
+        "count": 120,
+        "p95_ms": 776.02,
+        "maximum_ms": 1010.88
+      },
+      "invoices_after_replay": 1
+    },
+    "api_timing_ms": {
+      "requests": 483,
+      "p95": 438,
+      "maximum": 1011,
+      "store_listing": [
+        33,
+        125,
+        142,
+        148,
+        148,
+        109,
+        740,
+        801,
+        234,
+        135,
+        155,
+        187,
+        159,
+        147,
+        159,
+        96,
+        122,
+        78,
+        76,
+        197,
+        159,
+        123,
+        105,
+        94,
+        120,
+        106,
+        603,
+        545,
+        144,
+        148,
+        141,
+        95,
+        130,
+        109,
+        233,
+        231,
+        142,
+        159,
+        113,
+        185,
+        154,
+        84,
+        107,
+        157,
+        165,
+        143,
+        167,
+        124,
+        178,
+        193,
+        848,
+        137,
+        203,
+        133,
+        179,
+        117,
+        74,
+        76,
+        102,
+        112,
+        147,
+        181,
+        115,
+        88,
+        112,
+        132,
+        135,
+        96,
+        157,
+        102,
+        120,
+        166,
+        178,
+        689,
+        640,
+        162,
+        189,
+        142,
+        122,
+        311,
+        134,
+        366,
+        254,
+        238,
+        133,
+        163,
+        87,
+        68,
+        94,
+        100,
+        114,
+        129,
+        130,
+        537,
+        685,
+        160,
+        148,
+        129,
+        100,
+        93,
+        131,
+        79,
+        176,
+        147,
+        253,
+        192,
+        220,
+        253,
+        219,
+        150,
+        110,
+        85,
+        69,
+        70,
+        79,
+        71,
+        76,
+        74,
+        487,
+        494,
+        74,
+        33
+      ]
+    },
+    "synthetic": true,
+    "secure_cookie_required": true
+  },
+  "four_register_trials": [
+    {
+      "synthetic": true,
+      "postgres_major": 17,
+      "catalog_products": 32,
+      "host": "x86_64",
+      "cpu_quota": "400000 100000",
+      "memory_limit_bytes": "17179869184",
+      "workload": {
+        "checkout": {
+          "operations": 120,
+          "parallel": 4,
+          "error_percent": 0,
+          "per_second": 17.44,
+          "p50_ms": 208.86,
+          "p95_ms": 421.99,
+          "p99_ms": 637.42
+        },
+        "store_listing": {
+          "operations": 120,
+          "parallel": 1,
+          "error_percent": 0,
+          "per_second": 20.37,
+          "p50_ms": 39.73,
+          "p95_ms": 89.78,
+          "p99_ms": 221.68
+        },
+        "receipt_pdf": {
+          "operations": 24,
+          "parallel": 3,
+          "error_percent": 0,
+          "per_second": 54.81,
+          "p50_ms": 29.33,
+          "p95_ms": 222.08,
+          "p99_ms": 225.0
+        },
+        "catalog_search": {
+          "operations": 64,
+          "parallel": 4,
+          "error_percent": 0,
+          "per_second": 75.09,
+          "p50_ms": 47.62,
+          "p95_ms": 74.75,
+          "p99_ms": 101.11
+        },
+        "dashboard": {
+          "operations": 40,
+          "parallel": 4,
+          "error_percent": 0,
+          "per_second": 68.28,
+          "p50_ms": 54.84,
+          "p95_ms": 77.4,
+          "p99_ms": 78.44
+        },
+        "sandbox_retries": {
+          "operations": 24,
+          "parallel": 4,
+          "error_percent": 0,
+          "per_second": 32.54,
+          "p50_ms": 88.96,
+          "p95_ms": 252.85,
+          "p99_ms": 256.45
+        },
+        "ocr_enqueue": {
+          "operations": 8,
+          "parallel": 2,
+          "error_percent": 0,
+          "per_second": 31.32,
+          "p50_ms": 59.48,
+          "p95_ms": 81.56,
+          "p99_ms": 81.56
+        },
+        "ocr_processing": {
+          "operations": 8,
+          "parallel": 2,
+          "error_percent": 0,
+          "per_second": 7.85,
+          "p50_ms": 245.63,
+          "p95_ms": 282.68,
+          "p99_ms": 282.68
+        },
+        "offline_reconnect": {
+          "operations": 120,
+          "parallel": 4,
+          "error_percent": 0,
+          "per_second": 50.51,
+          "p50_ms": 71.69,
+          "p95_ms": 121.73,
+          "p99_ms": 155.85
+        }
+      },
+      "database_profile": {
+        "checkout": {
+          "locks": {
+            "samples": 417,
+            "with_waiters": 411,
+            "peak_waiters": 3,
+            "oldest_observed_ms": 410.14
+          },
+          "locking": {
+            "calls": 240,
+            "total_ms": 17557.5,
+            "p95_ms": 229.73
+          },
+          "other": {
+            "calls": 2160,
+            "total_ms": 5213.39,
+            "p95_ms": 6.1
+          }
+        },
+        "sandbox_retries": {
+          "locks": {
+            "samples": 43,
+            "with_waiters": 39,
+            "peak_waiters": 3,
+            "oldest_observed_ms": 170.82
+          },
+          "locking": {
+            "calls": 48,
+            "total_ms": 1489.23,
+            "p95_ms": 89.51
+          },
+          "other": {
+            "calls": 123,
+            "total_ms": 283.09,
+            "p95_ms": 4.15
+          }
+        },
+        "offline_reconnect": {
+          "locks": {
+            "samples": 165,
+            "with_waiters": 160,
+            "peak_waiters": 3,
+            "oldest_observed_ms": 40.88
+          },
+          "locking": {
+            "calls": 240,
+            "total_ms": 5372.34,
+            "p95_ms": 62.57
+          },
+          "other": {
+            "calls": 360,
+            "total_ms": 685.02,
+            "p95_ms": 4.23
+          }
+        }
+      },
+      "resources": {
+        "api_driver_cpu_seconds": 11.791,
+        "duration_seconds": 17.554,
+        "driver_max_rss_kib": 180012,
+        "postgres_delta": {
+          "blocks_read": 446,
+          "buffer_hits": 68704,
+          "wal_bytes": 835656
+        },
+        "retry_query_plan": "Index Scan",
+        "window": "from checkout through reconnect and trial balance"
+      },
+      "recovery": {
+        "unconfigured_provider": "409, then 1 accepted and 23 duplicates after configuration",
+        "storage_error": "500, rolled back, retry accepted",
+        "queue_size_without_worker": 8,
+        "worker_recovery_seconds": 1.063,
+        "failed_migration": "version and records unchanged",
+        "database_restart_seconds": 1.939,
+        "restore_and_compare_seconds": 1.75,
+        "lost_or_duplicated_rows": 0
+      },
+      "rows_verified": {
+        "invoices": 120,
+        "stock_movements": 121,
+        "journals": 120,
+        "points": 120,
+        "provider_events": 1,
+        "sandbox_payments": 1,
+        "documents": 8
+      },
+      "runtime": {
+        "role": "grove_runtime",
+        "active_policies": 89,
+        "bypass": false
+      }
+    },
+    {
+      "synthetic": true,
+      "postgres_major": 17,
+      "catalog_products": 32,
+      "host": "x86_64",
+      "cpu_quota": "400000 100000",
+      "memory_limit_bytes": "17179869184",
+      "workload": {
+        "checkout": {
+          "operations": 120,
+          "parallel": 4,
+          "error_percent": 0,
+          "per_second": 13.45,
+          "p50_ms": 263.7,
+          "p95_ms": 511.38,
+          "p99_ms": 651.92
+        },
+        "store_listing": {
+          "operations": 120,
+          "parallel": 1,
+          "error_percent": 0,
+          "per_second": 17.98,
+          "p50_ms": 45.12,
+          "p95_ms": 111.29,
+          "p99_ms": 238.9
+        },
+        "receipt_pdf": {
+          "operations": 24,
+          "parallel": 3,
+          "error_percent": 0,
+          "per_second": 53.98,
+          "p50_ms": 51.2,
+          "p95_ms": 83.46,
+          "p99_ms": 88.98
+        },
+        "catalog_search": {
+          "operations": 64,
+          "parallel": 4,
+          "error_percent": 0,
+          "per_second": 61.18,
+          "p50_ms": 55.52,
+          "p95_ms": 117.84,
+          "p99_ms": 145.11
+        },
+        "dashboard": {
+          "operations": 40,
+          "parallel": 4,
+          "error_percent": 0,
+          "per_second": 68.11,
+          "p50_ms": 56.87,
+          "p95_ms": 75.45,
+          "p99_ms": 78.67
+        },
+        "sandbox_retries": {
+          "operations": 24,
+          "parallel": 4,
+          "error_percent": 0,
+          "per_second": 34.7,
+          "p50_ms": 103.87,
+          "p95_ms": 139.9,
+          "p99_ms": 154.98
+        },
+        "ocr_enqueue": {
+          "operations": 8,
+          "parallel": 2,
+          "error_percent": 0,
+          "per_second": 19.42,
+          "p50_ms": 96.33,
+          "p95_ms": 126.71,
+          "p99_ms": 126.71
+        },
+        "ocr_processing": {
+          "operations": 8,
+          "parallel": 2,
+          "error_percent": 0,
+          "per_second": 4.88,
+          "p50_ms": 350.32,
+          "p95_ms": 509.83,
+          "p99_ms": 509.83
+        },
+        "offline_reconnect": {
+          "operations": 120,
+          "parallel": 4,
+          "error_percent": 0,
+          "per_second": 23.65,
+          "p50_ms": 138.83,
+          "p95_ms": 447.38,
+          "p99_ms": 535.6
+        }
+      },
+      "database_profile": {
+        "checkout": {
+          "locks": {
+            "samples": 497,
+            "with_waiters": 488,
+            "peak_waiters": 3,
+            "oldest_observed_ms": 391.8
+          },
+          "locking": {
+            "calls": 240,
+            "total_ms": 22969.86,
+            "p95_ms": 266.28
+          },
+          "other": {
+            "calls": 2160,
+            "total_ms": 6296.75,
+            "p95_ms": 7.99
+          }
+        },
+        "sandbox_retries": {
+          "locks": {
+            "samples": 49,
+            "with_waiters": 44,
+            "peak_waiters": 3,
+            "oldest_observed_ms": 65.24
+          },
+          "locking": {
+            "calls": 48,
+            "total_ms": 1413.78,
+            "p95_ms": 80.24
+          },
+          "other": {
+            "calls": 123,
+            "total_ms": 238.41,
+            "p95_ms": 4.44
+          }
+        },
+        "offline_reconnect": {
+          "locks": {
+            "samples": 261,
+            "with_waiters": 255,
+            "peak_waiters": 3,
+            "oldest_observed_ms": 398.84
+          },
+          "locking": {
+            "calls": 240,
+            "total_ms": 11830.57,
+            "p95_ms": 158.85
+          },
+          "other": {
+            "calls": 360,
+            "total_ms": 1262.14,
+            "p95_ms": 9.46
+          }
+        }
+      },
+      "resources": {
+        "api_driver_cpu_seconds": 15.503,
+        "duration_seconds": 24.059,
+        "driver_max_rss_kib": 180116,
+        "postgres_delta": {
+          "blocks_read": 457,
+          "buffer_hits": 69249,
+          "wal_bytes": 835776
+        },
+        "retry_query_plan": "Index Scan",
+        "window": "from checkout through reconnect and trial balance"
+      },
+      "recovery": {
+        "unconfigured_provider": "409, then 1 accepted and 23 duplicates after configuration",
+        "storage_error": "500, rolled back, retry accepted",
+        "queue_size_without_worker": 8,
+        "worker_recovery_seconds": 1.679,
+        "failed_migration": "version and records unchanged",
+        "database_restart_seconds": 1.843,
+        "restore_and_compare_seconds": 5.459,
+        "lost_or_duplicated_rows": 0
+      },
+      "rows_verified": {
+        "invoices": 120,
+        "stock_movements": 121,
+        "journals": 120,
+        "points": 120,
+        "provider_events": 1,
+        "sandbox_payments": 1,
+        "documents": 8
+      },
+      "runtime": {
+        "role": "grove_runtime",
+        "active_policies": 89,
+        "bypass": false
+      }
+    }
+  ]
+}

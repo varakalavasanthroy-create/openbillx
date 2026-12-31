@@ -108,11 +108,17 @@ class PairedFiles(unittest.TestCase):
                                 {
                                     "tenant_id": fixture.tenant,
                                     "role": "cashier",
-                                    "store_ids": [fixture.shop],
+                                    "store_ids": None,
                                 }
                             ],
                         }
                     )
+                if (
+                    self.path == "/api/v1/stores?limit=2"
+                    and auth == "Bearer " + fixture.session
+                    and self.headers["X-Tenant"] == fixture.tenant
+                ):
+                    return self.reply([{"id": fixture.shop}])
                 if self.path == "/api/v1/device/store" and auth == "Bearer " + fixture.credential:
                     return self.reply(
                         {
@@ -247,6 +253,41 @@ class PairedFiles(unittest.TestCase):
                 self.session,
                 True,
             )
+
+        for assigned in (None, [], [secrets.token_hex(16)]):
+
+            def deny_unassigned(req):
+                self.assertEqual(req.method, "GET", "Do not consume the pairing code")
+                self.assertEqual(req.headers["authorization"], "Bearer " + self.session)
+                if req.url.path == "/api/v1/me":
+                    return httpx.Response(
+                        200,
+                        json={
+                            "user": {"id": self.actor},
+                            "memberships": [
+                                {"tenant_id": self.tenant, "role": "manager", "store_ids": assigned}
+                            ],
+                        },
+                    )
+                self.assertIsNone(assigned)
+                self.assertEqual(req.url.path, "/api/v1/stores")
+                self.assertEqual(req.headers["x-tenant"], self.tenant)
+                return httpx.Response(200, json=[{"id": self.shop}, {"id": secrets.token_hex(16)}])
+
+            original = self.state.copy()
+            with httpx.Client(transport=httpx.MockTransport(deny_unassigned)) as link:
+                with self.assertRaisesRegex(ValueError, "checkout permission"):
+                    paired.pair(
+                        self.state,
+                        link,
+                        self.state["base"],
+                        self.tenant,
+                        self.shop,
+                        self.code,
+                        self.session,
+                        True,
+                    )
+            self.assertEqual(original, self.state)
 
     def test_modified_ciphertext_fails_closed(self):
         with closing(sqlite3.connect(self.db)) as db:

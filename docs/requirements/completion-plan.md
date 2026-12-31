@@ -463,7 +463,7 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 ### Remaining instructions
 
-- **REQ-S14-002** — Source archive reproduced, clean installation and seed verified. Repeat self-host guide using the exact built images and compare native package reproducibility on the reviewed signing toolchains.
+- **REQ-S14-002** — Source archive reproduced, clean installation and seed verified. Review the self-host restart report for each candidate and reproduce signed packages with approved toolchains.
 - **REQ-S14-003** — Perform release-tree, native binary, bundled asset and transitive license clearance before redistribution.
 - **REQ-S14-009** — Produce signed release packages, checksums, image digests, notices and independent provenance for approved targets.
 

@@ -39,3 +39,7 @@ See the [acceptance report and commands](../../release/acceptance-report.md), [r
 ## Checkout revision c7a962c
 
 All four developer archives have a further same-source comparison using the Intel simulator option. See the [verification record](../../quality/mobile/checkout-comparison.json). Independent approval remains open.
+
+## Self-host restart verification
+
+Follow the [disposable Linux procedure](../../ops/deploy.md#disposable-restart-verification) for REQ-S14-002. The [two failure-path tests](../../quality/compose-restart-tests.xml) passed on Python 3.12 with a Starlette client deprecation warning. They cover missing and changed files, altered data, changed images and incomplete workflows. For each candidate, retain the separate Self-host restart workflow result for the exact commit and review native package differences and signing evidence before acceptance. The verifier changes no application data or schema outside its disposable project.

@@ -95,3 +95,15 @@ Use the [database boundary guide](../security/database-boundaries.md) to review 
 2. Run the owner migration once with the restricted runtime role configured. Reapply the upgrade to verify it is a no-op. One new organization should match each existing tenant's original display name. Existing stores must retain their IDs. No preexisting session or staff invitation should enroll a device.
 3. Verify revision 0018, 89 policies and 57 protected application tables. The metadata table is separate. Check that the runtime cannot change migration history. It should see no rows in an unscoped transaction. Compare the original data and file digests. Confirm the store and credential composite keys in the [migration](../../services/api/migrations/versions/0018_tenant_devices.py).
 4. Start the matching API, worker and web build. Run a synthetic [enrollment and revocation](tenant-devices.md), verify store isolation and repeat the readiness checks after restart. For rollback before accepting writes, restore the prior dump, files and matching 0017 services together. If subsequent writes exist, stop and reconcile them first. Restoring an old backup can revive an earlier credential. Keep the service isolated until revoked grants have been reconciled.
+
+## Disposable restart verification
+
+Use Python 3.12, Git, GNU Make and Docker Compose v2 on a Linux test host with the local Docker socket and free loopback port 3000. Run this only from a trusted checkout. The build executes the code at the committed revision.
+
+```sh
+python3 scripts/verify_compose_restart.py > /tmp/openbillx-restart.json
+```
+
+The verifier exports Git HEAD into a temporary directory and creates new local credentials, a random Compose project and separate volumes. It builds and migrates the developer stack, runs synthetic merchant and wallet checks through the web proxy, and issues a 200-line sale. It then calls `make restart-dev` and compares the schema version, ordered rows from seven populated tables, retained document checksums and four running image IDs. A second set of workflows must pass on those same images. On exit it asks Compose to remove only this temporary project and its volumes. If the host loses power, check the unique project name in the job output before cleaning up orphaned test resources.
+
+Require a successful exit and check the commit in the JSON report before recording results. The Self-host restart workflow retains that report for seven days. It excludes database contents, file identifiers and credentials. This exercises a planned restart in development. Verify HTTPS ingress, failover and recovery from independent backups separately.

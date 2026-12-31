@@ -32,6 +32,10 @@
     "sha256": "e248daa7feaff3e5ec7c00de904da402cfc8326f528933dde907f2a443801ae9"
   },
   {
+    "path": ".github/workflows/compose-restart.yml",
+    "sha256": "ca299070b14ccce994ca546319e964c7dc54ab12a4e3381e7f82c5c747eea070"
+  },
+  {
     "path": ".gitignore",
     "sha256": "75f920f70a47ba1f7f0ac7af9c04930ad87ce8b5f13e46fbbc595c98f8f24573"
   },
@@ -1065,7 +1069,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-14.md",
-    "sha256": "dd24f6b4e73f31b5c29b8af8a8e8798e28ce6d6aad1710b5a07fb4cd8296efdf"
+    "sha256": "dd48d0acf1613902bc6386504737db0f39fc51bc56e76f9fcc6622bb7b33e0db"
   },
   {
     "path": "docs/implementation/milestones.csv",
@@ -1125,7 +1129,7 @@
   },
   {
     "path": "docs/ops/deploy.md",
-    "sha256": "52d4ff7decddb870726df5b5492cb8ff41d7d524d9d3ae50164593e9b1376a97"
+    "sha256": "2cb785fa436d89d046da98c20cf174757d0f7294419ff9d0ea7b2dadc116bcbb"
   },
   {
     "path": "docs/ops/incident-response.md",
@@ -1218,6 +1222,10 @@
   {
     "path": "docs/quality/checkout-repeat.json",
     "sha256": "ed2b2dff845ed89926551facd56e5aaa037e878463fdf960907c0cad73657f15"
+  },
+  {
+    "path": "docs/quality/compose-restart-tests.xml",
+    "sha256": "8cd5c3a638935294e2bbd3648faebf5d4db60d1420141cb660ce3c71a21acd87"
   },
   {
     "path": "docs/quality/connected-clients.md",
@@ -1565,7 +1573,7 @@
   },
   {
     "path": "docs/requirements/completion-plan.md",
-    "sha256": "2194929c9f9b675eb91590836f719ab32974dcbb546c888c2c9b414c4378506d"
+    "sha256": "745353861fc33662fc4f5b86e109832d66fa1079e194c1979f10f507837938a6"
   },
   {
     "path": "docs/requirements/coverage-report.md",
@@ -1609,7 +1617,7 @@
   },
   {
     "path": "docs/requirements/review-matrix.csv",
-    "sha256": "f0574fb4b1d171fe822551afb04a7eaf141476d82ee17403dbb602d272f99e3c"
+    "sha256": "0b5e5d233f8263c2d6cbce6d616b77e289ce2a042a222c2c3b4adef821a01d35"
   },
   {
     "path": "docs/requirements/source-matrix.csv",
@@ -1617,7 +1625,7 @@
   },
   {
     "path": "docs/requirements/traceability.csv",
-    "sha256": "d2c3fa3f954faa49d3b64b83f302e382ca17f8be5ea477c3ca04ba430f8e4f54"
+    "sha256": "ddebbf75555f2503e229cf573730101702d5d527b266f51d39f1881892b02f97"
   },
   {
     "path": "docs/requirements/user-stories/GAP-001.md",
@@ -2429,7 +2437,11 @@
   },
   {
     "path": "scripts/validate_traceability.py",
-    "sha256": "f69363cfbbeb639c39d6e2eb2c838a22a93897254d8076e7e50a5452e72e91bc"
+    "sha256": "7ba68b57a2777726b827fd17cda65d7fda71371dd3bd748e875d735de911781d"
+  },
+  {
+    "path": "scripts/verify_compose_restart.py",
+    "sha256": "c89f14dbb41ef16418b0e0be86b9545e965e1c8da234812ffce465576b4b9aac"
   },
   {
     "path": "scripts/verify_release.py",
@@ -2754,6 +2766,10 @@
   {
     "path": "tests/test_commit_boundary.py",
     "sha256": "7c9e68f6a1350ef578d411c86edf260f77f5a012f64ee51f5b5406f1dd0b4e19"
+  },
+  {
+    "path": "tests/test_compose_restart.py",
+    "sha256": "ea78a795c39ac8be3acd3479344ff314343b9d1b864cad92c8ffa1a03f294cdc"
   },
   {
     "path": "tests/test_contract_gates.py",

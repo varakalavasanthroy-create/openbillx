@@ -5,6 +5,7 @@ import io
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from gap_review import delta
 from stage_plan import completion_plan, outstanding, reconcile
 
 ROOT = Path(__file__).resolve().parents[1] / "docs"
@@ -154,6 +155,8 @@ def render():
             "",
             "## Source reconciliation",
             "",
+            "The [delta register](delta.csv) covers each unresolved instruction, the 15 priority scenarios, the 68 competitor entries and 29 benchmark areas. A local test checks the linked product behavior only. The evidence limit identifies additional verification, including where the primary link has already passed. Review requirements identify dependencies and do not imply permission for payment, aggregation, messaging or clinical services.",
+            "",
             "The archive contains 68 competitor entries plus one separate benchmark with 29 areas. Crater and InvoiceShelf share one source number. The report's 25 model references occupy 21 grouped rows. The inventory also has 105 software rows, 15 dataset rows and four tool groups expanded to 46 candidates. See the [hash and counts](../research/provenance.json), [section and URL index](../research/source-index.csv) and [observations](../research/verification-recovery.csv).",
             "",
             "All 69 profiles have limited evidence. A source can substantiate one observation while availability, limitations, pricing, user complaints or region remain unverified. Unsupported claims remain unverified. This report never infers that a competitor lacks a capability.",
@@ -176,6 +179,10 @@ def render():
     return {
         "completion-plan.md": completion_plan(prompts, stages, requirements),
         "review-matrix.csv": matrix,
+        "delta.csv": csv_string(
+            "source feature scope requirement_id stage platform dependency_stages priority local_status evidence review_requirement review_owner next_check evidence_limit live_verified".split(),
+            delta(table, related, read("research/benchmark.csv")),
+        ),
         "source-matrix.csv": sources,
         "evidence-summary.md": "\n".join(lines),
     }

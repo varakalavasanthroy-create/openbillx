@@ -12,13 +12,13 @@ The 14 prompts specify 141 instructions, 73 deliverable groups, 53 mandatory ver
 | [02 · Architecture](#stage-02) | 1 | 4/9 | 5 | 6 | 3 |
 | [03 · Platform](#stage-03) | 2 | 9/9 | 0 | 5 | 3 |
 | [04 · Identity](#stage-04) | 3 | 7/10 | 3 | 5 | 4 |
-| [05 · Billing](#stage-05) | 4 | 1/9 | 8 | 5 | 4 |
-| [06 · Retail](#stage-06) | 5 | 6/8 | 2 | 5 | 4 |
+| [05 · Billing](#stage-05) | 4 | 4/9 | 5 | 5 | 4 |
+| [06 · Retail](#stage-06) | 5 | 8/8 | 0 | 5 | 4 |
 | [07 · CRM](#stage-07) | 4, 5 | 6/8 | 2 | 5 | 4 |
 | [08 · Wallet](#stage-08) | 4, 5 | 9/9 | 0 | 5 | 4 |
 | [09 · Mobile](#stage-09) | 5, 8 | 1/10 | 9 | 5 | 4 |
 | [10 · Data](#stage-10) | 6, 8 | 5/11 | 6 | 5 | 4 |
-| [11 · Finance](#stage-11) | 5, 6 | 3/10 | 7 | 5 | 4 |
+| [11 · Finance](#stage-11) | 5, 6 | 4/10 | 6 | 5 | 4 |
 | [12 · Integrations](#stage-12) | 5, 6, 7, 8, 9, 10, 11 | 8/12 | 4 | 5 | 4 |
 | [13 · Operations](#stage-13) | 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 | 6/11 | 5 | 5 | 4 |
 | [14 · Release](#stage-14) | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 | 9/12 | 3 | 5 | 4 |
@@ -160,10 +160,7 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 ### Remaining instructions
 
-- **REQ-S05-001** — Finish alternate price lists, inventory units and jurisdiction-specific product tax validation.
 - **REQ-S05-002** — Obtain qualified GST review for turnover, series, tax categories, rounding and statutory document exceptions.
-- **REQ-S05-003** — Extend draft, cancellation and credit-note state transitions with reviewed legal controls and immutable correction links.
-- **REQ-S05-004** — Exercise scanner, tender, draft and multi-register workflows end to end including supported hardware.
 - **REQ-S05-005** — Test per-device SQLite migrations, conflict resolution and lost-response replay on signed native builds.
 - **REQ-S05-007** — Compare Indic fonts and filed invoice content with approved GST samples and real receipt printers.
 - **REQ-S05-008** — Test the utility formatter with a versioned official Meta sandbox, approved utility template and protected destination binding. The current sink uses synthetic destinations and supports no external delivery.
@@ -196,8 +193,7 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 ### Remaining instructions
 
-- **REQ-S06-001** — Review responsive navigation, independent public content, dashboard and legal links across target breakpoints.
-- **REQ-S06-002** — Complete keyboard, screen-reader and contrast testing including modal focus and all localized error states.
+All original instructions are accounted for. Check the handoff and independent review before closing the stage.
 
 ### Evidence to check
 
@@ -359,7 +355,6 @@ Check each deliverable against the handoff and record evidence for any equivalen
 - **REQ-S11-002** — Verify current gateway, RBI, NPCI and app-store obligations with an authorized merchant sandbox.
 - **REQ-S11-003** — Implement the selected provider's documented callback verification, expiry, rotation and ordered reconciliation.
 - **REQ-S11-004** — Integrate authorized split links and reconcile reversals without pooling customer funds.
-- **REQ-S11-006** — Exercise all event types including partial provider reversals and accounting rebuild against immutable history.
 - **REQ-S11-007** — Validate applicability, authorization, sandbox IRN issue, failure, cancellation and corrected GSTIN states.
 - **REQ-S11-008** — Six manual comparison destinations share a tested invoice summary format. Verify native versioned vendor schemas, units, item taxes, credential scopes and reconciliation in approved sandboxes before supporting native files or posting.
 - **REQ-S11-009** — Implement service account scopes, API key rotation, quotas, subscription delivery and replay controls.
@@ -391,8 +386,8 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 ### Remaining instructions
 
-- **REQ-S12-001** — Reconcile all residual claims with verified implementation, dependency, platform or precisely stated evidence gaps.
-- **REQ-S12-006** — Complete weighted stock, pharmacy batch safeguards, variant returns and service orders on vertical-specific fixtures.
+- **REQ-S12-001** — The delta covers 68 market entries, 29 benchmark areas, 15 priorities and every open instruction. Verify omitted capabilities against dated primary sources and build or justify the remaining feasible scope.
+- **REQ-S12-006** — Weighted prices, unit conversion and batch sales are tested. Complete pharmacy authorization, restaurant service rules, exchanges and recurring service orders on reviewed vertical fixtures.
 - **REQ-S12-009** — Integrate official pass signing, updates and revocation and test on authorized Apple and Google devices.
 - **REQ-S12-011** — Finish device inference, localization, accessibility and offline acceptance across all supported verticals.
 

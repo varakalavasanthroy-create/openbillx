@@ -1753,3 +1753,44 @@ details.engagement {
     padding: 14px;
   }
 }
+.ledger-table {
+  overflow: auto;
+  max-width: 100%;
+  margin: 1rem 0;
+}
+.ledger-table td {
+  white-space: nowrap;
+}
+.held-sale {
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.held-sale details,
+.held-sale ul {
+  margin: 0.8rem 0;
+}
+.ledger-measures div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.ledger-measures dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.ledger-measures dt::first-letter {
+  text-transform: uppercase;
+}
+.cart-item .discount-field {
+  display: block;
+  font-size: 12px;
+  margin-top: 8px;
+}
+.cart-item .discount-field input {
+  width: 100%;
+  max-width: 120px;
+}

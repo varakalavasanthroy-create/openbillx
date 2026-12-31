@@ -23,7 +23,7 @@ REF = r"^[A-Za-z0-9][A-Za-z0-9._/-]{2,79}$"
 class BankPosting(Input):
     invoice_id: str
     reference: str = Field(pattern=REF)
-    kind: Literal["collection", "refund"]
+    kind: Literal["collection", "refund", "chargeback"]
     amount_minor: int = Field(strict=True, gt=0, le=MAX_MINOR)
     fee_minor: int = Field(default=0, strict=True, ge=0, le=MAX_MINOR)
     currency: Literal["INR"]
@@ -118,6 +118,17 @@ def record(
         if fee:
             lines.append(entry("processing_fees", debit=fee))
         received += amount
+    elif data.kind == "chargeback":
+        if amount > received or fee:
+            fail("Chargeback exceeds collections or includes a fee", 409)
+        # A bank reversal can extinguish a refund already owed to this buyer.
+        payable = min(amount, max(0, -outstanding))
+        lines = [entry("bank", credit=amount)]
+        if payable:
+            lines.append(entry("refund_payable", debit=payable))
+        if amount > payable:
+            lines.append(entry("receivables", debit=amount - payable))
+        received -= amount
     else:
         if amount > -outstanding or fee:
             fail("Record only the outstanding bank refund without fees", 409)
@@ -173,8 +184,20 @@ def statements(ctx=Depends(context), db: Session = Depends(database)):
     for lines in db.scalars(select(m.Journal.lines).where(scope(ctx, m.Journal))):
         for line in lines:
             balances[line["account"]] += line["debit_minor"] - line["credit_minor"]
+    return summarize(balances)
+
+
+def summarize(balances):
     assets = {
-        k: balances[k] for k in ("bank", "cash", "receivables", "inventory", "inventory_in_transit")
+        k: balances[k]
+        for k in (
+            "bank",
+            "cash",
+            "receivables",
+            "note_receivables",
+            "inventory",
+            "inventory_in_transit",
+        )
     }
     liabilities = {
         k: -balances[k] for k in ("goods_received_not_invoiced", "refund_payable", "gst_payable")

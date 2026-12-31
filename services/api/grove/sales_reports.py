@@ -42,6 +42,10 @@ def issued_lines(
     db: Session = Depends(database),
 ) -> list[IssuedSale]:
     """Use the issued snapshot so later product edits cannot change the breakdown."""
+    return report_lines(start, end, store_id, sku, ctx, db)
+
+
+def report_lines(start, end, store_id, sku, ctx, db, cutoff=None) -> list[IssuedSale]:
     permit(ctx, "owner", "manager", "accountant")
     if start and end and start > end:
         fail("Start must be on or before end", 422)
@@ -56,6 +60,8 @@ def issued_lines(
         if db.scalar(select(store.id).where(scope(ctx, store), store.id == store_id)) is None:
             fail("Store not found", 404)
         query = query.where(inv.store_id == store_id)
+    if cutoff is not None:
+        query = query.where(inv.created_at < cutoff)
     if start:
         query = query.where(day >= start.isoformat())
     if end:

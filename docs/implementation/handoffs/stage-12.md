@@ -37,3 +37,7 @@ In Campaigns, an owner or a manager with all-store access can draft one plain-te
 A linked customer can opt in under My rewards after granting marketing permission. A local channel block, a new marketing decision, unlinking or withdrawing the separate sponsored purpose prevents further delivery. The customer must request the placement online. It is never printed on an invoice. A day stamp on the active link enforces a daily limit in India. It contains no offer identifier. Each response increments a total served counter and, for a valid shared code, a referral counter. No purchase or customer IDs are sent to advertisers. Reports round down to groups of five and suppress smaller counts. These numbers measure successful requests, not verified human views or purchases.
 
 See [the browser exercise](../../../tests/e2e/engagement.spec.ts) and [the API exercises](../../../tests/test_sponsored.py). This is web and API evidence for REQ-S12-008. Native placement, lawful-basis review, real sponsors and commercial terms remain outside this local acceptance.
+
+## Billing and reporting update
+
+The [delta](../../requirements/delta.csv) adds the 29 benchmark areas to the 68 competitor entries, 15 priority scenarios and open obligations. It preserves the primary test and points to the remaining owner and evidence limit. A local match does not determine price, reach, current availability or legal entitlement. Follow up on omissions and grouped claims before closing the analysis.

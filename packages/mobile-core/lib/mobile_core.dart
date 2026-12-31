@@ -195,8 +195,9 @@ Json catalogQuote(Json product) => {
   'tax_inclusive': product['tax_inclusive'] == true,
 };
 
-int lineTotal(Json product, int count) {
-  final base = (product['price_minor'] as int) * count;
+int lineTotal(Json product, int count, {int discountMinor = 0}) {
+  final base = (product['price_minor'] as int) * count - discountMinor;
+  if (discountMinor < 0 || base < 0) throw ArgumentError.value(discountMinor);
   if (product['tax_inclusive'] == true) return base;
   return base + (base * (product['tax_bps'] as int) + 5000) ~/ 10000;
 }

@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from . import db as m
 from .auth import context, database, permit, scope
 from .domain import audit, fail, request_digest
-from .schemas import Input, Sale, SaleLine
+from .schemas import STATE_CODE, Input, Sale, SaleLine
 
 router = APIRouter(prefix="/api/v1/kitchen", tags=["Kitchen"])
 
@@ -19,7 +19,7 @@ class Ticket(Input):
     table: str = Field(min_length=1, max_length=40)
     store_id: str
     lines: list[SaleLine] = Field(min_length=1, max_length=100)
-    place_of_supply: str = Field(pattern=r"^[0-9]{2}$")
+    place_of_supply: str = Field(pattern=STATE_CODE)
 
 
 def details(ticket):

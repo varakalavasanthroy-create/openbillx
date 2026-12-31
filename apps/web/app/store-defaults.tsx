@@ -4,6 +4,7 @@ import { api } from "./api";
 import { Panel, Field, Form, value } from "./ui";
 export type Defaults = {
   store_id: string;
+  state_code?: string;
   revision: number;
   language: "en" | "te" | "hi" | "ta";
   paper: "58" | "80";

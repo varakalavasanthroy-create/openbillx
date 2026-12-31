@@ -1,9 +1,31 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:mobile_core/mobile_core.dart';
 
 void main() {
+  test('shared checkout examples use the same paise as the API', () {
+    final vectors =
+        jsonDecode(
+              File(
+                '../../tests/fixtures/tender-vectors.json',
+              ).readAsStringSync(),
+            )
+            as List;
+    for (final row in vectors.cast<Json>()) {
+      expect(
+        lineTotal(
+          row,
+          row['quantity'] as int,
+          discountMinor: row['discount_minor'] as int,
+        ),
+        row['total_minor'],
+      );
+    }
+  });
   test(
     'only private tokens and links for the configured site are accepted',
     () {

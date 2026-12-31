@@ -139,6 +139,20 @@ test("compare issued sales, inspect matching lines and download the entire filte
   expect(csv.trim().split("\n")).toHaveLength(12);
   expect(csv).toContain(first.number);
   expect(csv).not.toContain("TEA");
+  for (const format of ["JSON", "PDF"]) {
+    const ready = page.waitForEvent("download");
+    await page
+      .getByRole("button", { name: "Export " + format, exact: true })
+      .click();
+    const body = await readFile(await (await ready).path());
+    if (format === "JSON") {
+      const lines = JSON.parse(body.toString("utf8"));
+      expect(lines).toHaveLength(11);
+      expect(lines.every((row: { sku: string }) => row.sku === "RC-1")).toBe(
+        true,
+      );
+    } else expect(body.subarray(0, 5).toString()).toBe("%PDF-");
+  }
   await page.route(
     "**/api/v1/reports/issued-lines.csv?*",
     (route) => route.fulfill({ status: 403 }),

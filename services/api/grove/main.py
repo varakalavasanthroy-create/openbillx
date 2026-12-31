@@ -25,6 +25,8 @@ from sqlalchemy.orm import Session as DbSession
 from starlette.concurrency import run_in_threadpool
 
 from . import (
+    billing_setup,
+    books,
     care,
     catalog,
     costing,
@@ -33,6 +35,7 @@ from . import (
     engagement,
     events,
     expenses,
+    export_jobs,
     insights,
     kitchen,
     lots,
@@ -47,6 +50,7 @@ from . import (
     shifts,
     store_preferences,
     tenancy,
+    trade,
     wallet_features,
     wallet_groups,
 )
@@ -90,6 +94,7 @@ app = FastAPI(
 )
 app.include_router(tenancy.router)
 app.include_router(expenses.router)
+app.include_router(export_jobs.router)
 app.include_router(wallet_groups.router)
 app.include_router(private_files.router)
 app.include_router(care.router)
@@ -103,6 +108,9 @@ app.include_router(identity_router)
 app.include_router(protection.router)
 app.include_router(wallet_features.router)
 app.include_router(settlements.router)
+app.include_router(trade.router)
+app.include_router(books.router)
+app.include_router(billing_setup.router)
 app.include_router(kitchen.router)
 app.include_router(loyalty.router)
 app.include_router(modules.router)
@@ -273,7 +281,7 @@ def receipt_by_token(db, token, lock=False):
     return invoice
 
 
-SCHEMA = "0020"
+SCHEMA = "0021"
 
 
 @app.get("/health/live")
@@ -797,9 +805,10 @@ def price_cart(data, ctx, db):
     }
     if len(products) != len(ids):
         fail("Record not found", 404)
+    price_list = trade.prices(db, ctx, data)
     lines = []
     for line in data.lines:
-        product = products[line.product_id]
+        product = trade.priced(products[line.product_id], price_list)
         if not product.active:
             fail("Product is inactive")
         if line.quote is not None and any(
@@ -812,6 +821,7 @@ def price_cart(data, ctx, db):
     totals = calculate(
         loyalty.apply(db, ctx, data, lines), data.place_of_supply != ctx.tenant.state_code
     )
+    trade.classify(totals, price_list)
     selected = lots.sale_lots(db, ctx, data, products)
     for issued in totals["lines"]:
         if issued["product_id"] in selected:
@@ -861,6 +871,12 @@ def checkout(
     ctx=Depends(context),
     db: DbSession = Depends(database),
 ):
+    if idempotency_key.startswith("draft:"):
+        fail("Reserved draft checkout key")
+    return issue_sale(data, idempotency_key, x_checkout_actor, ctx, db)
+
+
+def issue_sale(data, idempotency_key, x_checkout_actor, ctx, db):
     permit(ctx, "owner", "manager", "cashier")
     if x_checkout_actor is not None and x_checkout_actor != ctx.user.id:
         fail("This queued sale belongs to a different account", 403)
@@ -880,6 +896,8 @@ def checkout(
     store, previous = selected
     # Preserve the exact pre-quote digest for old pending and already-issued sales.
     payload = data.model_dump(mode="json")
+    if payload["price_list_id"] is None:
+        del payload["price_list_id"]
     if payload["coupon"] is None:
         del payload["coupon"]
     for line in payload["lines"]:
@@ -1162,6 +1180,7 @@ def refund(
         return {**output(previous), "settlement": refund_status(db, previous)}
     if datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat() <= ctx.tenant.locked_through:
         fail("Accounting period is locked", 409)
+    books.check_return(db, ctx, row.id)
     _, returned = invoice_return_history(db, row)
     originals = {line["product_id"]: line for line in row.snapshot["lines"]}
     requested = (

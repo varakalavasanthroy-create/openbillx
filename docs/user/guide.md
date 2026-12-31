@@ -159,3 +159,11 @@ Choose **Store devices** in Settings, select the store and issue one pairing cod
 ## Recover a failed receipt scan
 
 In My wallet, refresh OCR jobs. If a scan failed, use Retry saved scan to reprocess the same inspected file. A scan can run three times in total. If the stored file is unavailable, the image is unclear or retries are exhausted, upload a clearer copy or enter the purchase manually. Check the merchant, date, items and amount before saving. Scans do not add ledger entries automatically.
+
+## From the first sale to daily reconciliation
+
+1. Open the **First sale checklist** on Overview. Under Settings, confirm the business and store, seller state, optional GSTIN and INR numbering policy before saving. Saving locks the billing identity. Configure the receipt footer, language and paper, then pair devices and invite staff by store. Use synthetic data on staging.
+2. In Checkout, press **Alt + F** to focus search. Scan or type an exact SKU or barcode and press Enter. **Alt + Q** selects the first quantity. An owner or manager can enter a discount in rupees. Check the state of supply and the server total. Sandbox practice checks the cart without posting a sale.
+3. **Hold current basket** saves an online draft tied to your account and store. It does not reserve stock. Validate the held basket, check the amount and confirm cash only after receipt. Unpaid invoices remain receivables. Void unissued drafts with a reason. Issue credits for returns through Invoices.
+4. Use **Accounting → Books by date** to compare accrual revenue to cash and bank movement. Review differences against sales and valued stock, page through journal lines and download the ledger. Record a chargeback only from a confirmed bank statement.
+5. Under Overview, compare issued sales by store, date or SKU. PDF and JSON downloads use short-lived jobs that freeze matching issue lines, recheck access and expire after ten minutes. CSV is also available directly. PDFs shorten long labels. Use JSON for complete text. Protect downloaded copies and delete them under your organization's retention policy.

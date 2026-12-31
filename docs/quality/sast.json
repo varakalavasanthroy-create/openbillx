@@ -1,6 +1,6 @@
 {
   "errors": [],
-  "generated_at": "2026-12-31T16:06:09Z",
+  "generated_at": "2026-12-31T17:08:28Z",
   "metrics": {
     "_totals": {
       "CONFIDENCE.HIGH": 5,
@@ -11,7 +11,7 @@
       "SEVERITY.LOW": 12,
       "SEVERITY.MEDIUM": 8,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 12614,
+      "loc": 13420,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -38,6 +38,32 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 165,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/billing_setup.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 75,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/books.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 246,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -184,6 +210,19 @@
       "nosec": 0,
       "skipped_tests": 0
     },
+    "services/api/grove/export_jobs.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 164,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
     "services/api/grove/extraction.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -271,7 +310,7 @@
       "SEVERITY.LOW": 3,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 2347,
+      "loc": 2364,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -388,7 +427,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 112,
+      "loc": 116,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -401,7 +440,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 169,
+      "loc": 171,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -414,7 +453,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 174,
+      "loc": 194,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -466,7 +505,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 64,
+      "loc": 65,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -480,6 +519,19 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 414,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/trade.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 250,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -782,6 +834,19 @@
       "nosec": 0,
       "skipped_tests": 0
     },
+    "services/api/migrations/versions/0021_chargebacks.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 27,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
     "services/pos-agent/agent.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -859,7 +924,7 @@
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "318     token = session_for(db, account, response)\n319     return {\"user\": output(account), \"access_token\": token, \"token_type\": \"bearer\"}\n320 \n",
+      "code": "326     token = session_for(db, account, response)\n327     return {\"user\": output(account), \"access_token\": token, \"token_type\": \"bearer\"}\n328 \n",
       "col_offset": 60,
       "end_col_offset": 72,
       "filename": "services/api/grove/main.py",
@@ -870,16 +935,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'bearer'",
-      "line_number": 319,
+      "line_number": 327,
       "line_range": [
-        319
+        327
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "332         \"access_token\": session_for(db, account, response),\n333         \"token_type\": \"bearer\",\n334     }\n335 \n336 \n337 @app.post(\"/api/v1/auth/logout\")\n338 def logout(\n",
+      "code": "340         \"access_token\": session_for(db, account, response),\n341         \"token_type\": \"bearer\",\n342     }\n343 \n344 \n345 @app.post(\"/api/v1/auth/logout\")\n346 def logout(\n",
       "col_offset": 8,
       "end_col_offset": 20,
       "filename": "services/api/grove/main.py",
@@ -890,20 +955,20 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'bearer'",
-      "line_number": 333,
+      "line_number": 341,
       "line_range": [
-        330,
-        331,
-        332,
-        333,
-        334
+        338,
+        339,
+        340,
+        341,
+        342
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "893             fail(\"Idempotency key used with a different request\", 409)\n894         return {**output(previous), \"replayed\": True, \"receipt_token\": None}\n895     if datetime.now(ZoneInfo(\"Asia/Kolkata\")).date().isoformat() <= ctx.tenant.locked_through:\n",
+      "code": "911             fail(\"Idempotency key used with a different request\", 409)\n912         return {**output(previous), \"replayed\": True, \"receipt_token\": None}\n913     if datetime.now(ZoneInfo(\"Asia/Kolkata\")).date().isoformat() <= ctx.tenant.locked_through:\n",
       "col_offset": 54,
       "end_col_offset": 69,
       "filename": "services/api/grove/main.py",
@@ -914,9 +979,9 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'None'",
-      "line_number": 894,
+      "line_number": 912,
       "line_range": [
-        894
+        912
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",

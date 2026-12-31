@@ -2,7 +2,15 @@
 
 [Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application baseline c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) was an earlier private staging build with synthetic data. **Production remains blocked.**
 
-The [requirement register](../requirements/review-matrix.csv) records 85 of 141 original instructions with complete local evidence. 37 of the 93 instructions open at e4a581a now have passing local coverage. The other 56 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+The [requirement register](../requirements/review-matrix.csv) records 91 of 141 original instructions with complete local evidence. 43 of the 93 instructions open at e4a581a now have passing local coverage. The other 50 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+
+## Billing and reporting since 54c6f3e
+
+Six of the 56 original items open at that revision now have local functional coverage. REQ-S05-001, REQ-S05-003 and REQ-S05-004 cover price lists, draft states, immutable issue and checkout. REQ-S06-001 and REQ-S06-002 cover owner onboarding, report filters, access and expiring jobs. REQ-S11-006 covers internal accounting and manual bank corrections.
+
+The [focused PostgreSQL run](../quality/trade-tests.xml) contains 59 passing tests. The [ledger rerun](../quality/ledger-tests.xml) rechecked 18 cases after the cash report separated gross receipts, charges and reversals. See [checkout controls](../architecture/adr/0006-billing-controls.md) and [the ledger](../architecture/accounting-posting-rules.md). Reproduce the cross-client examples in tests/fixtures/tender-vectors.json with the Python trade tests, npm run test:web and flutter test from packages/mobile-core. Use tests/e2e/trade.spec.ts and tests/e2e/issued-sales.spec.ts for the web journeys.
+
+Local acceptance covers a keyboard scanner, synthetic INR sales, programmatic accessibility checks, internal notes and manual bank records. Actual scanners and printers, human screen-reader and translation review, professional approval of GST and corrections, signed mobile builds, production bank and provider checks remain separate release conditions. The [delta register](../requirements/delta.csv) keeps outstanding product capabilities distinct from the source claims. Do not use the private instance for real financial or customer data.
 
 ## Scan recovery
 

@@ -8,13 +8,13 @@ Compound instructions and individually tested behaviors overlap. These counts do
 | [02](../implementation/handoffs/stage-02.md) | 5 | 5 | 0 |
 | [03](../implementation/handoffs/stage-03.md) | 9 | 0 | 0 |
 | [04](../implementation/handoffs/stage-04.md) | 18 | 3 | 0 |
-| [05](../implementation/handoffs/stage-05.md) | 12 | 8 | 0 |
-| [06](../implementation/handoffs/stage-06.md) | 13 | 2 | 0 |
+| [05](../implementation/handoffs/stage-05.md) | 15 | 5 | 0 |
+| [06](../implementation/handoffs/stage-06.md) | 15 | 0 | 0 |
 | [07](../implementation/handoffs/stage-07.md) | 11 | 2 | 0 |
 | [08](../implementation/handoffs/stage-08.md) | 16 | 0 | 0 |
 | [09](../implementation/handoffs/stage-09.md) | 1 | 9 | 0 |
 | [10](../implementation/handoffs/stage-10.md) | 10 | 6 | 0 |
-| [11](../implementation/handoffs/stage-11.md) | 9 | 7 | 0 |
+| [11](../implementation/handoffs/stage-11.md) | 10 | 6 | 0 |
 | [12](../implementation/handoffs/stage-12.md) | 11 | 4 | 0 |
 | [13](../implementation/handoffs/stage-13.md) | 11 | 5 | 0 |
 | [14](../implementation/handoffs/stage-14.md) | 10 | 3 | 0 |

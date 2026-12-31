@@ -1,3 +1,4 @@
+import { Books } from "./books";
 import { useState } from "react";
 import { api, Invoice, money } from "./api";
 import { Form, Field, value, paise, Panel } from "./ui";
@@ -29,6 +30,7 @@ export function FinancialTools({
   }
   return (
     <>
+      <Books tenant={tenant} />
       <div className="split-layout">
         <Panel title="Bank entries">
           <p>
@@ -83,6 +85,7 @@ export function FinancialTools({
                 <select value={kind} onChange={(e) => setKind(e.target.value)}>
                   <option value="collection">Collection</option>
                   <option value="refund">Bank refund</option>
+                  <option value="chargeback">Bank chargeback</option>
                 </select>
               </label>
               <Field

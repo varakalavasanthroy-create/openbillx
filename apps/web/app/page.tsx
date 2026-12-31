@@ -9,6 +9,8 @@ import { BusinessSettings, NewBusiness } from "./business-settings";
 import { StoreAccess } from "./store-access";
 import { RegisterShifts } from "./register-shifts";
 import { SponsoredDesk } from "./sponsored";
+import { BillingSetup, states } from "./billing-setup";
+import { HeldSales } from "./held-sales";
 import { CartDictation } from "./cart-dictation";
 import { LotFields, lotData } from "./lot-report";
 import { StoreDefaults, type Defaults } from "./store-defaults";
@@ -43,6 +45,7 @@ import {
   Campaign,
   Customer,
   Invoice,
+  lineEstimate,
   money,
   Product,
   Profile,
@@ -122,6 +125,9 @@ export default function Workspace() {
     [online, setOnline] = useState(true),
     [queue, setQueue] = useState<Pending[]>([]),
     [busy, setBusy] = useState(false);
+  const [discounts, setDiscounts] = useState<Record<string, string>>({});
+  const [practice, setPractice] = useState(false);
+  const [selectedSupply, setSupply] = useState("");
   const [cart, setCart] = useState<Record<string, string>>({}),
     [totals, setTotals] = useState<Totals | null>(null),
     [search, setSearch] = useState(""),
@@ -145,6 +151,7 @@ export default function Workspace() {
   const [preferences, setPreferences] = useState<Defaults | null>(null);
   const activeDefaults =
     preferences?.store_id === store ? preferences : undefined;
+  const supply = selectedSupply || activeDefaults?.state_code || "36";
   const [catalogStore, setCatalogStore] = useState("");
   const profileRevision = useRef(0);
   const accountId = useRef<string | null>(null);
@@ -193,6 +200,9 @@ export default function Workspace() {
     setBudgets([]);
     setQueue([]);
     setCart({});
+    setDiscounts({});
+    setPractice(false);
+    setSupply("");
     setCustomer("");
     setCoupon("");
     setTotals(null);
@@ -316,6 +326,9 @@ export default function Workspace() {
   useEffect(() => {
     if (offlineRestored) return;
     setCart({});
+    setDiscounts({});
+    setPractice(false);
+    setSupply("");
     setStore("");
     setStores([]);
     setProducts([]);
@@ -419,7 +432,11 @@ export default function Workspace() {
         setWallet(rows.slice(0, 12));
       });
     }
-    if (tenant && store && ["Overview", "Settings", "Products"].includes(view))
+    if (
+      tenant &&
+      store &&
+      ["Overview", "Settings", "Products", "Checkout"].includes(view)
+    )
       await read<Defaults>(
         "/stores/" + store + "/preferences",
         setPreferences,
@@ -517,6 +534,8 @@ export default function Workspace() {
     return () => controller.abort();
   }, [
     cart,
+    discounts,
+    supply,
     store,
     tenant,
     customer,
@@ -526,6 +545,54 @@ export default function Workspace() {
     tender,
     products,
   ]);
+  useEffect(() => {
+    if (view !== "Checkout") return;
+    function shortcut(e: KeyboardEvent) {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target =
+        e.code === "KeyF"
+          ? document.getElementById("catalog-search")
+          : e.code === "KeyQ"
+            ? document.querySelector(
+                ".cart-item input[aria-label^='Quantity for']",
+              )
+            : null;
+      if (target instanceof HTMLInputElement) {
+        e.preventDefault();
+        target.focus();
+        target.select();
+      }
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, [view]);
+  function provisionalTotal() {
+    let total = 0;
+    if (coupon) return null;
+    for (const [id, qty] of Object.entries(cart)) {
+      const item = products.find((p) => p.id === id),
+        count = Number(qty),
+        discount = Math.round(Number(discounts[id] || 0) * 100);
+      if (
+        !item ||
+        !Number.isInteger(count) ||
+        count < 1 ||
+        count > 100000 ||
+        !Number.isSafeInteger(discount) ||
+        discount < 0 ||
+        discount > item.price_minor * count
+      )
+        return null;
+      total += lineEstimate(
+        item.price_minor,
+        count,
+        item.tax_bps,
+        item.tax_inclusive === true,
+        discount,
+      );
+    }
+    return Number.isSafeInteger(total) ? money(total) : null;
+  }
   function sale(): Sale {
     return {
       store_id: store,
@@ -534,6 +601,11 @@ export default function Workspace() {
         return {
           product_id,
           quantity,
+          ...(discounts[product_id]
+            ? {
+                discount_minor: Math.round(Number(discounts[product_id]) * 100),
+              }
+            : {}),
           quote: {
             price_minor: p.price_minor,
             tax_bps: p.tax_bps,
@@ -542,7 +614,7 @@ export default function Workspace() {
         };
       }),
       tender,
-      place_of_supply: "36",
+      place_of_supply: supply,
       ...(customer ? { customer_id: customer } : {}),
       ...(customer && coupon ? { coupon } : {}),
     };
@@ -568,6 +640,27 @@ export default function Workspace() {
     }
     setBusy(true);
     setError("");
+    if (practice) {
+      try {
+        if (!navigator.onLine)
+          throw new Error("Practice checkout needs a connection.");
+        const result = await api<{ totals: Totals }>(
+          "/pos/practice",
+          { method: "POST", body: JSON.stringify(sale()) },
+          tenant,
+        );
+        setNotice(
+          "Sandbox total " +
+            money(result.totals.total_minor) +
+            ". No invoice, payment or stock movement was recorded.",
+        );
+      } catch (e) {
+        tell(e);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     const row: Pending = {
       id: crypto.randomUUID(),
       user: profile.user.id,
@@ -576,8 +669,19 @@ export default function Workspace() {
       created: new Date().toISOString(),
     };
     try {
+      if (
+        Object.values(discounts).some(
+          (d) => d && !/^\d{1,13}(\.\d{1,2})?$/.test(d),
+        )
+      )
+        throw new Error(
+          "Discounts must be positive amounts with up to two decimal places.",
+        );
       await savePending(row);
       setCart({});
+      setDiscounts({});
+      setPractice(false);
+      setSupply("");
       setTender("cash");
       setCustomer("");
       setCoupon("");
@@ -611,6 +715,9 @@ export default function Workspace() {
           "Provisional sale saved on this device. Reconnect to issue the invoice.",
         );
       setCart({});
+      setDiscounts({});
+      setPractice(false);
+      setSupply("");
       await refresh();
     } catch (reason) {
       tell(reason);
@@ -654,6 +761,9 @@ export default function Workspace() {
       setTenant("");
       signalSessionChanged();
       setCart({});
+      setDiscounts({});
+      setPractice(false);
+      setSupply("");
       setLastReceipt("");
     } catch (reason) {
       tell(reason);
@@ -703,6 +813,23 @@ export default function Workspace() {
                 ? "Create your account to get started."
                 : "Sign in to pick up where you left off."}
             </p>
+            <details className="public-notice">
+              <summary>About this service and your data</summary>
+              <p>
+                This private test site uses synthetic data. Keep real names,
+                payment details and customer records out of the demo.
+              </p>
+              <p>
+                Merchants record sales and stock. Customers can claim receipts
+                in a separate wallet. A receipt link grants access to its holder
+                until it expires or is revoked.
+              </p>
+              <p>
+                Use Settings to export your data or request deletion. Financial
+                retention and active legal holds can limit erasure. Marketing
+                permission is separate from receipt delivery.
+              </p>
+            </details>
             <Form
               onSubmit={async (data) => {
                 const token = registering ? value(data, "invite").trim() : "";
@@ -870,6 +997,9 @@ export default function Workspace() {
                   setPreferences(null);
                   setStore(event.target.value);
                   setCart({});
+                  setDiscounts({});
+                  setPractice(false);
+                  setSupply("");
                 }}
               >
                 {stores.map((row) => (
@@ -1039,7 +1169,7 @@ export default function Workspace() {
             store &&
             ["owner", "manager", "inventory"].includes(role) && (
               <StoreOperations
-                key={tenant + ":" + store}
+                key={"StoreOperations:" + tenant + ":" + store}
                 tenant={tenant}
                 store={store}
                 stores={stores}
@@ -1050,6 +1180,53 @@ export default function Workspace() {
             )}
           {view === "Overview" && (
             <>
+              {role === "owner" && (
+                <details className="report-options">
+                  <summary>First sale checklist</summary>
+                  <ol>
+                    <li>
+                      <button
+                        className="text-button"
+                        onClick={() => setView("Settings")}
+                      >
+                        Seller profile, receipt design, devices and staff
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        className="text-button"
+                        onClick={() => setView("Products")}
+                      >
+                        Products, prices and tax rates
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        className="text-button"
+                        onClick={() => setView("Inventory")}
+                      >
+                        Suppliers, purchases and stock
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        className="text-button"
+                        onClick={() => setView("Checkout")}
+                      >
+                        Practise a sale with the sandbox tender
+                      </button>
+                    </li>
+                    <li>
+                      <button
+                        className="text-button"
+                        onClick={() => setView("Accounting")}
+                      >
+                        Review sales and ledger reports
+                      </button>
+                    </li>
+                  </ol>
+                </details>
+              )}
               {activeDefaults?.low_stock_alerts &&
                 catalogStore === store &&
                 products.some((p) => Number(p.stock) < p.reorder_level) && (
@@ -1166,7 +1343,7 @@ export default function Workspace() {
               <Ask key={tenant} tenant={tenant} />
               {store && ["owner", "manager"].includes(role) && (
                 <DemandReview
-                  key={tenant + store}
+                  key={"DemandReview:" + tenant + store}
                   tenant={tenant}
                   store={store}
                   products={products}
@@ -1321,7 +1498,7 @@ export default function Workspace() {
             store &&
             ["owner", "manager", "cashier"].includes(role) && (
               <Kitchen
-                key={tenant + store}
+                key={"Kitchen:" + tenant + store}
                 store={store}
                 tenant={tenant}
                 sale={sale}
@@ -1334,7 +1511,7 @@ export default function Workspace() {
             !offlineRestored &&
             ["owner", "manager", "cashier"].includes(role) && (
               <RegisterShifts
-                key={tenant + ":" + store}
+                key={"RegisterShifts:" + tenant + ":" + store}
                 tenant={tenant}
                 store={store}
                 manager={role !== "cashier"}
@@ -1345,7 +1522,7 @@ export default function Workspace() {
               <Panel title="Choose your items">
                 {catalogStore === store && (
                   <CartDictation
-                    key={tenant + ":" + store}
+                    key={"CartDictation:" + tenant + ":" + store}
                     products={products}
                     cart={cart}
                     update={setCart}
@@ -1354,11 +1531,41 @@ export default function Workspace() {
                 <label className="search-label">
                   Search catalog
                   <input
+                    id="catalog-search"
+                    aria-keyshortcuts="Alt+F"
+                    onKeyDown={(event) => {
+                      if (
+                        event.key !== "Enter" ||
+                        event.repeat ||
+                        !search.trim()
+                      )
+                        return;
+                      event.preventDefault();
+                      const item = products.find(
+                        (p) =>
+                          p.barcode === search.trim() ||
+                          p.sku === search.trim(),
+                      );
+                      if (!item || Number(item.stock) <= 0) {
+                        setError("Scan an in-stock SKU or barcode.");
+                        return;
+                      }
+                      setCart((previous) => ({
+                        ...previous,
+                        [item.id]: String(Number(previous[item.id] || 0) + 1),
+                      }));
+                      setSearch("");
+                      setError("");
+                    }}
                     placeholder="Product name or SKU"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                   />
                 </label>
+                <p className="fine-print">
+                  Alt + F to search · Enter to add an exact SKU or barcode · Alt
+                  + Q for quantity
+                </p>
                 <div className="product-grid">
                   {products
                     .filter((row) =>
@@ -1467,8 +1674,32 @@ export default function Workspace() {
                                 ? "including tax"
                                 : "before tax"}
                             </small>
+                            {canManage && (
+                              <label className="discount-field">
+                                Discount · INR
+                                <input
+                                  aria-label={
+                                    "Discount for " +
+                                    products.find((p) => p.id === id)?.name
+                                  }
+                                  type="number"
+                                  min="0"
+                                  step="0.01"
+                                  inputMode="decimal"
+                                  value={discounts[id] || ""}
+                                  placeholder="0.00"
+                                  onChange={(e) =>
+                                    setDiscounts({
+                                      ...discounts,
+                                      [id]: e.target.value,
+                                    })
+                                  }
+                                />
+                              </label>
+                            )}
                           </div>
                           <input
+                            aria-keyshortcuts="Alt+Q"
                             aria-label={
                               "Quantity for " +
                               products.find((row) => row.id === id)?.name
@@ -1486,6 +1717,9 @@ export default function Workspace() {
                             onClick={() => {
                               const copy = { ...cart };
                               delete copy[id];
+                              const next = { ...discounts };
+                              delete next[id];
+                              setDiscounts(next);
                               setCart(copy);
                             }}
                           >
@@ -1495,7 +1729,12 @@ export default function Workspace() {
                       ))}
                     </div>
                     {totals ? (
-                      <div className="totals">
+                      <div
+                        className="totals"
+                        role="status"
+                        aria-live="polite"
+                        aria-atomic="true"
+                      >
                         <div>
                           <span>Subtotal</span>
                           <span>{money(totals.subtotal_minor)}</span>
@@ -1513,43 +1752,69 @@ export default function Workspace() {
                       <p className="muted">
                         {online
                           ? "Checking totals…"
-                          : "Server totals will be confirmed on sync."}
+                          : provisionalTotal()
+                            ? "Estimated " +
+                              provisionalTotal() +
+                              " · server totals will be confirmed on sync."
+                            : "Server totals will be confirmed on sync."}
                       </p>
                     )}
                     <label className="field">
                       Payment
                       <select
-                        value={tender}
-                        onChange={(e) =>
-                          setTender(e.target.value as Sale["tender"])
-                        }
+                        value={practice ? "practice" : tender}
+                        onChange={(e) => {
+                          setPractice(e.target.value === "practice");
+                          if (e.target.value !== "practice")
+                            setTender(e.target.value as Sale["tender"]);
+                        }}
                       >
                         <option value="cash">Cash received</option>
                         <option value="external_pending">
                           Unpaid · collect later
                         </option>
+                        <option value="practice">
+                          Sandbox · practice only
+                        </option>
+                      </select>
+                    </label>
+                    <label className="field">
+                      Place of supply · state code
+                      <select
+                        value={supply}
+                        onChange={(e) => setSupply(e.target.value)}
+                      >
+                        {states.map((code) => (
+                          <option value={code} key={code}>
+                            {code === "36" ? "36 · Telangana" : code}
+                          </option>
+                        ))}
                       </select>
                     </label>
                     <p className="fine-print">
-                      Place of supply is Telangana (36). Offline sales stay
-                      provisional until accepted.
+                      {practice
+                        ? "Practice checks prices and stock online. No money or inventory moves."
+                        : "Confirm the state code. Offline sales stay provisional until accepted."}
                     </p>
                     <button
                       className="primary full"
                       disabled={
                         busy ||
                         !store ||
+                        (practice && !online) ||
                         (online && (!totals || offlineRestored))
                       }
                       onClick={finishSale}
                     >
                       {busy
                         ? "Saving…"
-                        : online
-                          ? tender === "cash"
-                            ? "Record cash sale"
-                            : "Issue unpaid invoice"
-                          : "Save provisional sale"}{" "}
+                        : practice
+                          ? "Run practice checkout"
+                          : online
+                            ? tender === "cash"
+                              ? "Record cash sale"
+                              : "Issue unpaid invoice"
+                            : "Save provisional sale"}{" "}
                       →
                     </button>
                   </>
@@ -1576,6 +1841,42 @@ export default function Workspace() {
               </Panel>
             </div>
           )}
+          {view === "Checkout" &&
+            online &&
+            !offlineRestored &&
+            store &&
+            ["owner", "manager", "cashier"].includes(role) && (
+              <HeldSales
+                key={"HeldSales:" + tenant + ":" + store}
+                store={store}
+                tenant={tenant}
+                sale={
+                  totals &&
+                  !practice &&
+                  Object.keys(cart).length > 0 &&
+                  Object.keys(cart).every((id) =>
+                    products.some((p) => p.id === id),
+                  )
+                    ? sale()
+                    : null
+                }
+                busy={busy}
+                setBusy={setBusy}
+                onSaved={() => {
+                  setCart({});
+                  setDiscounts({});
+                  setCustomer("");
+                  setCoupon("");
+                  setLastReceipt("");
+                  setTender("cash");
+                  setSupply("");
+                }}
+                onIssue={(token) => {
+                  setLastReceipt(token);
+                  refresh().catch(tell);
+                }}
+              />
+            )}
           {view === "Products" && (
             <div className="split-layout">
               <Panel title="Product catalog">
@@ -1810,7 +2111,7 @@ export default function Workspace() {
                   </Panel>
                   {canManage && (
                     <AdjustmentReview
-                      key={tenant + ":" + store}
+                      key={"AdjustmentReview:" + tenant + ":" + store}
                       tenant={tenant}
                       store={store}
                       refresh={refresh}
@@ -2669,6 +2970,14 @@ export default function Workspace() {
           )}
           {view === "Settings" && role === "owner" && (
             <>
+              {store && (
+                <BillingSetup
+                  key={"BillingSetup:" + tenant + ":" + store}
+                  tenant={tenant}
+                  store={store}
+                  refresh={loadProfile}
+                />
+              )}
               <Panel title="Merchant administration">
                 <p>
                   Check store and membership counts, review pending events and
@@ -2683,7 +2992,7 @@ export default function Workspace() {
               </Panel>
               {store && (
                 <StoreDefaults
-                  key={tenant + ":" + store}
+                  key={"StoreDefaults:" + tenant + ":" + store}
                   location={
                     stores.find((x) => x.id === store)?.name ??
                     "Selected location"

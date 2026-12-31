@@ -86,13 +86,17 @@ class SaleLine(Input):
     discount_minor: int = Field(default=0, ge=0)
 
 
+STATE_CODE = r"^(0[1-9]|1[0-9]|2[0-4679]|3[0-8]|97)$"
+
+
 class Sale(Input):
+    price_list_id: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")
     coupon: str | None = Field(None, pattern=r"^[0-9a-f]{32}$")
     store_id: str
     customer_id: str | None = None
     lines: list[SaleLine] = Field(min_length=1, max_length=200)
     tender: Literal["cash", "external_pending"] = "cash"
-    place_of_supply: str = Field(default="36", pattern=r"^\d{2}$")
+    place_of_supply: str = Field(default="36", pattern=STATE_CODE)
 
 
 class ReturnLine(Input):

@@ -44,3 +44,7 @@ The [valuation decision](../../architecture/adr/0005-lot-costs.md) covers produc
 Each cash register is tied to a sign-in and store. A session may have one active shift at a location, including when used in multiple tabs. Count the opening float before sales. Only cash actually posted in that session while open is counted. A different supervisor can close an abandoned register with a reason and review discrepancies. Sign-ins identify sessions, not physical hardware. Reconcile offline sales before closing.
 
 Store preferences apply to future receipts and new products. A staff warning preference changes what Overview shows. The messaging sandbox remains local. [Administrative checks](../../quality/admin-tests.xml) verify restricted summaries. The [merchant settings register](../../requirements/merchant-settings.csv) maps the source categories to OpenBillX controls. No third-party feature parity is asserted. The [browser workflow](../../../tests/e2e/merchant-flows.spec.ts) uses purely synthetic product and financial records.
+
+## Billing and reporting update
+
+The first-sale checklist links owner setup, inventory, staff and accounting. Seller confirmation checks the state and GSTIN checksum before a one-time lock. Issued-sales jobs bind the actor, filters, original rows and ten-minute lifetime. A changed result must be requested again. Test live localization, keyboard navigation with assistive technology and real user retention policy separately.

@@ -52,6 +52,7 @@ def read(store_id: str, ctx=Depends(context), db: Session = Depends(database)):
     resource(db, m.Store, store_id, ctx)
     return {
         "store_id": store_id,
+        "state_code": ctx.tenant.state_code,
         **current(db, ctx, store_id),
         "messaging": settings(db, ctx)["state"],
     }

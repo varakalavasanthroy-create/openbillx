@@ -260,23 +260,48 @@ function Results({ tenant, query }: { tenant: string; query: string }) {
     return () => controller.abort();
   }, [tenant, query, attempt]);
 
-  async function download() {
+  async function download(format: "json" | "csv" | "pdf") {
     const signal = request.current?.signal;
     if (!signal || signal.aborted) return;
     setBusy(true);
     try {
+      const body = JSON.stringify({
+        ...Object.fromEntries(new URLSearchParams(query)),
+        format,
+      });
+      const job =
+        format === "csv"
+          ? null
+          : await api<{ id: string }>(
+              "/reports/exports",
+              {
+                method: "POST",
+                signal,
+                body,
+                headers: { "Idempotency-Key": crypto.randomUUID() },
+              },
+              tenant,
+            );
       const response = await fetch(
-        "/api/v1/reports/issued-lines.csv?" + query,
+        job
+          ? "/api/v1/reports/exports/" + job.id + "/download"
+          : "/api/v1/reports/issued-lines.csv?" + query,
         {
           signal,
           credentials: "same-origin",
           cache: "no-store",
-          headers: { "X-Tenant": tenant },
+          headers: {
+            "X-Tenant": tenant,
+            ...(job ? { "Content-Type": "application/json" } : {}),
+          },
+          ...(job ? { method: "POST", body } : {}),
         },
       );
       if (
         !response.ok ||
-        !response.headers.get("Content-Type")?.startsWith("text/csv")
+        !response.headers
+          .get("Content-Type")
+          ?.startsWith(format === "csv" ? "text/csv" : "application/" + format)
       )
         throw new Error();
       const blob = await response.blob();
@@ -284,7 +309,7 @@ function Results({ tenant, query }: { tenant: string; query: string }) {
       const link = document.createElement("a");
       const url = URL.createObjectURL(blob);
       link.href = url;
-      link.download = "issued-sales.csv";
+      link.download = "issued-sales." + format;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 30000);
     } catch {
@@ -319,13 +344,20 @@ function Results({ tenant, query }: { tenant: string; query: string }) {
     <>
       <Comparison lines={lines} />
       <p className="sales-download">
-        <button disabled={busy} onClick={download}>
-          {busy ? "Preparing CSV…" : "Export all matching lines"}
+        <button disabled={busy} onClick={() => download("csv")}>
+          {busy ? "Preparing report…" : "Export all matching lines"}
+        </button>
+        <button disabled={busy} onClick={() => download("json")}>
+          Export JSON
+        </button>{" "}
+        <button disabled={busy} onClick={() => download("pdf")}>
+          Export PDF
         </button>
       </p>
       <small>
-        The CSV includes all matching invoices at download time, across all
-        pages. Amounts are in paise.
+        PDF and JSON jobs expire after ten minutes. Save downloads securely. The
+        CSV includes all matching invoices at download time, across all pages.
+        Amounts are in paise.
       </small>
     </>
   );

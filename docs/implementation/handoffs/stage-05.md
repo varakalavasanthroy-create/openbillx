@@ -27,3 +27,7 @@ See the [acceptance report and commands](../../release/acceptance-report.md), [r
 ## Checkout revision c7a962c
 
 A 200-line cart issued once, preserved input order, rejected a changed store and exhausted stock, and retained a balanced journal through replay. See the [verification record](../../quality/checkout-deployment.json). Independent approval remains open.
+
+## Billing and reporting update
+
+See [checkout controls](../../architecture/adr/0006-billing-controls.md) for versioned store prices, declared classification, rounding examples, resumable held baskets and restricted transitions. The scanner test uses keyboard input. Validate the real devices, product classification, statutory notes and local cancellation rules before deployment.

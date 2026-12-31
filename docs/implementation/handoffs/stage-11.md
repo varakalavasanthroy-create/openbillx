@@ -25,3 +25,7 @@ Live gateway, IRP and bank access, external refunds, supplier invoice matching, 
 ## Reproduction and evidence
 
 See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
+
+## Billing and reporting update
+
+The [posting rules](../../architecture/accounting-posting-rules.md) cover manual partial chargebacks, linked debit notes and single credit reversals. Books by date displays accrual statements and cash movements with billing and stock controls. This evidence covers local seller records. Partner settlement feeds, tax filing, opening balances and reviewed statutory reporting are outstanding.

@@ -1,0 +1,7 @@
+[
+  {"price_minor":10001,"quantity":1,"tax_bps":1800,"tax_inclusive":false,"discount_minor":0,"total_minor":11801},
+  {"price_minor":1,"quantity":1,"tax_bps":5000,"tax_inclusive":false,"discount_minor":0,"total_minor":2},
+  {"price_minor":101,"quantity":3,"tax_bps":500,"tax_inclusive":false,"discount_minor":13,"total_minor":305},
+  {"price_minor":11800,"quantity":2,"tax_bps":1800,"tax_inclusive":true,"discount_minor":590,"total_minor":23010},
+  {"price_minor":350,"quantity":4,"tax_bps":0,"tax_inclusive":false,"discount_minor":1400,"total_minor":0}
+]

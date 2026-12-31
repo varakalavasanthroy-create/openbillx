@@ -147,3 +147,19 @@ export type Profile = {
   user: { id: string; name: string; email: string };
   memberships: Member[];
 };
+
+// Whole units only. Provisional estimates never authorize issuance.
+export function lineEstimate(
+  price: number,
+  count: number,
+  bps: number,
+  inclusive: boolean,
+  discount = 0,
+) {
+  const base = BigInt(price) * BigInt(count) - BigInt(discount);
+  return Number(
+    inclusive
+      ? base
+      : base + (base * BigInt(bps) + BigInt(5000)) / BigInt(10000),
+  );
+}

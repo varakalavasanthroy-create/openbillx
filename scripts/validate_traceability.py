@@ -61,6 +61,8 @@ for name in (
     "admin-tests.xml",
     "sponsored-tests.xml",
     "scan-tests.xml",
+    "trade-tests.xml",
+    "ledger-tests.xml",
     "identity-scope-tests.xml",
     "simulator-runner-tests.xml",
 ):

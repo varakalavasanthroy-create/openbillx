@@ -58,3 +58,23 @@ test("money preserves paise, signs and Indian grouping", () => {
   assert.equal(money(-125), "-₹1.25");
   assert.equal(money(123456789), "₹12,34,567.89");
 });
+
+import { readFileSync } from "node:fs";
+import { lineEstimate } from "../apps/web/app/api.ts";
+
+test("whole-unit estimates match shared checkout vectors", () => {
+  for (const row of JSON.parse(
+    readFileSync(new URL("./fixtures/tender-vectors.json", import.meta.url)),
+  )) {
+    assert.equal(
+      lineEstimate(
+        row.price_minor,
+        row.quantity,
+        row.tax_bps,
+        row.tax_inclusive,
+        row.discount_minor,
+      ),
+      row.total_minor,
+    );
+  }
+});

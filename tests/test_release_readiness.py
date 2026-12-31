@@ -255,11 +255,16 @@ def test_ci_workflows_keep_checks_unprivileged_and_pinned():
     checks = yaml.safe_load((workflows / "ci.yml").read_text())
     pos = checks["jobs"]["pos-files"]
     assert set(pos["strategy"]["matrix"]["os"]) == {
-        "macos-26-intel",
+        "macos-26",
         "ubuntu-latest",
         "windows-latest",
     }
-    assert any("tests/test_pos_files.py" in step.get("run", "") for step in pos["steps"])
+    pos_commands = [step.get("run", "") for step in pos["steps"]]
+    assert any(
+        "--only-binary=:all: -c requirements.lock httpx cryptography" in cmd for cmd in pos_commands
+    )
+    for suite in ["tests/test_pos_files.py", "tests/test_paired_files.py"]:
+        assert any(suite in cmd for cmd in pos_commands)
     builds = yaml.safe_load((workflows / "build-artifacts.yml").read_text())
     # PyYAML reads the unquoted workflow key "on" as True.
     triggers = builds.get("on", builds.get(True))

@@ -26,7 +26,9 @@ The [API test](../../tests/test_pos_checkout.py) on Linux verifies one invoice, 
 
 ## Hosted runner availability
 
-The [PR run at cf1ab92](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52819799458) passed on all three platforms. GitHub canceled the [branch macOS job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52819790896/job/163502312733) before any step ran and reported hosted Apple silicon capacity constraints. The Python file tests now use the standard macOS 26 Intel runner alongside Ubuntu and Windows. The runner selection does not change the file formats or grant physical device access.
+The [PR run at cf1ab92](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52819799458) passed on all three platforms. GitHub canceled the [branch macOS job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52819790896/job/163502312733) before any step ran and reported hosted Apple silicon capacity constraints. The original unpaired tests subsequently ran on Intel.
+
+The [paired job at 6908627](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52912346499/job/163812584094) could not install the locked cryptography version on Intel macOS. The [51.0.1 release files](https://pypi.org/project/cryptography/51.0.1/#files) supply macOS wheels for Apple silicon. Both file suites now target macOS 26 on Apple silicon alongside Ubuntu and Windows. Keep binary-only installation and the same dependency pins on all three. Paired installation on Intel macOS remains unverified.
 
 ## Paired file workflow
 

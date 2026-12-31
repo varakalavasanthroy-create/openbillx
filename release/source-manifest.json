@@ -29,7 +29,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "e6d85c5fb3446f33255c0913745c60769bfa81b5d4480265703fbf2794d271fb"
+    "sha256": "e248daa7feaff3e5ec7c00de904da402cfc8326f528933dde907f2a443801ae9"
   },
   {
     "path": ".gitignore",
@@ -1097,7 +1097,7 @@
   },
   {
     "path": "docs/integrations/pos-compatibility.md",
-    "sha256": "71f77bf06682b7ea58bdd3d1a4615035eb1257f4dccf9069c7d235d656b361a9"
+    "sha256": "1842ed495b7a0f010973d3fa7bfd2030d1f63b529bf0b9b2c090a358f71f44e8"
   },
   {
     "path": "docs/integrations/provider-matrix.csv",
@@ -2869,7 +2869,7 @@
   },
   {
     "path": "tests/test_release_readiness.py",
-    "sha256": "81969ae776335a7005c0803f542b183435afc35a99555500698e47752e4dc557"
+    "sha256": "638b40791a41620cfe8f640b96e71b03351401ff02958f850f789c5c0adea915"
   },
   {
     "path": "tests/test_reward_policy.py",

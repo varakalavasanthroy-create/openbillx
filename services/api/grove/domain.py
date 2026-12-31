@@ -2,7 +2,7 @@ import hashlib
 import json
 import re
 from decimal import ROUND_HALF_UP, Decimal
-from typing import NoReturn, TypedDict
+from typing import NoReturn, NotRequired, TypedDict
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
@@ -35,6 +35,8 @@ class ReturnedLine(TypedDict):
 
 
 class IssuedLine(ReturnedLine):
+    batch: NotRequired[str]
+    expires_on: NotRequired[str]
     sku: str
     name: str
     hsn: str

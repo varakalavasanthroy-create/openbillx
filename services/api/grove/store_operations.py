@@ -9,11 +9,11 @@ from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from . import costing
+from . import costing, lots
 from . import db as m
 from .auth import context, database, permit
 from .domain import audit, fail, minor, request_digest, stock_balance
-from .schemas import Input, PurchaseLine
+from .schemas import Input, LotFields, PurchaseLine, StockInput
 from .store_operations_models import InventoryEvent
 
 router = APIRouter(prefix="/api/v1", tags=["Store operations"])
@@ -22,8 +22,12 @@ Roles = ("owner", "manager", "inventory")
 Quantity = Annotated[Decimal, Field(ge=0, max_digits=15, decimal_places=3)]
 
 
+class ReceiptLine(PurchaseLine, LotFields):
+    pass
+
+
 class Lines(Input):
-    lines: list[PurchaseLine] = Field(min_length=1, max_length=100)
+    lines: list[ReceiptLine] = Field(min_length=1, max_length=100)
 
 
 class TransferInput(Lines):
@@ -31,7 +35,7 @@ class TransferInput(Lines):
     destination_store_id: str
 
 
-class CountLine(Input):
+class CountLine(LotFields):
     product_id: str
     counted_quantity: Quantity
     expected_quantity: Quantity | None = None
@@ -74,7 +78,9 @@ def event_query(ctx):
 
 
 def replay(db, ctx, key, kind, body):
-    if key.startswith("legacy-full:"):
+    if key.startswith(("legacy-full:", "register.")) or (
+        key.startswith("drawer.") and not kind.startswith("shift_")
+    ):
         fail("This idempotency key prefix is reserved")
     fingerprint = request_digest({"actor": ctx.user.id, "kind": kind, "body": body})
     previous = db.scalar(event_query(ctx).where(InventoryEvent.request_key == key))
@@ -99,7 +105,19 @@ def append_event(db, ctx, key, fingerprint, kind, resource_id, payload, event_id
     return event
 
 
-def movement(db, ctx, store_id, product_id, amount, reason, event, value=None, counterpart=None):
+def movement(
+    db,
+    ctx,
+    store_id,
+    product_id,
+    amount,
+    reason,
+    event,
+    value=None,
+    counterpart=None,
+    batch=None,
+    expiry=None,
+):
     stock = m.Stock(
         tenant_id=ctx.tenant.id,
         store_id=store_id,
@@ -107,6 +125,8 @@ def movement(db, ctx, store_id, product_id, amount, reason, event, value=None, c
         quantity=amount,
         reason=reason,
         reference=event.id,
+        batch=batch,
+        expires_on=expiry,
     )
     costing.record_value(db, ctx, stock, value, counterpart)
 
@@ -197,7 +217,7 @@ def receive_order(db, ctx, purchase_id):
     return serial(order)
 
 
-def record_receipt(db, ctx, order, quantities, key, fingerprint, ordered, received):
+def record_receipt(db, ctx, order, quantities, key, fingerprint, ordered, received, details=None):
     if order.status not in ("draft", "approved", "partially_received"):
         fail("This purchase is no longer open for receiving", 409)
     if not quantities or any(
@@ -205,6 +225,7 @@ def record_receipt(db, ctx, order, quantities, key, fingerprint, ordered, receiv
         for product, quantity in quantities.items()
     ):
         fail("Receipt would exceed the outstanding purchase quantity", 409)
+    details = details or {}
     event = append_event(
         db,
         ctx,
@@ -215,7 +236,11 @@ def record_receipt(db, ctx, order, quantities, key, fingerprint, ordered, receiv
         {
             "store_id": order.store_id,
             "lines": [
-                {"product_id": product, "quantity": quantity_text(quantity)}
+                {
+                    "product_id": product,
+                    "quantity": quantity_text(quantity),
+                    **details.get(product, {}),
+                }
                 for product, quantity in quantities.items()
             ],
         },
@@ -223,6 +248,10 @@ def record_receipt(db, ctx, order, quantities, key, fingerprint, ordered, receiv
     prices = {line["product_id"]: line.get("unit_cost_minor") for line in order.lines}
     for product, quantity in quantities.items():
         item = resource(db, m.Product, product, ctx)
+        info = details.get(product, {})
+        batch, expiry = lots.select_lot(
+            db, ctx, order.store_id, item, quantity, info.get("batch"), info.get("expires_on")
+        )
         value = None
         if item.track_cost:
             price = prices[product]
@@ -239,6 +268,8 @@ def record_receipt(db, ctx, order, quantities, key, fingerprint, ordered, receiv
             event,
             value,
             "goods_received_not_invoiced",
+            batch,
+            expiry,
         )
     order.status = (
         "received"
@@ -298,7 +329,10 @@ def receive(
     order = resource(db, m.Purchase, purchase_id, ctx)
     resource(db, m.Store, order.store_id, ctx)
     quantities = line_quantities(data.lines)
-    body = {"purchase_id": order.id, "lines": data.model_dump(mode="json")["lines"]}
+    body = {
+        "purchase_id": order.id,
+        "lines": data.model_dump(mode="json", exclude_none=True)["lines"],
+    }
     previous, fingerprint = replay(db, ctx, idempotency_key, "purchase_receipt", body)
     if previous:
         return {"receipt_id": previous.id, "replayed": True, **order_state(db, ctx, order)}
@@ -306,7 +340,20 @@ def receive(
         fail("Approve the purchase before receiving goods", 409)
     ordered, received, _ = order_quantities(db, ctx, order)
     event = record_receipt(
-        db, ctx, order, quantities, idempotency_key, fingerprint, ordered, received
+        db,
+        ctx,
+        order,
+        quantities,
+        idempotency_key,
+        fingerprint,
+        ordered,
+        received,
+        {
+            line.product_id: line.model_dump(
+                mode="json", exclude_none=True, exclude={"product_id", "quantity"}
+            )
+            for line in data.lines
+        },
     )
     return {"receipt_id": event.id, "replayed": False, **order_state(db, ctx, order)}
 
@@ -364,7 +411,7 @@ def create_transfer(
     permit(ctx, *Roles)
     if data.source_store_id == data.destination_store_id:
         fail("Select different source and destination stores")
-    payload = data.model_dump(mode="json")
+    payload = data.model_dump(mode="json", exclude_none=True)
     assert_transfer_scope(db, ctx, payload)
     for product in line_quantities(data.lines):
         resource(db, m.Product, product, ctx)
@@ -429,9 +476,22 @@ def act_on_transfer(
             if stock_balance(db, ctx.tenant.id, source, product) < quantity:
                 fail("Insufficient stock to dispatch transfer", 409)
             item = resource(db, m.Product, product, ctx)
-            value = costing.average(db, ctx, source, item, -quantity)
+            batch, expiry = lots.select_lot(
+                db, ctx, source, item, -quantity, line.get("batch"), line.get("expires_on")
+            )
+            value = lots.value(db, ctx, source, item, batch, -quantity)
             movement(
-                db, ctx, source, product, -quantity, kind, event, value, "inventory_in_transit"
+                db,
+                ctx,
+                source,
+                product,
+                -quantity,
+                kind,
+                event,
+                value,
+                "inventory_in_transit",
+                batch,
+                expiry,
             )
         elif state == "dispatched":
             dispatch = db.scalar(
@@ -463,6 +523,8 @@ def act_on_transfer(
                 event,
                 value,
                 "inventory_in_transit",
+                sent.batch,
+                sent.expires_on,
             )
     db.flush()
     return {**transfer_state(db, ctx, created), "replayed": False}
@@ -476,11 +538,25 @@ def count_preview(db, ctx, data):
         if line.product_id in seen:
             fail("Combine duplicate products into one count line")
         seen.add(line.product_id)
-        resource(db, m.Product, line.product_id, ctx)
-        current = stock_balance(db, ctx.tenant.id, data.store_id, line.product_id)
+        item = resource(db, m.Product, line.product_id, ctx)
+        if item.batch_tracking or line.batch or line.expires_on:
+            lots.select_lot(
+                db,
+                ctx,
+                data.store_id,
+                item,
+                Decimal(1),
+                line.batch,
+                line.expires_on.isoformat() if line.expires_on else None,
+                allow_expired=True,
+            )
+        current = lots.balance(db, ctx, data.store_id, item.id, line.batch)[0] or Decimal(0)
         rows.append(
             {
                 "product_id": line.product_id,
+                **(
+                    line.model_dump(mode="json", include={"batch", "expires_on"}, exclude_none=True)
+                ),
                 "expected_quantity": quantity_text(current),
                 "counted_quantity": quantity_text(line.counted_quantity),
                 "difference": quantity_text(line.counted_quantity - current),
@@ -499,10 +575,23 @@ def preview(data: CountInput, ctx=Depends(context), db: Session = Depends(databa
 def commit_count(
     data: CountInput, idempotency_key: Key, ctx=Depends(context), db: Session = Depends(database)
 ):
-    permit(ctx, *Roles)
+    permit(ctx, "owner", "manager")
     resource(db, m.Store, data.store_id, ctx)
     previous, fingerprint = replay(
-        db, ctx, idempotency_key, "stocktake", data.model_dump(mode="json")
+        db,
+        ctx,
+        idempotency_key,
+        "stocktake",
+        {
+            **data.model_dump(mode="json"),
+            "lines": [
+                line.model_dump(
+                    mode="json",
+                    exclude={k for k in ("batch", "expires_on") if getattr(line, k) is None},
+                )
+                for line in data.lines
+            ],
+        },
     )
     if previous:
         return {"id": previous.id, **previous.payload, "replayed": True}
@@ -516,7 +605,7 @@ def commit_count(
         difference = Decimal(row["difference"])
         if difference:
             item = resource(db, m.Product, row["product_id"], ctx)
-            value = costing.average(db, ctx, data.store_id, item, difference)
+            value = lots.value(db, ctx, data.store_id, item, row.get("batch"), difference)
             movement(
                 db,
                 ctx,
@@ -527,6 +616,119 @@ def commit_count(
                 event,
                 value,
                 "inventory_adjustment",
+                row.get("batch"),
+                row.get("expires_on"),
             )
     db.flush()
     return {"id": event.id, **payload, "replayed": False}
+
+
+class AdjustmentDecision(Input):
+    approve: bool
+    note: str = Field(min_length=3, max_length=160)
+
+
+@router.post("/inventory/adjustments", status_code=201)
+def propose_adjustment(
+    data: StockInput, idempotency_key: Key, ctx=Depends(context), db: Session = Depends(database)
+):
+    permit(ctx, *Roles)
+    resource(db, m.Store, data.store_id, ctx)
+    product = resource(db, m.Product, data.product_id, ctx)
+    body = data.model_dump(mode="json")
+    previous, fingerprint = replay(db, ctx, idempotency_key, "adjustment_requested", body)
+    if previous:
+        return {"id": previous.id}
+    delta = lots.convert(product, data.quantity, data.input_unit)
+    if not delta:
+        fail("Enter a nonzero movement")
+    lots.select_lot(
+        db, ctx, data.store_id, product, delta, data.batch, body["expires_on"], allow_expired=True
+    )
+    balance = stock_balance(db, ctx.tenant.id, data.store_id, product.id)
+    if balance + delta < 0:
+        fail("Adjustment would make stock negative", 409)
+    event = append_event(
+        db,
+        ctx,
+        idempotency_key,
+        fingerprint,
+        "adjustment_requested",
+        data.store_id,
+        {
+            "change": body,
+            "balance": quantity_text(balance),
+            "delta": quantity_text(delta),
+            "sku": product.sku,
+            "unit": product.unit,
+        },
+    )
+    return {"id": event.id}
+
+
+@router.get("/inventory/adjustments")
+def pending_adjustments(store_id: str, ctx=Depends(context), db: Session = Depends(database)):
+    permit(ctx, "owner", "manager")
+    resource(db, m.Store, store_id, ctx)
+    reviewed = select(InventoryEvent.resource_id).where(
+        InventoryEvent.tenant_id == ctx.tenant.id, InventoryEvent.kind == "adjustment_reviewed"
+    )
+    query = (
+        event_query(ctx)
+        .where(
+            InventoryEvent.kind == "adjustment_requested",
+            InventoryEvent.resource_id == store_id,
+            InventoryEvent.id.not_in(reviewed),
+        )
+        .order_by(InventoryEvent.created_at, InventoryEvent.id)
+        .limit(50)
+    )
+    return [
+        {"id": r.id, "can_review": r.actor_id != ctx.user.id, **r.payload}
+        for r in db.scalars(query)
+    ]
+
+
+@router.post("/inventory/adjustments/{request_id}/review")
+def review_adjustment(
+    request_id: str,
+    data: AdjustmentDecision,
+    idempotency_key: Key,
+    ctx=Depends(context),
+    db: Session = Depends(database),
+):
+    from .main import stock_adjust
+
+    permit(ctx, "owner", "manager")
+    event = db.scalar(
+        event_query(ctx).where(
+            InventoryEvent.id == request_id, InventoryEvent.kind == "adjustment_requested"
+        )
+    )
+    if not event:
+        fail("Adjustment request not found", 404)
+    resource(db, m.Store, event.resource_id, ctx)
+    if event.actor_id == ctx.user.id:
+        fail("A different supervisor must review this request", 403)
+    previous, fingerprint = replay(
+        db, ctx, idempotency_key, "adjustment_reviewed", {"id": request_id, **data.model_dump()}
+    )
+    if previous:
+        return previous.payload
+    if db.scalar(
+        event_query(ctx).where(
+            InventoryEvent.kind == "adjustment_reviewed", InventoryEvent.resource_id == request_id
+        )
+    ):
+        fail("This request has already been reviewed", 409)
+    result = data.model_dump()
+    if data.approve:
+        change = StockInput.model_validate(event.payload["change"])
+        if (
+            quantity_text(stock_balance(db, ctx.tenant.id, event.resource_id, change.product_id))
+            != event.payload["balance"]
+        ):
+            fail("Stock changed since submission. Reject this request and count again.", 409)
+        result["movement_id"] = stock_adjust(change, ctx, db, None)["id"]
+    append_event(db, ctx, idempotency_key, fingerprint, "adjustment_reviewed", request_id, result)
+    return result

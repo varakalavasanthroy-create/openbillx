@@ -146,3 +146,12 @@ In Settings, open **Create a separate business** to add a new business and locat
 ## Register a POS file import
 
 Choose **Store devices** in Settings, select the store and issue one pairing code. Follow the [paired file instructions](../../services/pos-agent/README.md) on a trusted computer. The operator can queue an export offline. Sending it requires both the current device registration and a staff session with checkout permission. If a response is lost, resend the same queued sale. Verify the invoice register before changing the export. Revoke a lost till immediately and end exposed staff sessions separately.
+
+## Batch inventory and shifts
+
+1. In Products, expand Variants, packs and expiry when creating an item. Give each variant its own SKU. A pack of six means one crate adds six base units. Enter prices and unit costs for a single base unit.
+2. In Adjust stock, select the product, enter a signed amount and a reason. Enter the pack name for pack quantities. Add the batch code and expiry date for a tracked addition. Clerks submit requests. A manager or owner can review them on Products. If the balance changed, reject the request and recount.
+3. In Inventory, filter by category and expiry date, then inspect the selected batch history. Expired quantities are still physically present. Checkout excludes them. A single sale line must fit in one unexpired batch.
+4. In Checkout, open Cash register and enter the opening float. Use your own sign-in. Search by barcode or SKU. To dictate a draft, open Voice or typed order. If no installed English (India) model is available, type a product name. Select a match, verify the unit, edit quantity and add the reviewed item. Check totals and collect the tender before recording the sale.
+5. Sync queued sales, count the drawer and close the shift. A second supervisor reviews any difference. A later correction does not rewrite a closed shift.
+6. In Settings, the owner can set receipt language, paper size, public footer, tax defaults and staff warnings per store. Confirm the applicable tax for each product. New defaults do not change issued receipts.

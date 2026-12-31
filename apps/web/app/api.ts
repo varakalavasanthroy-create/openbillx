@@ -40,6 +40,11 @@ export type Product = {
   name: string;
   sku: string;
   price_minor: number;
+  barcode?: string | null;
+  variant_group?: string;
+  variant?: string;
+  category?: string;
+  batch_tracking?: boolean;
   track_cost?: boolean;
   tax_inclusive?: boolean;
   tax_bps: number;
@@ -67,6 +72,8 @@ export type Totals = {
   tax_minor: number;
   subtotal_minor: number;
   lines: {
+    batch?: string;
+    expires_on?: string;
     product_id: string;
     quantity: string;
     name: string;
@@ -82,6 +89,11 @@ export type Invoice = {
   created_at: string;
   receipt_token?: string;
   snapshot: Totals & {
+    template?: {
+      language: "en" | "te" | "hi" | "ta";
+      paper: "58" | "80";
+      footer: string;
+    };
     tender: Sale["tender"];
     merchant: string;
     number: string;

@@ -101,6 +101,7 @@ def user(request: Request, db: DbSession = Depends(database)):
             text("SELECT set_config('grove.user_id', :user, true)"),
             {"user": account.id},
         )
+    db.info["register_session"] = digest("register:" + token_hash)
     return account
 
 

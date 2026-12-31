@@ -7,6 +7,11 @@ import {
 } from "./offline-workspace";
 import { BusinessSettings, NewBusiness } from "./business-settings";
 import { StoreAccess } from "./store-access";
+import { RegisterShifts } from "./register-shifts";
+import { CartDictation } from "./cart-dictation";
+import { LotFields, lotData } from "./lot-report";
+import { StoreDefaults, type Defaults } from "./store-defaults";
+import { AdjustmentReview, sendAdjustment } from "./adjustments";
 import { StoreOperations } from "./store-operations";
 import { Ask, Segments } from "./insights";
 import { IssuedSales } from "./issued-sales";
@@ -136,6 +141,9 @@ export default function Workspace() {
   const refreshIndex = useRef(0);
   const [summary, setSummary] = useState(emptySummary);
   const [offlineRestored, setOfflineRestored] = useState(false);
+  const [preferences, setPreferences] = useState<Defaults | null>(null);
+  const activeDefaults =
+    preferences?.store_id === store ? preferences : undefined;
   const [catalogStore, setCatalogStore] = useState("");
   const profileRevision = useRef(0);
   const accountId = useRef<string | null>(null);
@@ -176,6 +184,7 @@ export default function Workspace() {
     setStore("");
     setProducts([]);
     setCatalogStore("");
+    setPreferences(null);
     setInvoices([]);
     setCustomers([]);
     setCampaigns([]);
@@ -310,6 +319,7 @@ export default function Workspace() {
     setStores([]);
     setProducts([]);
     setCatalogStore("");
+    setPreferences(null);
     setInvoices([]);
     setCustomers([]);
     setCampaigns([]);
@@ -408,6 +418,12 @@ export default function Workspace() {
         setWallet(rows.slice(0, 12));
       });
     }
+    if (tenant && store && ["Overview", "Settings", "Products"].includes(view))
+      await read<Defaults>(
+        "/stores/" + store + "/preferences",
+        setPreferences,
+        tenant,
+      );
     if (view === "Budgets") await read<Budget[]>("/budgets", setBudgets);
     if (
       tenant &&
@@ -850,6 +866,7 @@ export default function Workspace() {
                 onChange={(event) => {
                   setProducts([]);
                   setCatalogStore("");
+                  setPreferences(null);
                   setStore(event.target.value);
                   setCart({});
                 }}
@@ -1032,6 +1049,18 @@ export default function Workspace() {
             )}
           {view === "Overview" && (
             <>
+              {activeDefaults?.low_stock_alerts &&
+                catalogStore === store &&
+                products.some((p) => Number(p.stock) < p.reorder_level) && (
+                  <p role="status" className="notice">
+                    Below reorder level ·{" "}
+                    {products
+                      .filter((p) => Number(p.stock) < p.reorder_level)
+                      .slice(0, 5)
+                      .map((p) => p.name)
+                      .join(", ")}
+                  </p>
+                )}
               {canReport && (
                 <details className="report-options">
                   <summary>Filter sales by date or store</summary>
@@ -1298,9 +1327,29 @@ export default function Workspace() {
                 hasCart={catalogStore === store && Object.keys(cart).length > 0}
               />
             )}
+          {view === "Checkout" &&
+            store &&
+            online &&
+            !offlineRestored &&
+            ["owner", "manager", "cashier"].includes(role) && (
+              <RegisterShifts
+                key={tenant + ":" + store}
+                tenant={tenant}
+                store={store}
+                manager={role !== "cashier"}
+              />
+            )}
           {view === "Checkout" && (
             <div className="pos-layout">
               <Panel title="Choose your items">
+                {catalogStore === store && (
+                  <CartDictation
+                    key={tenant + ":" + store}
+                    products={products}
+                    cart={cart}
+                    update={setCart}
+                  />
+                )}
                 <label className="search-label">
                   Search catalog
                   <input
@@ -1312,7 +1361,14 @@ export default function Workspace() {
                 <div className="product-grid">
                   {products
                     .filter((row) =>
-                      (row.name + row.sku)
+                      [
+                        row.name,
+                        row.sku,
+                        row.variant_group,
+                        row.variant,
+                        row.barcode,
+                      ]
+                        .join(" ")
                         .toLowerCase()
                         .includes(search.toLowerCase()),
                     )
@@ -1392,6 +1448,13 @@ export default function Workspace() {
                             <strong>
                               {products.find((row) => row.id === id)?.name}
                             </strong>
+                            {totals?.lines
+                              .filter((l) => l.product_id === id && l.batch)
+                              .map((l) => (
+                                <small key={l.product_id}>
+                                  Batch {l.batch} · expires {l.expires_on}
+                                </small>
+                              ))}
                             <small>
                               {money(
                                 products.find((row) => row.id === id)
@@ -1560,7 +1623,10 @@ export default function Workspace() {
               </Panel>
               {["owner", "manager", "inventory"].includes(role) && (
                 <div className="stack">
-                  <Panel title="Add a product">
+                  <Panel
+                    key={store + ":" + activeDefaults?.revision}
+                    title="Add a product"
+                  >
                     <Form
                       onSubmit={async (data) => {
                         await mutate("/products", {
@@ -1571,6 +1637,13 @@ export default function Workspace() {
                           tax_inclusive: data.has("tax_inclusive"),
                           tax_bps: Math.round(Number(value(data, "tax")) * 100),
                           unit: value(data, "unit"),
+                          category: value(data, "category"),
+                          variant_group: value(data, "variant_group"),
+                          variant: value(data, "variant"),
+                          barcode: value(data, "barcode") || null,
+                          pack_unit: value(data, "pack_unit"),
+                          pack_size: value(data, "pack_size") || "1",
+                          batch_tracking: data.has("batch_tracking"),
                         });
                         await refresh();
                         setNotice("Product added. Add opening stock below.");
@@ -1593,14 +1666,71 @@ export default function Workspace() {
                           min="0"
                           max="100"
                           step="0.01"
-                          defaultValue="0"
+                          defaultValue={
+                            (activeDefaults?.default_tax_bps ?? 0) / 100
+                          }
                         />
                       </div>
                       <label>
-                        <input type="checkbox" name="tax_inclusive" /> Price
-                        includes GST
+                        <input
+                          type="checkbox"
+                          name="tax_inclusive"
+                          defaultChecked={
+                            activeDefaults?.price_includes_tax ?? false
+                          }
+                        />{" "}
+                        Price includes GST
                       </label>
                       <Field label="Unit" name="unit" defaultValue="unit" />
+                      <details className="batch-input">
+                        <summary>Variants, packs and expiry</summary>
+                        <Field
+                          label="Inventory category"
+                          name="category"
+                          required={false}
+                        />
+                        <Field
+                          label="Alternate barcode"
+                          name="barcode"
+                          maxLength={64}
+                          required={false}
+                        />
+                        <div className="form-pair">
+                          <Field
+                            label="Variant group"
+                            name="variant_group"
+                            required={false}
+                          />
+                          <Field
+                            label="Variant option"
+                            name="variant"
+                            required={false}
+                          />
+                        </div>
+                        <div className="form-pair">
+                          <Field
+                            label="Pack unit"
+                            name="pack_unit"
+                            required={false}
+                          />
+                          <Field
+                            label="Base units per pack"
+                            name="pack_size"
+                            type="number"
+                            step=".001"
+                            min=".001"
+                            required={false}
+                          />
+                        </div>
+                        <label>
+                          <input type="checkbox" name="batch_tracking" /> Track
+                          batches and expiry dates
+                        </label>
+                        <p>
+                          Enter prices and costs per base unit. Each sale uses
+                          the earliest unexpired batch with enough units.
+                        </p>
+                      </details>
                       <label>
                         <input name="track_cost" type="checkbox" /> Track
                         average cost per store
@@ -1615,17 +1745,29 @@ export default function Workspace() {
                   <Panel title="Adjust stock">
                     <Form
                       onSubmit={async (data) => {
-                        await mutate("/inventory/adjust", {
-                          store_id: store,
-                          product_id: value(data, "product"),
-                          quantity: value(data, "quantity"),
-                          ...(value(data, "unit_cost")
-                            ? { unit_cost_minor: paise(data, "unit_cost") }
-                            : {}),
-                          reason: value(data, "reason"),
-                        });
+                        await sendAdjustment(
+                          tenant,
+                          canManage
+                            ? "/inventory/adjust"
+                            : "/inventory/adjustments",
+                          {
+                            ...lotData(data),
+                            input_unit: value(data, "input_unit") || null,
+                            store_id: store,
+                            product_id: value(data, "product"),
+                            quantity: value(data, "quantity"),
+                            ...(value(data, "unit_cost")
+                              ? { unit_cost_minor: paise(data, "unit_cost") }
+                              : {}),
+                            reason: value(data, "reason"),
+                          },
+                        );
                         await refresh();
-                        setNotice("Stock adjustment recorded.");
+                        setNotice(
+                          canManage
+                            ? "Stock adjustment recorded."
+                            : "Sent for manager approval.",
+                        );
                       }}
                     >
                       <label className="field">
@@ -1653,10 +1795,26 @@ export default function Workspace() {
                         step="0.01"
                         required={false}
                       />
+                      <Field
+                        label="Pack unit · leave blank for base units"
+                        name="input_unit"
+                        required={false}
+                      />
+                      <LotFields />
                       <Field label="Reason" name="reason" minLength={3} />
-                      <button className="button full">Record adjustment</button>
+                      <button className="button full">
+                        {canManage ? "Record adjustment" : "Request adjustment"}
+                      </button>
                     </Form>
                   </Panel>
+                  {canManage && (
+                    <AdjustmentReview
+                      key={tenant + ":" + store}
+                      tenant={tenant}
+                      store={store}
+                      refresh={refresh}
+                    />
+                  )}
                 </div>
               )}
             </div>
@@ -2517,6 +2675,18 @@ export default function Workspace() {
                   Open administration
                 </a>
               </Panel>
+              {store && (
+                <StoreDefaults
+                  key={tenant + ":" + store}
+                  location={
+                    stores.find((x) => x.id === store)?.name ??
+                    "Selected location"
+                  }
+                  tenant={tenant}
+                  defaults={activeDefaults}
+                  refresh={refresh}
+                />
+              )}
               <BusinessSettings
                 key={profile.user.id + tenant}
                 tenant={tenant}

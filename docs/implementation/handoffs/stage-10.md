@@ -27,3 +27,7 @@ Extend the synthetic language trial to representative receipts, handwriting and 
 ## Reproduction and evidence
 
 See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.
+
+### Web dictation preview
+
+Checkout offers a one-item draft with manual entry. English (India) recognition requires a browser with an already installed on-device model. The app does not install models, fall back to a remote provider or store audio. Review the transcript, select one product from the current store and confirm its unit and quantity before adding. Hiding the page or closing the draft aborts capture. Payment and invoice issuance require the existing checkout action. The [browser simulation](../../../tests/e2e/merchant-flows.spec.ts) covers unavailable and denied access, ambiguity and cancellation. Native apps, device microphone trials and language quality review remain open.

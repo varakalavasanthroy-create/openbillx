@@ -1739,6 +1739,128 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pending Adjustments */
+        get: operations["pending_adjustments_api_v1_inventory_adjustments_get"];
+        put?: never;
+        /** Propose Adjustment */
+        post: operations["propose_adjustment_api_v1_inventory_adjustments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/adjustments/{request_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Adjustment */
+        post: operations["review_adjustment_api_v1_inventory_adjustments__request_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/lots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Report */
+        get: operations["report_api_v1_inventory_lots_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/register-shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Shifts */
+        get: operations["list_shifts_api_v1_register_shifts_get"];
+        put?: never;
+        /** Start */
+        post: operations["start_api_v1_register_shifts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/register-shifts/{shift_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close */
+        post: operations["close_api_v1_register_shifts__shift_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/register-shifts/{shift_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review Shift */
+        post: operations["review_shift_api_v1_register_shifts__shift_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stores/{store_id}/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read */
+        get: operations["read_api_v1_stores__store_id__preferences_get"];
+        /** Update */
+        put: operations["update_api_v1_stores__store_id__preferences_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health/live": {
         parameters: {
             query?: never;
@@ -2881,6 +3003,13 @@ export interface components {
             /** Expires */
             expires?: number | null;
         };
+        /** AdjustmentDecision */
+        AdjustmentDecision: {
+            /** Approve */
+            approve: boolean;
+            /** Note */
+            note: string;
+        };
         /** AdminStatus */
         AdminStatus: {
             /** Stores */
@@ -3099,6 +3228,16 @@ export interface components {
             /** New Password */
             new_password: string;
         };
+        /** Closing */
+        Closing: {
+            /** Counted Minor */
+            counted_minor: number;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
         /** Configuration */
         Configuration: {
             /**
@@ -3144,6 +3283,10 @@ export interface components {
         };
         /** CountLine */
         CountLine: {
+            /** Batch */
+            batch?: string | null;
+            /** Expires On */
+            expires_on?: string | null;
             /** Product Id */
             product_id: string;
             /** Counted Quantity */
@@ -3193,6 +3336,43 @@ export interface components {
              * @default
              */
             tags: string;
+        };
+        /** Defaults */
+        Defaults: {
+            /** Revision */
+            revision: number;
+            /**
+             * Language
+             * @default en
+             * @enum {string}
+             */
+            language: "en" | "te" | "ta" | "hi";
+            /**
+             * Paper
+             * @default 80
+             * @enum {string}
+             */
+            paper: "58" | "80";
+            /**
+             * Footer
+             * @default
+             */
+            footer: string;
+            /**
+             * Low Stock Alerts
+             * @default true
+             */
+            low_stock_alerts: boolean;
+            /**
+             * Default Tax Bps
+             * @default 0
+             */
+            default_tax_bps: number;
+            /**
+             * Price Includes Tax
+             * @default false
+             */
+            price_includes_tax: boolean;
         };
         /** DeviceConfirmation */
         DeviceConfirmation: {
@@ -3371,7 +3551,7 @@ export interface components {
         /** Lines */
         Lines: {
             /** Lines */
-            lines: components["schemas"]["PurchaseLine"][];
+            lines: components["schemas"]["ReceiptLine-Input"][];
         };
         /** Login */
         Login: {
@@ -3440,6 +3620,15 @@ export interface components {
             candidate?: string | null;
             /** Decision */
             decision?: ("distinct" | "possible_duplicate") | null;
+        };
+        /** Opening */
+        Opening: {
+            /** Store Id */
+            store_id: string;
+            /** Register */
+            register: string;
+            /** Opening Minor */
+            opening_minor: number;
         };
         /** OrderLine */
         OrderLine: {
@@ -3533,6 +3722,38 @@ export interface components {
         /** ProductInput */
         ProductInput: {
             /**
+             * Category
+             * @default
+             */
+            category: string;
+            /**
+             * Variant Group
+             * @default
+             */
+            variant_group: string;
+            /**
+             * Variant
+             * @default
+             */
+            variant: string;
+            /** Barcode */
+            barcode?: string | null;
+            /**
+             * Pack Unit
+             * @default
+             */
+            pack_unit: string;
+            /**
+             * Pack Size
+             * @default 1
+             */
+            pack_size: number | string;
+            /**
+             * Batch Tracking
+             * @default false
+             */
+            batch_tracking: boolean;
+            /**
              * Track Cost
              * @default false
              */
@@ -3597,7 +3818,7 @@ export interface components {
             /** Tax Minor */
             tax_minor: number | null;
             /** Lines */
-            lines: components["schemas"]["ReceiptLine"][];
+            lines: components["schemas"]["ReceiptLine-Output"][];
         };
         /** PurchaseInput */
         PurchaseInput: {
@@ -3607,13 +3828,6 @@ export interface components {
             store_id: string;
             /** Lines */
             lines: components["schemas"]["OrderLine"][];
-        };
-        /** PurchaseLine */
-        PurchaseLine: {
-            /** Product Id */
-            product_id: string;
-            /** Quantity */
-            quantity: number | string;
         };
         /** ReceiptEvidence */
         ReceiptEvidence: {
@@ -3651,7 +3865,18 @@ export interface components {
             requires_review: true;
         };
         /** ReceiptLine */
-        ReceiptLine: {
+        "ReceiptLine-Input": {
+            /** Batch */
+            batch?: string | null;
+            /** Expires On */
+            expires_on?: string | null;
+            /** Product Id */
+            product_id: string;
+            /** Quantity */
+            quantity: number | string;
+        };
+        /** ReceiptLine */
+        "ReceiptLine-Output": {
             /** Sku */
             sku: string;
             /** Name */
@@ -3760,6 +3985,11 @@ export interface components {
             /** Quantity */
             quantity: number | string;
         };
+        /** Review */
+        Review: {
+            /** Note */
+            note: string;
+        };
         /** ReviewedCatalog */
         ReviewedCatalog: {
             /** Csv Text */
@@ -3827,6 +4057,8 @@ export interface components {
         };
         /** SaleLine */
         SaleLine: {
+            /** Batch */
+            batch?: string | null;
             quote?: components["schemas"]["CatalogQuote"] | null;
             /** Product Id */
             product_id: string;
@@ -3899,6 +4131,12 @@ export interface components {
         };
         /** StockInput */
         StockInput: {
+            /** Batch */
+            batch?: string | null;
+            /** Expires On */
+            expires_on?: string | null;
+            /** Input Unit */
+            input_unit?: string | null;
             /** Unit Cost Minor */
             unit_cost_minor?: number | null;
             /** Store Id */
@@ -4019,7 +4257,7 @@ export interface components {
         /** TransferInput */
         TransferInput: {
             /** Lines */
-            lines: components["schemas"]["PurchaseLine"][];
+            lines: components["schemas"]["ReceiptLine-Input"][];
             /** Source Store Id */
             source_store_id: string;
             /** Destination Store Id */
@@ -8745,6 +8983,368 @@ export interface operations {
             };
         };
     };
+    pending_adjustments_api_v1_inventory_adjustments_get: {
+        parameters: {
+            query: {
+                store_id: string;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    propose_adjustment_api_v1_inventory_adjustments_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "x-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockInput"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_adjustment_api_v1_inventory_adjustments__request_id__review_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "x-tenant"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustmentDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_api_v1_inventory_lots_get: {
+        parameters: {
+            query: {
+                store_id: string;
+                category?: string | null;
+                expires_by?: string | null;
+                product_id?: string | null;
+                offset?: number;
+                limit?: number;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_shifts_api_v1_register_shifts_get: {
+        parameters: {
+            query: {
+                store_id: string;
+                offset?: number;
+            };
+            header?: {
+                "x-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_api_v1_register_shifts_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "x-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Opening"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_api_v1_register_shifts__shift_id__close_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "x-tenant"?: string | null;
+            };
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Closing"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_shift_api_v1_register_shifts__shift_id__review_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "x-tenant"?: string | null;
+            };
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Review"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_api_v1_stores__store_id__preferences_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-tenant"?: string | null;
+            };
+            path: {
+                store_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_api_v1_stores__store_id__preferences_put: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+                "x-tenant"?: string | null;
+            };
+            path: {
+                store_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Defaults"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     live_health_live_get: {
         parameters: {
             query?: never;
@@ -9209,6 +9809,7 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                "idempotency-key"?: string | null;
                 "x-tenant"?: string | null;
             };
             path?: never;
@@ -9279,6 +9880,7 @@ export interface operations {
                 offset?: number;
                 store_id?: string | null;
                 product_id?: string | null;
+                batch?: string | null;
                 before_id?: string | null;
                 limit?: number;
             };

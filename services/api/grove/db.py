@@ -151,7 +151,17 @@ class Product(TenantRecord):
     __tablename__ = "products"
     track_cost: Mapped[bool] = mapped_column(default=False)
     tax_inclusive: Mapped[bool] = mapped_column(default=False)
-    __table_args__ = (UniqueConstraint("tenant_id", "sku"),)
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "sku"),
+        Index("uq_product_barcode", "tenant_id", "barcode", unique=True),
+    )
+    category: Mapped[str] = mapped_column(String(80), default="")
+    variant_group: Mapped[str] = mapped_column(String(80), default="")
+    variant: Mapped[str] = mapped_column(String(80), default="")
+    barcode: Mapped[str | None] = mapped_column(String(64))
+    pack_unit: Mapped[str] = mapped_column(String(12), default="")
+    pack_size: Mapped[object] = mapped_column(Numeric(12, 3), default=1)
+    batch_tracking: Mapped[bool] = mapped_column(default=False)
     sku: Mapped[str] = mapped_column(String(80))
     name: Mapped[str] = mapped_column(String(200))
     price_minor: Mapped[int] = mapped_column(BigInteger)
@@ -164,6 +174,9 @@ class Product(TenantRecord):
 
 class Stock(TenantRecord):
     __tablename__ = "stock_movements"
+    __table_args__ = (Index("ix_store_lot", "tenant_id", "product_id", "batch", "store_id"),)
+    batch: Mapped[str | None] = mapped_column(String(64))
+    expires_on: Mapped[str | None] = mapped_column(String(10))
     value_minor: Mapped[int | None] = mapped_column(BigInteger)
     product_id: Mapped[str] = mapped_column(ForeignKey("products.id"), index=True)
     store_id: Mapped[str] = mapped_column(ForeignKey("stores.id"), index=True)

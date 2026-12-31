@@ -2,7 +2,7 @@ from datetime import date
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class Input(BaseModel):
@@ -27,6 +27,26 @@ class StoreInput(Input):
 
 
 class ProductInput(Input):
+    category: str = Field(default="", max_length=80)
+    variant_group: str = Field(default="", max_length=80)
+    variant: str = Field(default="", max_length=80)
+    barcode: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9._-]{1,64}$")
+    pack_unit: str = Field(default="", max_length=12)
+    pack_size: Decimal = Field(default=Decimal(1), gt=0, max_digits=12, decimal_places=3)
+    batch_tracking: bool = False
+
+    @model_validator(mode="after")
+    def validate_variant(self):
+        if bool(self.variant_group) != bool(self.variant):
+            raise ValueError("Specify the variant group and option together")
+        if (
+            not self.unit
+            or (self.pack_unit and self.pack_unit.casefold() == self.unit.casefold())
+            or (not self.pack_unit and self.pack_size != 1)
+        ):
+            raise ValueError("Specify a base unit and a distinct pack unit for conversion")
+        return self
+
     track_cost: bool = False
     tax_inclusive: bool = False
     sku: str = Field(min_length=1, max_length=80)
@@ -38,7 +58,13 @@ class ProductInput(Input):
     reorder_level: int = Field(default=5, ge=0, le=2147483647)
 
 
-class StockInput(Input):
+class LotFields(Input):
+    batch: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9._-]{1,64}$")
+    expires_on: date | None = None
+
+
+class StockInput(LotFields):
+    input_unit: str | None = Field(default=None, min_length=1, max_length=12)
     unit_cost_minor: int | None = Field(default=None, ge=0, le=100000000)
     store_id: str
     product_id: str
@@ -53,6 +79,7 @@ class CatalogQuote(Input):
 
 
 class SaleLine(Input):
+    batch: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9._-]{1,64}$")
     quote: CatalogQuote | None = None
     product_id: str
     quantity: Decimal = Field(gt=0, le=100000, max_digits=9, decimal_places=3)

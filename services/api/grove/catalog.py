@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from . import db as m
 from .auth import context, database, permit, scope
 from .domain import fail, request_digest
+from .lots import today
 from .schemas import Input, ProductInput
 from .store_operations import append_event, replay
 
@@ -39,6 +40,7 @@ def page_stock(db, ctx, store_id, products):
             scope(ctx, stock),
             stock.store_id == store_id,
             stock.product_id.in_([p.id for p in products]),
+            (stock.expires_on.is_(None) | (stock.expires_on >= today())),
         )
         .group_by(stock.product_id)
     )
@@ -95,6 +97,13 @@ def validate_catalog(db, ctx, data):
     existing = db.scalars(
         select(m.Product.sku).where(scope(ctx, m.Product), m.Product.sku.in_(list(line_numbers)))
     )
+    aliases = db.scalars(
+        select(m.Product.barcode).where(
+            scope(ctx, m.Product), m.Product.barcode.in_(list(line_numbers))
+        )
+    )
+    for alias in aliases:
+        errors.append({"row": line_numbers[alias], "reason": "SKU already used as a barcode"})
     for sku in existing:
         errors.append({"row": line_numbers[sku], "reason": "SKU already in catalog"})
     return {

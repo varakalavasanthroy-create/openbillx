@@ -2,7 +2,11 @@
 
 [Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application baseline c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) was an earlier private staging build with synthetic data. **Production remains blocked.**
 
-The [requirement register](../requirements/review-matrix.csv) records 78 of 141 original instructions with complete local evidence. 30 of the 93 instructions open at e4a581a now have passing local coverage. The other 63 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+The [requirement register](../requirements/review-matrix.csv) records 83 of 141 original instructions with complete local evidence. 35 of the 93 instructions open at e4a581a now have passing local coverage. The other 58 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+
+## Merchant operations at 0019
+
+[Merchant transaction tests](../quality/merchant-tests.xml) and [administration checks](../quality/admin-tests.xml) exercise the five updated stage 6 requirements. See [the stage handoff](../implementation/handoffs/stage-06.md) for the valuation, authorization and release boundaries. The web speech draft requires device testing and remains open.
 
 ## Business provisioning at 0018
 

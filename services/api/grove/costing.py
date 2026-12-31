@@ -57,7 +57,9 @@ def adjustment(db, ctx, product, stock, unit_cost):
             fail("Enter unit cost only for additions to costed products")
         value = minor(stock.quantity * unit_cost)
     else:
-        value = average(db, ctx, stock.store_id, product, stock.quantity)
+        from .lots import value as batch_value
+
+        value = batch_value(db, ctx, stock.store_id, product, stock.batch, stock.quantity)
     record_value(db, ctx, stock, value, "inventory_adjustment")
 
 

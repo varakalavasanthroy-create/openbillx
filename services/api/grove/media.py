@@ -74,5 +74,11 @@ def pdf_bytes(snapshot):
         y += 20
     write(y + 15, "Tax INR " + amount("tax_minor"))
     write(y + 35, "Total INR " + amount("total_minor"))
+    footer = snapshot.get("template", {}).get("footer")
+    if footer:
+        page.set_font_size(8)
+        while page.text_extents(footer)[4] > 366:
+            footer = footer[:-1]
+        write(y + 52, footer)
     surface.finish()
     return stream.getvalue()

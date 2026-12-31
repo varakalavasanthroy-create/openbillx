@@ -13,7 +13,7 @@ The 14 prompts specify 141 instructions, 73 deliverable groups, 53 mandatory ver
 | [03 · Platform](#stage-03) | 2 | 9/9 | 0 | 5 | 3 |
 | [04 · Identity](#stage-04) | 3 | 7/10 | 3 | 5 | 4 |
 | [05 · Billing](#stage-05) | 4 | 1/9 | 8 | 5 | 4 |
-| [06 · Retail](#stage-06) | 5 | 1/8 | 7 | 5 | 4 |
+| [06 · Retail](#stage-06) | 5 | 6/8 | 2 | 5 | 4 |
 | [07 · CRM](#stage-07) | 4, 5 | 6/8 | 2 | 5 | 4 |
 | [08 · Wallet](#stage-08) | 4, 5 | 9/9 | 0 | 5 | 4 |
 | [09 · Mobile](#stage-09) | 5, 8 | 1/10 | 9 | 5 | 4 |
@@ -198,11 +198,6 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 - **REQ-S06-001** — Review responsive navigation, independent public content, dashboard and legal links across target breakpoints.
 - **REQ-S06-002** — Complete keyboard, screen-reader and contrast testing including modal focus and all localized error states.
-- **REQ-S06-003** — Finish variant groups, barcode aliases, units, supplier and batch lifecycle controls across locations.
-- **REQ-S06-004** — Complete partial PO and batch expiry traceability with cancellation, transfer receipt and reconciliation tests.
-- **REQ-S06-005** — Add category and expiry reporting. Reconcile concurrent sales, partial returns and retries by batch and store.
-- **REQ-S06-007** — Complete shift opening and closing, cash count discrepancies, manager review and per-device session tracking.
-- **REQ-S06-008** — Finish merchant receipt customization, staff notification defaults and store-scoped operational preferences.
 
 ### Evidence to check
 
@@ -331,7 +326,7 @@ Check each deliverable against the handoff and record evidence for any equivalen
 - **REQ-S10-003** — Finish document quarantine, deskew, multilingual layout extraction and safe retry for PDFs and damaged scans.
 - **REQ-S10-004** — Benchmark additional approved CPU engines on the same licensed and representative OCR corpus.
 - **REQ-S10-006** — Exercise capture hints, multilingual recognition and fallback under device memory and network constraints.
-- **REQ-S10-008** — Build voice input with explicit microphone consent, offline fallback and confirmation before changing a cart.
+- **REQ-S10-008** — Verify the local English speech draft on supported physical devices, review model and language suitability, and implement native Android and iOS access with permission and cancellation tests.
 - **REQ-S10-009** — Review a licensed candidate model and calendar data with the operator and compare against the local weekday smoothing and seasonal baselines on representative approved history. No festival adjustment is enabled.
 - **REQ-S10-011** — Finish reviewed English, Telugu, Hindi and Tamil output across web, mobile, PDFs and thermal printing.
 

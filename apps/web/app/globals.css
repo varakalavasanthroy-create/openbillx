@@ -1544,29 +1544,33 @@ details.engagement {
 .expense-box {
   padding: 0 1.3rem 1.3rem;
 }
-.expense-box, .expense-entry, .receipt-expenses {
+.expense-box,
+.expense-entry,
+.receipt-expenses {
   display: grid;
-  gap: .75rem;
+  gap: 0.75rem;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.expense-box summary, .receipt-expenses summary {
+.expense-box summary,
+.receipt-expenses summary {
   cursor: pointer;
   font-weight: 700;
-  padding-block: .5rem;
+  padding-block: 0.5rem;
 }
-.expense-box form, .receipt-expenses form {
-  margin: .5rem 0;
+.expense-box form,
+.receipt-expenses form {
+  margin: 0.5rem 0;
 }
 .expense-entry {
-  padding-block: .75rem;
+  padding-block: 0.75rem;
   border-top: 1px solid var(--line, #cad7d5);
 }
 .expense-check {
   display: flex;
   align-items: center;
-  gap: .5rem;
-  padding-block: .35rem;
+  gap: 0.5rem;
+  padding-block: 0.35rem;
 }
 .expense-check input {
   width: 1.1rem;
@@ -1578,15 +1582,17 @@ details.engagement {
   table-layout: fixed;
   width: 100%;
 }
-.expense-chart td, .expense-chart th, .expense-chart caption {
+.expense-chart td,
+.expense-chart th,
+.expense-chart caption {
   white-space: normal;
   text-align: left;
-  padding: .5rem .25rem;
+  padding: 0.5rem 0.25rem;
 }
 .expense-chart progress {
   display: block;
   width: 100%;
-  margin-top: .4rem;
+  margin-top: 0.4rem;
 }
 
 .issued-sales {
@@ -1681,4 +1687,69 @@ details.engagement {
 }
 .device-row p {
   margin: 5px 0 0;
+}
+.register-panel {
+  padding: 18px 22px;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.register-panel summary,
+.batch-input summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--green, #1b493c);
+}
+.register-panel .form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px;
+  margin-block: 12px;
+}
+.register-panel .form-row label {
+  flex: 1 1 144px;
+  min-width: 0;
+}
+.register-panel button,
+.shift-entry {
+  margin-block: 6px;
+}
+.register-panel .lot-scroll {
+  overflow-x: auto;
+}
+.register-panel .lot-scroll table {
+  min-width: 600px;
+}
+.batch-input[open] {
+  display: grid;
+  gap: 12px;
+}
+.shift-entry {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--border);
+}
+@media (max-width: 600px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .topbar > span {
+    max-width: 100%;
+  }
+  .top-controls {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .top-controls select {
+    flex: 1 1 100px;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .top-controls .mobile-signout {
+    white-space: nowrap;
+  }
+  .register-panel {
+    padding: 14px;
+  }
 }

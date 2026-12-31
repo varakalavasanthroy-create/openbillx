@@ -35,6 +35,7 @@ from . import (
     expenses,
     insights,
     kitchen,
+    lots,
     loyalty,
     modules,
     portable,
@@ -42,6 +43,8 @@ from . import (
     protection,
     rewards,
     settlements,
+    shifts,
+    store_preferences,
     tenancy,
     wallet_features,
     wallet_groups,
@@ -105,6 +108,9 @@ app.include_router(modules.router)
 app.include_router(demand.router)
 app.include_router(catalog.router)
 app.include_router(store_operations_router)
+app.include_router(lots.router)
+app.include_router(shifts.router)
+app.include_router(store_preferences.router)
 origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
 protection.validate_production(origins)
 if os.getenv("APP_ENV") == "production":
@@ -265,7 +271,7 @@ def receipt_by_token(db, token, lock=False):
     return invoice
 
 
-SCHEMA = "0018"
+SCHEMA = "0019"
 
 
 @app.get("/health/live")
@@ -551,7 +557,10 @@ def products(
     )
     if q:
         query = query.where(
-            m.Product.name.contains(q, autoescape=True) | m.Product.sku.contains(q, autoescape=True)
+            m.Product.name.contains(q, autoescape=True)
+            | m.Product.sku.contains(q, autoescape=True)
+            | (m.Product.barcode == q)
+            | m.Product.variant_group.contains(q, autoescape=True)
         )
     if store_id:
         owned(db, m.Store, store_id, ctx)
@@ -570,6 +579,13 @@ def products(
 @app.post("/api/v1/products", status_code=201)
 def create_product(data: s.ProductInput, ctx=Depends(context), db: DbSession = Depends(database)):
     permit(ctx, "owner", "manager", "inventory")
+    aliases = [data.sku] + ([data.barcode] if data.barcode else [])
+    if db.scalar(
+        select(m.Product.id).where(
+            scope(ctx, m.Product), m.Product.sku.in_(aliases) | m.Product.barcode.in_(aliases)
+        )
+    ):
+        fail("SKU or barcode already in use", 409)
     row = m.Product(tenant_id=ctx.tenant.id, **data.model_dump())
     db.add(row)
     db.flush()
@@ -578,17 +594,54 @@ def create_product(data: s.ProductInput, ctx=Depends(context), db: DbSession = D
 
 
 @app.post("/api/v1/inventory/adjust", status_code=201)
-def stock_adjust(data: s.StockInput, ctx=Depends(context), db: DbSession = Depends(database)):
-    permit(ctx, "owner", "manager", "inventory")
+def stock_adjust(
+    data: s.StockInput,
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+    idempotency_key: str | None = Header(default=None, min_length=8, max_length=100),
+):
+    from .store_operations import append_event, replay
+
+    permit(ctx, "owner", "manager")
     owned(db, m.Store, data.store_id, ctx)
     product = owned(db, m.Product, data.product_id, ctx)
-    if stock_balance(db, ctx.tenant.id, data.store_id, data.product_id) + data.quantity < 0:
+    if idempotency_key:
+        previous, fingerprint = replay(
+            db, ctx, idempotency_key, "adjustment_posted", data.model_dump(mode="json")
+        )
+        if previous:
+            return previous.payload
+    quantity = lots.convert(product, data.quantity, data.input_unit)
+    if not quantity:
+        fail("Enter a nonzero movement")
+    batch, expiry = lots.select_lot(
+        db,
+        ctx,
+        data.store_id,
+        product,
+        quantity,
+        data.batch,
+        data.expires_on.isoformat() if data.expires_on else None,
+        allow_expired=True,
+    )
+    if stock_balance(db, ctx.tenant.id, data.store_id, data.product_id) + quantity < 0:
         fail("Adjustment would make stock negative", 409)
-    row = m.Stock(tenant_id=ctx.tenant.id, **data.model_dump(exclude={"unit_cost_minor"}))
+    row = m.Stock(
+        tenant_id=ctx.tenant.id,
+        store_id=data.store_id,
+        product_id=data.product_id,
+        quantity=quantity,
+        batch=batch,
+        expires_on=expiry,
+        reason=data.reason,
+    )
     costing.adjustment(db, ctx, product, row, data.unit_cost_minor)
     db.flush()
     audit(db, ctx, "stock.adjusted", row.id)
-    return output(row)
+    response = jsonable_encoder(output(row))
+    if idempotency_key:
+        append_event(db, ctx, idempotency_key, fingerprint, "adjustment_posted", row.id, response)
+    return response
 
 
 class ValuationLine(TypedDict):
@@ -643,6 +696,7 @@ def stock_history(
     offset: int = 0,
     store_id: str | None = None,
     product_id: str | None = None,
+    batch: str | None = None,
     before_id: str | None = None,
     limit: int = Query(100, ge=1, le=200),
     ctx=Depends(context),
@@ -658,6 +712,8 @@ def stock_history(
     if product_id is not None:
         owned(db, m.Product, product_id, ctx)
         query = query.where(stock.product_id == product_id)
+    if batch is not None:
+        query = query.where(stock.batch == batch)
     if before_id is not None:
         if offset:
             fail("Use either a movement cursor or an offset", 422)
@@ -685,13 +741,23 @@ def transfer(
     owned(db, m.Store, destination, ctx)
     owned(db, m.Store, data.store_id, ctx)
     product = owned(db, m.Product, data.product_id, ctx)
+    data.quantity = lots.convert(product, data.quantity, data.input_unit)
     if data.quantity <= 0 or destination == data.store_id:
         fail("Transfer needs positive quantity and distinct stores")
     if stock_balance(db, ctx.tenant.id, data.store_id, data.product_id) < data.quantity:
         fail("Insufficient stock", 409)
     if data.unit_cost_minor is not None:
         fail("Transfer value follows the source stock")
-    value = costing.average(db, ctx, data.store_id, product, -data.quantity)
+    batch, expiry = lots.select_lot(
+        db,
+        ctx,
+        data.store_id,
+        product,
+        -data.quantity,
+        data.batch,
+        data.expires_on.isoformat() if data.expires_on else None,
+    )
+    value = lots.value(db, ctx, data.store_id, product, batch, -data.quantity)
     ref = m.uid()
     for store, quantity in [
         (data.store_id, -data.quantity),
@@ -705,6 +771,8 @@ def transfer(
                 quantity=quantity,
                 reason=data.reason,
                 reference=ref,
+                batch=batch,
+                expires_on=expiry,
                 value_minor=value if quantity < 0 or value is None else -value,
             )
         )
@@ -742,25 +810,33 @@ def price_cart(data, ctx, db):
     totals = calculate(
         loyalty.apply(db, ctx, data, lines), data.place_of_supply != ctx.tenant.state_code
     )
+    selected = lots.sale_lots(db, ctx, data, products)
+    for issued in totals["lines"]:
+        if issued["product_id"] in selected:
+            batch, expiry = selected[issued["product_id"]]
+            issued["batch"] = batch
+            issued["expires_on"] = expiry
     return totals, products
 
 
-def sale_costs(db, ctx, data, products):
+def sale_costs(db, ctx, data, products, batches):
     # The tenant write lock covers this snapshot through posting. Each item occurs once.
     stock = m.Stock
     rows = db.execute(
-        select(stock.product_id, func.sum(stock.quantity), func.sum(stock.value_minor))
+        select(stock.product_id, stock.batch, func.sum(stock.quantity), func.sum(stock.value_minor))
         .where(
             scope(ctx, stock),
             stock.store_id == data.store_id,
             stock.product_id.in_(list(products)),
         )
-        .group_by(stock.product_id)
+        .group_by(stock.product_id, stock.batch)
     )
-    balances = {key: (quantity, value) for key, quantity, value in rows}
+    balances = {(key, batch): (quantity, value) for key, batch, quantity, value in rows}
     costs = {}
     for line in data.lines:
-        quantity, value = balances.get(line.product_id, (0, None))
+        quantity, value = balances.get(
+            (line.product_id, batches[line.product_id].get("batch")), (0, None)
+        )
         if quantity < line.quantity:
             fail("Insufficient stock. Review this provisional sale.", 409)
         if products[line.product_id].track_cost:
@@ -805,6 +881,8 @@ def checkout(
     if payload["coupon"] is None:
         del payload["coupon"]
     for line in payload["lines"]:
+        if line["batch"] is None:
+            del line["batch"]
         if line["quote"] is None:
             del line["quote"]
     payload_hash = request_digest({"actor": ctx.user.id, **payload})
@@ -815,7 +893,8 @@ def checkout(
     if datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat() <= ctx.tenant.locked_through:
         fail("Accounting period is locked", 409)
     totals, products = price_cart(data, ctx, db)
-    costs = sale_costs(db, ctx, data, products)
+    batches = {entry["product_id"]: entry for entry in totals["lines"]}
+    costs = sale_costs(db, ctx, data, products, batches)
     ctx.tenant.sequence += 1
     today = datetime.now(ZoneInfo("Asia/Kolkata")).date()
     year = today.year if today.month >= 4 else today.year - 1
@@ -834,6 +913,7 @@ def checkout(
         "issued_on": today.isoformat(),
         "tender": data.tender,
         "tax_policy": "per_product_line_half_up_v2",
+        "template": store_preferences.receipt_template(db, ctx, data.store_id),
         "timezone": "Asia/Kolkata",
     }
     invoice = m.Invoice(
@@ -854,6 +934,8 @@ def checkout(
     )
     db.add(invoice)
     db.flush()
+    if data.tender == "cash":
+        shifts.record_cash(db, ctx, data.store_id, invoice.id, invoice.total_minor)
     if data.coupon:
         engagement.record(
             db,
@@ -874,6 +956,8 @@ def checkout(
             store_id=data.store_id,
             quantity=-line.quantity,
             reason="sale",
+            batch=batches[line.product_id].get("batch"),
+            expires_on=batches[line.product_id].get("expires_on"),
             reference=invoice.id,
         )
         costing.record_value(db, ctx, movement, value, "cost_of_goods_sold")
@@ -1154,6 +1238,8 @@ def refund(
                 store_id=row.store_id,
                 quantity=Decimal(line["quantity"]),
                 reason="refund",
+                batch=originals[line["product_id"]].get("batch"),
+                expires_on=originals[line["product_id"]].get("expires_on"),
                 reference=credit.id,
             )
             costing.restore_cost(db, ctx, movement, row.id, returned[line["product_id"]])
@@ -1223,6 +1309,7 @@ def cash_payout(
         fail("Accounting period is locked", 409)
     record_refund_event(db, ctx, credit, data.state, data.reference)
     if data.state == "settled":
+        shifts.record_cash(db, ctx, invoice.store_id, credit.id, credit.amount_minor, payout=True)
         post(
             db,
             ctx.tenant.id,

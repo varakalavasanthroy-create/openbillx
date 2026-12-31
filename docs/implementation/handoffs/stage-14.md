@@ -10,11 +10,11 @@ PR #4 records the upgrade, dependency and regression evidence. The existing GitH
 
 ## Current revision
 
-The [completion plan](../../requirements/completion-plan.md) reconciles REQ-S01-012 and REQ-S14-001 against the original prompts. It lists the 63 remaining instructions, all 73 deliverable groups, 53 verification cases and 14 gates. Each case needs evidence for its full scope. A local handoff or a narrower test does not grant independent approval.
+The [completion plan](../../requirements/completion-plan.md) reconciles REQ-S01-012 and REQ-S14-001 against the original prompts. It lists the 58 remaining instructions, all 73 deliverable groups, 53 verification cases and 14 gates. Each case needs evidence for its full scope. A local handoff or a narrower test does not grant independent approval.
 
 On Linux with Python 3.12.14, run `PYTHONPATH=services/api .venv/bin/pytest -q tests/test_stage_evidence.py`. All [17 checks](../../quality/requirements-tests.xml) passed, including deletion, duplication, reassignment and wording changes. The Starlette client issued a deprecation warning. Regenerate the reports with `python scripts/review_matrix.py` and check them with `make verify`. The changes affect review tooling only. They add no migration or runtime dependency. To roll back, revert the tooling and its generated reports together.
 
-The [review matrix](../../requirements/review-matrix.csv) now records 30 additional locally tested requirements since e4a581a. The remaining 63 and the independent stage reviews are still required. Keep the release private and synthetic.
+The [review matrix](../../requirements/review-matrix.csv) now records 35 additional locally tested requirements since e4a581a. The remaining 58 and the independent stage reviews are still required. Keep the release private and synthetic.
 
 The [independent checkout](../../quality/connected-clients.md) reproduced the source ZIP digest, installed dependencies, migrated and seeded a separate database, compiled the web app and verified the three clients together. The [package comparison](../../quality/mobile/comparison.json) found that whole Android debug and iOS simulator packages differ between builds. Native binary reproducibility and release signing remain open.
 

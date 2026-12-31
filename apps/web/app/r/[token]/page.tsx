@@ -48,7 +48,11 @@ export default function Receipt({
     [message, setMessage] = useState("");
   useEffect(() => {
     api<typeof data>("/receipts/" + token)
-      .then(setData)
+      .then((r) => {
+        setData(r);
+        setLanguage(r?.snapshot.template?.language ?? "en");
+        setPaper(r?.snapshot.template?.paper ?? "80");
+      })
       .catch((reason) => setError(reason.message));
   }, [token]);
   return (
@@ -89,12 +93,21 @@ export default function Receipt({
             {data.snapshot.lines.map((line, index) => (
               <div key={index}>
                 <span>
-                  {line.quantity} × {line.name}
+                  {line.quantity} × {line.name}{" "}
+                  {line.batch && (
+                    <small>
+                      {" "}
+                      · Batch {line.batch} · {line.expires_on}
+                    </small>
+                  )}
                 </span>
                 <strong>{money(line.total_minor)}</strong>
               </div>
             ))}
           </div>
+          {data.snapshot.template?.footer && (
+            <p>{data.snapshot.template.footer}</p>
+          )}
           <div className="totals">
             <div>
               <span lang={language}>{words[1]}</span>

@@ -665,7 +665,7 @@
   },
   {
     "path": "apps/web/app/globals.css",
-    "sha256": "7fbfb4529fd66d9281792a8afdf79873f81bb5c8145abfd6eed19f65b4d058b5"
+    "sha256": "f85d0b8aa5f3478530af8515740490bacb5ca10105d380012c5725499472d329"
   },
   {
     "path": "apps/web/app/identity-settings.tsx",
@@ -681,7 +681,7 @@
   },
   {
     "path": "apps/web/app/issued-sales.tsx",
-    "sha256": "2d2b3206b0524a7446895d40a49518040c0c351d3b8429a4e0eff93df8d7a683"
+    "sha256": "a1696f1e09613acdc3e87a1cae5bb4c6d82f1ec47534c8bb4d5cd842eff39aee"
   },
   {
     "path": "apps/web/app/kitchen.tsx",
@@ -705,7 +705,7 @@
   },
   {
     "path": "apps/web/app/page.tsx",
-    "sha256": "ed22a96da003db4dc0a0fb1f92dac8209212a020d093df59841d0858f73e1466"
+    "sha256": "1d56b9d3dc79991d5f6a7b1920727859c8133d583e60116b1ddee1252b29db4a"
   },
   {
     "path": "apps/web/app/protection.tsx",
@@ -1029,7 +1029,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-06.md",
-    "sha256": "020b9a13070f3b2aa5253591d2775aa011a7ffabaaf2a4000ec5835891eefdb3"
+    "sha256": "17d1d221c8c91bdd8cab21d5c6af60e879da72d12f5aa08fe55e4a98392023c4"
   },
   {
     "path": "docs/implementation/handoffs/stage-07.md",
@@ -2681,7 +2681,7 @@
   },
   {
     "path": "tests/e2e/issued-sales.spec.ts",
-    "sha256": "5ff7c0566c3136eec5d06ac778f8f78b64ae80b10b40b55cec16d5aef3af129c"
+    "sha256": "fba76ef4d9bf046178eec92a538797655ed982a6f658269c6a874c0417dd2548"
   },
   {
     "path": "tests/e2e/offline-reload.spec.ts",

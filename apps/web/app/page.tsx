@@ -1119,7 +1119,7 @@ export default function Workspace() {
                   </section>
                 ))}
               </div>
-              {canReport && (
+              {canReport && store && (
                 <IssuedSales
                   key={JSON.stringify([
                     profile.user.id,

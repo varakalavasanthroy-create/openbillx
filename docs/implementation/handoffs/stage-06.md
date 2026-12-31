@@ -24,7 +24,7 @@ With the migrated API and production web build running locally, `CHROMIUM_PATH=/
 
 For REQ-S06-007, the merchant can compare issued amounts by date, store and SKU, open a group to inspect invoice lines, and export matching lines across all pages. See the [metric dictionary](../../architecture/metric-dictionary.md). The two [focused tests](../../quality/issued-tests.xml) in `tests/test_issued_sales.py` passed on SQLite and PostgreSQL 17. They reconcile a discounted sale after a partial return, reject oversized reports and check role, branch and account restrictions after a grant changes.
 
-The Chromium scenario in `tests/e2e/issued-sales.spec.ts` passed with a production web build. It checks network retry, denied exports, branch and SKU filtering, paging, a CSV spanning pages and a 375 pixel viewport. Roll back the page, report router and generated contract together. This change adds no database migration. Shift controls and manager review remain open.
+The Chromium scenario in `tests/e2e/issued-sales.spec.ts` passed with a production web build. It delays the first list of stores and checks keyboard opening, network retry, denied exports, branch and SKU filtering, paging, a CSV spanning pages and the visibility of gross sales at 375 pixels. The comparison becomes available after the initial store selection, so that selection cannot close the panel mid-request. Roll back the page, report router and generated contract together. This change adds no database migration. Shift controls and manager review remain open.
 
 ## Remaining work
 

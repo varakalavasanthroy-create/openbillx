@@ -132,9 +132,9 @@ function Comparison({ lines }: { lines: Line[] }) {
           <thead>
             <tr>
               <th scope="col">{names[by]}</th>
+              <th scope="col">Gross sales</th>
               <th scope="col">Invoices</th>
               <th scope="col">Tax</th>
-              <th scope="col">Gross sales</th>
             </tr>
           </thead>
           <tbody>
@@ -152,8 +152,6 @@ function Comparison({ lines }: { lines: Line[] }) {
                     {row.label}
                   </button>
                 </th>
-                <td>{row.numbers.size}</td>
-                <td>{format(row.tax)}</td>
                 <td>
                   {format(row.gross)}
                   <div className="sales-track" aria-hidden="true">
@@ -166,6 +164,8 @@ function Comparison({ lines }: { lines: Line[] }) {
                     />
                   </div>
                 </td>
+                <td>{row.numbers.size}</td>
+                <td>{format(row.tax)}</td>
               </tr>
             ))}
           </tbody>
@@ -318,7 +318,7 @@ function Results({ tenant, query }: { tenant: string; query: string }) {
   return (
     <>
       <Comparison lines={lines} />
-      <p>
+      <p className="sales-download">
         <button disabled={busy} onClick={download}>
           {busy ? "Preparing CSV…" : "Export all matching lines"}
         </button>
@@ -353,7 +353,7 @@ export function IssuedSales({
       onToggle={(event) => setOpen(event.currentTarget.open)}
     >
       <summary>Compare issued sales</summary>
-      <p>
+      <p className="sales-description">
         Gross sales include tax and unpaid invoices, before returns. Select a
         row to see matching invoice lines.
       </p>

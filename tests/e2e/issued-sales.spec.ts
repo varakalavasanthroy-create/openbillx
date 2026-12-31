@@ -49,12 +49,26 @@ test("compare issued sales, inspect matching lines and download the entire filte
       first ??= invoice;
     }
   }
+  // The first store response must not remount a panel the operator just opened.
+  let releaseStores!: () => void;
+  const pendingStores = new Promise<void>((resolve) => {
+    releaseStores = resolve;
+  });
+  await page.route("**/api/v1/stores", async (route) => {
+    await pendingStores;
+    await route.continue();
+  });
+  const starting = page.waitForRequest("**/api/v1/stores");
   await page.goto("/");
+  await starting;
   const toggle = page.getByText("Compare issued sales", { exact: true });
+  await expect(toggle).toHaveCount(0);
+  releaseStores();
   await page.route(/\/reports\/issued-lines(\?|$)/, (route) => route.abort(), {
     times: 1,
   });
-  await toggle.click();
+  await toggle.focus();
+  await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "Retry issued sales" }).click();
   const comparison = page.getByRole("region", {
     name: "Issued sales comparison",
@@ -81,6 +95,16 @@ test("compare issued sales, inspect matching lines and download the entire filte
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(375);
+  // The row label and gross amount must fit together on a narrow screen.
+  const gross = comparison.getByRole("cell", { name: "₹27.50" });
+  await expect(gross).toBeVisible();
+  expect(
+    await gross.evaluate(
+      (cell) =>
+        cell.getBoundingClientRect().right <=
+        cell.closest('[role="region"]')!.getBoundingClientRect().right,
+    ),
+  ).toBe(true);
   const exportButton = page.getByRole("button", {
     name: "Export all matching lines",
   });

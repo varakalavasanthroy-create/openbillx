@@ -30,3 +30,7 @@ PYTHONPATH=services/api .venv/bin/pytest -q tests/test_{identity_scope,runtime_m
 ```
 
 The [22 passing PostgreSQL cases](../quality/identity-scope-tests.xml) include a non-owner account, cross-tenant denial, two invitation paths, worker task separation, document changes, alert cancellation, consumer claims and a logout during a lock wait. The 200-item checkout regression still checks five reads on a completed retry. [Recovery evidence](../quality/identity-recovery.json) records the staged backup comparison and the count of rows readable without an application scope. Repeat the exercise after any migration or change to role membership.
+
+## Extension at 0018
+
+Four additional application tables and nine policies cover organizations, devices, service credentials and retry records. Owners manage the devices in their selected tenant. The server binds the presented credential digest before resolving its tenant and checks expiry again after locking the pairing row. Only a pending, unexpired credential can transition to an active store reader. The replacement digest is bound before the update to permit PostgreSQL's check of the new row. Device access never sets a user identity. Application queries recheck tenant and store together. The database and application remain a shared trust boundary. Receipt access, user login and device authorization use distinct paths. See [setup and tests](../ops/tenant-devices.md).

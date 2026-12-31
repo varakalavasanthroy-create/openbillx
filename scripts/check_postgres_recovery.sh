@@ -26,6 +26,14 @@ with TestClient(app) as client:
     response=client.post("/api/v1/auth/register",json={"name":"Test","email":"demo@example.test","business":"Recovery","password":password})
     h={"Authorization":"Bearer "+response.json()["access_token"]}
     store=client.get("/api/v1/stores",headers=h).json()[0]["id"]
+    tenant=client.get("/api/v1/tenants",headers=h).json()[0]["tenant_id"]
+    enrollment=client.post("/api/v1/devices",json={"label":"Counter A","store_id":store},
+        headers={**h,"X-Tenant":tenant,"Idempotency-Key":"test-restore-01"})
+    assert enrollment.status_code==201
+    grant=client.post("/api/v1/auth/device",headers={"Authorization":"Bearer "+enrollment.json()["pairing_token"]})
+    assert grant.status_code==200
+    machine={"Authorization":"Bearer "+grant.json()["access_token"]}
+    assert client.get("/api/v1/device/store",headers=machine).json()["store_id"]==store
     def post(path,**body):
         request=client.post("/api/v1/"+path,headers=h,json=body)
         assert request.is_success,request.text
@@ -75,7 +83,7 @@ with TestClient(app) as client:
 
 PY
 docker exec "$container" pg_dump -U grove -Fc recovery_source | docker exec -i "$container" pg_restore --exit-on-error -U grove -d recovery_restored
-for table in products invoices journals stock_movements bank_entries account_security wallet_receipts reminders split_plans split_events audit_events outbox wallet_profiles care_records delivery_clock wallet_alerts private_actions customers contact_channels customer_events consents conversations reward_links integration_status campaigns campaign_reviews local_deliveries work_ticks expense_rules expense_allocations wallet_members wallet_grants; do
+for table in products invoices journals stock_movements bank_entries account_security wallet_receipts reminders split_plans split_events audit_events outbox wallet_profiles care_records delivery_clock wallet_alerts private_actions customers contact_channels customer_events consents conversations reward_links integration_status campaigns campaign_reviews local_deliveries work_ticks expense_rules expense_allocations wallet_members wallet_grants organizations devices service_credentials provision_actions; do
 
   snapshot() {
     docker exec "$container" psql -U grove -d "$1" -At -v ON_ERROR_STOP=1 -c \

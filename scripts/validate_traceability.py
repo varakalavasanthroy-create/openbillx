@@ -50,6 +50,7 @@ for name in (
     "requirements-tests.xml",
     "inventory-tests.xml",
     "issued-tests.xml",
+    "provisioning-tests.xml",
     "connected-tests.xml",
     "ops-tests.xml",
     "aa-tests.xml",

@@ -16,7 +16,9 @@ class Credentials(Input):
 
 class Register(Credentials):
     name: str = Field(min_length=1, max_length=120)
-    business: str | None = Field(default=None, min_length=1, max_length=160)
+    business: str | None = Field(
+        default=None, min_length=1, max_length=160, pattern=r"^[^\p{Cc}]+$"
+    )
 
 
 class StoreInput(Input):

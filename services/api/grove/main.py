@@ -42,6 +42,7 @@ from . import (
     protection,
     rewards,
     settlements,
+    tenancy,
     wallet_features,
     wallet_groups,
 )
@@ -83,6 +84,7 @@ app = FastAPI(
     version="0.1.0",
     max_body_size=6 * 1024 * 1024,
 )
+app.include_router(tenancy.router)
 app.include_router(expenses.router)
 app.include_router(wallet_groups.router)
 app.include_router(private_files.router)
@@ -263,7 +265,7 @@ def receipt_by_token(db, token, lock=False):
     return invoice
 
 
-SCHEMA = "0017"
+SCHEMA = "0018"
 
 
 @app.get("/health/live")
@@ -296,16 +298,14 @@ def create_account(db, data):
 def register(data: s.Register, response: Response, db: DbSession = Depends(database)):
     account = create_account(db, data)
     if data.business:
-        tenant = m.Tenant(id=m.uid(), name=data.business)
-        bind_scope(db, "tenant_id", tenant.id)
-        db.add(tenant)
-        db.flush()
-        events.enqueue(db, tenant.id, "tenant.created", tenant.id)
-        db.add_all(
-            [
-                m.Membership(tenant_id=tenant.id, user_id=account.id, role="owner"),
-                m.Store(tenant_id=tenant.id, name="Main store"),
-            ]
+        tenancy.provision(
+            db,
+            account,
+            tenancy.Setup(
+                organization=data.business,
+                business=data.business,
+                store=s.StoreInput(name="Main store"),
+            ),
         )
     token = session_for(db, account, response)
     return {"user": output(account), "access_token": token, "token_type": "bearer"}
@@ -355,15 +355,31 @@ def me(account=Depends(user), db: DbSession = Depends(database)):
 
 
 @app.get("/api/v1/stores")
-def stores(ctx=Depends(context), db: DbSession = Depends(database)):
-    return listed(db, m.Store, ctx)
+def stores(
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+    offset: tenancy.Offset = 0,
+    limit: tenancy.PageSize = 100,
+):
+    return listed(db, m.Store, ctx, offset, limit)
 
 
 @app.post("/api/v1/stores", status_code=201)
-def store_create(data: s.StoreInput, ctx=Depends(context), db: DbSession = Depends(database)):
+def store_create(
+    data: s.StoreInput,
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+    key: tenancy.RetryKey = None,
+):
     require_all_stores(ctx)
     permit(ctx, "owner", "manager")
-    row = m.Store(tenant_id=ctx.tenant.id, **data.model_dump())
+    row = m.Store(id=m.uid(), tenant_id=ctx.tenant.id, **data.model_dump())
+    if key:
+        prior = tenancy.action(
+            db, ctx.user, ctx.tenant.id, key, ["store", data.model_dump()], row.id
+        )
+        if prior:
+            return output(owned(db, m.Store, prior, ctx))
     db.add(row)
     db.flush()
     audit(db, ctx, "store.created", row.id)
@@ -371,10 +387,15 @@ def store_create(data: s.StoreInput, ctx=Depends(context), db: DbSession = Depen
 
 
 @app.get("/api/v1/memberships")
-def members(ctx=Depends(context), db: DbSession = Depends(database)):
+def members(
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+    offset: tenancy.Offset = 0,
+    limit: tenancy.PageSize = 100,
+):
     permit(ctx, "owner", "manager")
     require_all_stores(ctx)
-    rows = listed(db, m.Membership, ctx)
+    rows = listed(db, m.Membership, ctx, offset, limit)
     if ctx.role == "owner":
         names = dict(
             db.execute(
@@ -401,12 +422,25 @@ def assigned_stores(db, ctx, requested):
 
 @app.put("/api/v1/memberships/{membership_id}/stores")
 def assign_stores(
-    membership_id: str, data: s.StoreAccess, ctx=Depends(context), db: DbSession = Depends(database)
+    membership_id: str,
+    data: s.StoreAccess,
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+    key: tenancy.RetryKey = None,
 ):
     permit(ctx, "owner")
     member = owned(db, m.Membership, membership_id, ctx)
     if member.role == "owner":
         fail("Owners manage every store", 409)
+    if key and tenancy.action(
+        db,
+        ctx.user,
+        ctx.tenant.id,
+        key,
+        ["assign", membership_id, data.model_dump()],
+        membership_id,
+    ):
+        return output(member)
     revoked = member.store_ids != [] and data.store_ids == []
     member.store_ids = assigned_stores(db, ctx, data.store_ids)
     if revoked:
@@ -1373,10 +1407,21 @@ def customer_create(data: s.CustomerInput, ctx=Depends(context), db: DbSession =
 
 
 @app.post("/api/v1/consents", status_code=201)
-def consent(data: s.ConsentInput, ctx=Depends(context), db: DbSession = Depends(database)):
+def consent(
+    data: s.ConsentInput,
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+    key: tenancy.RetryKey = None,
+):
     permit(ctx, "owner", "manager", "support")
     owned(db, m.Customer, data.customer_id, ctx)
-    row = m.Consent(tenant_id=ctx.tenant.id, actor_id=ctx.user.id, **data.model_dump())
+    row = m.Consent(id=m.uid(), tenant_id=ctx.tenant.id, actor_id=ctx.user.id, **data.model_dump())
+    if key:
+        prior = tenancy.action(
+            db, ctx.user, ctx.tenant.id, key, ["consent", data.model_dump()], row.id
+        )
+        if prior:
+            return output(owned(db, m.Consent, prior, ctx))
     db.add(row)
     db.flush()
     events.enqueue(db, ctx.tenant.id, "consent.changed", row.id)
@@ -1385,9 +1430,14 @@ def consent(data: s.ConsentInput, ctx=Depends(context), db: DbSession = Depends(
 
 
 @app.get("/api/v1/consents")
-def consents(ctx=Depends(context), db: DbSession = Depends(database)):
+def consents(
+    ctx=Depends(context),
+    db: DbSession = Depends(database),
+    offset: tenancy.Offset = 0,
+    limit: tenancy.PageSize = 100,
+):
     permit(ctx, "owner", "manager", "support")
-    return listed(db, m.Consent, ctx)
+    return listed(db, m.Consent, ctx, offset, limit)
 
 
 @app.post("/api/v1/customers/{customer_id}/redeem")
@@ -1834,21 +1884,46 @@ def export(account=Depends(user), db: DbSession = Depends(database)):
 
 
 @app.post("/api/v1/privacy-requests")
-def privacy(kind: str, account=Depends(user), db: DbSession = Depends(database)):
+def privacy(
+    kind: str,
+    account=Depends(user),
+    db: DbSession = Depends(database),
+    key: tenancy.RetryKey = None,
+):
     if kind not in ("export", "delete"):
         fail("Unknown request kind")
-    row = m.PrivacyRequest(user_id=account.id, kind=kind)
+    row = m.PrivacyRequest(id=m.uid(), user_id=account.id, kind=kind)
+    if key:
+        prior = tenancy.action(db, account, None, key, ["privacy", kind], row.id)
+        if prior:
+            existing = db.scalar(
+                select(m.PrivacyRequest).where(
+                    m.PrivacyRequest.id == prior, m.PrivacyRequest.user_id == account.id
+                )
+            )
+            if not existing:
+                fail("Privacy request no longer available", 404)
+            return output(existing)
     db.add(row)
     db.flush()
     return output(row)
 
 
 @app.get("/api/v1/privacy-requests")
-def privacy_list(account=Depends(user), db: DbSession = Depends(database)):
+def privacy_list(
+    account=Depends(user),
+    db: DbSession = Depends(database),
+    offset: tenancy.Offset = 0,
+    limit: tenancy.PageSize = 100,
+):
     return [
         output(row)
         for row in db.scalars(
-            select(m.PrivacyRequest).where(m.PrivacyRequest.user_id == account.id).limit(100)
+            select(m.PrivacyRequest)
+            .where(m.PrivacyRequest.user_id == account.id)
+            .order_by(m.PrivacyRequest.created_at.desc(), m.PrivacyRequest.id)
+            .offset(offset)
+            .limit(limit)
         )
     ]
 
@@ -2075,7 +2150,8 @@ def journals(ctx=Depends(context), db: DbSession = Depends(database)):
 
 @app.get("/api/v1/audit")
 def audits(
-    offset: int = Query(default=0, ge=0),
+    offset: tenancy.Offset = 0,
+    limit: tenancy.PageSize = 100,
     request_id: str | None = Query(default=None, pattern="^[0-9a-f]{24}$"),
     ctx=Depends(context),
     db: DbSession = Depends(database),
@@ -2088,7 +2164,7 @@ def audits(
     rows = [
         output(row)
         for row in db.scalars(
-            query.order_by(m.Audit.created_at.desc(), m.Audit.id).offset(offset).limit(100)
+            query.order_by(m.Audit.created_at.desc(), m.Audit.id).offset(offset).limit(limit)
         )
     ]
     audit(db, ctx, "audit.viewed", ctx.tenant.id)

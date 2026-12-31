@@ -50,3 +50,7 @@ The [private rehearsal](../quality/staging-restore.json) used synthetic staging 
 ## Upgrade from 0016 to 0017
 
 The [clean upgrade](../quality/postgres-restore.txt) exercised an older seed and the [private rehearsal](../quality/identity-recovery.json) compared every data table and retained file. Use the [0017 deployment procedure](deploy.md) to verify identity policy counts, metadata access, worker startup and rollback. The restore rehearsal is local. Secure remote custody and recovery-time acceptance remain open.
+
+## Upgrade from 0017 to 0018
+
+The [36-table restore](../quality/postgres-restore.txt) includes paired credentials, devices, organization profiles and provisioning receipts. The [deployment procedure](deploy.md) covers the 57 protected application tables, backup isolation and post-restore credential checks. A credential digest can reappear after a restore. Do not reconnect a restored instance until revocation history has been verified.

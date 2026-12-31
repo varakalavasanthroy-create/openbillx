@@ -18,3 +18,7 @@ customer support,support,own tenant only,customer and consent operations without
 consumer wallet,consumer,own account and active shares,staff membership has no implied wallet access
 platform administration,platform admin,no application role,no global bypass or impersonation endpoint
 segment refresh and preview,owner manager,all stores,segment access is audited and never confers consent
+business creation,signed-in account,new organization and first store,no authority over existing tenants
+business profile,owner,selected tenant,revision required and no tax registration edits
+device enrollment and revocation,owner,selected tenant and store,one-time pairing and terminal revocation
+device metadata,paired device,one assigned store,no user session checkout customer or wallet access

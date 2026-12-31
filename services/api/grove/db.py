@@ -6,8 +6,11 @@ from uuid import uuid4
 from sqlalchemy import (
     JSON,
     BigInteger,
+    CheckConstraint,
     DateTime,
     ForeignKey,
+    ForeignKeyConstraint,
+    Index,
     Integer,
     Numeric,
     String,
@@ -83,8 +86,55 @@ class TenantRecord(Record):
 
 class Store(TenantRecord):
     __tablename__ = "stores"
+    __table_args__ = (Index("uq_store_tenant_id", "tenant_id", "id", unique=True),)
     name: Mapped[str] = mapped_column(String(120))
     address: Mapped[str] = mapped_column(Text, default="")
+
+
+class Organization(TenantRecord):
+    __tablename__ = "organizations"
+    __table_args__ = (UniqueConstraint("tenant_id"),)
+    name: Mapped[str] = mapped_column(String(160))
+    revision: Mapped[int] = mapped_column(Integer, default=1)
+
+
+class Device(TenantRecord):
+    __tablename__ = "devices"
+    __table_args__ = (
+        ForeignKeyConstraint(["tenant_id", "store_id"], ["stores.tenant_id", "stores.id"]),
+        UniqueConstraint("tenant_id", "id"),
+        Index("ix_devices_page", "tenant_id", "created_at", "id"),
+    )
+    store_id: Mapped[str] = mapped_column(String(32))
+    label: Mapped[str] = mapped_column(String(80))
+    registered_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    revoked_at: Mapped[int | None] = mapped_column(BigInteger)
+
+
+class ServiceCredential(TenantRecord):
+    __tablename__ = "service_credentials"
+    __table_args__ = (
+        ForeignKeyConstraint(["tenant_id", "device_id"], ["devices.tenant_id", "devices.id"]),
+        CheckConstraint("scope='store:read'"),
+        CheckConstraint(
+            "(phase='revoked' AND token_hash IS NULL) OR (phase IN ('pairing','active') AND token_hash IS NOT NULL)"
+        ),
+    )
+    device_id: Mapped[str] = mapped_column(String(32), unique=True)
+    token_hash: Mapped[str | None] = mapped_column(String(64), unique=True)
+    phase: Mapped[str] = mapped_column(String(12))
+    scope: Mapped[str] = mapped_column(String(30))
+    expires_at: Mapped[int] = mapped_column(BigInteger)
+    generation: Mapped[int] = mapped_column(Integer)
+
+
+class ProvisionAction(Record):
+    __tablename__ = "provision_actions"
+    tenant_id: Mapped[str | None] = mapped_column(ForeignKey("tenants.id"), index=True)
+    actor_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    key_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    request_hash: Mapped[str] = mapped_column(String(64))
+    resource_id: Mapped[str] = mapped_column(String(32))
 
 
 class Invitation(TenantRecord):

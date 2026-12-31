@@ -4,8 +4,19 @@ import os
 
 from grove.access import bind_scope
 from grove.auth import passwords
-from grove.db import Customer, Membership, Product, Session, Stock, Store, Tenant, User, uid
-from sqlalchemy import select
+from grove.db import (
+    Customer,
+    Membership,
+    Organization,
+    Product,
+    Session,
+    Stock,
+    Store,
+    Tenant,
+    User,
+    uid,
+)
+from sqlalchemy import inspect, select
 
 password = os.environ.get("SEED_PASSWORD")
 if not password or len(password) < 12:
@@ -21,6 +32,9 @@ with Session.begin() as db:
     bind_scope(db, "tenant_id", tenant.id)
     db.add_all([tenant, user])
     db.flush()
+    # The recovery drill seeds revision 0009. Migration 0018 backfills earlier businesses.
+    if inspect(db.connection()).has_table("organizations"):
+        db.add(Organization(tenant_id=tenant.id, name=tenant.name))
     store = Store(tenant_id=tenant.id, name="Main store", address="Synthetic demonstration store")
     db.add_all(
         [

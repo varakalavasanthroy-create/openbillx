@@ -5,6 +5,7 @@ import {
   enableOfflineWorkspace,
   readOfflineWorkspace,
 } from "./offline-workspace";
+import { BusinessSettings, NewBusiness } from "./business-settings";
 import { StoreAccess } from "./store-access";
 import { StoreOperations } from "./store-operations";
 import { Ask, Segments } from "./insights";
@@ -2508,6 +2509,12 @@ export default function Workspace() {
                   Open administration
                 </a>
               </Panel>
+              <BusinessSettings
+                key={profile.user.id + tenant}
+                tenant={tenant}
+                stores={stores}
+                refresh={loadProfile}
+              />
               <StoreAccess key={tenant} stores={stores} tenant={tenant} />
             </>
           )}
@@ -2518,6 +2525,7 @@ export default function Workspace() {
           {view === "Settings" && (
             <div className="split-layout">
               <Panel title="Account & privacy">
+                <NewBusiness key={profile.user.id} refresh={loadProfile} />
                 <details>
                   <summary>Join another business</summary>
                   <Form

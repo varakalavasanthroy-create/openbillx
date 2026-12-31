@@ -397,10 +397,14 @@ def quality_checks(pins):
             "expense_allocations",
             "wallet_members",
             "wallet_grants",
+            "organizations",
+            "devices",
+            "service_credentials",
+            "provision_actions",
         }
         <= restored
-        or "Migration 0017" not in postgres.splitlines()
-        or "80 public schema policies" not in postgres.splitlines()
+        or "Migration 0018" not in postgres.splitlines()
+        or "89 public schema policies" not in postgres.splitlines()
     ):
         issues.append("PostgreSQL restore must cover the reviewed schema and private tables")
     return issues

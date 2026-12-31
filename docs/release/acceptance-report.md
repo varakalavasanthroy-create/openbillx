@@ -1,8 +1,12 @@
 # OpenBillX staging acceptance
 
-[Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application baseline c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) runs on private staging with synthetic data. **Production remains blocked.**
+[Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application baseline c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) was an earlier private staging build with synthetic data. **Production remains blocked.**
 
-The [requirement register](../requirements/review-matrix.csv) records 75 of 141 original instructions with complete local evidence. 27 of the 93 instructions open at e4a581a now have passing local coverage. The other 66 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+The [requirement register](../requirements/review-matrix.csv) records 77 of 141 original instructions with complete local evidence. 29 of the 93 instructions open at e4a581a now have passing local coverage. The other 64 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+
+## Business provisioning at 0018
+
+The [owner workflow](../ops/tenant-devices.md) supports creating a business, editing its profile, registering a device against one store and revoking the credential. [Ten database tests](../quality/provisioning-tests.xml) passed on PostgreSQL. The [restore drill](../quality/postgres-restore.txt) compared 36 populated tables and found 89 policies. The [browser case](../../tests/e2e/provisioning.spec.ts) covers switching businesses and device authorization at desktop and narrow widths. Service credentials grant only store metadata access. Production and independent review remain open.
 
 ## Database isolation at 0017
 
@@ -36,7 +40,7 @@ Checkout now prices the cart in request order using one scoped product query. A 
 
 A [repeat on the same revision](../quality/checkout-repeat.json) after the separate database trials recorded 448.02 ms p95 for 120 reads and 724.13 ms p95 for 120 replays. The second 200-item sale took 198 ms to issue. All 42 checks passed again. Every retry returned the original invoice, the journals balanced and both invalid requests returned 409. These samples vary on a shared host. The high-latency runs remain part of the release decision.
 
-The [checkout runs](../quality/recovery-and-load.md) provide two new four-register samples. Production acceptance still needs sustained capacity, target devices, approved providers and independent reviews. The 66 open instructions include 43 P0 and 23 P1 items. Fourteen of the 80 open at 0ee1baf have since gained local test evidence.
+The [checkout runs](../quality/recovery-and-load.md) provide two new four-register samples. Production acceptance still needs sustained capacity, target devices, approved providers and independent reviews. The 64 open instructions include 41 P0 and 23 P1 items. Sixteen of the 80 open at 0ee1baf have since gained local test evidence.
 
 ## Changes since e4a581a
 

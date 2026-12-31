@@ -138,3 +138,7 @@ For rewards, the owner verifies the customer at the counter and issues a one-tim
 Under **Budgets → Private groups**, enter a group name, nickname and the recipient's account email. Give them the one-time code through a private channel. The app sends no email. The invitation expires in 24 hours and works only with the matching account. Accepting it shares no purchases. Members cannot browse one another's wallets.
 
 In **My wallet → Allocate or share**, choose one active recipient and the fields to copy. Sharing the purchase amount includes the currency. The saved snapshot stays unchanged until you replace or withdraw it. Private notes, attachments and the issuer link are excluded. Review **Shared by you** to revoke a snapshot or remove the membership to revoke all its snapshots. Recipients can leave. Revocation blocks further reads. It cannot erase previously saved copies or information already displayed. Account exports include the current group summaries and private activity history.
+
+## Business and device setup
+
+In Settings, open **Create a separate business** to add a new business and location. Owners can change the business profile and use **Manage devices** to register, rotate or permanently revoke read-only access to one store. See the [setup guide](../ops/tenant-devices.md) for code handling, expiry and lost responses.

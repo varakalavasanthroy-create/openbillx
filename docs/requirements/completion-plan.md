@@ -11,7 +11,7 @@ The 14 prompts specify 141 instructions, 73 deliverable groups, 53 mandatory ver
 | [01 · Research](#stage-01) | None | 11/13 | 2 | 7 | 3 |
 | [02 · Architecture](#stage-02) | 1 | 4/9 | 5 | 6 | 3 |
 | [03 · Platform](#stage-03) | 2 | 9/9 | 0 | 5 | 3 |
-| [04 · Identity](#stage-04) | 3 | 5/10 | 5 | 5 | 4 |
+| [04 · Identity](#stage-04) | 3 | 7/10 | 3 | 5 | 4 |
 | [05 · Billing](#stage-05) | 4 | 1/9 | 8 | 5 | 4 |
 | [06 · Retail](#stage-06) | 5 | 1/8 | 7 | 5 | 4 |
 | [07 · CRM](#stage-07) | 4, 5 | 6/8 | 2 | 5 | 4 |
@@ -129,9 +129,7 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 ### Remaining instructions
 
-- **REQ-S04-001** — Complete organization, device, API credential and lifecycle boundaries with cross-store revocation examples.
 - **REQ-S04-004** — Integrate a reviewed OIDC provider, PKCE and mobile token rotation and test revoked session recovery.
-- **REQ-S04-005** — Finish organization provisioning, tenant management and device routes with contract and error tests.
 - **REQ-S04-007** — Add lawful basis, policy receipts, processor propagation and independently reviewed erasure and retention handling.
 - **REQ-S04-010** — Exercise web and native tenant changes, interruptions, revocation and offline identity recovery on shared devices.
 

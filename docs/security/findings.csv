@@ -1,9 +1,9 @@
 scanner_id,severity,path,line,review,status,source_sha256
 B105,LOW,services/api/grove/identity_features.py,157,Response field label or null token. No embedded credential.,reviewed_low,c64073da9515ea7e0785107fbbd3560f598c64842ef4c58851c96d105a70f74a
 B105,LOW,services/api/grove/identity_features.py,159,Response field label or null token. No embedded credential.,reviewed_low,c64073da9515ea7e0785107fbbd3560f598c64842ef4c58851c96d105a70f74a
-B105,LOW,services/api/grove/main.py,311,Response field label or null token. No embedded credential.,reviewed_low,10cb2c01f789863f8ce18b5d1cf20dc47cf9a1a2a2165f6e909a1f27bbdbaeb5
-B105,LOW,services/api/grove/main.py,325,Response field label or null token. No embedded credential.,reviewed_low,10cb2c01f789863f8ce18b5d1cf20dc47cf9a1a2a2165f6e909a1f27bbdbaeb5
-B105,LOW,services/api/grove/main.py,780,Response field label or null token. No embedded credential.,reviewed_low,10cb2c01f789863f8ce18b5d1cf20dc47cf9a1a2a2165f6e909a1f27bbdbaeb5
+B105,LOW,services/api/grove/main.py,311,Response field label or null token. No embedded credential.,reviewed_low,d9dcb9052f4f6df689ff74b95587ec76f36579afed3ec680f8eafaf70ab2761b
+B105,LOW,services/api/grove/main.py,325,Response field label or null token. No embedded credential.,reviewed_low,d9dcb9052f4f6df689ff74b95587ec76f36579afed3ec680f8eafaf70ab2761b
+B105,LOW,services/api/grove/main.py,814,Response field label or null token. No embedded credential.,reviewed_low,d9dcb9052f4f6df689ff74b95587ec76f36579afed3ec680f8eafaf70ab2761b
 B404,LOW,services/api/grove/ocr.py,5,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,eb003dc203db5ea918f1a9dd1615b7e40dc8d0443d832a68b2ed72545676b49e
 B607,LOW,services/api/grove/ocr.py,25,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,eb003dc203db5ea918f1a9dd1615b7e40dc8d0443d832a68b2ed72545676b49e
 B603,LOW,services/api/grove/ocr.py,25,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,eb003dc203db5ea918f1a9dd1615b7e40dc8d0443d832a68b2ed72545676b49e
@@ -17,3 +17,5 @@ B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,66,The merch
 B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,69,The rewards predicate inserts a fixed user setting expression at migration time.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
 B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,72,The work queue predicate compares a fixed task setting expression to the literal dispatch.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
 B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,79,The alert predicate uses a fixed user setting expression with a clock ID relationship.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0018_tenant_devices.py,97,The owner predicate embeds a constant PostgreSQL setting expression. Role and actor values are evaluated in the transaction.,reviewed_constant_sql,1d234ad0524978b71d42d9d8699bb399cd6d3b944339b7749ee24a03ebaa2526
+B608,MEDIUM,services/api/migrations/versions/0018_tenant_devices.py,109,Only the fixed tenant and matching credential conditions enter the policy SQL. Token hashes are bound as transaction settings at runtime.,reviewed_constant_sql,1d234ad0524978b71d42d9d8699bb399cd6d3b944339b7749ee24a03ebaa2526

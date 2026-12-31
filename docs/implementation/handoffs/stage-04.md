@@ -10,6 +10,14 @@ Migration 0007 adds staff store lists, invitation scope, provider events and ref
 
 ## Current revision
 
+REQ-S04-001 and REQ-S04-005 have local evidence for the [business and device workflow](../../ops/tenant-devices.md). Migration 0018 backfills one organization profile per tenant. It adds composite tenant and store references for devices, a one-to-one service credential and account-bound retry records. User sessions and receipt tokens remain separate. Owners manage names, device enrollment and revocation in Settings. The device itself can read a single assigned store identity.
+
+The [ten PostgreSQL cases](../../quality/provisioning-tests.xml) cover unauthorized or stale requests, two simultaneous attempts to consume one pairing code, cross-store restrictions, stale assignments, expired and revoked credentials, secret handling, conflicting payloads and private request pagination. Eight shared cases passed on SQLite. A [browser test](../../../tests/e2e/provisioning.spec.ts) creates and switches between businesses and checks that the old device bearer fails after rotation. Use the [operator procedure](../../ops/deploy.md) before deploying. The [36-table restore](../../quality/postgres-restore.txt) includes paired credential records.
+
+This evidence excludes OIDC, physical terminals, order posting by a device, signed mobile clients and external provider or legal review. Legacy routes accept optional retry keys for compatibility. The owner and device APIs are distinct from the broader service account and webhook requirements. The gate remains PARTIAL.
+
+## Earlier identity checks
+
 [Migration permissions](../../ops/deploy.md) now protect the Alembic version table in the production profile. The restricted staging account can read the current version and has no write access to migration history. Session expiry and logout are rechecked after the account lock. The [0017 policy review](../../security/database-boundaries.md) covers access to sessions, accounts, tenants, staff, invitations, documents and work queues. The production API and worker check effective role privileges on connection. [Twenty-two PostgreSQL checks](../../quality/identity-scope-tests.xml) exercise membership changes, ownership, job isolation and the five-read checkout replay. Use the [upgrade procedure](../../ops/deploy.md) and restore the matching services, PostgreSQL dump and documents together for rollback. Independent review, physical device enrollment and identity provider approval remain open.
 
 The [private receipt store](../../ops/private-receipts.md) saves a resampled or re-encoded image for the signed-in owner. A short-lived ticket and the same authenticated account are required for viewing it. File events have an append-only history. An API cleanup job retries interrupted removals. Malware scanning infrastructure, encrypted deployment volumes and privacy fulfillment still need operator review.

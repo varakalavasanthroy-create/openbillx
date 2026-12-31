@@ -813,7 +813,7 @@
   },
   {
     "path": "docs/architecture/dependency-audit.md",
-    "sha256": "d99ecfcd11e789b3fad17397241b9e77a3589736d94cfd73755e9b135cd9c0fc"
+    "sha256": "b0c5a4e9dc32274af6f0a748ce258eeb1595a381a6a9ed4d7b94baa2fbe8b895"
   },
   {
     "path": "docs/architecture/erd.md",
@@ -881,7 +881,7 @@
   },
   {
     "path": "docs/compliance/web-dependencies.csv",
-    "sha256": "8d11114efef0ce618539031a0464943f9d6686153a29bd80a49632a771066280"
+    "sha256": "9d4a63fff5374b350166e0df7a55b1d969a810a5e1881cbc6b44b68e4955797f"
   },
   {
     "path": "docs/compliance/web-notices/06fdee18a925b9d0e0ca30a2ad50c9fc990c8c776c1a227ecb2def7e042a76f8.txt",
@@ -961,7 +961,7 @@
   },
   {
     "path": "docs/compliance/web-notices/index.json",
-    "sha256": "5ca1d0f2052cef39e7c41e8658619c09ee102564a8859346b57d2979530f5153"
+    "sha256": "5e9ca3d4f6c5508a63c76c62c0de6b27fbbde95522da4e0f9758bc89b8e25a6d"
   },
   {
     "path": "docs/developer/guide.md",
@@ -1517,7 +1517,7 @@
   },
   {
     "path": "docs/quality/web-sbom.json",
-    "sha256": "ea7c2915562959cb4ae19ad8008cd6ee3162a16853cc7e2b0432e8ef1220a407"
+    "sha256": "79e33c5d516251b4629e7a0769e342abc486b88cf62b9fa91c7235c2e50c34e0"
   },
   {
     "path": "docs/release/acceptance-report.md",
@@ -2177,7 +2177,7 @@
   },
   {
     "path": "package-lock.json",
-    "sha256": "203e029f8e968061231b56f13daa72b9338bc15cd6af91381f709b209cc3e0c5"
+    "sha256": "3c8f1cde5eae75d15f0230f2f1ae250001299676e9b3cdcd8f39591ece145aa3"
   },
   {
     "path": "package.json",

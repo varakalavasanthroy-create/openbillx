@@ -543,16 +543,16 @@
     ]
   },
   "node_modules/@redocly/openapi-core": {
-    "archive": "https://registry.npmjs.org/@redocly/openapi-core/-/openapi-core-1.34.24.tgz",
-    "integrity": "sha512-jDFMu4zirFVOF9nEWCT31s7OzzVhkxZkb4lO3yZhkdPXAOspLo10ED9thVgm6gtI0dJBTLa+mNP0IYeZpVSYGA==",
+    "archive": "https://registry.npmjs.org/@redocly/openapi-core/-/openapi-core-1.34.25.tgz",
+    "integrity": "sha512-f4X045YvM+H2q7C3yyeyNSxBXtAipqA0PVDztV5/TgBTIrvi2HwHxZB4XK19Yuc+q6Vpkx47ejFNODGmSd631g==",
     "files": [
       {
-        "source": "https://github.com/Redocly/redocly-cli/blob/941843842fb7104cb40fdd3b38c77340819e57e9/LICENSE.md",
+        "source": "https://github.com/Redocly/redocly-cli/blob/bf632129902389409c4a4d2936300cd8e6c5e3c8/LICENSE.md",
         "original": "f6bf9ce4d84b47c1cdda9d8988ac977efc314f00ad65e498fc514ddf118440b5",
         "normalized": "f6bf9ce4d84b47c1cdda9d8988ac977efc314f00ad65e498fc514ddf118440b5"
       }
     ],
-    "source_commit": "941843842fb7104cb40fdd3b38c77340819e57e9",
+    "source_commit": "bf632129902389409c4a4d2936300cd8e6c5e3c8",
     "source_blob": "7932c885bbc55cac39db7c9ecea1c3c353059fb0"
   },
   "node_modules/change-case": {

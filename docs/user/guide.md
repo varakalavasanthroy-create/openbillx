@@ -142,3 +142,7 @@ In **My wallet → Allocate or share**, choose one active recipient and the fiel
 ## Business and device setup
 
 In Settings, open **Create a separate business** to add a new business and location. Owners can change the business profile and use **Manage devices** to register, rotate or permanently revoke read-only access to one store. See the [setup guide](../ops/tenant-devices.md) for code handling, expiry and lost responses.
+
+## Register a POS file import
+
+Choose **Store devices** in Settings, select the store and issue one pairing code. Follow the [paired file instructions](../../services/pos-agent/README.md) on a trusted computer. The operator can queue an export offline. Sending it requires both the current device registration and a staff session with checkout permission. If a response is lost, resend the same queued sale. Verify the invoice register before changing the export. Revoke a lost till immediately and end exposed staff sessions separately.

@@ -10,6 +10,8 @@ Migration 0007 adds staff store lists, invitation scope, provider events and ref
 
 ## Current revision
 
+The [paired checkout endpoint](../../ops/tenant-devices.md) requires both the operator and the current device. The restricted-role tests exercise revocation, wrong-store rejection and duplicate suppression after a lost response.
+
 REQ-S04-001 and REQ-S04-005 have local evidence for the [business and device workflow](../../ops/tenant-devices.md). Migration 0018 backfills one organization profile per tenant. It adds composite tenant and store references for devices, a one-to-one service credential and account-bound retry records. User sessions and receipt tokens remain separate. Owners manage names, device enrollment and revocation in Settings. The device itself can read a single assigned store identity.
 
 The [ten PostgreSQL cases](../../quality/provisioning-tests.xml) cover unauthorized or stale requests, two simultaneous attempts to consume one pairing code, cross-store restrictions, stale assignments, expired and revoked credentials, secret handling, conflicting payloads and private request pagination. Eight shared cases passed on SQLite. A [browser test](../../../tests/e2e/provisioning.spec.ts) creates and switches between businesses and checks that the old device bearer fails after rotation. Use the [operator procedure](../../ops/deploy.md) before deploying. The [36-table restore](../../quality/postgres-restore.txt) includes paired credential records.

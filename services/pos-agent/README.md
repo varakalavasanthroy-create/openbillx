@@ -36,4 +36,27 @@ Only after checking the exports and counts, provide a valid merchant session thr
 
 A timeout, revoked session, authorization failure, rate limit or server failure leaves outstanding rows pending. Exit status 1 indicates that review, retry or setup is required. Resolve the cause before another explicit sync. Other rejected responses mark the sale for review. A successful replay after a lost acknowledgement uses the original idempotency key. Acknowledged rows remain as history.
 
-Revoke the session in account settings before removal. Clear the environment variable, reconcile every pending and review item, then archive or remove source files, quarantine and queue files under the merchant retention policy. No listener or driver needs removal. Short-lived device pairing, device-specific revocation and managed encrypted queues remain open. Keep real customer data off test installations.
+Revoke the session in account settings before removal. Clear the environment variable, reconcile every pending and review item, then archive or remove source files, quarantine and queue files under the merchant retention policy. No listener or driver needs removal. Keep real customer data off test installations.
+
+## Pair a store and use the encrypted queue
+
+Use `paired.py` for a registered till. Install the pinned packages with `python -m pip install -c requirements.lock httpx cryptography`. Use a new database in an operator-only directory. Keep the key outside that directory. The original `agent.py` database cannot be opened or converted by this command.
+
+1. Have the owner register the till for one store under **Store devices**. A code expires in five minutes and can be redeemed once. Check the HTTPS origin, business, location and operator before pairing.
+2. Generate a unique Fernet key with `cryptography.fernet.Fernet.generate_key()` in a trusted secret manager. Keep a protected recovery copy separate from the data. Supply the key as `OPENBILLX_QUEUE_KEY` for every invocation. Supply the operator bearer as `GROVE_ACCESS_TOKEN` for pairing and sync, and the one-use code as `OPENBILLX_PAIRING_CODE` only when pairing. Inject these into the child process privately. Do not paste secrets into command arguments or store them in scripts.
+3. Run the commands below separately. Replace the origin, IDs and paths. The status command needs only the key. The file command reads one completed CSV or JSON export in the format above, without contacting the service.
+
+```sh
+python services/pos-agent/paired.py --database till.db --pair --base-url https://YOUR_HOST --tenant TENANT_ID --store STORE_ID
+python services/pos-agent/paired.py --database till.db --file sale.json
+python services/pos-agent/paired.py --database till.db
+python services/pos-agent/paired.py --database till.db --sync
+```
+
+**Reconcile before retrying.** Status includes counts, the earliest pending attempt in Unix seconds, review IDs and rejected file digests. Keep a copy of each source until reconciliation. A rejected parse or changed duplicate leaves the original sale intact. Submit a corrected, never-accepted export with `--correct DIGEST --file corrected.json`. Preserve its event ID. Never change an issued sale to clear a warning. Review a server rejection or paused item with the owner and use `--resume REVIEW_ID` only to retry its original contents.
+
+A sync submits up to 25 eligible sales. It stops on the first problem. Transient errors defer retries starting at 30 seconds, doubling between attempts and pausing after six failures. Run sync again when due. Auth failures leave the item pending. Refresh the operator session or request a new code. Replace `--pair` with `--replace` for the same operator, origin, business and store. Check the registered device in Settings and revoke any abandoned pairing. Device credentials expire after 30 days. A device alone cannot sell.
+
+The queue stores authenticated ciphertext in SQLite and retains up to 500 sales, including acknowledgements, with an 8 MiB state limit. Quarantine holds up to 500 digests. Exit 1 indicates failed setup, rejected input or unresolved sync. Keep separate encrypted storage for original exports. A missing key or altered ciphertext requires recovery from a trusted copy. Encryption does not protect a compromised operator session.
+
+**Remove or rotate a till.** Reconcile outstanding items and compare the invoice register with the original exports. Revoke the device in Settings and run `--retire` locally to drop the stored credential. It refuses unresolved items. Revoke the operator session, clear injected variables and archive or remove the database, sidecars, exports and key according to retention rules. If a till is lost, revoke immediately and reconcile from a trusted device. No driver, print hook or service is installed.

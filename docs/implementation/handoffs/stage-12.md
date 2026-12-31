@@ -10,7 +10,7 @@ The canonical POS adapter is covered by a duplicate import and changed-payload t
 
 ## Current revision
 
-The [opt-in POS agent](../../../services/pos-agent/README.md) now accepts selected CSV and JSON files and a one-time drop folder, and checks ESC/POS fixtures offline. See the [OS evidence](../../integrations/pos-compatibility.md) and [lost acknowledgement test](../../../tests/test_pos_checkout.py). Device pairing, encrypted queue provisioning, field installations and real printers remain open.
+The [opt-in POS agent](../../../services/pos-agent/README.md) now accepts selected CSV and JSON files and a one-time drop folder, and checks ESC/POS fixtures offline. See the [OS evidence](../../integrations/pos-compatibility.md) and [lost acknowledgement test](../../../tests/test_pos_checkout.py). REQ-S12-004 adds [paired operation](../../quality/paired-tests.xml) with encrypted local state, digest-only quarantine, retry limits, correction and revocation. Field installations and real printers remain open.
 
 The [synthetic Account Aggregator simulator](../../../integrations/account-aggregator/README.md) exercises account and date limits, withdrawal during retrieval, conflict quarantine, expiry and human review. [RBI research](../../integrations/account-aggregator.md) documents the unresolved live conditions. This is a separate loopback application. No bank or provider connection is configured.
 
@@ -24,7 +24,7 @@ The opt-in [file agent](../../../services/pos-agent/README.md) accepts validated
 
 ## Remaining work
 
-Device pairing, encrypted queue provisioning, kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, live Account Aggregator approval and authorized vendor or printer integrations remain.
+Managed workstation installation, key custody, kitchen-to-invoice reconciliation, food-service compliance, pharmacy consent and batch tracking, electronics serials, apparel exchanges, recurring services, offers, signed wallet passes, live Account Aggregator approval and authorized vendor or printer integrations remain.
 
 ## Reproduction and evidence
 

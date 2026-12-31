@@ -55,6 +55,7 @@ for name in (
     "ops-tests.xml",
     "aa-tests.xml",
     "pos-agent-tests.xml",
+    "paired-tests.xml",
     "identity-scope-tests.xml",
     "simulator-runner-tests.xml",
 ):

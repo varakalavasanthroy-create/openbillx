@@ -1,0 +1,23 @@
+{
+  "synthetic": true,
+  "backup_reference": "rev-f1f490f",
+  "checked_utc": "2026-12-31T05:48:40.858801+00:00",
+  "scope": "Restored a private staging backup to a disposable PostgreSQL 17 cluster. Checked seven counts against the original service and all retained files against their digests. Compared ordered row digests across all data tables before and after migration and repeat application. Checked visibility as the restricted role with an empty transaction scope. No user or document values recorded.",
+  "version_before": "0017",
+  "version_after": "0018",
+  "unchanged_data_tables": 53,
+  "all_protected_tables": 57,
+  "organizations_created": 88,
+  "rows_unchanged": 10332,
+  "document_digests_checked": 46,
+  "additional_protected_tables": [
+    "organizations",
+    "devices",
+    "service_credentials",
+    "provision_actions"
+  ],
+  "unscoped_rows": 0,
+  "metadata_writable": false,
+  "public_policies": 89,
+  "application_commit": "f1f490fbca4fa6f216e842063b96a65eff1a28af"
+}

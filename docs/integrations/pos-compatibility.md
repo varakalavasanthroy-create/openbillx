@@ -27,3 +27,7 @@ The [API test](../../tests/test_pos_checkout.py) on Linux verifies one invoice, 
 ## Hosted runner availability
 
 The [PR run at cf1ab92](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52819799458) passed on all three platforms. GitHub canceled the [branch macOS job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52819790896/job/163502312733) before any step ran and reported hosted Apple silicon capacity constraints. The Python file tests now use the standard macOS 26 Intel runner alongside Ubuntu and Windows. The runner selection does not change the file formats or grant physical device access.
+
+## Paired file workflow
+
+The [paired CLI](../../services/pos-agent/README.md) accepts one selected JSON or CSV export. The [local test record](../quality/paired-tests.xml) covers encrypted disk state, corrupt ciphertext, digest-based correction, retry limits, one-use registration, store checks, lost responses and device revocation. The desktop file cases use temporary directories and a loopback service. The API cases use synthetic shops and include the restricted PostgreSQL role. The optional ESC/POS fixture preview remains offline and independent of checkout. Workstation key management, printer hardware, installer behavior and vendor authorization require field checks.

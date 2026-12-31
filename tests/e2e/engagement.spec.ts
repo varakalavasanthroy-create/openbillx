@@ -3,16 +3,20 @@ import { test, expect } from "@playwright/test";
 
 test("owner reviews a campaign and a linked customer can withdraw and unlink", async ({
   page,
+  request,
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  const login = {
+    email: randomUUID() + "@example.test",
+    password: randomUUID(),
+  };
   const register = await page.request.post("/api/v1/auth/register", {
     headers: { Origin: "http://localhost:3000" },
     data: {
       name: "Owner",
       business: "Kitchen Market",
-      email: randomUUID() + "@example.test",
-      password: randomUUID(),
+      ...login,
     },
   });
   expect(register.ok()).toBeTruthy();
@@ -51,7 +55,39 @@ test("owner reviews a campaign and a linked customer can withdraw and unlink", a
   await page.getByText("Review for local scheduling").click();
   await button("Freeze audience").click();
   await expect(page.getByText(/1 eligible ·/)).toBeVisible();
+  // A live worker may finish an immediate delivery before the next click.
+  const future = await page.evaluate(() => {
+    const d = new Date(Date.now() + 30 * 60_000);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60_000)
+      .toISOString()
+      .slice(0, 16);
+  });
+  await page.getByLabel("Optional new start time").fill(future);
   await button("Schedule campaign").click();
+  await button("Pause campaign").click();
+  await expect(button("Resume campaign")).toBeVisible();
+  // Make the visible Resume action stale using an independent signed-in request.
+  const loginResponse = await request.post("/api/v1/auth/login", {
+    headers: { Origin: "http://localhost:3000" },
+    data: login,
+  });
+  expect(loginResponse.ok()).toBeTruthy();
+  const calendar = await request.get("/api/v1/engagement/calendar");
+  const [campaign] = (await calendar.json()).campaigns;
+  const resumed = await request.post(
+    "/api/v1/engagement/campaigns/" + campaign.id + "/action",
+    {
+      headers: { Origin: "http://localhost:3000" },
+      data: { action: "resume" },
+    },
+  );
+  expect(resumed.status()).toBe(200);
+  await button("Resume campaign").click();
+  await expect(
+    page.getByText(/The campaign changed before this action/),
+  ).toBeVisible();
+  await expect(button("Pause campaign")).toBeVisible();
+  await expect(button("Resume campaign")).toHaveCount(0);
   await button("Pause campaign").click();
   await expect(button("Resume campaign")).toBeVisible();
   await button("My wallet").click();

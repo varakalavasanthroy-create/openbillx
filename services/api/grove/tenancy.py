@@ -15,7 +15,7 @@ from . import events
 from .access import bind_scope
 from .auth import Context, context, database, permit, scope, user
 from .domain import audit, digest, fail, request_digest
-from .schemas import Input, StoreInput
+from .schemas import Input, Sale, StoreInput
 
 
 class Problem(BaseModel):
@@ -448,3 +448,55 @@ def exchange_pairing(request: Request, db: Session = Depends(database)) -> Machi
 def device_store(request: Request, db: Session = Depends(database)) -> AssignedStore:
     """Return only the store assigned to this device bearer."""
     return bound_store(db, machine_grant(db, request, "active"))
+
+
+class DeviceConfirmation(BaseModel):
+    id: str
+    tenant_id: str
+    store_id: str
+    actor_id: str
+    idempotency_key: str
+    replayed: bool
+
+
+@router.post("/devices/{device_id}/checkout", status_code=201)
+def assigned_checkout(
+    device_id: Identifier,
+    data: Sale,
+    x_device_credential: Annotated[str, Header(min_length=40, max_length=128)],
+    idempotency_key: Annotated[str, Header(pattern=r"^pos-agent-[a-f0-9]{64}$")],
+    x_checkout_actor: Identifier = Header(),
+    ctx=Depends(context),
+    db: Session = Depends(database),
+) -> DeviceConfirmation:
+    """Require an operator session and current registration under the checkout tenant lock."""
+    from .main import checkout
+
+    permit(ctx, "owner", "manager", "cashier")
+    # A device proof can only narrow the operator's ordinary checkout authority.
+    # The same tenant write lock covers owner rotation and revocation.
+    fingerprint = digest(x_device_credential)
+    bind_scope(db, "device_hash", fingerprint)
+    match = db.scalar(
+        select(m.Device.id)
+        .join(
+            m.ServiceCredential,
+            (m.ServiceCredential.device_id == m.Device.id)
+            & (m.ServiceCredential.tenant_id == m.Device.tenant_id),
+        )
+        .where(
+            scope(ctx, m.Device),
+            m.Device.id == device_id,
+            m.Device.store_id == data.store_id,
+            m.Device.revoked_at.is_(None),
+            m.ServiceCredential.token_hash == fingerprint,
+            m.ServiceCredential.phase == "active",
+            m.ServiceCredential.scope == "store:read",
+            m.ServiceCredential.expires_at > int(time.time()),
+        )
+    )
+    if match is None:
+        fail("Registered device required for the selected store", 403)
+    # The agent needs a receipt for the request, never a claim token or customer details.
+    result = checkout(data, idempotency_key, x_checkout_actor, ctx, db)
+    return DeviceConfirmation.model_validate(result)

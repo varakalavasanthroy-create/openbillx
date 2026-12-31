@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { api, money } from "./api";
+import { api, ApiError, money } from "./api";
 import { Panel, Form, Field } from "./ui";
 
 type Merchant = { tenant: string; owner: boolean };
@@ -597,7 +597,8 @@ export function CampaignCalendar({
   tenant,
   owner,
   refresh,
-}: Merchant & Refresh) {
+  onConflict,
+}: Merchant & Refresh & { onConflict: (message: string) => void }) {
   const {
     result: calendar,
     error,
@@ -666,16 +667,32 @@ export function CampaignCalendar({
                         )
                           return;
                         const at = field(d, "at");
-                        await post(
-                          "/engagement/campaigns/" + c.id + "/action",
-                          {
-                            action,
-                            at: at
-                              ? Math.floor(new Date(at).getTime() / 1000)
-                              : null,
-                          },
-                          tenant,
-                        );
+                        try {
+                          await post(
+                            "/engagement/campaigns/" + c.id + "/action",
+                            {
+                              action,
+                              at: at
+                                ? Math.floor(new Date(at).getTime() / 1000)
+                                : null,
+                            },
+                            tenant,
+                          );
+                        } catch (reason) {
+                          if (
+                            !(reason instanceof ApiError) ||
+                            reason.status !== 409
+                          )
+                            throw reason;
+                          reload();
+                          await refresh();
+                          onConflict(
+                            reason.message === "Invalid campaign transition"
+                              ? "The campaign changed before this action could be applied. Check its current status."
+                              : reason.message,
+                          );
+                          return;
+                        }
                         reload();
                         await refresh();
                       }}

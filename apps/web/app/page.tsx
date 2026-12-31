@@ -2072,6 +2072,14 @@ export default function Workspace() {
                 </Form>
               </Panel>
               <CampaignCalendar
+                onConflict={(message) => {
+                  if (
+                    accountId.current === profile.user.id &&
+                    scope.current.tenant === tenant &&
+                    scope.current.view === view
+                  )
+                    setError(message);
+                }}
                 key={
                   tenant +
                   JSON.stringify(

@@ -2,7 +2,7 @@
 
 [Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application baseline c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) was an earlier private staging build with synthetic data. **Production remains blocked.**
 
-The [requirement register](../requirements/review-matrix.csv) records 77 of 141 original instructions with complete local evidence. 29 of the 93 instructions open at e4a581a now have passing local coverage. The other 64 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
+The [requirement register](../requirements/review-matrix.csv) records 78 of 141 original instructions with complete local evidence. 30 of the 93 instructions open at e4a581a now have passing local coverage. The other 63 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.
 
 ## Business provisioning at 0018
 
@@ -24,7 +24,7 @@ Four [migration 0017 trials](../quality/recovery-and-load.md) verified 480 sales
 
 ## Merchant-selected exports
 
-[REQ-S12-003](../integrations/pos-compatibility.md) covers explicit file selection, a one-time drop folder and a print fixture preview. The hosted Windows, Linux and macOS checks use temporary synthetic inputs. A separate [local API test](../quality/pos-agent-tests.xml) committed a two-product sale, dropped the response and replayed the queue. One invoice and two sale movements remained. Session revocation stopped the next sale. Printer hardware, licensed vendor exports, device pairing and managed key storage remain open.
+[REQ-S12-003](../integrations/pos-compatibility.md) covers explicit file selection, a one-time drop folder and a print fixture preview. The hosted Windows, Linux and macOS checks use temporary synthetic inputs. A separate [local API test](../quality/pos-agent-tests.xml) committed a two-product sale, dropped the response and replayed the queue. One invoice and two sale movements remained. Session revocation stopped the next sale. REQ-S12-004 adds [23 passing tests](../quality/paired-tests.xml) across the export, pairing, provisioning and replay workflows. The encrypted queue requires a separate operator session for checkout. Printer hardware, licensed vendor exports and managed key storage remain open.
 
 ## Synthetic reconciliation
 

@@ -868,6 +868,10 @@
     "sha256": "39c6ec997317f8d25c79e737944a53a93a1c41e08b930fd4fb32583acd29cb85"
   },
   {
+    "path": "docs/architecture/endpoint-access.csv",
+    "sha256": "e52589d69ae8ac0dfb28441cd14d69ea68cb694dcffff322e5c95c4778ad1f8c"
+  },
+  {
     "path": "docs/architecture/erd.md",
     "sha256": "27e4c94f76d8c5853e06e8fd2239f831c706d14071696bb10e31824f2d8b2dad"
   },
@@ -1109,7 +1113,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-13.md",
-    "sha256": "2c77347bf17e3d686cf1b78d75005451b8c5317de3f0dd216f33a6118012def0"
+    "sha256": "7c47714c301b7a07ebf13ef83a4b3483683cfe21f181a57e2807619ab6f46ee0"
   },
   {
     "path": "docs/implementation/handoffs/stage-14.md",
@@ -2994,6 +2998,10 @@
   {
     "path": "tests/test_drill_evidence.py",
     "sha256": "571b7d519bdc5282d8d75864f8c8f5c2fd8a6d7a3340cf8d2feee0c01f865af0"
+  },
+  {
+    "path": "tests/test_endpoint_access.py",
+    "sha256": "24059f499e2f3c0c32361de62a056930f0fc7cfc16329600b3de9d408fd3761c"
   },
   {
     "path": "tests/test_engagement.py",

@@ -45,3 +45,11 @@ The [two PostgreSQL runs](../../quality/recovery-and-load.md) tested rollback, a
 ## Checkout revision c7a962c
 
 The checkout redeployment adds a fresh backup and restore, a full restart and two more restricted four-register trials. See the [verification record](../../quality/checkout-recovery.json). Independent approval remains open.
+
+## API entry checks
+
+The [operation inventory](../../architecture/endpoint-access.csv) assigns an entry condition to every published method and path. It includes 138 merchant operations, 76 account operations, two device operations, five receipt token operations, two health probes and four registration or account access operations. The [access tests](../../../tests/test_endpoint_access.py) compare these rows with the running OpenAPI schema and verify that a missing session or device credential is rejected before processing request data.
+
+The disposable client also checks for membership rejection on all merchant operations using an account without a business. It checks the origin requirement on all 139 writes using a synthetic browser session. Run `PYTHONPATH=services/api pytest -q tests/test_endpoint_access.py` on both disposable database configurations.
+
+When adding or changing an operation, review the entry condition and update the inventory with the method, path and operation ID. Review non-session access explicitly. Continue using the [permissions matrix](../../architecture/permissions-matrix.csv) and resource-specific tests for manager, cashier, store and document boundaries. These entry checks do not establish authorization within an authenticated account or replace independent review.

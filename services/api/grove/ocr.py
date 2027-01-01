@@ -2,6 +2,7 @@
 
 import logging
 import os
+import shutil
 import subprocess
 import time
 from pathlib import Path
@@ -25,7 +26,7 @@ def extract(raw: bytes):
     prepared, geometry = prepare_ocr(raw)
     result = subprocess.run(
         [
-            "tesseract",
+            shutil.which("tesseract", path="/usr/bin:/usr/local/bin") or "/usr/bin/tesseract",
             "stdin",
             "stdout",
             "-l",
@@ -73,6 +74,7 @@ def run_once():
     with Session.begin() as db:
         notified = deliver_due(db, int(time.time()))
     with Session.begin() as db:
+        bind_scope(db, "worker", "ocr")
         bind_scope(db, "task", "ocr")
         row = db.scalar(
             select(Document)

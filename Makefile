@@ -6,7 +6,7 @@ bootstrap:
 migrate:
 	PYTHONPATH=services/api .venv/bin/alembic upgrade head
 api:
-	PYTHONPATH=services/api .venv/bin/uvicorn grove.main:app --host 0.0.0.0 --port 8004 --no-access-log
+	PYTHONPATH=services/api .venv/bin/uvicorn grove.main:app --no-proxy-headers --host 0.0.0.0 --port 8004 --no-access-log
 web:
 	npm run dev
 test:
@@ -46,3 +46,14 @@ backup-dev:
 	.venv/bin/python scripts/recovery.py snapshot "$(FIXTURE)/grove.db" "$(FIXTURE)/documents" "$(DESTINATION)"
 restore-dev:
 	.venv/bin/python scripts/recovery.py restore "$(BACKUP)" "$(DESTINATION)"
+
+.PHONY: test-pg security e2e
+test-pg:
+	@test -n "$$TEST_DATABASE_URL" || (echo "Set TEST_DATABASE_URL to a disposable PostgreSQL database" >&2 && exit 1)
+	PYTHONPATH=services/api .venv/bin/pytest -q
+security:
+	.venv/bin/ruff check services scripts tests
+	.venv/bin/bandit -r services/api/grove -ll
+	.venv/bin/python scripts/release_readiness.py --ci
+e2e:
+	npx playwright test

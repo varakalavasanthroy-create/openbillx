@@ -11,7 +11,7 @@ from sqlalchemy.orm import sessionmaker
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "services/api"))
 from grove import db as m
 from grove.auth import database, transactional_database
-from grove.main import app, login_attempts
+from grove.main import app
 
 
 @pytest.fixture(scope="session")
@@ -70,7 +70,7 @@ def client(tmp_path, monkeypatch, migrated_database):
         yield from transactional_database(factory)
 
     app.dependency_overrides[database] = override
-    login_attempts.clear()
+    monkeypatch.setattr(app.state, "auth_sessions", factory)
     import grove.main
 
     monkeypatch.setattr(grove.main, "FILES", tmp_path / "documents")

@@ -1,5 +1,26 @@
 # Open release requirements
 
+## External verification by stage
+
+A passing synthetic test does not satisfy an external gate. Retain the evidence owner, target revision, scope and test date before changing any status.
+
+| Stage | Status | Evidence still required |
+|---|---|---|
+| 01 | EXTERNAL_GATE_BLOCKED | Merchant interviews and current third-party price checks |
+| 02 | EXTERNAL_GATE_BLOCKED | Licensed regional receipts, multilingual accuracy and redistribution review |
+| 03 | EXTERNAL_GATE_BLOCKED | Confirm runner capacity and clean Android, iOS and Docker artifacts for the release candidate |
+| 04 | EXTERNAL_GATE_BLOCKED | Authorized OIDC identity provider, managed keys and rotation rehearsal |
+| 05 | EXTERNAL_GATE_BLOCKED | Authorized GST IRP credentials and qualified Rule 46 review |
+| 06 | EXTERNAL_GATE_BLOCKED | Physical barcode scanner and stock acceptance |
+| 07 | EXTERNAL_GATE_BLOCKED | Approved WhatsApp utility templates, WABA and DLT sender identity |
+| 08 | EXTERNAL_GATE_BLOCKED | FCM and APNs devices, consent and revocation evidence |
+| 09 | EXTERNAL_GATE_BLOCKED | Physical Android and iOS, Bluetooth printers, release identities and signing |
+| 10 | EXTERNAL_GATE_BLOCKED | Regional holdout corpus, permissions and optional model budget |
+| 11 | EXTERNAL_GATE_BLOCKED | Gateway onboarding, approved accounts and reconciliation tests |
+| 12 | EXTERNAL_GATE_BLOCKED | Vendor POS licenses, wallet issuer certificates and Account Aggregator authorization |
+| 13 | EXTERNAL_GATE_BLOCKED | Approved production host, DNS, TLS and encrypted offsite restores |
+| 14 | EXTERNAL_GATE_BLOCKED | Independent release approval, signed artifacts, publication authorization and pilot acceptance |
+
 Read the [acceptance report](acceptance-report.md) alongside the full [stage backlog](../implementation/backlog.md).
 
 The [generated completion plan](../requirements/completion-plan.md) lists the current count by stage. Filter the [requirement register](../requirements/review-matrix.csv) by in_progress to see each next action. A locally tested instruction still requires independent stage approval. Read the [source register](../requirements/source-matrix.csv) for partner and evidence limits. The production check also blocks on one web notice awaiting review for client-only 0.0.1.

@@ -6,7 +6,7 @@ import logging
 import os
 import secrets
 import time
-from collections import defaultdict, deque
+from collections import defaultdict
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
@@ -45,6 +45,7 @@ from . import (
     portable,
     private_files,
     protection,
+    rate_limit,
     rewards,
     settlements,
     shifts,
@@ -121,7 +122,10 @@ app.include_router(lots.router)
 app.include_router(shifts.router)
 app.include_router(offers.router)
 app.include_router(store_preferences.router)
-origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",")
+origins = rate_limit.normalize_origins(
+    os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
+)
+trusted_proxies = rate_limit.parse_trusted_proxies(os.getenv("TRUSTED_PROXY_CIDRS"))
 protection.validate_production(origins)
 if os.getenv("APP_ENV") == "production":
     guard_runtime(m.engine)
@@ -141,7 +145,7 @@ app.add_middleware(
 RECEIPT_TTL = int(os.getenv("RECEIPT_TTL_SECONDS", "2592000"))
 if not 60 <= RECEIPT_TTL <= 90 * 86400:
     raise ValueError("RECEIPT_TTL_SECONDS must be between 60 and 7776000")
-login_attempts = defaultdict(deque)
+app.state.auth_sessions = m.Session
 FILES = Path(os.getenv("DOCUMENT_DIR", "./data/documents"))
 
 
@@ -177,6 +181,8 @@ async def security(request: Request, call_next):
             "X-Frame-Options": "DENY",
         }
     )
+    if os.getenv("COOKIE_SECURE") == "true":
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
     return response
 
 
@@ -190,15 +196,19 @@ async def dispatch(request, call_next):
         if not origin or origin not in origins:
             return JSONResponse({"detail": "Origin rejected"}, status_code=403)
     if request.url.path.startswith("/api/v1/auth/") and request.method == "POST":
-        key = request.client.host
-        attempts = login_attempts[key]
-        while attempts and attempts[0] < time.time() - 60:
-            attempts.popleft()
-        if len(attempts) >= 20:
+        peer = request.client.host if request.client else None
+        key = rate_limit.resolve_client_ip(
+            peer, ",".join(request.headers.getlist("x-forwarded-for")), trusted_proxies
+        )
+        allowed, retry_after = await run_in_threadpool(
+            rate_limit.record, request.app.state.auth_sessions, key
+        )
+        if not allowed:
             return JSONResponse(
-                {"detail": "Too many attempts. Retry in one minute."}, status_code=429
+                {"detail": "Too many attempts. Retry in one minute."},
+                status_code=429,
+                headers={"Retry-After": str(retry_after)},
             )
-        attempts.append(time.time())
     return await call_next(request)
 
 
@@ -281,7 +291,7 @@ def receipt_by_token(db, token, lock=False):
     return invoice
 
 
-SCHEMA = "0021"
+SCHEMA = "0022"
 
 
 @app.get("/health/live")
@@ -307,6 +317,7 @@ def create_account(db, data):
     bind_scope(db, "user_id", account.id)
     db.add(account)
     db.flush()
+    bind_scope(db, "user_id", account.id)
     return account
 
 

@@ -9,4 +9,4 @@ COPY alembic.ini ./
 COPY services/api ./services/api
 USER grove
 EXPOSE 8004
-CMD ["uvicorn", "grove.main:app", "--host", "0.0.0.0", "--port", "8004", "--no-access-log"]
+CMD ["uvicorn", "grove.main:app", "--host", "0.0.0.0", "--port", "8004", "--no-access-log", "--no-proxy-headers"]

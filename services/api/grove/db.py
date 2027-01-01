@@ -665,3 +665,10 @@ class WalletGrant(Record):
     member_id: Mapped[str] = mapped_column(ForeignKey("wallet_members.id"))
     receipt_id: Mapped[str] = mapped_column(ForeignKey("wallet_receipts.id"))
     snapshot: Mapped[dict] = mapped_column(JSON)
+
+
+class AuthRateLimit(Base):
+    __tablename__ = "auth_rate_limits"
+    bucket_key: Mapped[str] = mapped_column(String(128), primary_key=True)
+    window_epoch: Mapped[int] = mapped_column(BigInteger, primary_key=True, index=True)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default="1")

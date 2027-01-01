@@ -1,6 +1,6 @@
 {
   "errors": [],
-  "generated_at": "2027-01-01T12:51:12Z",
+  "generated_at": "2027-01-01T17:50:50Z",
   "metrics": {
     "_totals": {
       "CONFIDENCE.HIGH": 4,
@@ -11,7 +11,7 @@
       "SEVERITY.LOW": 11,
       "SEVERITY.MEDIUM": 8,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 14864,
+      "loc": 14887,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -63,7 +63,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 252,
+      "loc": 259,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -206,7 +206,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 69,
+      "loc": 75,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -609,7 +609,7 @@
       "SEVERITY.LOW": 1,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 656,
+      "loc": 658,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -635,7 +635,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 447,
+      "loc": 455,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -1405,7 +1405,7 @@
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "181             fail(\"Idempotency key used with a different request\", 409)\n182         return {**output(previous), \"replayed\": True, \"receipt_token\": None}\n183     if datetime.now(ZoneInfo(\"Asia/Kolkata\")).date().isoformat() <= ctx.tenant.locked_through:\n",
+      "code": "182             fail(\"Idempotency key used with a different request\", 409)\n183         return {**output(previous), \"replayed\": True, \"receipt_token\": None}\n184     if datetime.now(ZoneInfo(\"Asia/Kolkata\")).date().isoformat() <= ctx.tenant.locked_through:\n",
       "col_offset": 54,
       "end_col_offset": 69,
       "filename": "services/api/grove/routers/pos.py",
@@ -1416,9 +1416,9 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'None'",
-      "line_number": 182,
+      "line_number": 183,
       "line_range": [
-        182
+        183
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",

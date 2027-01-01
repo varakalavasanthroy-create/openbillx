@@ -419,6 +419,37 @@ def quality_checks(pins):
     return issues
 
 
+def image_issues(report, manifest):
+    images = report.get("images", {})
+    if set(images) != {"api", "worker", "web"}:
+        return ["Missing container review for one or more runtime images"]
+    issues = []
+    for name, row in images.items():
+        files = {".dockerignore", f"infra/docker/{name}.Dockerfile"}
+        if name == "web":
+            files.update({"packages/api-client/schema.d.ts", "package.json", "package-lock.json"})
+            prefix = "apps/web/"
+        else:
+            files.add("requirements.lock")
+            if name == "api":
+                files.add("alembic.ini")
+            prefix = "services/api/"
+        inputs = {entry["path"]: entry["sha256"] for entry in manifest
+                  if entry["path"] in files or entry["path"].startswith(prefix)}
+        digest = hashlib.sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+        required = {"alpine", "node-pkg" if name == "web" else "python-pkg"}
+        if not files.issubset(inputs) or digest != row.get("inputs_sha256"):
+            issues.append(f"Stale container review for {name}")
+        if not required.issubset(row.get("types", [])) or not (
+            re.fullmatch(r"sha256:[0-9a-f]{64}", row.get("image_id", ""))
+            and re.fullmatch(r"[0-9a-f]{64}", row.get("report_sha256", ""))
+        ):
+            issues.append(f"Incomplete scanner coverage for {name}")
+        if any(row.get("counts", {}).get(level) != 0 for level in ("CRITICAL", "HIGH")):
+            issues.append(f"Container findings require remediation or independent review for {name}")
+    return issues
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -461,13 +492,9 @@ def main():
         if issues:
             raise SystemExit("\n".join(issues))
         return
-    image_report = json.loads((ROOT / "docs/quality/container-review.json").read_text())
-    images = image_report["scans"][-1]["images"]
-    if set(images) != {"api", "web"}:
-        issues.append("Missing container review for one or more runtime images")
-    elif any(row["counts"].get(severity, 0) for row in images.values()
-             for severity in ("CRITICAL", "HIGH")):
-        issues.append("Container findings require remediation or independent applicability review")
+    image_report = json.loads((ROOT / "docs/quality/container-scan.json").read_text())
+    manifest = json.loads((ROOT / "release/source-manifest.json").read_text())
+    issues.extend(image_issues(image_report, manifest))
     if pending_notices:
         noun = "entry" if pending_notices == 1 else "entries"
         issues.append(f"Web license inventory contains {pending_notices} {noun} awaiting review")

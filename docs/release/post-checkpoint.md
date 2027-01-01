@@ -16,3 +16,17 @@ The Flutter package reported `00:09 +23: All tests passed!`. Both applications p
 The lifecycle feed now projects existing issuance records into version 1 and exposes claim and correction invalidations without tokens, buyer data or wallet IDs. Claims use the tenant of the locked invoice only during the event write. Repeated checkout, claim and refund requests do not duplicate notifications. A GSTIN request is never a completed correction. Debit notes preserve cess and reverse-charge responsibilities. A qualified reviewer must still check each statutory case.
 
 See the [activation guide](../ops/partner-activation.md) for missing service credentials, the WhatsApp status contract and the UPI and refund review boundaries. The local UPI intent never marks a payment successful. Refund loss keeps the reservation pending for reconciliation.
+
+## Runtime image comparison
+
+The [Trivy 0.77.0 and ZAP job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53175943639/job/164668459752) built three pinned Alpine images at 0053a3f. The [scan record](../quality/container-scan.json) binds the downloaded reports to the GitHub archive SHA-256, image IDs and source inputs. The [older report](../quality/container-review.json) counted the combined API and OCR image once. This comparison counts package/advisory rows. A different distribution changes the packages and advisory feed. It does not establish that each upstream vulnerability was patched.
+
+| Runtime | Previous High + Critical | Current High + Critical | Current with fixes |
+|---|---:|---:|---:|
+| API | 128 including OCR | 0 | 0 |
+| OCR worker | Included above | 0 | 0 |
+| Standalone web | 12 | 0 | 0 |
+
+Each report included OS and language package results. No advisory exclusions were added. The anonymous ZAP baseline recorded 60 passes, zero failures and two warnings for inline scripts and the need for modern web application coverage. Reassess authenticated flows independently. Rebuild and scan the actual release digests before distribution.
+
+The regenerated Python, web and mobile notice files were unchanged. CycloneDX inventories include 74 Python and 114 web components. Screening found no direct GPL or AGPL declaration in the application inventories. A separate redistribution decision remains necessary for native binaries, system utilities including Poppler, PyInstaller and its bootloader exception, LGPL obligations and the missing client-only notice. The [policy](../compliance/license-policy.md) requires separate evidence for these items. No blanket distribution clearance is asserted.

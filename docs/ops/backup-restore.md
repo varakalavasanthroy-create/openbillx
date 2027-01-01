@@ -54,3 +54,25 @@ The [clean upgrade](../quality/postgres-restore.txt) exercised an older seed and
 ## Upgrade from 0017 to 0018
 
 The [36-table restore](../quality/postgres-restore.txt) includes paired credentials, devices, organization profiles and provisioning receipts. The [deployment procedure](deploy.md) covers the 57 protected application tables, backup isolation and post-restore credential checks. A credential digest can reappear after a restore. Do not reconnect a restored instance until revocation history has been verified.
+
+## Four-table snapshot check at revision 0024
+
+Freeze writes and retain the matching documents, configuration, image digests and key versions using the [deployment shell](deploy.md). Protect the backup directory on an encrypted volume. Select a fresh directory for every backup.
+
+```bash
+umask 077
+backup=$(mktemp -d /var/backups/openbillx.XXXXXXXX) &&
+stack stop web api worker &&
+stack exec -T db pg_dump -U grove_owner -d grove -Fc > "$backup/ledger.dump" &&
+stack exec -T db pg_restore --list < "$backup/ledger.dump" > "$backup/inventory" &&
+stack cp api:/app/data/documents "$backup/documents" &&
+(cd "$backup" && find ledger.dump documents -type f -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+```
+
+Keep writes stopped on failure. Verify the encrypted offsite copy by restoring to a separate network and volumes with PostgreSQL 17 and the restricted roles. Run `sha256sum --check SHA256SUMS` from the recovered directory. The following second check is a logical round trip of the isolated database. Set DRILL_DATABASE_URL privately to a local PostgreSQL rehearsal URL for a role with CREATEDB, read access to all rows and permission to restore the schema. Use the PostgreSQL 17 client tools on PATH.
+
+```bash
+.venv/bin/python scripts/restore_drill_postgres.py
+```
+
+Require nonempty invoices, journals, stock_movements and inventory_events. The script exports a repeatable-read snapshot, dumps that snapshot, restores into a new random database, checks row counts and ordered SHA-256 digests and drops only that temporary database. Record its output with recovery time, application reconciliation, private document reads and MFA recovery. This drill alone cannot certify offsite retention.

@@ -187,6 +187,7 @@ def test_event_redelivery_ack_and_revocation_scope(client, shop):
     batch = client.post(url + "/pull", headers=h).json()
     assert sorted(e["topic"] for e in batch) == [
         "consent.changed",
+        "invoice.issued",
         "membership.revoked",
         "tenant.created",
     ]

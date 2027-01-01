@@ -109,3 +109,28 @@ The verifier exports Git HEAD into a temporary directory and creates new local c
 Both workflow passes require at least 47 distinct checks and the 200-line cart. The additional merchant uses a store price list and a held basket. It validates and issues the basket, retries the same request without revealing the receipt token again, and checks chargeback limits and a debit note reversal. It also verifies the balanced cash report and rejects an unrelated business on all three export formats. The restart comparison now includes inventory events and bank entries. These checks create synthetic accounting history. Run only on an isolated installation.
 
 Require a successful exit and check the commit in the JSON report before recording results. The Self-host restart workflow retains that report for seven days. It excludes database contents, file identifiers and credentials. This exercises a planned restart in development. Verify HTTPS ingress, failover and recovery from independent backups separately.
+
+## Single-host HTTPS deployment at revision 0024
+
+Use Docker Compose 2.24.4 or later on a dedicated host. Check that the subnet 172.30.247.0/24 is free. Set DNS and allow inbound TCP 80 and 443 only after domain and certificate issuance approval. Keep every subdomain HTTPS-capable before enabling the HSTS policy. Copy the template once to a private location with mode 0600. Set SITE_HOST to the actual fully qualified hostname, set both origins to the corresponding HTTPS URL without a trailing slash, and retain the exact Caddy /32. Provision separate 32-byte random hexadecimal owner and runtime passwords and a persistent Fernet key using the secret manager. Omit shell overrides. Do not put signing or provider secrets in this file.
+
+```bash
+envfile=/etc/openbillx/production.env
+stack() { docker compose --env-file "$envfile" -f compose.yaml -f compose.production.yaml -f compose.tls.yaml "$@"; }
+.venv/bin/python scripts/check_production.py "$envfile" &&
+stack config --quiet &&
+make production-check
+```
+
+Stop if any check fails. Review the [release requirements](../release/blockers.md) and rehearse the [backup](backup-restore.md) and [rollback](rollback.md) first. The first start can issue a certificate. With an approved candidate, a clean host or a stopped-write maintenance window, run the following in the same shell.
+
+```bash
+stack up --build -d --wait --wait-timeout 300 &&
+stack ps &&
+stack exec -T api python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8004/health/ready',timeout=5).close()"
+origin=$(sed -n 's/^PUBLIC_WEB_URL=//p' "$envfile")
+curl --fail --silent --show-error -I "$origin/" | grep -i '^strict-transport-security:'
+test "$(curl -sS -o /dev/null -w '%{http_code}' "$origin/api/v1/me")" = 401
+```
+
+Caddy sends API requests directly to the API service and replaces untrusted client forwarding headers. Only its static gateway address is trusted. Keep Uvicorn proxy processing disabled. Do not place another forwarding proxy in front without separately reviewing that trust boundary. The API requires Poppler and resource limits for upload validation. The worker alone needs Tesseract. The OCR worker has no public network, reads documents without write access and is limited to one CPU and 512 MiB. A remote VLM would require a distinct reviewed egress path.

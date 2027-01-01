@@ -14,7 +14,7 @@ Leave TRUSTED_PROXY_CIDRS empty unless every listed address is controlled by the
 
 ## TLS rehearsal
 
-Use Docker Compose 2.24.4 or later. Check that 172.30.247.0/24 is free. Set SITE_HOST to an approved DNS hostname and CADDY_IMAGE to the reviewed digest-pinned Caddy image. Retain secrets outside version control. Render the configuration before activation.
+Use Docker Compose 2.24.4 or later. Check that 172.30.247.0/24 is free. Set SITE_HOST to an approved DNS hostname and review the pinned Caddy digest in compose.tls.yaml. Retain secrets outside version control. Render the configuration before activation.
 
 ```sh
 docker compose -f compose.yaml -f compose.tls.yaml config --quiet

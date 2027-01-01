@@ -13,7 +13,7 @@
   },
   {
     "path": ".env.production.example",
-    "sha256": "713a02f3d1dbd0edb67534359be03ba9b9b1ac9625c57abaf0eb9cc75abf1d63"
+    "sha256": "c18c0aa1a9b9cc0756f73c4fe077651fbebf29a2f3d029867522e0510ca09c4a"
   },
   {
     "path": ".github/ISSUE_TEMPLATE/bug.md",
@@ -33,7 +33,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "59cb631471c7de26c1911a17972116d0ed97d3a121a4a91a6029544990864f52"
+    "sha256": "79ebbdc149bfda86f44822495926fb8b1d7c52963b20da036f7d55c84f0667fe"
   },
   {
     "path": ".github/workflows/compose-restart.yml",
@@ -861,7 +861,7 @@
   },
   {
     "path": "compose.tls.yaml",
-    "sha256": "070d17cc1d66627f92f2988f328427f42963159384fb5e26e41cd72c35bac2b5"
+    "sha256": "ea40141d094c67b08c2f1de4a0ad9959fd0adea9411755da24905d1da5a06d0a"
   },
   {
     "path": "compose.yaml",
@@ -1185,7 +1185,7 @@
   },
   {
     "path": "docs/implementation/status.md",
-    "sha256": "657584c01708f1033498050599577719bece6fd1a0c1c35b22f7b0454c23790b"
+    "sha256": "6a721e05c0aa575fbc32108e4c14f1be4cf138d955e02bede04f7ef98d03f82f"
   },
   {
     "path": "docs/integrations/account-aggregator.md",
@@ -1225,7 +1225,7 @@
   },
   {
     "path": "docs/ops/backup-restore.md",
-    "sha256": "14c999109f886a805e96e85159f68dc8c41b2d93f3bf27334ef8de11da12888b"
+    "sha256": "67cb81c39652d53d6f5ceaf254aae9ad67a961bb119e45b8d9beec92f48326c9"
   },
   {
     "path": "docs/ops/customer-engagement.md",
@@ -1233,7 +1233,7 @@
   },
   {
     "path": "docs/ops/deploy.md",
-    "sha256": "3787e3aca4afed1db94babefb3ed3976d09ebd018a0edc7ee510208f79389f71"
+    "sha256": "a92256dd26cb635c4ed61a07946ea7638331da098e59849d95b79709f6bf27df"
   },
   {
     "path": "docs/ops/incident-response.md",
@@ -1261,11 +1261,11 @@
   },
   {
     "path": "docs/ops/rollback.md",
-    "sha256": "2f47c4e890422c51c5f1e81fa3d732dcf260cb327332eb0f023cd1ab584b8b21"
+    "sha256": "b4be7f1707bbf6f81ae4ffcebaf6aca417a3ddda7244f9aaf0b04153d98e0b0c"
   },
   {
     "path": "docs/ops/sprint-1.md",
-    "sha256": "3c5c41720f38fdb742493b2ae3efe795c89a5288362d806ff45fd013abeb57aa"
+    "sha256": "6fab9be28fc6c14e454ed29a869295c87865cbec39436093df034646a608ba6b"
   },
   {
     "path": "docs/ops/tenant-devices.md",
@@ -1362,6 +1362,10 @@
   {
     "path": "docs/quality/container-review.json",
     "sha256": "1e43490982723b82263f8392c5877cf4edd8fe68a571e1e9353a7ba9f2a1e591"
+  },
+  {
+    "path": "docs/quality/container-scan.json",
+    "sha256": "4ff0e10b1bfd049abc366fd24e8d51f7cc2f824cdff9a62edfb67f4c75cd99ab"
   },
   {
     "path": "docs/quality/current-perf-1.json",
@@ -1565,7 +1569,7 @@
   },
   {
     "path": "docs/quality/python-sbom.json",
-    "sha256": "0884b0b15376af54c0e6389519d8293c0807e0c7ea0bb1876d3ebc299d09d60f"
+    "sha256": "a1d147321420caf80c9dca4947b7c9f7b98b8fe27845a876719cfaa9d1bc05b6"
   },
   {
     "path": "docs/quality/recovery-and-load.md",
@@ -1657,7 +1661,7 @@
   },
   {
     "path": "docs/quality/sast.json",
-    "sha256": "4b66a2910302cccbcb7bea0c3a3fcb83bda151fc5d712a2d550d97e3ac5f696a"
+    "sha256": "00ff3eb47a659381f9797239089f3a14c0ae07315cf1daa69b900eec72d47b26"
   },
   {
     "path": "docs/quality/scan-tests.xml",
@@ -1717,15 +1721,15 @@
   },
   {
     "path": "docs/quality/web-sbom.json",
-    "sha256": "e10373372087ccd4a335d7e28ad97a94d87bbf84c02296825674334830a2d4f1"
+    "sha256": "34959501624ca5432aa76b09831cef585cac08cf87572dbdb0bef2824f7ef39b"
   },
   {
     "path": "docs/release/acceptance-report.md",
-    "sha256": "8252fd45d415ee87fda61910b48aa8c710b50222c82335f773850a86cbb6c158"
+    "sha256": "74dffc0e54c3c4e53bdc2cca98917130b2b67c51513521f6a0bb3e80636e3ee0"
   },
   {
     "path": "docs/release/blockers.md",
-    "sha256": "99d777ca2ef93a5a687e0ba6d5a0c0f5ebccbeba3aef0c05d05652f31783b3b3"
+    "sha256": "e470884e3cedb90a3b9ca907030d0004232cb5535dd0d7671ecb948134d1e282"
   },
   {
     "path": "docs/release/operations-review.md",
@@ -1733,7 +1737,7 @@
   },
   {
     "path": "docs/release/post-checkpoint.md",
-    "sha256": "e63485014ad715c7cb63100b7e66044b6af4d909e6e86a2eb4677391e85fcb88"
+    "sha256": "41f8c21b5dd8c918c25c287fc74a9a075c92560d0210beab7b750a68820cc666"
   },
   {
     "path": "docs/release/publication-checklist.md",
@@ -2309,7 +2313,7 @@
   },
   {
     "path": "docs/security/findings.csv",
-    "sha256": "afad720220e1e0840d6363fd470a04b7c72208ad841118dbb87f5cf589493055"
+    "sha256": "e2d1e22d8e336246bceb09956e9d4adff0cf1caf4d1dbd86084e42130c7746b0"
   },
   {
     "path": "docs/security/remediation.md",
@@ -2656,6 +2660,10 @@
     "sha256": "27bfc19cb57f6acb121709926e7e839daf2cdbacd09071672df2c33567229502"
   },
   {
+    "path": "scripts/check_production.py",
+    "sha256": "d6a9106be4c098ab4803539e64f5c36288bd47868d81fdce9dc214586bda45b0"
+  },
+  {
     "path": "scripts/check_secrets.sh",
     "sha256": "d39f749221b48f8ac7a2f1a2db3c0651bd4bbabdf564b535df464d06b6572a48"
   },
@@ -2737,7 +2745,7 @@
   },
   {
     "path": "scripts/release_readiness.py",
-    "sha256": "0ce1232cac99fe55016ee61c8cffd543639b86bdc0921caa44d497ad79c8aa7a"
+    "sha256": "42dcf6051c48aaa6d1ea451570e633850eb85ae560ed5d00afb82582e31b191b"
   },
   {
     "path": "scripts/report_coverage.py",
@@ -3381,7 +3389,7 @@
   },
   {
     "path": "tests/test_portability.py",
-    "sha256": "2ff6e641bd25453d24a75fb1fd1dd1e06bb135681704ed0323ff229be3c2b378"
+    "sha256": "ecbbffd6873003dd44f09a53d371485068e543327bb2a5f3e9e6924a0bb4f298"
   },
   {
     "path": "tests/test_pos_checkout.py",
@@ -3408,6 +3416,10 @@
     "sha256": "cc8f09fdeb1fa03d13943ce2c9e1a18c1ad948f868e905cbe427a77795b841f8"
   },
   {
+    "path": "tests/test_production_stack.py",
+    "sha256": "741dfa8c70fb828c1760f7b17c0870b35e041a5d600036b3dd58bc11c38c5546"
+  },
+  {
     "path": "tests/test_provider_trials.py",
     "sha256": "46a1e84c9b28a53bc749e5764cec5890bff3d6593b5a3fd8d7babcace3714dd1"
   },
@@ -3425,7 +3437,7 @@
   },
   {
     "path": "tests/test_release_readiness.py",
-    "sha256": "6f79fece9ee8dea41e5f83697c4e15ca6b6d90a5b3e10f51423c416adbe3ca3e"
+    "sha256": "bbb4ef992817859daf2b5e5247356530f26c0b5328d9c3bca5f234395f5bdad1"
   },
   {
     "path": "tests/test_retry_profile.py",

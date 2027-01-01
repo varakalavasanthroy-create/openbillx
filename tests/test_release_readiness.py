@@ -311,3 +311,20 @@ def test_current_service_findings_must_match_reviewed_scan():
         {"results": report["results"] + [{**report["results"][0], "filename": "changed.py"}]},
     ]:
         assert release.current_scan_issues(report, {**report, **change})
+
+
+def test_container_gate_requires_current_worker_and_package_coverage():
+    import json
+
+    review = json.loads((release.ROOT / "docs/quality/container-scan.json").read_text())
+    files = json.loads((release.ROOT / "release/source-manifest.json").read_text())
+    assert release.image_issues(review, files) == []
+    worker = review["images"].pop("worker")
+    assert release.image_issues(review, files)
+    review["images"]["worker"] = worker
+    assert release.image_issues(review, files + [{"path": "services/api/example.py", "sha256": "f" * 64}])
+    worker["counts"]["HIGH"] = 1
+    assert release.image_issues(review, files)
+    worker["counts"]["HIGH"] = 0
+    worker["types"].remove("python-pkg")
+    assert release.image_issues(review, files)

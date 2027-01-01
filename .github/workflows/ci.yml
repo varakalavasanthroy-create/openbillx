@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
         env:
           POSTGRES_USER: grove
           POSTGRES_PASSWORD: synthetic-ci-only
@@ -48,7 +48,6 @@ jobs:
           POSTGRES_PASSWORD: synthetic-ci-only
           GROVE_DB_PASSWORD: synthetic-ci-only
           SITE_HOST: example.invalid
-          CADDY_IMAGE: caddy:2
       - name: Rehearse an isolated PostgreSQL 17 upgrade and restore
         run: bash scripts/check_postgres_recovery.sh
       - run: python scripts/validate_traceability.py

@@ -1,5 +1,7 @@
 # Implementation status
 
+The [Sprint 1 report](../release/sprint-1.md) records hosted verification for migration 0022 and the [security procedure](../ops/sprint-1.md). Independent approval and deployment evidence remain separate.
+
 OpenBillX is a developer build. The table records the work verified or documented in each stage. PASS applies only to the named local acceptance scope in that handoff. Each stage retains its full backlog. PARTIAL means that checks or features in the acceptance gate remain open. See the [acceptance report](../release/acceptance-report.md), [open requirements](../release/blockers.md), [risk register](risk-register.md) and [historical checkpoint](recovery-checkpoint.md).
 
 The [private staging exercise](../quality/staging-0018.json) passed 42 checks before and after a full service restart at schema 0018. Both extended runs exceeded the checkout retry latency target. A [restore and migration rehearsal](../quality/tenant-recovery.json) preserved 10,332 rows and verified 46 document files before moving to schema 0018. The [source and platform summary](../requirements/evidence-summary.md) covers 91 locally evidenced instructions and 50 open ones. Use the [complete register](../requirements/review-matrix.csv) for the next verification step in each row.

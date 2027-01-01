@@ -20,6 +20,8 @@ browser = json.loads((docs / "quality/browser-results.json").read_text())["stats
 text = [
     "# Requirements coverage",
     "",
+    "The [Sprint 1 report](../release/sprint-1.md) records hosted verification for migration 0022 and the [security procedure](../ops/sprint-1.md). Independent approval and deployment evidence remain separate.",
+    "",
     "Compound instructions and individually tested behaviors overlap. These counts do not measure a percentage of the product. See [stage gates](../implementation/status.md) for review decisions and [coverage by source](final-coverage.md) for the evidence trail.",
     "",
     "| Stage | Tested behaviors | In progress | Other |",

@@ -18,10 +18,10 @@ See the [joined source matrix](source-matrix.csv) for feature scope, code, test 
 | [GAP-008 · Regional-Language UI & Receipts (Telugu, Hindi, Tamil+)](user-stories/GAP-008.md) | P1 | web, Android, iOS, print | [10](../implementation/handoffs/stage-10.md) | REQ-S10-011 | in_progress |
 | [GAP-009 · Vertical Automations (Pharmacy Refills, KOT/FSSAI)](user-stories/GAP-009.md) | P1 | web, API, Android, iOS | [12](../implementation/handoffs/stage-12.md) | REQ-S12-006 | in_progress |
 | [GAP-010 · 1-Tap WhatsApp Bill Split + UPI Collect](user-stories/GAP-010.md) | P2 | web, Android, iOS | [11](../implementation/handoffs/stage-11.md) | REQ-WAL-001 | in_progress |
-| [GAP-011 · Privacy-Preserving On-Device AI & Voice Billing](user-stories/GAP-011.md) | P2 | Android, iOS | [10](../implementation/handoffs/stage-10.md) | REQ-S10-008 | not_started |
+| [GAP-011 · Privacy-Preserving On-Device AI & Voice Billing](user-stories/GAP-011.md) | P2 | Android, iOS | [10](../implementation/handoffs/stage-10.md) | REQ-S10-008 | in_progress |
 | [GAP-012 · AI Sales/Demand Forecasting & NL-to-SQL Analytics](user-stories/GAP-012.md) | P2 | web, API | [10](../implementation/handoffs/stage-10.md) | REQ-AI-002 | in_progress |
-| [GAP-013 · Retail Media (CPG-Sponsored Receipt Coupons)](user-stories/GAP-013.md) | P2 | web, Android, iOS | [12](../implementation/handoffs/stage-12.md) | REQ-S12-008 | not_started |
-| [GAP-014 · Google/Apple Wallet Warranty & Loyalty Passes](user-stories/GAP-014.md) | P3 | Android, iOS, API | [12](../implementation/handoffs/stage-12.md) | REQ-S12-009 | not_started |
+| [GAP-013 · Retail Media (CPG-Sponsored Receipt Coupons)](user-stories/GAP-013.md) | P2 | web, Android, iOS | [12](../implementation/handoffs/stage-12.md) | REQ-S12-008 | in_progress |
+| [GAP-014 · Google/Apple Wallet Warranty & Loyalty Passes](user-stories/GAP-014.md) | P3 | Android, iOS, API | [12](../implementation/handoffs/stage-12.md) | REQ-S12-009 | in_progress |
 | [GAP-015 · RBI Account Aggregator (AA) Reconciliation](user-stories/GAP-015.md) | P3 | API, web | [12](../implementation/handoffs/stage-12.md) | REQ-S12-010 | tested_synthetic_only |
 
 ## Benchmark and competitors

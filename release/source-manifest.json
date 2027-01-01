@@ -1137,7 +1137,7 @@
   },
   {
     "path": "docs/implementation/status.md",
-    "sha256": "39c6583d23c5e855c10e7eb79c8671d0294c750ebd6970c0d0d3ed3fe16455ba"
+    "sha256": "e09879742a8c55c8b0fc27b06e6fb325103e79f21cb0e3e8a8fa002056188f5b"
   },
   {
     "path": "docs/integrations/account-aggregator.md",
@@ -1469,7 +1469,7 @@
   },
   {
     "path": "docs/quality/postgres-restore.txt",
-    "sha256": "473f7f4de86569f670ee236b408812fa79a6c41ba7c16ca05e0a36d14ba9d862"
+    "sha256": "fc7ff81096bea3fcb6a18ed1c0b4d35b3e369b55c62d32e907d2ebc377b4099e"
   },
   {
     "path": "docs/quality/postgres-tests.xml",
@@ -1637,7 +1637,7 @@
   },
   {
     "path": "docs/release/acceptance-report.md",
-    "sha256": "f7a25426a7677be15b6576e087c1db231fa6c6d03a0fd3f1e529cf1a0a214788"
+    "sha256": "4905a731b23bae1b54356ba3213473016f07753c572c9720e867d4d2596df9a8"
   },
   {
     "path": "docs/release/blockers.md",
@@ -1652,20 +1652,24 @@
     "sha256": "363f81c3317f1d5df0fa5c9746df71c37209443d5342c806f7e92e89a53da2d9"
   },
   {
+    "path": "docs/release/sprint-1.md",
+    "sha256": "8abc012c5947de7850bfa1479570d3f2c63f0a0679de46c3f352293af4b42724"
+  },
+  {
     "path": "docs/requirements/acceptance-cases.csv",
     "sha256": "25318c92b8d50c45268d3fb6ed57e6b021c659395a1f1d6fd924056cccac4df4"
   },
   {
     "path": "docs/requirements/completion-plan.md",
-    "sha256": "5460f474aee5cd3da015cc97afd42cba25571df409a85ddd1328e168b2eecac4"
+    "sha256": "16a59cfa9b6feb3b15522a4ffeca42b7f7aaede60e37d7bdc56023e8fb44aea8"
   },
   {
     "path": "docs/requirements/coverage-report.md",
-    "sha256": "8e1137611bf59009aec7e9a0ce106824eeb2d76bb5e44904f1192b36adc11cd4"
+    "sha256": "e7d0edb0ef9f9e8ba9a19d22693263a1ebb2f06c1fb76081003c29fc72ad311a"
   },
   {
     "path": "docs/requirements/delta.csv",
-    "sha256": "449612b9e8cce3ee13826ef5688fa8d6381382b538c4ec47d8d5b975ee41547f"
+    "sha256": "a62bcff11ca01d0c99942ac071e610498f0bbd319ca143fbb1d3ec64886c1bd8"
   },
   {
     "path": "docs/requirements/domain-keys.csv",
@@ -1677,11 +1681,11 @@
   },
   {
     "path": "docs/requirements/final-coverage.md",
-    "sha256": "45bcc43e154c607ba5336168fdd418bf99c9c2731c96ea286261c1fcdb8df0ef"
+    "sha256": "fd0878d03c8ca4d20b2eea552bd27468df900449165999c3f76a885e8d0b1b1c"
   },
   {
     "path": "docs/requirements/gap-matrix.csv",
-    "sha256": "cc9d6df745d0407ea03faccef7fc61a1b57d1c0e7cffc29d598426941c5b64cc"
+    "sha256": "be5e3adcfbe28ba934823fece2b7189bce7b179d3e5a0b3a57f007464b3dd250"
   },
   {
     "path": "docs/requirements/glossary.md",
@@ -1709,15 +1713,15 @@
   },
   {
     "path": "docs/requirements/review-matrix.csv",
-    "sha256": "c6fecbed2d7be9ee44df86b2a88f14ce954e0cdf8cb4e6c8accb347f50b0b85b"
+    "sha256": "67f5d9d70b5680728c3093b0d4a2eef3f3190d4d41a5ba7994051c4e7aff739a"
   },
   {
     "path": "docs/requirements/source-matrix.csv",
-    "sha256": "fa2880b63f085a56fd2a29574dc0cb6253d419f290cb374f592f3c5a79babb37"
+    "sha256": "61af70ebec519d68e9b67844f1e3b31c24cdfbf9d257a118f2cd3d1dc6756997"
   },
   {
     "path": "docs/requirements/traceability.csv",
-    "sha256": "ad15eda802bb766310b4c094490978747f39d9940c6c56f616943be19d7c5cb2"
+    "sha256": "64d0bfa3a6041b8bb4e4280ffdc38a64ccd6c3aa7c748acb5a5ba1790ba205e9"
   },
   {
     "path": "docs/requirements/user-stories/GAP-001.md",
@@ -2561,11 +2565,11 @@
   },
   {
     "path": "scripts/release_readiness.py",
-    "sha256": "8baa04429be636fe504a79203af691ca66496fac311656c340698c77e0df2139"
+    "sha256": "8c8427cee94d73d8e4f0cb79a435cca40f00a7cf4f8f821a056f3295eba8ef0d"
   },
   {
     "path": "scripts/report_coverage.py",
-    "sha256": "bd3ba8bea67ca6f98df3b71bb76c5b4f8cf9e8a930f5a63a7a8aeac46f2a358a"
+    "sha256": "f622555722a4e5915dc43cd26aefbcfa35256a1df3a54719263696969fe09f71"
   },
   {
     "path": "scripts/research_index.py",

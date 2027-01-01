@@ -68,7 +68,7 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 ### Remaining instructions
 
-- **REQ-S02-001** — Pin and check upstream maintenance, signatures and advisories for the longlist including grouped model entries.
+- **REQ-S02-001** — GitHub returned 102 commit pins and 101 root license files. Verify the three unresolved source locations, enterprise boundaries, maintenance, release signatures, advisories and model provenance.
 - **REQ-S02-002** — Obtain redistribution decisions on transitive native licenses, bundled language packs and enterprise exceptions.
 - **REQ-S02-003** — Verify current enterprise boundaries and self-host terms for optional commercial connector candidates.
 - **REQ-S02-005** — Measure cold start, memory, Indic rendering and real printer recovery together on target hardware.
@@ -281,8 +281,8 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 ### Remaining instructions
 
-- **REQ-S09-001** — Finish mobile environment flavors and verify role-specific navigation and accessibility on devices. Shared design tokens and four sets of account labels are available.
-- **REQ-S09-002** — Check schema upgrades, key invalidation, encrypted register persistence and background replay on devices. Consumer pages are memory-only with stale request suppression.
+- **REQ-S09-001** — Build settings for development through production isolate sessions and local queues. Verify native identities and role-specific navigation and accessibility on devices.
+- **REQ-S09-002** — SQLite tests cover upgrade rollback, scoped queues and delayed replay. Exercise key invalidation, encrypted storage and background delivery on physical devices.
 - **REQ-S09-003** — Verify merchant scanning, shift transitions, queued conflict handling and register recovery on physical hardware.
 - **REQ-S09-004** — Implement supported ESC/POS transport and prove widths, character sets and safe retry on selected devices.
 - **REQ-S09-005** — Publish association files for a verified domain and confirm redirects, cold starts and duplicate claims on both OSes.
@@ -357,7 +357,7 @@ Check each deliverable against the handoff and record evidence for any equivalen
 - **REQ-S11-004** — Integrate authorized split links and reconcile reversals without pooling customer funds.
 - **REQ-S11-007** — Validate applicability, authorization, sandbox IRN issue, failure, cancellation and corrected GSTIN states.
 - **REQ-S11-008** — Six manual comparison destinations share a tested invoice summary format. Verify native versioned vendor schemas, units, item taxes, credential scopes and reconciliation in approved sandboxes before supporting native files or posting.
-- **REQ-S11-009** — Implement service account scopes, API key rotation, quotas, subscription delivery and replay controls.
+- **REQ-S11-009** — The optional relay has local tests for scoped keys, quotas, subscriptions, retry and replay protection. Retain the per-test evidence and verify egress and key custody with an approved recipient.
 
 ### Evidence to check
 
@@ -388,7 +388,7 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 - **REQ-S12-001** — The delta covers 68 market entries, 29 benchmark areas, 15 priorities and every open instruction. Verify omitted capabilities against dated primary sources and build or justify the remaining feasible scope.
 - **REQ-S12-006** — Weighted prices, unit conversion and batch sales are tested. Complete pharmacy authorization, restaurant service rules, exchanges and recurring service orders on reviewed vertical fixtures.
-- **REQ-S12-009** — Integrate official pass signing, updates and revocation and test on authorized Apple and Google devices.
+- **REQ-S12-009** — The adapter tests use synthetic signatures and owner-bound updates. Complete source withdrawal propagation, provider integration and revocation checks on authorized Apple and Google devices.
 - **REQ-S12-011** — Finish device inference, localization, accessibility and offline acceptance across all supported verticals.
 
 ### Evidence to check
@@ -418,11 +418,11 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 ### Remaining instructions
 
-- **REQ-S13-002** — Complete endpoint-level authorization, operational key rotation and native SDK privacy review with independent sign-off.
+- **REQ-S13-002** — Anonymous requests, missing merchant membership and untrusted browser origins are covered. Verify per-resource authorization, production rotation and native SDK privacy with independent sign-off.
 - **REQ-S13-003** — Complete image and mobile scans, controlled staging assessment and severity-based remediation retests.
 - **REQ-S13-004** — Run combined end-to-end fault scenarios for offline checkout, callbacks, consent withdrawal and recovery on target devices.
 - **REQ-S13-006** — Exercise actual provider unavailability and physical device reconnection. Disabled sandbox callbacks and Chromium recovery passed.
-- **REQ-S13-007** — Verify real TLS ingress, edge throttling, operational backup rotation and measured resource sizing on the target host.
+- **REQ-S13-007** — Verify the TLS overlay on an approved host, test edge throttling, rotate offsite backups and measure production capacity.
 
 ### Evidence to check
 

@@ -1,5 +1,7 @@
 # OpenBillX staging acceptance
 
+[The Sprint 1 record](sprint-1.md) separates the 0022 security checks from the earlier 0021 private deployment. See [operator steps](../ops/sprint-1.md) for rate limits, TLS configuration and recovery. All live gates remain [blocked](blockers.md).
+
 [Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application baseline c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) was an earlier private staging build with synthetic data. **Production remains blocked.**
 
 The [requirement register](../requirements/review-matrix.csv) records 91 of 141 original instructions with complete local evidence. 43 of the 93 instructions open at e4a581a now have passing local coverage. The other 50 retain their next steps. The 62 narrower tests overlap the originals. All 14 independent reviews remain open. See the [stage handoffs](../implementation/status.md) for the limits of each local pass.

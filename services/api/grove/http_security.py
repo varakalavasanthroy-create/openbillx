@@ -11,8 +11,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
-from . import protection, rate_limit
 from . import db as m
+from . import protection, rate_limit
 from .access import guard_runtime
 
 origins = rate_limit.normalize_origins(

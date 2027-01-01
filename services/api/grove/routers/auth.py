@@ -5,8 +5,8 @@ from fastapi import APIRouter, Depends, Request, Response
 from sqlalchemy import select
 from sqlalchemy.orm import Session as DbSession
 
-from .. import events, protection, tenancy
 from .. import db as m
+from .. import events, protection, tenancy
 from .. import schemas as s
 from ..access import bind_scope
 from ..auth import (

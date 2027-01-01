@@ -36,7 +36,7 @@ The [build guide](../../mobile/build.md) describes dev, staging and prod setting
 
 ## Remaining work
 
-Full mobile workflows, barcode and camera integration, printers, verified deep links, push, translations, airplane-mode device tests and production signing remain. Native build results are separate from physical device acceptance.
+The shared scanner, receipt link review and print transport interface have local checks. Camera and printer hardware, domain association, push, complete translations, offline device acceptance and production signing remain. Native build results are separate from physical device acceptance.
 
 ## Reproduction and evidence
 

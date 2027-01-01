@@ -133,3 +133,19 @@ npm run typecheck
 ▲ Next.js 16.5.0
   7 passed (17.0s)
 ```
+
+## Remediation check at e0fcba2
+
+The change from 07ac8a1 modified five files, with 95 insertions, five deletions, zero added files and zero deleted files. The [branch checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53142038131) passed all ten jobs. The [passive and image checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53142038131/job/164561769882) reported the following ZAP summary.
+
+```text
+FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 2	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 60
+```
+
+The [image record](../quality/container-review.json) preserves image IDs, report digests and critical advisory references. Fixable high or critical rows dropped from 23 to zero for API and 47 to zero for web. There were still 124 high and four critical API rows, and 11 high and one critical web row, without a listed fix. These counts describe package/advisory matches. They do not establish runtime exploitability. Require a supported release, individual remediation or independently reviewed applicability decisions for remaining issues. The remaining ZAP warnings concern inline script policy and coverage of the client-rendered application. Preserve the requested baseline policy until nonce-based script delivery has been evaluated with offline recovery.
+
+The earlier 07ac8a1 private deployment passed 47 service checks twice and reported `10 passed (2.0m)` and `7 passed (1.9m)` in Chromium. The subsequent e0fcba2 web bundle returned HTTP 200 with no X-Powered-By header on the loopback listener. The Cloud runtime mounts the checked-out application and freshly built standalone web bundle in existing containers. GitHub's freshly scanned image layers have not been installed on the Cloud host. Do not transfer image-scan approval to that runtime.
+
+## Device and accounting follow-up
+
+See [mobile capture](../mobile/capture.md) for device limits and the analysis and test summaries. The [synthetic merchant credit book](../../scripts/gift_credit_rehearsal.py) posts paired debit and credit lines for a simulated issue and use against a receivable. It has no production database configuration, public endpoint or conversion to funds. Two competing 3,500-paise uses against a 5,000-paise balance leave 1,500 paise. Replay, changed amount, missing approval, cross-merchant use and alteration are checked in the fixture. The focused run reported `1 passed, 1 warning in 0.09s`. REQ-S07-007 remains open for regulatory review, integration with approved sales, durable customer-level controls and referral rules.

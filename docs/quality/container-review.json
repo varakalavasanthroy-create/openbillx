@@ -1,0 +1,152 @@
+{
+  "scope": "Trivy package-finding rows in two GitHub Actions runtime images. Counts are per package and advisory. An empty fix field does not establish safety or non-applicability.",
+  "scans": [
+    {
+      "revision": "07ac8a1",
+      "job_id": 164559900296,
+      "zap": {
+        "passes": 59,
+        "warnings": 3,
+        "failures": 0
+      },
+      "images": {
+        "api": {
+          "image_id": "sha256:cefd468ddd8f99672e331d8d814e85b3a28fe3103ff0c066ab3224917a3adc75",
+          "report_sha256": "1f674fa5d366e5599da6270bb61583cc0018a051e8702894191fde6c660db4aa",
+          "counts": {
+            "CRITICAL": 7,
+            "HIGH": 144,
+            "LOW": 257,
+            "MEDIUM": 327,
+            "UNKNOWN": 30
+          },
+          "high_or_critical_with_fix": 23,
+          "high_or_critical_without_fix": 128,
+          "critical_review": [
+            {
+              "advisory": "CVE-2026-58016",
+              "package": "libglib2.0-0",
+              "version": "2.74.6-2+deb12u9"
+            },
+            {
+              "advisory": "CVE-2025-7458",
+              "package": "libsqlite3-0",
+              "version": "3.40.1-2+deb12u2"
+            },
+            {
+              "advisory": "CVE-2026-6653",
+              "package": "libxml2",
+              "version": "2.9.14+dfsg-1.3~deb12u6"
+            },
+            {
+              "advisory": "CVE-2026-13221",
+              "package": "perl-base",
+              "version": "5.36.0-7+deb12u3"
+            },
+            {
+              "advisory": "CVE-2026-42496",
+              "package": "perl-base",
+              "version": "5.36.0-7+deb12u3"
+            },
+            {
+              "advisory": "CVE-2026-8376",
+              "package": "perl-base",
+              "version": "5.36.0-7+deb12u3"
+            },
+            {
+              "advisory": "CVE-2023-45853",
+              "package": "zlib1g",
+              "version": "1:1.2.13.dfsg-1"
+            }
+          ]
+        },
+        "web": {
+          "image_id": "sha256:2b8eba2807ad242da11186f577cc6a0b01e7b29112e9bd5d7d6f3619b5f135fb",
+          "report_sha256": "d90ef349a6b103491caf72396887c04e1dcd4d1a4c8009712af975ea325c619c",
+          "counts": {
+            "CRITICAL": 1,
+            "HIGH": 59,
+            "LOW": 105,
+            "MEDIUM": 152,
+            "UNKNOWN": 12
+          },
+          "high_or_critical_with_fix": 47,
+          "high_or_critical_without_fix": 13,
+          "critical_review": [
+            {
+              "advisory": "CVE-2023-45853",
+              "package": "zlib1g",
+              "version": "1:1.2.13.dfsg-1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "revision": "e0fcba2",
+      "job_id": 164561769882,
+      "zap": {
+        "passes": 60,
+        "warnings": 2,
+        "failures": 0
+      },
+      "images": {
+        "api": {
+          "image_id": "sha256:e17e56c04b572d8b2088c1d88bd7a8c42d939a585d57ec5d3cea5dbffbf2a0f1",
+          "report_sha256": "cf0cf5ae1abb395164d59008c481c189ab3de7b31d74a8955418ac0c7cce5840",
+          "counts": {
+            "CRITICAL": 4,
+            "HIGH": 124,
+            "LOW": 244,
+            "MEDIUM": 299,
+            "UNKNOWN": 26
+          },
+          "high_or_critical_with_fix": 0,
+          "high_or_critical_without_fix": 128,
+          "critical_review": [
+            {
+              "advisory": "CVE-2026-58016",
+              "package": "libglib2.0-0",
+              "version": "2.74.6-2+deb12u9"
+            },
+            {
+              "advisory": "CVE-2025-7458",
+              "package": "libsqlite3-0",
+              "version": "3.40.1-2+deb12u2"
+            },
+            {
+              "advisory": "CVE-2026-6653",
+              "package": "libxml2",
+              "version": "2.9.14+dfsg-1.3~deb12u6"
+            },
+            {
+              "advisory": "CVE-2023-45853",
+              "package": "zlib1g",
+              "version": "1:1.2.13.dfsg-1+deb12u1"
+            }
+          ]
+        },
+        "web": {
+          "image_id": "sha256:6898828842db71c3e8acfeac0a29860b8efc3de84929615afa6dd050f2975d33",
+          "report_sha256": "fb42e8203fee997012cbfc7ff34b1ad6ae14443c6e55eee117d62a0405348143",
+          "counts": {
+            "CRITICAL": 1,
+            "HIGH": 11,
+            "LOW": 89,
+            "MEDIUM": 102,
+            "UNKNOWN": 12
+          },
+          "high_or_critical_with_fix": 0,
+          "high_or_critical_without_fix": 12,
+          "critical_review": [
+            {
+              "advisory": "CVE-2023-45853",
+              "package": "zlib1g",
+              "version": "1:1.2.13.dfsg-1+deb12u1"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

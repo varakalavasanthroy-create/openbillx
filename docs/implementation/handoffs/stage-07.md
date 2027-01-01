@@ -20,7 +20,7 @@ Campaign audiences use purchase recency, frequency and net spend. Previewing a r
 
 ## Remaining work
 
-Verify provider callbacks, rate limits, remote receipts and approved templates in a provider sandbox. Gift cards and referrals still need a closed-loop ledger, accounting review and abuse controls. No real dispatch is enabled.
+Verify provider callbacks, rate limits, remote receipts and approved templates in a provider sandbox. The isolated merchant credit rehearsal exercises liability entries and simultaneous use. Gift cards and referrals still need approved ledger integration, accounting review and abuse controls. No real dispatch is enabled.
 
 ## Reproduction and evidence
 

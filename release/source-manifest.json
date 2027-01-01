@@ -89,7 +89,7 @@
   },
   {
     "path": "THIRD_PARTY_MOBILE_LICENSES.md",
-    "sha256": "f5977b3e5e023ad94f97667253abe9abbd55183537944313cdadf275ad57d0c6"
+    "sha256": "ef142cfa9ac88d7894b7b74520c76a3b2e0106f3835d16714e594bfa45ff3f08"
   },
   {
     "path": "THIRD_PARTY_WEB_LICENSES.md",
@@ -121,7 +121,7 @@
   },
   {
     "path": "apps/mobile-consumer/android/app/build.gradle.kts",
-    "sha256": "7fc54398dc9c91bb5991056b7e3956d7e7b8c7a3ec5e829e8b8ea32352c94ead"
+    "sha256": "a927d2830815d39df4845b7a77a2324248af15f4919e52c2e9ef9f432604a928"
   },
   {
     "path": "apps/mobile-consumer/android/app/src/debug/AndroidManifest.xml",
@@ -129,7 +129,7 @@
   },
   {
     "path": "apps/mobile-consumer/android/app/src/main/AndroidManifest.xml",
-    "sha256": "88f2bd31ddff1daf283c9a5aa3aaf5673f3c02a5bd9a7d01f21a1dd236274bc0"
+    "sha256": "8b0a1d66037657211ea45b89691a03ccde0c8ac2f827db496208b093920ddf9b"
   },
   {
     "path": "apps/mobile-consumer/android/app/src/main/kotlin/dev/openbillx/consumer/MainActivity.kt",
@@ -337,7 +337,7 @@
   },
   {
     "path": "apps/mobile-consumer/ios/Runner/Info.plist",
-    "sha256": "17de918a5c315c40f27ce11ef833b06ad56fa134b1e7e7895779b8f12b0a6aa8"
+    "sha256": "71d61086dc68a740776ad80fbcc4fd2152a0e1f10f5c65e7617d0afaca10c939"
   },
   {
     "path": "apps/mobile-consumer/ios/Runner/Runner-Bridging-Header.h",
@@ -357,7 +357,7 @@
   },
   {
     "path": "apps/mobile-consumer/pubspec.lock",
-    "sha256": "78399a7478706626a7282cfcb8eda6d66b875332e99d6fd7ef5041f285b39c1e"
+    "sha256": "de209438761c53003e9540c3cb85e8b7ca3cc3d72ea96e20e1354b4212b2a773"
   },
   {
     "path": "apps/mobile-consumer/pubspec.yaml",
@@ -397,7 +397,7 @@
   },
   {
     "path": "apps/mobile-merchant/android/app/src/main/AndroidManifest.xml",
-    "sha256": "1cd41c38e0ec7050e000b83eef076c3e055d7bc91a98cefcfa5375f21046cfc8"
+    "sha256": "2e1862a891f19889bc090e8eac9b77cb1c849f51c0466e91241666e3299f9a8f"
   },
   {
     "path": "apps/mobile-merchant/android/app/src/main/kotlin/dev/openbillx/merchant/MainActivity.kt",
@@ -605,7 +605,7 @@
   },
   {
     "path": "apps/mobile-merchant/ios/Runner/Info.plist",
-    "sha256": "edf21dd67edb0eead411a64d395042ed98d1e2df28baeb4fa23378e3c66370f5"
+    "sha256": "8f76f826f8400fefeb61284c99289ce5db9bc99a172e600e603a58dd2c705e80"
   },
   {
     "path": "apps/mobile-merchant/ios/Runner/Runner-Bridging-Header.h",
@@ -625,7 +625,7 @@
   },
   {
     "path": "apps/mobile-merchant/pubspec.lock",
-    "sha256": "78399a7478706626a7282cfcb8eda6d66b875332e99d6fd7ef5041f285b39c1e"
+    "sha256": "de209438761c53003e9540c3cb85e8b7ca3cc3d72ea96e20e1354b4212b2a773"
   },
   {
     "path": "apps/mobile-merchant/pubspec.yaml",
@@ -957,11 +957,11 @@
   },
   {
     "path": "docs/compliance/mobile-dependencies.csv",
-    "sha256": "8adc6cc450fe2e6c12c32ccd28084d426d082c4a626be2b3d334b5bbec175741"
+    "sha256": "6ab72888b0e854371a2be7241dca3840d63cab42956619d98171995f126e7c19"
   },
   {
     "path": "docs/compliance/mobile-lock-review.csv",
-    "sha256": "fe8675ad71cd6e90bd71146a36de5729f42eb4e88bf4ef43c95ee828e3303b3d"
+    "sha256": "7e2f613edc082ddb0a948459f0a4f7641357e2411ccdc7bb4ba2dd845b7f9fa7"
   },
   {
     "path": "docs/compliance/notices/packageurl-python-0.17.6.txt",
@@ -1137,7 +1137,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-07.md",
-    "sha256": "ef9c592fe672a747526eabe15caf5cd1e8ae0ff941855b84a036b2e1bf9299d3"
+    "sha256": "3ec08d8b3d46ade1a40aeac5d80849f30abffa0e70c4153752165493b6108cff"
   },
   {
     "path": "docs/implementation/handoffs/stage-08.md",
@@ -1145,7 +1145,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-09.md",
-    "sha256": "fb30a42fcb8e0c114e7f4a4eadb825e308cc8fa452d78e6e87d51d9464148869"
+    "sha256": "f1ed46d39ec40ebf75ab9c6f9d9bee7f85d4f003cda96f2c662fe2313894fc3f"
   },
   {
     "path": "docs/implementation/handoffs/stage-10.md",
@@ -1181,7 +1181,7 @@
   },
   {
     "path": "docs/implementation/status.md",
-    "sha256": "9e59ee692b1d6bbc787a928640971ac810e26f79f7c0720f25feea1c2caa3a68"
+    "sha256": "cd6fa0620e33306ee33e61891100ae4bbdcc8645d618e227e5709f85f4b5538e"
   },
   {
     "path": "docs/integrations/account-aggregator.md",
@@ -1206,6 +1206,10 @@
   {
     "path": "docs/mobile/build.md",
     "sha256": "1d7430e2ea71f947626a489924f8a2321caf251ed9cf983994cc05dc5317d58e"
+  },
+  {
+    "path": "docs/mobile/capture.md",
+    "sha256": "684e2233a56922e49ef9e3a0965611bd08a5133ef6f79a0544c8889902b62a72"
   },
   {
     "path": "docs/mobile/wallet-sync.md",
@@ -1338,6 +1342,10 @@
   {
     "path": "docs/quality/connected-tests.xml",
     "sha256": "86ae5a6b3785e54a3d99d9e8af00d4c91d5c547136c21df171b35c099e7e489b"
+  },
+  {
+    "path": "docs/quality/container-review.json",
+    "sha256": "1e43490982723b82263f8392c5877cf4edd8fe68a571e1e9353a7ba9f2a1e591"
   },
   {
     "path": "docs/quality/current-perf-1.json",
@@ -1693,15 +1701,15 @@
   },
   {
     "path": "docs/release/acceptance-report.md",
-    "sha256": "fe7f823a1149ae427dae206071477f88abd262abfb23f89db43f915a5b52309b"
+    "sha256": "a91cb9f7f64fb9ad5f23f5a1cca6af6b85175e3a40d3851896ec59cb0c73f6e9"
   },
   {
     "path": "docs/release/blockers.md",
-    "sha256": "73df54a5167f2b64b202c0f26fa83e711dedd7bb7f3089067e3379eeb2077796"
+    "sha256": "2b3d76f2af898410753aeb9dae1510431b20226cf3f88b8f7a6d192db34d2656"
   },
   {
     "path": "docs/release/operations-review.md",
-    "sha256": "f87129ab6db2b520598c9ae0d821d70123380dc330d16ca662d09777df8bd45b"
+    "sha256": "513c6b960b79f8530093d44c72779ed096ab015ff5d55b3674ab6cc1ffe9d398"
   },
   {
     "path": "docs/release/publication-checklist.md",
@@ -1733,7 +1741,7 @@
   },
   {
     "path": "docs/requirements/coverage-report.md",
-    "sha256": "e11fa800318785caa72d7b076f3e76bb09ba978f4afc0e5294b9929044636fb6"
+    "sha256": "73de72bf36909a9b2ffb9923387dd53386e0262443bc06c75a9c4739b34e833a"
   },
   {
     "path": "docs/requirements/delta.csv",
@@ -2488,12 +2496,20 @@
     "sha256": "44e702bc0c2b7950e11372cc4c3fc3252266c92cdd4d5d517d79cb3292e41515"
   },
   {
+    "path": "packages/mobile-core/lib/capture.dart",
+    "sha256": "7e881d6b5c871b9f930725cadb4ab8313239e95583d2fd43d3a9541d4dcdc14b"
+  },
+  {
     "path": "packages/mobile-core/lib/mobile_core.dart",
-    "sha256": "eb5a640856fc55b2b63b816d177b15ff0960c0acf665f7b70bbec6d8e053695b"
+    "sha256": "9d668742f9fb890cb53c08bdac3b3c44b6a03876ee1166f694793f34a826c1f5"
   },
   {
     "path": "packages/mobile-core/lib/presentation.dart",
     "sha256": "ec4b133ed49f73337589e688955b19fa6617876e00458e753da08b772ed24114"
+  },
+  {
+    "path": "packages/mobile-core/lib/thermal.dart",
+    "sha256": "40631b58ca6b43e6ac409fd4fe3db8b1431c93b84dfe085279eecbb08b6abc7f"
   },
   {
     "path": "packages/mobile-core/lib/wallet_window.dart",
@@ -2501,11 +2517,15 @@
   },
   {
     "path": "packages/mobile-core/pubspec.yaml",
-    "sha256": "d1dec9835fdf8919cc839fd313a51098f66c8b0871b6cb2938f28b57bf92c7d4"
+    "sha256": "61bc08b844b2f6cb6d2280cc6114d7ffe9c3f185405c5268a977ac7d1b1e0308"
   },
   {
     "path": "packages/mobile-core/test/build_target_test.dart",
     "sha256": "9c90073b91593e9b5583ffdd72738ef5c1a2050ff91925307da7c5c34736bc58"
+  },
+  {
+    "path": "packages/mobile-core/test/capture_test.dart",
+    "sha256": "68f3a4c10e1bf23f5f89930127dc29a7f25bdffbd6fc41fd2807f816132b95e1"
   },
   {
     "path": "packages/mobile-core/test/compact_login_test.dart",
@@ -2612,6 +2632,10 @@
     "sha256": "375d724bc793f0b32de8453da4e9251e01d2bae0c6b6240b4af5213166f79517"
   },
   {
+    "path": "scripts/gift_credit_rehearsal.py",
+    "sha256": "4b82c6900e0f9b53f779264aec31e739072bc7329b67fe3f94722b00601b1d42"
+  },
+  {
     "path": "scripts/license_inventory.py",
     "sha256": "1010c3a45e6fd034cd8cba535effedd1f1652d772d6e5fdf2e202ac31866ea02"
   },
@@ -2645,7 +2669,7 @@
   },
   {
     "path": "scripts/release_readiness.py",
-    "sha256": "1ba8af55e00db6c0db9822157a454b26fe1f75b8c32cdf779afe04bd5298be01"
+    "sha256": "0ce1232cac99fe55016ee61c8cffd543639b86bdc0921caa44d497ad79c8aa7a"
   },
   {
     "path": "scripts/report_coverage.py",
@@ -3178,6 +3202,10 @@
   {
     "path": "tests/test_contract_gates.py",
     "sha256": "0cface2b3282ec9b0efcbfde797b93dd19bc1c33f6305146695b666713033ffa"
+  },
+  {
+    "path": "tests/test_credit_rehearsal.py",
+    "sha256": "0571a154b44273b743cd96e831ef0228bda13111ee9a20f07ecf5459bbcc2105"
   },
   {
     "path": "tests/test_demand.py",

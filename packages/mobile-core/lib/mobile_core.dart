@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'build_target.dart';
 import 'presentation.dart';
+import 'capture.dart';
 import 'wallet_window.dart';
 import 'dart:io';
 import 'package:flutter/foundation.dart' show kReleaseMode;
@@ -188,10 +189,14 @@ class ProvisionalOutbox {
 
   Future<void> sync(GroveApi api, String user, String tenant) async {
     if (api.target?.scope != target.scope || api.tenant != tenant) {
-      throw StateError('Select the deployment and business that own this queue.');
+      throw StateError(
+        'Select the deployment and business that own this queue.',
+      );
     }
     for (final row in await list(user, tenant)) {
-      if (api.tenant != tenant) throw StateError('Business changed during sync.');
+      if (api.tenant != tenant) {
+        throw StateError('Business changed during sync.');
+      }
       if ((row['retry_after'] as int) > _now().millisecondsSinceEpoch) {
         throw StateError('Please wait before retrying this sale.');
       }
@@ -272,20 +277,69 @@ int lineTotal(Json product, int count, {int discountMinor = 0}) {
 String formatMinor(int amount, [String currency = 'INR']) =>
     '$currency ${(amount ~/ 100)}.${(amount % 100).toString().padLeft(2, '0')}';
 
-class GroveApplication extends StatelessWidget {
+class GroveApplication extends StatefulWidget {
   const GroveApplication({super.key, required this.merchant});
   final bool merchant;
+  @override
+  State<GroveApplication> createState() => _ApplicationState();
+}
+
+class _ApplicationState extends State<GroveApplication>
+    with WidgetsBindingObserver {
+  final incoming = ValueNotifier<String?>(null);
+  bool get merchant => widget.merchant;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    receive(WidgetsBinding.instance.platformDispatcher.defaultRouteName);
+  }
+
+  void receive(String value) {
+    if (merchant || !value.startsWith('https://')) return;
+    try {
+      incoming.value = receiptToken(
+        value,
+        BuildTarget.current(merchant: false).web,
+      );
+    } on FormatException {
+      // Foreign origins, malformed routes and invalid builds never reach the wallet.
+    }
+  }
+
+  @override
+  Future<bool> didPushRouteInformation(
+    RouteInformation routeInformation,
+  ) async {
+    receive(routeInformation.uri.toString());
+    return true;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    incoming.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget home;
     try {
       final target = BuildTarget.current(merchant: merchant);
-      home = GroveHome(key: ValueKey(target.scope), target: target);
+      home = GroveHome(
+        key: ValueKey(target.scope),
+        target: target,
+        incoming: incoming,
+      );
     } on FormatException {
       home = const Scaffold(
         body: SafeArea(
           child: Center(
-            child: Text('Invalid build configuration. Contact the app operator.'),
+            child: Text(
+              'Invalid build configuration. Contact the app operator.',
+            ),
           ),
         ),
       );
@@ -293,13 +347,15 @@ class GroveApplication extends StatelessWidget {
     return MaterialApp(
       title: merchant ? 'OpenBillX Merchant' : 'OpenBillX Wallet',
       theme: AppTokens.theme(),
+      initialRoute: '/',
       home: home,
     );
   }
 }
 
 class GroveHome extends StatefulWidget {
-  const GroveHome({super.key, required this.target});
+  const GroveHome({super.key, required this.target, required this.incoming});
+  final ValueNotifier<String?> incoming;
   final BuildTarget target;
   bool get merchant => target.merchant;
   @override
@@ -561,6 +617,7 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
   }
 
   void clearAccount() {
+    widget.incoming.value = null;
     storeId = null;
     stores = [];
     filter = '';
@@ -576,8 +633,66 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
     cart = {};
   }
 
-  Future<void> claim() async {
-    final controller = TextEditingController();
+  Future<void> scan() async {
+    final user = userId;
+    final selected = storeId;
+    final tenant = api.tenant;
+    final code = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => ScanView(receipt: !widget.merchant)),
+    );
+    if (!mounted ||
+        code == null ||
+        user != userId ||
+        tenant != api.tenant ||
+        storeId != selected) {
+      return;
+    }
+    if (!widget.merchant) {
+      final value = receiptToken(code, widget.target.web);
+      await claim(value);
+      return;
+    }
+    final product = exactProduct(products, code);
+    if (product == null) {
+      message = 'No unique product match. Choose the item manually.';
+      return;
+    }
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Add one to cart?'),
+        content: Text(
+          [
+            product['name'],
+            product['sku'],
+            formatMinor(product['price_minor'] as int),
+          ].join(' · '),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Add one'),
+          ),
+        ],
+      ),
+    );
+    if (!mounted ||
+        confirmed != true ||
+        user != userId ||
+        tenant != api.tenant ||
+        storeId != selected) {
+      return;
+    }
+    final id = product['id'] as String;
+    cart[id] = (cart[id] ?? 0) + 1;
+  }
+
+  Future<void> claim([String? seed]) async {
+    final controller = TextEditingController(text: seed);
     final token = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
@@ -676,6 +791,14 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
     appBar: AppBar(
       title: Text(widget.merchant ? 'OpenBillX Merchant' : 'OpenBillX Wallet'),
       actions: [
+        if (userId != null)
+          IconButton(
+            onPressed: busy ? null : () => perform(scan),
+            tooltip: widget.merchant
+                ? 'Scan product barcode'
+                : 'Scan receipt QR',
+            icon: const Icon(Icons.qr_code_scanner),
+          ),
         if (userId != null)
           IconButton(
             onPressed: busy ? null : () => perform(logout),
@@ -910,6 +1033,20 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
                         ),
                       ],
                     ),
+                  ValueListenableBuilder<String?>(
+                    valueListenable: widget.incoming,
+                    builder: (context, value, child) => value == null
+                        ? const SizedBox.shrink()
+                        : TextButton(
+                            onPressed: busy
+                                ? null
+                                : () => perform(() async {
+                                    widget.incoming.value = null;
+                                    await claim(value);
+                                  }),
+                            child: const Text('Review incoming receipt link'),
+                          ),
+                  ),
                   FilledButton(
                     onPressed: busy ? null : () => perform(claim),
                     child: Text(labels.claim),

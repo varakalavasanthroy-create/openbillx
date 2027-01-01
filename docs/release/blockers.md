@@ -1,6 +1,10 @@
 # Open release requirements
 
-The [deployment checks](../release/operations-review.md) record the MFA and recovery aliases, optional scanner, metrics, offline payment contracts, benchmark and notice generation. Private staging passed 47 checks twice and both browser groups on schema 0024 at 9d67d3f. Commercial and device approvals remain open.
+The [deployment checks](../release/operations-review.md) record the MFA and recovery aliases, optional scanner, metrics, offline payment contracts, benchmark and notice generation. Private staging passed 47 checks twice and both browser groups on schema 0024 at 07ac8a1. At e0fcba2 the 47 service checks passed again before and after restart. [Mobile capture](../mobile/capture.md) records the scanner, receipt link, printer simulation and connected client results. The image review still blocks release. Commercial and device approvals remain open.
+
+## Container and device review
+
+**PARTIAL** · The [e0fcba2 image review](../quality/container-review.json) found no high or critical findings with a fix version, but 140 high or critical package/advisory rows without a listed fix. Production remains blocked. The [operations review](operations-review.md) details the scope. [Mobile capture](../mobile/capture.md) remains EXTERNAL_GATE_BLOCKED for physical testing and trusted link association.
 
 ## Receipt renderer
 
@@ -69,7 +73,7 @@ All nine original wallet instructions have local evidence. Eight gained that evi
 
 ## Stage 09 · Android and iOS
 
-Full mobile workflows, barcode and camera integration, printers, verified deep links, push, translations, airplane-mode device tests and production signing remain. Native build results are separate from physical device acceptance.
+The shared scanner, receipt link review and print transport interface have local checks. Camera and printer hardware, domain association, push, complete translations, offline device acceptance and production signing remain. Native build results are separate from physical device acceptance.
 
 ## Stage 10 · OCR and AI
 

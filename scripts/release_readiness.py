@@ -461,6 +461,13 @@ def main():
         if issues:
             raise SystemExit("\n".join(issues))
         return
+    image_report = json.loads((ROOT / "docs/quality/container-review.json").read_text())
+    images = image_report["scans"][-1]["images"]
+    if set(images) != {"api", "web"}:
+        issues.append("Missing container review for one or more runtime images")
+    elif any(row["counts"].get(severity, 0) for row in images.values()
+             for severity in ("CRITICAL", "HIGH")):
+        issues.append("Container findings require remediation or independent applicability review")
     if pending_notices:
         noun = "entry" if pending_notices == 1 else "entries"
         issues.append(f"Web license inventory contains {pending_notices} {noun} awaiting review")

@@ -40,6 +40,10 @@
     "sha256": "ca299070b14ccce994ca546319e964c7dc54ab12a4e3381e7f82c5c747eea070"
   },
   {
+    "path": ".github/workflows/release-artifacts.yml",
+    "sha256": "7977ff0bf893e2d0b59c7c80093ffddc5718aae910f7a5b20719b1e9d085569a"
+  },
+  {
     "path": ".gitignore",
     "sha256": "4000838ad03528b8d13d40994c583bda99c04b787c261ea8f6e6de0d4e9654fc"
   },
@@ -2730,6 +2734,14 @@
   {
     "path": "scripts/ops_snapshot.py",
     "sha256": "26a13a68b0de39c4c25bfc2a273fac1b255a477f2d5d0ac66237a87aae170312"
+  },
+  {
+    "path": "scripts/package-android.sh",
+    "sha256": "b157b2a2c6cb47ebde732cc4116b077f8c618de3527ba26003496d8cedb02205"
+  },
+  {
+    "path": "scripts/package-apple.sh",
+    "sha256": "916f115b528413fcc55ec4692a37062b8facb01754692de374c45bc22884b965"
   },
   {
     "path": "scripts/profile_retries.py",

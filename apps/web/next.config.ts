@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 const config: NextConfig = {
   output: "standalone",
+  poweredByHeader: false,
   // Local offline reload cannot connect to the development React debug socket.
   experimental: { reactDebugChannel: false },
   async rewrites() {

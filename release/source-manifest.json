@@ -829,7 +829,7 @@
   },
   {
     "path": "apps/web/next.config.ts",
-    "sha256": "40d1bb732cafcf66e47925cd544881f9b4fdcce5a3cb16e247042ab0c049560d"
+    "sha256": "78e6d287a8905a4ee5ba374c1d5b2f0805e7405cad5409b004f37b39c1064ce7"
   },
   {
     "path": "apps/web/package.json",
@@ -1701,7 +1701,7 @@
   },
   {
     "path": "docs/release/operations-review.md",
-    "sha256": "459ac812e050f25a0292193124ffb773c433ca20a2161570fb573b31cc5f9c0d"
+    "sha256": "f87129ab6db2b520598c9ae0d821d70123380dc330d16ca662d09777df8bd45b"
   },
   {
     "path": "docs/release/publication-checklist.md",
@@ -2329,11 +2329,11 @@
   },
   {
     "path": "infra/docker/api.Dockerfile",
-    "sha256": "843db41cd9769c79659f69dd1483b8ea11ea5c923cd1d39fb1e1e99c1fed28a5"
+    "sha256": "ad5e798e75173bc478c43b0e97085bd988590ed2325724eb9e9381edef7fd842"
   },
   {
     "path": "infra/docker/web.Dockerfile",
-    "sha256": "e5f9cc651e35a050fe8acc155ce3e7add9e29a579a7be3ff2509a6f8335136c6"
+    "sha256": "1aa151ec38aab1035e876f61287133d4433f4a4f06ff79cf6a4c83803e9cc43d"
   },
   {
     "path": "infra/postgres/01-runtime.sh",

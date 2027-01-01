@@ -49,3 +49,87 @@ All matched files use Prettier code style!
 ✓ Generating static pages using 3 workers (4/4) in 443ms
 No known vulnerabilities found
 ```
+
+## Hosted results for 07ac8a1
+
+From 4061d5b to 07ac8a1, Git reports 42 files changed, 12 added, 30 modified and zero deleted, with 3,097 insertions and 1,696 deletions. Original local guard-register failures reported `1 failed, 271 passed, 23 skipped, 2 warnings in 237.32s (0:03:57)` and `1 failed, 292 passed, 2 skipped, 1 warning in 468.51s (0:07:48)`. The local SQLite rerun reported `272 passed, 23 skipped, 2 warnings in 268.23s (0:04:28)`.
+
+The [restart job](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53141444766) passed. The [branch checks](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53141444785) passed nine of ten jobs. The [image review](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53141449497/job/164559900296) blocked release. Its passive scan reported the following summary.
+
+```text
+FAIL-NEW: 0	FAIL-INPROG: 0	WARN-NEW: 3	WARN-INPROG: 0	INFO: 0	IGNORE: 0	PASS: 59
+```
+
+Warnings covered the framework response header, inline script policy and client-side rendering. Trivy found fixable high-severity packages in both Debian layers, npm dependencies and the vendored setuptools inventory under pip. Follow-up changes upgrade Debian packages during the build, remove unneeded package managers from the runtime and disable the framework header. Recheck both images with the same threshold. The inline script policy and dynamic-page coverage still require review.
+
+[api](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53141444785/job/164559884957)
+
+```text
+PYTHONPATH=services/api .venv/bin/alembic upgrade head
+All checks passed!
+All checks passed!
+All checks passed!
+Test results:
+	No issues identified.
+273 passed, 22 skipped, 2 warnings in 61.83s (0:01:01)
+294 passed, 1 skipped, 1 warning in 98.35s (0:01:38)
+Validated 68 competitors, B000, 15 priorities, 203 requirements and 285 passing test names.
+Validated 29 benchmark mappings, 46 analysis candidates and 15 acceptance examples.
+Matched all 69 source profiles to 96 retrieval records and the stage tracker.
+Matched Python, web and mobile inventories. 1 open web notices.
+No known vulnerabilities found
+```
+
+[mobile (apps/mobile-consumer)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53141444785/job/164559885078)
+
+```text
+No issues found! (ran in 9.8s)
+🎉 1 test passed.
+```
+
+[mobile (apps/mobile-merchant)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53141444785/job/164559885024)
+
+```text
+No issues found! (ran in 6.3s)
+🎉 1 test passed.
+```
+
+[mobile (packages/mobile-core)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53141444785/job/164559884981)
+
+```text
+No issues found! (ran in 8.7s)
+🎉 19 tests passed.
+00:02 +2: All tests passed!
+```
+
+[web (1)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53141444785/job/164559884953)
+
+```text
+npm run typecheck
+> openbillx@0.1.0 pretypecheck
+> openbillx@0.1.0 typecheck
+> @openbillx/web@0.1.0 typecheck
+> tsc --noEmit
+▲ Next.js 16.5.0 (Turbopack)
+✓ Compiled successfully in 1662ms
+  Running TypeScript ...
+  Finished TypeScript in 2.7s ...
+▲ Next.js 16.5.0
+  10 passed (18.8s)
+```
+
+[web (2)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53141444785/job/164559884644)
+
+```text
+npm run typecheck
+> openbillx@0.1.0 pretypecheck
+> openbillx@0.1.0 typecheck
+> @openbillx/web@0.1.0 typecheck
+> tsc --noEmit
+▲ Next.js 16.5.0 (Turbopack)
+✓ Compiled successfully in 2.5s
+  Running TypeScript ...
+  Finished TypeScript in 4.1s ...
+▲ Next.js 16.5.0
+  7 passed (17.0s)
+```

@@ -1,17 +1,17 @@
 {
   "errors": [],
-  "generated_at": "2026-12-31T17:08:28Z",
+  "generated_at": "2027-01-01T07:46:47Z",
   "metrics": {
     "_totals": {
-      "CONFIDENCE.HIGH": 5,
+      "CONFIDENCE.HIGH": 4,
       "CONFIDENCE.LOW": 7,
       "CONFIDENCE.MEDIUM": 8,
       "CONFIDENCE.UNDEFINED": 0,
       "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 12,
+      "SEVERITY.LOW": 11,
       "SEVERITY.MEDIUM": 8,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 13420,
+      "loc": 13538,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -63,7 +63,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 246,
+      "loc": 252,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -115,7 +115,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 529,
+      "loc": 534,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -310,7 +310,7 @@
       "SEVERITY.LOW": 3,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 2364,
+      "loc": 2375,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -341,15 +341,15 @@
       "skipped_tests": 0
     },
     "services/api/grove/ocr.py": {
-      "CONFIDENCE.HIGH": 3,
+      "CONFIDENCE.HIGH": 2,
       "CONFIDENCE.LOW": 0,
       "CONFIDENCE.MEDIUM": 0,
       "CONFIDENCE.UNDEFINED": 0,
       "SEVERITY.HIGH": 0,
-      "SEVERITY.LOW": 3,
+      "SEVERITY.LOW": 2,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 127,
+      "loc": 129,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -402,6 +402,19 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 165,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/rate_limit.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 59,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -847,6 +860,19 @@
       "nosec": 0,
       "skipped_tests": 0
     },
+    "services/api/migrations/versions/0022_sprint1_security.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 35,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
     "services/pos-agent/agent.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -924,7 +950,7 @@
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "326     token = session_for(db, account, response)\n327     return {\"user\": output(account), \"access_token\": token, \"token_type\": \"bearer\"}\n328 \n",
+      "code": "337     token = session_for(db, account, response)\n338     return {\"user\": output(account), \"access_token\": token, \"token_type\": \"bearer\"}\n339 \n",
       "col_offset": 60,
       "end_col_offset": 72,
       "filename": "services/api/grove/main.py",
@@ -935,16 +961,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'bearer'",
-      "line_number": 327,
+      "line_number": 338,
       "line_range": [
-        327
+        338
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "340         \"access_token\": session_for(db, account, response),\n341         \"token_type\": \"bearer\",\n342     }\n343 \n344 \n345 @app.post(\"/api/v1/auth/logout\")\n346 def logout(\n",
+      "code": "351         \"access_token\": session_for(db, account, response),\n352         \"token_type\": \"bearer\",\n353     }\n354 \n355 \n356 @app.post(\"/api/v1/auth/logout\")\n357 def logout(\n",
       "col_offset": 8,
       "end_col_offset": 20,
       "filename": "services/api/grove/main.py",
@@ -955,20 +981,20 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'bearer'",
-      "line_number": 341,
+      "line_number": 352,
       "line_range": [
-        338,
-        339,
-        340,
-        341,
-        342
+        349,
+        350,
+        351,
+        352,
+        353
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "911             fail(\"Idempotency key used with a different request\", 409)\n912         return {**output(previous), \"replayed\": True, \"receipt_token\": None}\n913     if datetime.now(ZoneInfo(\"Asia/Kolkata\")).date().isoformat() <= ctx.tenant.locked_through:\n",
+      "code": "922             fail(\"Idempotency key used with a different request\", 409)\n923         return {**output(previous), \"replayed\": True, \"receipt_token\": None}\n924     if datetime.now(ZoneInfo(\"Asia/Kolkata\")).date().isoformat() <= ctx.tenant.locked_through:\n",
       "col_offset": 54,
       "end_col_offset": 69,
       "filename": "services/api/grove/main.py",
@@ -979,16 +1005,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'None'",
-      "line_number": 912,
+      "line_number": 923,
       "line_range": [
-        912
+        923
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "4 import os\n5 import subprocess\n6 import time\n",
+      "code": "5 import shutil\n6 import subprocess\n7 import time\n",
       "col_offset": 0,
       "end_col_offset": 17,
       "filename": "services/api/grove/ocr.py",
@@ -999,61 +1025,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Consider possible security implications associated with the subprocess module.",
-      "line_number": 5,
+      "line_number": 6,
       "line_range": [
-        5
+        6
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
       "test_id": "B404",
       "test_name": "blacklist"
     },
     {
-      "code": "25     prepared, geometry = prepare_ocr(raw)\n26     result = subprocess.run(\n27         [\n28             \"tesseract\",\n29             \"stdin\",\n30             \"stdout\",\n31             \"-l\",\n32             language,\n33             \"--psm\",\n34             \"6\",\n35             \"-c\",\n36             \"tessedit_create_tsv=1\",\n37         ],\n38         input=prepared,\n39         capture_output=True,\n40         timeout=25,\n41         check=True,\n42         env={\n43             \"PATH\": \"/usr/bin:/usr/local/bin\",\n44             \"OMP_THREAD_LIMIT\": \"1\",\n45             **(\n46                 {\"TESSDATA_PREFIX\": os.environ[\"TESSDATA_PREFIX\"]}\n47                 if os.getenv(\"TESSDATA_PREFIX\")\n48                 else {}\n49             ),\n50         },\n51     )\n52     if b\"Failed loading language\" in result.stderr or b\"Error opening data file\" in result.stderr:\n",
-      "col_offset": 13,
-      "end_col_offset": 5,
-      "filename": "services/api/grove/ocr.py",
-      "issue_confidence": "HIGH",
-      "issue_cwe": {
-        "id": 78,
-        "link": "https://cwe.mitre.org/data/definitions/78.html"
-      },
-      "issue_severity": "LOW",
-      "issue_text": "Starting a process with a partial executable path",
-      "line_number": 26,
-      "line_range": [
-        26,
-        27,
-        28,
-        29,
-        30,
-        31,
-        32,
-        33,
-        34,
-        35,
-        36,
-        37,
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        49,
-        50,
-        51
-      ],
-      "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b607_start_process_with_partial_path.html",
-      "test_id": "B607",
-      "test_name": "start_process_with_partial_path"
-    },
-    {
-      "code": "25     prepared, geometry = prepare_ocr(raw)\n26     result = subprocess.run(\n27         [\n28             \"tesseract\",\n29             \"stdin\",\n30             \"stdout\",\n31             \"-l\",\n32             language,\n33             \"--psm\",\n34             \"6\",\n35             \"-c\",\n36             \"tessedit_create_tsv=1\",\n37         ],\n38         input=prepared,\n39         capture_output=True,\n40         timeout=25,\n41         check=True,\n42         env={\n43             \"PATH\": \"/usr/bin:/usr/local/bin\",\n44             \"OMP_THREAD_LIMIT\": \"1\",\n45             **(\n46                 {\"TESSDATA_PREFIX\": os.environ[\"TESSDATA_PREFIX\"]}\n47                 if os.getenv(\"TESSDATA_PREFIX\")\n48                 else {}\n49             ),\n50         },\n51     )\n52     if b\"Failed loading language\" in result.stderr or b\"Error opening data file\" in result.stderr:\n",
+      "code": "26     prepared, geometry = prepare_ocr(raw)\n27     result = subprocess.run(\n28         [\n29             shutil.which(\"tesseract\", path=\"/usr/bin:/usr/local/bin\") or \"/usr/bin/tesseract\",\n30             \"stdin\",\n31             \"stdout\",\n32             \"-l\",\n33             language,\n34             \"--psm\",\n35             \"6\",\n36             \"-c\",\n37             \"tessedit_create_tsv=1\",\n38         ],\n39         input=prepared,\n40         capture_output=True,\n41         timeout=25,\n42         check=True,\n43         env={\n44             \"PATH\": \"/usr/bin:/usr/local/bin\",\n45             \"OMP_THREAD_LIMIT\": \"1\",\n46             **(\n47                 {\"TESSDATA_PREFIX\": os.environ[\"TESSDATA_PREFIX\"]}\n48                 if os.getenv(\"TESSDATA_PREFIX\")\n49                 else {}\n50             ),\n51         },\n52     )\n53     if b\"Failed loading language\" in result.stderr or b\"Error opening data file\" in result.stderr:\n",
       "col_offset": 13,
       "end_col_offset": 5,
       "filename": "services/api/grove/ocr.py",
@@ -1064,9 +1045,8 @@
       },
       "issue_severity": "LOW",
       "issue_text": "subprocess call - check for execution of untrusted input.",
-      "line_number": 26,
+      "line_number": 27,
       "line_range": [
-        26,
         27,
         28,
         29,
@@ -1091,7 +1071,8 @@
         48,
         49,
         50,
-        51
+        51,
+        52
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html",
       "test_id": "B603",

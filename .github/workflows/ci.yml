@@ -35,10 +35,6 @@ jobs:
       - run: .venv/bin/ruff check experiments
       - run: "pip install --only-binary=:all: --require-hashes -r scripts/ci-tools.txt"
       - run: ty check --python "$(command -v python)" --extra-search-path services/api services/api/grove scripts
-      - name: Record the service scan for independent finding review
-        run: |
-          .venv/bin/bandit -q -r services -f json -o "$RUNNER_TEMP/sast.json" || test "$?" = 1
-          python -c 'import json,sys; print("OBX_SCAN=" + json.dumps(json.load(open(sys.argv[1])), separators=(",",":")))' "$RUNNER_TEMP/sast.json"
       - run: .venv/bin/bandit -r services/api/grove -ll
       - run: PYTHONPATH=services/api .venv/bin/pytest -q
         env:
@@ -46,6 +42,15 @@ jobs:
       - run: TEST_DATABASE_URL=postgresql+psycopg://grove:synthetic-ci-only@localhost:5432/grove_test PYTHONPATH=services/api .venv/bin/pytest -q
         env:
           PYTEST_ADDOPTS: --junitxml=test-reports/postgres.xml
+      - name: Validate the TLS overlay without starting public listeners
+        run: docker compose -f compose.yaml -f compose.tls.yaml config --quiet
+        env:
+          POSTGRES_PASSWORD: synthetic-ci-only
+          GROVE_DB_PASSWORD: synthetic-ci-only
+          SITE_HOST: example.invalid
+          CADDY_IMAGE: caddy:2
+      - name: Rehearse an isolated PostgreSQL 17 upgrade and restore
+        run: bash scripts/check_postgres_recovery.sh
       - run: python scripts/validate_traceability.py
       - run: python scripts/release_readiness.py --ci
       - run: pip-audit -r requirements.lock

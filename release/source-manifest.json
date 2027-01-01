@@ -29,7 +29,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "0dea2269a58f8f58afaba0ca819d2c92296e49ab84ca8c53016bde39d1cec7f9"
+    "sha256": "814b572c08876ec38e2ab77ff2ff7d9c7615fd51b196c432f26fb44bdbc588b4"
   },
   {
     "path": ".github/workflows/compose-restart.yml",
@@ -1581,7 +1581,7 @@
   },
   {
     "path": "docs/quality/sast.json",
-    "sha256": "488dceaade20b2fe3df2061e13ceac0df339fff47a38c3d52835b901c66a5924"
+    "sha256": "9ed16379a63e6b96614b97a9694f89c1bc6649d066f345979645063c331b89d1"
   },
   {
     "path": "docs/quality/scan-tests.xml",
@@ -2197,7 +2197,7 @@
   },
   {
     "path": "docs/security/findings.csv",
-    "sha256": "55813cb680699bcb019d1a5bd86380075fc13f0c37563972a87165ed25963256"
+    "sha256": "100dd71421cba5070e4d1d94ecee1c0cf7b2130569c05dc9dd4ff95550467624"
   },
   {
     "path": "docs/security/remediation.md",
@@ -2901,7 +2901,7 @@
   },
   {
     "path": "tests/conftest.py",
-    "sha256": "a43bde81ceb310cc6ea8152332a4915549e262b26214dc439d32c4d4a7aa124f"
+    "sha256": "feb37a52d7e06aeda4f5908d18f865d1366023b8511b633cef952a386faa39f4"
   },
   {
     "path": "tests/connected/clients_test.dart",

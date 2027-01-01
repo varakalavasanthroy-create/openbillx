@@ -70,14 +70,17 @@ def client(tmp_path, monkeypatch, migrated_database):
         yield from transactional_database(factory)
 
     app.dependency_overrides[database] = override
-    monkeypatch.setattr(app.state, "auth_sessions", factory)
+    app.state.auth_sessions = factory
     import grove.main
 
     monkeypatch.setattr(grove.main, "FILES", tmp_path / "documents")
-    with TestClient(app) as client:
-        yield client
-    app.dependency_overrides.clear()
-    engine.dispose()
+    try:
+        with TestClient(app) as client:
+            yield client
+    finally:
+        app.state.auth_sessions = m.Session
+        app.dependency_overrides.clear()
+        engine.dispose()
 
 
 PASSWORD = secrets.token_urlsafe(24)

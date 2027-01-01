@@ -1,12 +1,11 @@
 scanner_id,severity,path,line,review,status,source_sha256
 B105,LOW,services/api/grove/identity_features.py,157,Response field label or null token. No embedded credential.,reviewed_low,c64073da9515ea7e0785107fbbd3560f598c64842ef4c58851c96d105a70f74a
 B105,LOW,services/api/grove/identity_features.py,159,Response field label or null token. No embedded credential.,reviewed_low,c64073da9515ea7e0785107fbbd3560f598c64842ef4c58851c96d105a70f74a
-B105,LOW,services/api/grove/main.py,327,Response field label or null token. No embedded credential.,reviewed_low,795d7c1781a9f00bc7c06b7991884e4899f60d0f26fd143e4c800387827dd0d5
-B105,LOW,services/api/grove/main.py,341,Response field label or null token. No embedded credential.,reviewed_low,795d7c1781a9f00bc7c06b7991884e4899f60d0f26fd143e4c800387827dd0d5
-B105,LOW,services/api/grove/main.py,912,Response field label or null token. No embedded credential.,reviewed_low,795d7c1781a9f00bc7c06b7991884e4899f60d0f26fd143e4c800387827dd0d5
-B404,LOW,services/api/grove/ocr.py,5,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,64d5e7630319bb5f4b7ecadea1a6fbce81ed4c3fa932eeb8a08282c27e373195
-B607,LOW,services/api/grove/ocr.py,26,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,64d5e7630319bb5f4b7ecadea1a6fbce81ed4c3fa932eeb8a08282c27e373195
-B603,LOW,services/api/grove/ocr.py,26,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,64d5e7630319bb5f4b7ecadea1a6fbce81ed4c3fa932eeb8a08282c27e373195
+B105,LOW,services/api/grove/main.py,338,Response field label or null token. No embedded credential.,reviewed_low,091516beadb7e94275a71b030680e70baf4c55e755ee42a47f5796f4da396c52
+B105,LOW,services/api/grove/main.py,352,Response field label or null token. No embedded credential.,reviewed_low,091516beadb7e94275a71b030680e70baf4c55e755ee42a47f5796f4da396c52
+B105,LOW,services/api/grove/main.py,923,Response field label or null token. No embedded credential.,reviewed_low,091516beadb7e94275a71b030680e70baf4c55e755ee42a47f5796f4da396c52
+B404,LOW,services/api/grove/ocr.py,6,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,3ef1d10a441f9f9a803e607408a86346494ffb8c092295630c424a30c7df21f6
+B603,LOW,services/api/grove/ocr.py,27,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,3ef1d10a441f9f9a803e607408a86346494ffb8c092295630c424a30c7df21f6
 B404,LOW,services/api/grove/private_files.py,8,"Fixed Poppler commands, stdin only, no shell, bounded CPU, memory, output and timeout. Keep Poppler patched.",reviewed_low,66dbb8f856be351aae22651c7edce446d0f3dac280edd3877c39b7659a5346b3
 B603,LOW,services/api/grove/private_files.py,61,"Fixed Poppler commands, stdin only, no shell, bounded CPU, memory, output and timeout. Keep Poppler patched.",reviewed_low,66dbb8f856be351aae22651c7edce446d0f3dac280edd3877c39b7659a5346b3
 B105,LOW,services/api/grove/protection.py,203,Response field label or null token. No embedded credential.,reviewed_low,a06d065b9313ec7ec85bd5b704b2e92ed14b5ea899b57dc6f0507eb2f2aa0166

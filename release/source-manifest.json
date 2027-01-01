@@ -1105,7 +1105,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-12.md",
-    "sha256": "5d5c672e65307cc1b8f70ed0ce70ace32c3e4466717a02dea7339691c67d0a2c"
+    "sha256": "9ab424e964220b1c8ea561042c15677f21fc65c1fd33ce070a7eefcd170131ec"
   },
   {
     "path": "docs/implementation/handoffs/stage-13.md",
@@ -2249,7 +2249,7 @@
   },
   {
     "path": "integrations/README.md",
-    "sha256": "33514046b2d0a9d1ef70a76e877a93ee467625e05cb5458108239483cd81a02e"
+    "sha256": "d3c0f3aa42b887d809a52188975e72ce88ff5b98fd86588ffde3161807f13a1e"
   },
   {
     "path": "integrations/account-aggregator/README.md",
@@ -2310,6 +2310,26 @@
   {
     "path": "integrations/reconcile.py",
     "sha256": "8ccad8acf40ece9857c32c14ca3c04872267579f8359547c7577bcdcc04788a7"
+  },
+  {
+    "path": "integrations/wallet_passes/README.md",
+    "sha256": "2109a38154e9cc393df98d5229b2a455210d70bc2d86813ed3ea88dd890f91c9"
+  },
+  {
+    "path": "integrations/wallet_passes/__init__.py",
+    "sha256": "e9d23097c670520f8a5f754eabf6694221060f3a8187c8de5e7413977c53ff18"
+  },
+  {
+    "path": "integrations/wallet_passes/apple.py",
+    "sha256": "c250aaaab2cf286676e6d03d01ecc4821a364fdf4e514a3c991f669feabe6a1c"
+  },
+  {
+    "path": "integrations/wallet_passes/google.py",
+    "sha256": "4b2a37e7eead60cec0b8baba414d42ec5a5f49a5a00b103469f6e7f156ba2b15"
+  },
+  {
+    "path": "integrations/wallet_passes/registry.py",
+    "sha256": "8df30e3771594629b15088dab08cd8d7b00ff58fa4e7beb40bf2ca99c08a0f37"
   },
   {
     "path": "package-lock.json",
@@ -3126,6 +3146,10 @@
   {
     "path": "tests/test_wallet_care.py",
     "sha256": "24a76f5d4f2991f83a24fd0813a97e638756ceaa157c4567009d38d267944ca0"
+  },
+  {
+    "path": "tests/test_wallet_passes.py",
+    "sha256": "69508e67e7a0fa61e2dd823db403fdff3472989dc936510f818089566c496645"
   },
   {
     "path": "tests/test_wallet_search.py",

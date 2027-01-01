@@ -25,3 +25,7 @@ The second command returns a count of matches, missing references and conflictin
 ## Optional subscriber service
 
 The [single-merchant relay](event_relay/README.md) accepts lifecycle envelopes via the authenticated owner queue. Service keys read only one topic. Local operation has no outbound destinations. The delivery harness covers expiry, revocation and signed retries with injected transports. Keep recipient authorization and egress controls separate from application credentials.
+
+## Wallet passes
+
+The optional [wallet library](wallet_passes/README.md) checks ownership and prepares Google Wallet operations and signed Apple pass archives. It ships without credentials or a provider transport. Use synthetic fixtures for evaluation.

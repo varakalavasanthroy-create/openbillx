@@ -41,3 +41,7 @@ See [the browser exercise](../../../tests/e2e/engagement.spec.ts) and [the API e
 ## Billing and reporting update
 
 The [delta](../../requirements/delta.csv) adds the 29 benchmark areas to the 68 competitor entries, 15 priority scenarios and open obligations. It preserves the primary test and points to the remaining owner and evidence limit. A local match does not determine price, reach, current availability or legal entitlement. Follow up on omissions and grouped claims before closing the analysis.
+
+## Wallet pass rehearsal
+
+The optional [pass library](../../../integrations/wallet_passes/README.md) prepares owner-requested receipt, reminder and rewards passes. [Adapter tests](../../../tests/test_wallet_passes.py) use ephemeral signers and the existing receipt QR and PDF endpoints. REQ-S12-009 remains open for provider credentials, update delivery, source withdrawal propagation, privacy review and device validation.

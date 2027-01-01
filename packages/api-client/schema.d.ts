@@ -3546,7 +3546,7 @@ export interface components {
              * Topic
              * @enum {string}
              */
-            topic: "tenant.created" | "consent.changed" | "membership.revoked";
+            topic: "tenant.created" | "consent.changed" | "membership.revoked" | "invoice.issued" | "receipt.claimed" | "invoice.corrected";
             /** Resource Id */
             resource_id: string;
             /**

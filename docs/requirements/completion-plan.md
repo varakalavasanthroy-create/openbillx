@@ -8,17 +8,17 @@ The 14 prompts specify 141 instructions, 73 deliverable groups, 53 mandatory ver
 
 | Stage and owner | Depends on | Tested locally | Open | Deliverables | Verification cases |
 |---|---|---:|---:|---:|---:|
-| [01 · Research](#stage-01) | None | 11/13 | 2 | 7 | 3 |
+| [01 · Research](#stage-01) | None | 12/13 | 1 | 7 | 3 |
 | [02 · Architecture](#stage-02) | 1 | 4/9 | 5 | 6 | 3 |
 | [03 · Platform](#stage-03) | 2 | 9/9 | 0 | 5 | 3 |
-| [04 · Identity](#stage-04) | 3 | 7/10 | 3 | 5 | 4 |
-| [05 · Billing](#stage-05) | 4 | 4/9 | 5 | 5 | 4 |
+| [04 · Identity](#stage-04) | 3 | 8/10 | 2 | 5 | 4 |
+| [05 · Billing](#stage-05) | 4 | 5/9 | 4 | 5 | 4 |
 | [06 · Retail](#stage-06) | 5 | 8/8 | 0 | 5 | 4 |
 | [07 · CRM](#stage-07) | 4, 5 | 6/8 | 2 | 5 | 4 |
 | [08 · Wallet](#stage-08) | 4, 5 | 9/9 | 0 | 5 | 4 |
 | [09 · Mobile](#stage-09) | 5, 8 | 1/10 | 9 | 5 | 4 |
 | [10 · Data](#stage-10) | 6, 8 | 5/11 | 6 | 5 | 4 |
-| [11 · Finance](#stage-11) | 5, 6 | 4/10 | 6 | 5 | 4 |
+| [11 · Finance](#stage-11) | 5, 6 | 5/10 | 5 | 5 | 4 |
 | [12 · Integrations](#stage-12) | 5, 6, 7, 8, 9, 10, 11 | 8/12 | 4 | 5 | 4 |
 | [13 · Operations](#stage-13) | 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 | 6/11 | 5 | 5 | 4 |
 | [14 · Release](#stage-14) | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13 | 9/12 | 3 | 5 | 4 |
@@ -38,7 +38,6 @@ The 14 prompts specify 141 instructions, 73 deliverable groups, 53 mandatory ver
 ### Remaining instructions
 
 - **REQ-S01-002** — Confirm publisher identity, region, plan, prices, user feedback and current status from dated primary records for each entry.
-- **REQ-S01-004** — Complete per-product supported platform, differentiator and attributed limitation checks from primary evidence.
 
 ### Evidence to check
 
@@ -131,7 +130,6 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 - **REQ-S04-004** — Integrate a reviewed OIDC provider, PKCE and mobile token rotation and test revoked session recovery.
 - **REQ-S04-007** — Add lawful basis, policy receipts, processor propagation and independently reviewed erasure and retention handling.
-- **REQ-S04-010** — Exercise web and native tenant changes, interruptions, revocation and offline identity recovery on shared devices.
 
 ### Evidence to check
 
@@ -161,7 +159,6 @@ Check each deliverable against the handoff and record evidence for any equivalen
 ### Remaining instructions
 
 - **REQ-S05-002** — Obtain qualified GST review for turnover, series, tax categories, rounding and statutory document exceptions.
-- **REQ-S05-005** — Test per-device SQLite migrations, conflict resolution and lost-response replay on signed native builds.
 - **REQ-S05-007** — Compare Indic fonts and filed invoice content with approved GST samples and real receipt printers.
 - **REQ-S05-008** — Test the utility formatter with a versioned official Meta sandbox, approved utility template and protected destination binding. The current sink uses synthetic destinations and supports no external delivery.
 - **REQ-S05-009** — Validate buyer proof, eligibility, deadlines and credit-note or reissue process with an accountant and IRP partner.
@@ -357,7 +354,6 @@ Check each deliverable against the handoff and record evidence for any equivalen
 - **REQ-S11-004** — Integrate authorized split links and reconcile reversals without pooling customer funds.
 - **REQ-S11-007** — Validate applicability, authorization, sandbox IRN issue, failure, cancellation and corrected GSTIN states.
 - **REQ-S11-008** — Six manual comparison destinations share a tested invoice summary format. Verify native versioned vendor schemas, units, item taxes, credential scopes and reconciliation in approved sandboxes before supporting native files or posting.
-- **REQ-S11-009** — The optional relay has local tests for scoped keys, quotas, subscriptions, retry and replay protection. Retain the per-test evidence and verify egress and key custody with an approved recipient.
 
 ### Evidence to check
 

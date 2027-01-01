@@ -3,11 +3,11 @@ from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Query, UploadFile
-from sqlalchemy import func, select, true
+from sqlalchemy import func, select, text, true
 from sqlalchemy.orm import Session as DbSession
 from starlette.concurrency import run_in_threadpool
 
-from .. import care, expenses, private_files, tenancy
+from .. import care, events, expenses, private_files, tenancy
 from .. import db as m
 from .. import schemas as s
 from ..access import bind_scope
@@ -151,6 +151,16 @@ def claim(data: s.Claim, account=Depends(user), db: DbSession = Depends(database
     expenses.categorize(db, row)
     db.add(row)
     db.flush()
+    # Only the verified, locked invoice can determine the outbox tenant.
+    # Flush the one event in isolation, never granting general membership.
+    postgres = db.get_bind().dialect.name == "postgresql"
+    if postgres:
+        prior = db.scalar(text("SELECT current_setting('grove.tenant_id', true)"))
+        bind_scope(db, "tenant_id", invoice.tenant_id)
+    events.enqueue(db, invoice.tenant_id, "receipt.claimed", invoice.id)
+    db.flush()
+    if postgres:
+        bind_scope(db, "tenant_id", prior or "")
     return output(row)
 
 

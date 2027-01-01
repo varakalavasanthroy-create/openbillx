@@ -5,6 +5,7 @@ import 'presentation.dart';
 import 'capture.dart';
 import 'wallet_window.dart';
 import 'dart:io';
+import 'dart:math' show Random;
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -128,15 +129,40 @@ class ProvisionalOutbox {
     'retry_after INTEGER NOT NULL DEFAULT 0)',
   );
 
+  // One acknowledgement watermark per deployment, actor and tenant. Never
+  // skip an older unresolved row just because a later one was accepted.
+  static Future<void> _createCursor(Database db) => db.execute(
+    'CREATE TABLE acknowledgements(scope TEXT NOT NULL,user_id TEXT NOT NULL,'
+    'tenant_id TEXT NOT NULL,sequence INTEGER NOT NULL,invoice_id TEXT NOT NULL,'
+    'PRIMARY KEY(scope,user_id,tenant_id))',
+  );
+
+  Future<int> cursor(String user, String tenant) async {
+    final rows = await (await database).query(
+      'acknowledgements',
+      columns: ['sequence'],
+      where: 'scope=? AND user_id=? AND tenant_id=?',
+      whereArgs: [target.scope, user, tenant],
+    );
+    return rows.isEmpty ? 0 : rows.single['sequence'] as int;
+  }
+
   Future<Database> get database async {
     if (!target.merchant) {
       throw StateError('Only a merchant register can queue sales.');
     }
     _database ??= await openDatabase(
       path ?? paths.join(await getDatabasesPath(), 'grove_outbox.db'),
-      version: 2,
-      onCreate: (db, version) => _create(db),
+      version: 3,
+      onCreate: (db, version) async {
+        await _create(db);
+        await _createCursor(db);
+      },
       onUpgrade: (db, oldVersion, newVersion) async {
+        if (oldVersion == 2) {
+          await _createCursor(db);
+          return;
+        }
         // The v1 table contains no server identity. Never guess a destination.
         final pending = await db.query('sales', columns: ['id'], limit: 1);
         if (pending.isNotEmpty) {
@@ -147,6 +173,7 @@ class ProvisionalOutbox {
         }
         await db.execute('DROP TABLE sales');
         await _create(db);
+        await _createCursor(db);
       },
     );
     return _database!;
@@ -174,7 +201,9 @@ class ProvisionalOutbox {
 
   Future<void> _defer(Json row) async {
     final attempts = (row['attempts'] as int) + 1;
-    final delay = Duration(seconds: attempts > 8 ? 300 : 1 << attempts);
+    final ceiling = attempts > 8 ? 300000 : 1000 << attempts;
+    final half = ceiling ~/ 2;
+    final delay = Duration(milliseconds: half + Random().nextInt(half + 1));
     await (await database).update(
       'sales',
       {
@@ -201,13 +230,41 @@ class ProvisionalOutbox {
         throw StateError('Please wait before retrying this sale.');
       }
       try {
-        await api.request(
+        final sale = jsonDecode(row['payload'] as String) as Json;
+        final acknowledgement = await api.request(
           '/pos/checkout',
           method: 'POST',
-          body: jsonDecode(row['payload'] as String) as Json,
+          body: sale,
           key: row['id'] as String,
           actor: user,
         );
+        if (acknowledgement is! Map ||
+            acknowledgement['id'] is! String ||
+            (acknowledgement['id'] as String).isEmpty ||
+            acknowledgement['tenant_id'] != tenant ||
+            acknowledgement['actor_id'] != user ||
+            acknowledgement['store_id'] != sale['store_id'] ||
+            acknowledgement['idempotency_key'] != row['id']) {
+          throw const FormatException('Sale acknowledgement did not match');
+        }
+        await (await database).transaction((tx) async {
+          final deleted = await tx.delete(
+            'sales',
+            where: 'id=? AND scope=? AND user_id=? AND tenant_id=?',
+            whereArgs: [row['id'], target.scope, user, tenant],
+          );
+          if (deleted == 1) {
+            await tx.rawInsert(
+              'INSERT INTO acknowledgements VALUES (?,?,?,1,?) '
+              'ON CONFLICT(scope,user_id,tenant_id) DO UPDATE SET '
+              'sequence=sequence+1, invoice_id=excluded.invoice_id',
+              [target.scope, user, tenant, acknowledgement['id']],
+            );
+          }
+        });
+      } on FormatException {
+        await _defer(row);
+        throw StateError('Unconfirmed response. The provisional sale remains queued.');
       } on ApiFailure catch (error) {
         if (error.status == 401 || error.status == 403) rethrow;
         if (error.status >= 500 || error.status == 429 || error.status == 408) {
@@ -231,11 +288,6 @@ class ProvisionalOutbox {
         await _defer(row);
         rethrow;
       }
-      await (await database).delete(
-        'sales',
-        where: 'id=? AND scope=?',
-        whereArgs: [row['id'], target.scope],
-      );
     }
   }
 
@@ -253,11 +305,12 @@ class ProvisionalOutbox {
   )).isNotEmpty;
 
   Future<void> clear(String user) async {
-    await (await database).delete(
-      'sales',
-      where: 'scope=? AND user_id=?',
-      whereArgs: [target.scope, user],
-    );
+    await (await database).transaction((tx) async {
+      for (final table in ['sales', 'acknowledgements']) {
+        await tx.delete(table, where: 'scope=? AND user_id=?',
+          whereArgs: [target.scope, user]);
+      }
+    });
   }
 }
 

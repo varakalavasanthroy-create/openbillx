@@ -26,7 +26,10 @@
       "enum": [
         "tenant.created",
         "consent.changed",
-        "membership.revoked"
+        "membership.revoked",
+        "invoice.issued",
+        "receipt.claimed",
+        "invoice.corrected"
       ],
       "title": "Topic"
     },

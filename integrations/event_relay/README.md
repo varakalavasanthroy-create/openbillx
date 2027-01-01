@@ -64,3 +64,7 @@ A successful 2xx response completes delivery. Timeouts, transport errors, HTTP 4
 ## Open-source review
 
 The [Svix webhook project](https://github.com/svix/svix-webhooks) was considered for hosted or self-hosted delivery. The private adapter uses the existing locked API dependencies and Python standard library. No new server, managed service, third-party code or license was imported. The wire contract is specific to OpenBillX. Independent security and recipient review remain outstanding.
+
+## Invoice events
+
+The relay exposes its contract at /openapi.json. Topic readers may also select invoice.issued, receipt.claimed or invoice.corrected. These version 1 events carry the merchant's invoice ID as resource_id. A posted credit, refund or debit note invalidates the cached state. A pending buyer request never changes the issued snapshot. Issuance records predating this subscription can be delivered on first pull. Check event_id for replay and read current state with renewed authorization.

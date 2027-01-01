@@ -14,6 +14,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from . import db as m
+from . import events
 from .auth import context, database, scope
 from .domain import entry, fail, minor, post
 from .schemas import Input
@@ -74,7 +75,10 @@ def document(db, ctx, key, fp, invoice, body, against=None):
         ):
             fail("Use an original charged line from a non-returned invoice", 409)
         net = body["additional_taxable_minor"]
-        tax = minor(Decimal(net) * line["tax_bps"] / 10000)
+        gst = minor(Decimal(net) * line["tax_bps"] / 10000)
+        cess = minor(Decimal(net) * line.get("cess_bps", 0) / 10000)
+        reverse_charge = line.get("reverse_charge", False)
+        tax = 0 if reverse_charge else gst + cess
         values = {
             "kind": "debit",
             "invoice_id": invoice.id,
@@ -84,6 +88,8 @@ def document(db, ctx, key, fp, invoice, body, against=None):
             "reason": body["reason"],
             "taxable_minor": net,
             "tax_minor": tax,
+            "cess_minor": 0 if reverse_charge else cess,
+            "buyer_tax_minor": gst + cess if reverse_charge else 0,
             "amount_minor": net + tax,
             "currency": "INR",
         }
@@ -100,6 +106,7 @@ def document(db, ctx, key, fp, invoice, body, against=None):
         ]
     post(db, ctx.tenant.id, "memo:" + uid, lines)
     append_event(db, ctx, key, fp, "invoice_note", invoice.id, values, uid)
+    events.enqueue(db, ctx.tenant.id, "invoice.corrected", invoice.id)
     return values
 
 

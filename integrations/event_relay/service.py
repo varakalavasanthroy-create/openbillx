@@ -17,7 +17,10 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field
 
 from .delivery import Destination, headers, https_post
 
-Topic = Literal["tenant.created", "consent.changed", "membership.revoked"]
+Topic = Literal[
+    "tenant.created", "consent.changed", "membership.revoked",
+    "invoice.issued", "receipt.claimed", "invoice.corrected",
+]
 DELAY = (60, 300, 1800, 7200)
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS binding (id INTEGER PRIMARY KEY CHECK(id=1), tenant TEXT NOT NULL);

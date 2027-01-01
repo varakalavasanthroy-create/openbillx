@@ -12,7 +12,10 @@ from . import schemas as s
 from .auth import context, database, permit, scope
 from .domain import audit, fail
 
-Topic = Literal["tenant.created", "consent.changed", "membership.revoked"]
+Topic = Literal[
+    "tenant.created", "consent.changed", "membership.revoked",
+    "invoice.issued", "receipt.claimed", "invoice.corrected",
+]
 router = APIRouter(prefix="/api/v1/events")
 
 
@@ -57,9 +60,14 @@ def pull(ctx=Depends(context), db: Session = Depends(database)) -> list[Change]:
         .with_for_update()
     ):
         row.attempts += 1
+        # The checkout producer persisted invoice_id before the public feed
+        # included issuance. Project that older shape without mutating it.
+        data: dict = row.payload
+        if row.topic == "invoice.issued" and "invoice_id" in data:
+            data = {"version": 1, "resource_id": data["invoice_id"]}
         result.append(
             Change(
-                **row.payload,
+                **data,
                 topic=row.topic,
                 event_id=row.id,
                 request_id=row.request_id,

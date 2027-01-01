@@ -67,6 +67,8 @@ for name in (
     "simulator-runner-tests.xml",
     "sprint-3-postgres.xml",
     "provider-trials.xml",
+    "checkpoint-contract.xml",
+    "checkpoint-local.xml",
 ):
     suite = ET.parse(root / "docs/quality" / name)
     assert not list(suite.iter("failure")) and not list(suite.iter("error")), name
@@ -106,10 +108,23 @@ for row in requirements:
             assert (root / path).exists(), path
         for test in row["test_ids"].split(";"):
             assert test in passed, f"Missing passing test evidence for {test}"
+checkpoint = read("docs/requirements/post-0cbc259.csv")
+assert len(checkpoint) == len({r["requirement_id"] for r in checkpoint}) == 50
+tracked = {r["requirement_id"]: r for r in requirements}
+for item in checkpoint:
+    current = tracked[item["requirement_id"]]
+    assert item["group"] == current["checkpoint_group"] in {"A", "B"}
+    assert item["tests"] == current["test_ids"]
+    assert item["evidence"] == current["implementation_paths"]
+    assert (item["local"] == "VERIFIED_LOCAL") == (current["status"] == "tested")
+    if item["group"] == "B":
+        assert current["external_gate"] == item["external_gate"] == "EXTERNAL_GATE_BLOCKED"
+        assert current["external_dependency"] == item["required_input"] and item["required_input"]
 gaps = read("docs/requirements/gap-matrix.csv")
 assert len(gaps) == 15 and len({row["gap_id"] for row in gaps}) == 15
 assert {row["priority"] for row in gaps} == {"P0", "P1", "P2", "P3"}
 for row in gaps:
+    assert row["external_gate"] == "EXTERNAL_GATE_BLOCKED" and row["external_dependency"]
     assert 1 <= int(row["owner_stage"]) <= 14 and row["acceptance"]
 for row in read("docs/research/evidence.csv"):
     assert row["requirement_id"] in ids

@@ -17,6 +17,7 @@ from .. import (
     books,
     costing,
     engagement,
+    events,
     lots,
     loyalty,
     messaging,
@@ -511,6 +512,7 @@ def refund(
     )
     db.add(credit)
     db.flush()
+    events.enqueue(db, ctx.tenant.id, "invoice.corrected", row.id)
     previous_refunded = row.refunded_minor
     row.refunded_minor += amount
     cash = row.snapshot["tender"] == "cash"

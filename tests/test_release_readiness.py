@@ -134,7 +134,8 @@ def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monke
     ):
         drill.write_text(complete.replace(item, "other"))
         assert any("PostgreSQL restore" in error for error in release.quality_checks(pins))
-    drill.write_text(complete.replace("90 public", "190 public"))
+    assert "93 public schema policies" in complete.splitlines()
+    drill.write_text(complete.replace("93 public", "193 public"))
     assert any("PostgreSQL restore" in error for error in release.quality_checks(pins))
     drill.write_text(complete)
     for name in ("web", "python"):

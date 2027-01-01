@@ -3153,7 +3153,7 @@
   },
   {
     "path": "tests/test_release_readiness.py",
-    "sha256": "e0282dea4600e44f4bcd4bc3a39e763bb7c7ac234c369a4ab2cb8eeac33634e9"
+    "sha256": "b7d6674e5ea98ad3bce2deb631c1ddf42e1fe3f2cfdf710b6d5cfb13a09b89de"
   },
   {
     "path": "tests/test_retry_profile.py",

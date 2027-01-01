@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from starlette.concurrency import run_in_threadpool
 
 from . import db as m
-from . import protection, rate_limit
+from . import observability, protection, rate_limit
 from .access import guard_runtime
 
 origins = rate_limit.normalize_origins(
@@ -38,6 +38,7 @@ def install(app):
             "X-Checkout-Actor",
         ],
     )
+    app.include_router(observability.router)
     app.state.auth_sessions = m.Session
     app.middleware("http")(security)
     app.add_exception_handler(RequestValidationError, validation_error)
@@ -53,6 +54,7 @@ async def security(request: Request, call_next):
         response = await dispatch(request, call_next)
     finally:
         m.request_id.reset(marker)
+        observability.observe(response.status_code if response is not None else 500, time.monotonic() - start)
         # Log route templates only. Never log query strings, headers, bodies or credentials.
         if os.getenv("APP_ENV") == "production":
             logging.getLogger("uvicorn.error").info(

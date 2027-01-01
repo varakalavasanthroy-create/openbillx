@@ -1,6 +1,6 @@
 {
   "errors": [],
-  "generated_at": "2027-01-01T12:42:07Z",
+  "generated_at": "2027-01-01T12:51:12Z",
   "metrics": {
     "_totals": {
       "CONFIDENCE.HIGH": 4,
@@ -11,7 +11,7 @@
       "SEVERITY.LOW": 11,
       "SEVERITY.MEDIUM": 8,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 14590,
+      "loc": 14864,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -90,6 +90,19 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 129,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/clamav.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 34,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -258,7 +271,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 103,
+      "loc": 105,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -392,6 +405,19 @@
       "nosec": 0,
       "skipped_tests": 0
     },
+    "services/api/grove/observability.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 35,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
     "services/api/grove/ocr.py": {
       "CONFIDENCE.HIGH": 2,
       "CONFIDENCE.LOW": 0,
@@ -418,6 +444,19 @@
       "nosec": 0,
       "skipped_tests": 0
     },
+    "services/api/grove/payment_providers.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 199,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
     "services/api/grove/portable.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -440,7 +479,7 @@
       "SEVERITY.LOW": 2,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 293,
+      "loc": 294,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -453,7 +492,7 @@
       "SEVERITY.LOW": 1,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 165,
+      "loc": 168,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -1256,7 +1295,7 @@
       "test_name": "blacklist"
     },
     {
-      "code": "60     with tempfile.TemporaryDirectory() as home, tempfile.TemporaryFile() as target:\n61         subprocess.run(\n62             [\n63                 \"/usr/bin/prlimit\",\n64                 \"--as=402653184\",\n65                 \"--cpu=10\",\n66                 f\"--fsize={limit}\",\n67                 \"--nofile=64\",\n68                 \"--\",\n69                 str(prefix / program),\n70                 *args,\n71                 \"-\",\n72             ],\n73             input=raw,\n74             stdout=target,\n75             stderr=subprocess.DEVNULL,\n76             check=True,\n77             timeout=12,\n78             cwd=home,\n79             env={\n80                 \"HOME\": home,\n81                 \"LANG\": \"C\",\n82                 \"PATH\": \"/usr/bin\",\n83                 \"LD_LIBRARY_PATH\": str(prefix.parent / \"lib/x86_64-linux-gnu\")\n84                 if os.getenv(\"POPPLER_DIR\")\n85                 else \"\",\n86             },\n87         )\n88         target.seek(0)\n",
+      "code": "61     with tempfile.TemporaryDirectory() as home, tempfile.TemporaryFile() as target:\n62         subprocess.run(\n63             [\n64                 \"/usr/bin/prlimit\",\n65                 \"--as=402653184\",\n66                 \"--cpu=10\",\n67                 f\"--fsize={limit}\",\n68                 \"--nofile=64\",\n69                 \"--\",\n70                 str(prefix / program),\n71                 *args,\n72                 \"-\",\n73             ],\n74             input=raw,\n75             stdout=target,\n76             stderr=subprocess.DEVNULL,\n77             check=True,\n78             timeout=12,\n79             cwd=home,\n80             env={\n81                 \"HOME\": home,\n82                 \"LANG\": \"C\",\n83                 \"PATH\": \"/usr/bin\",\n84                 \"LD_LIBRARY_PATH\": str(prefix.parent / \"lib/x86_64-linux-gnu\")\n85                 if os.getenv(\"POPPLER_DIR\")\n86                 else \"\",\n87             },\n88         )\n89         target.seek(0)\n",
       "col_offset": 8,
       "end_col_offset": 9,
       "filename": "services/api/grove/private_files.py",
@@ -1267,9 +1306,8 @@
       },
       "issue_severity": "LOW",
       "issue_text": "subprocess call - check for execution of untrusted input.",
-      "line_number": 61,
+      "line_number": 62,
       "line_range": [
-        61,
         62,
         63,
         64,
@@ -1295,14 +1333,15 @@
         84,
         85,
         86,
-        87
+        87,
+        88
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html",
       "test_id": "B603",
       "test_name": "subprocess_without_shell_equals_true"
     },
     {
-      "code": "202     db.execute(delete(m.LoginSession).where(m.LoginSession.user_id == account.id))\n203     return {\"password_reset\": True}\n",
+      "code": "205     db.execute(delete(m.LoginSession).where(m.LoginSession.user_id == account.id))\n206     return {\"password_reset\": True}\n",
       "col_offset": 12,
       "end_col_offset": 28,
       "filename": "services/api/grove/protection.py",
@@ -1313,9 +1352,9 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Possible hardcoded password: 'True'",
-      "line_number": 203,
+      "line_number": 206,
       "line_range": [
-        203
+        206
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html",
       "test_id": "B105",

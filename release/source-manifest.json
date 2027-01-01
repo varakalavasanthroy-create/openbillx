@@ -9,7 +9,7 @@
   },
   {
     "path": ".env.example",
-    "sha256": "3e282738e94ad31e3e089fd844bc72e361869fcc666c4aadd40e26f1c95426e0"
+    "sha256": "80e2eb58147561f3203a0e56f7e37c89c5cf959c5f1e3bb5cc0d6d4ae62205dd"
   },
   {
     "path": ".github/ISSUE_TEMPLATE/bug.md",
@@ -29,7 +29,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "7a75702e2de9280aa14e3a45e81b5b7a869191d36b9758993288e4c0d5a5d21a"
+    "sha256": "639037565b07f376b10398dd7e706bdfa2c44a2bb634a330f400f8f09f3019a5"
   },
   {
     "path": ".github/workflows/compose-restart.yml",
@@ -89,11 +89,11 @@
   },
   {
     "path": "THIRD_PARTY_MOBILE_LICENSES.md",
-    "sha256": "a2021a254ecb8d7eeec12d6423fe4be91d299bf43c4ac3afb51f6f9fdf27a03f"
+    "sha256": "f5977b3e5e023ad94f97667253abe9abbd55183537944313cdadf275ad57d0c6"
   },
   {
     "path": "THIRD_PARTY_WEB_LICENSES.md",
-    "sha256": "2e829e154eba3bb0f2b138d77da46b7c9b2b734adc25c34f7aa137d97da7c03b"
+    "sha256": "8a9af8419f66505062d44cc4407538faa0f5056dc0dc2915b74e96ece2e8df12"
   },
   {
     "path": "alembic.ini",
@@ -861,7 +861,7 @@
   },
   {
     "path": "compose.yaml",
-    "sha256": "e832b727cea65e6765c69aa15c9ede114098fdb7eabd499768ac4ec468d350e6"
+    "sha256": "687ceeb658db1eed1a2104830421a16782f5353fb8e6fc09bc2174b29a25f2bb"
   },
   {
     "path": "docs/architecture/accounting-posting-rules.md",
@@ -909,7 +909,7 @@
   },
   {
     "path": "docs/architecture/endpoint-access.csv",
-    "sha256": "e52589d69ae8ac0dfb28441cd14d69ea68cb694dcffff322e5c95c4778ad1f8c"
+    "sha256": "9c42e32df5b951a35b2f630081bf59d284c3c7e5e6d2a9e31f39e8888fb2096b"
   },
   {
     "path": "docs/architecture/erd.md",
@@ -950,6 +950,10 @@
   {
     "path": "docs/compliance/license-policy.md",
     "sha256": "f4d6d3cde04c44987c9c024d3885b67e7a4cce4d3b323abf4d824e551a802a19"
+  },
+  {
+    "path": "docs/compliance/mobile-core-only.csv",
+    "sha256": "7bdf3e68947e73b3f02475a29719682783835bd15871604dcab0728c800b12d1"
   },
   {
     "path": "docs/compliance/mobile-dependencies.csv",
@@ -1177,7 +1181,7 @@
   },
   {
     "path": "docs/implementation/status.md",
-    "sha256": "b35a2cc9a9e843bb07845694ac34adb745556e4a8e26b54806a76c611cdaa1ba"
+    "sha256": "9e59ee692b1d6bbc787a928640971ac810e26f79f7c0720f25feea1c2caa3a68"
   },
   {
     "path": "docs/integrations/account-aggregator.md",
@@ -1500,6 +1504,10 @@
     "sha256": "1a05b211978ed2ae09128bd68a0f6e4de55d54b1c57ee317c6aff59282ffec7c"
   },
   {
+    "path": "docs/quality/pg-load.json",
+    "sha256": "d33fcf54beba72dcb2b1dea18ce1cceb770a6c306ed901edeac196b77e675d88"
+  },
+  {
     "path": "docs/quality/pos-agent-tests.xml",
     "sha256": "1f26dfb183685e14d58dff13383332063f2adb7e8ed7769ae7c96717dd0a522c"
   },
@@ -1529,7 +1537,7 @@
   },
   {
     "path": "docs/quality/python-sbom.json",
-    "sha256": "768024ce828ef21c952a4ffc3b3e4f741949d14f03b9d65099942adb65ce5089"
+    "sha256": "0884b0b15376af54c0e6389519d8293c0807e0c7ea0bb1876d3ebc299d09d60f"
   },
   {
     "path": "docs/quality/recovery-and-load.md",
@@ -1621,7 +1629,7 @@
   },
   {
     "path": "docs/quality/sast.json",
-    "sha256": "a2bfc81f4e988a45108a3ad716aa2c78a63a0b2d7c203473f2e18ce232877ae4"
+    "sha256": "4b66a2910302cccbcb7bea0c3a3fcb83bda151fc5d712a2d550d97e3ac5f696a"
   },
   {
     "path": "docs/quality/scan-tests.xml",
@@ -1634,6 +1642,10 @@
   {
     "path": "docs/quality/sponsored-tests.xml",
     "sha256": "e5851b768fa5a6fe243aa597e8adc813f648544f0eb441aae2aca4e445ae1e39"
+  },
+  {
+    "path": "docs/quality/sprint-3-postgres.xml",
+    "sha256": "1f55ee7fe98faaa0190cbca75c171dd22cad84bc141e2ef3772c54a16af764c3"
   },
   {
     "path": "docs/quality/staging-0018.json",
@@ -1677,15 +1689,19 @@
   },
   {
     "path": "docs/quality/web-sbom.json",
-    "sha256": "79e33c5d516251b4629e7a0769e342abc486b88cf62b9fa91c7235c2e50c34e0"
+    "sha256": "e10373372087ccd4a335d7e28ad97a94d87bbf84c02296825674334830a2d4f1"
   },
   {
     "path": "docs/release/acceptance-report.md",
-    "sha256": "8862f79418ac1d61a7d21330f254e02210d03b3a2c1e2176fdf3b15a2843cccc"
+    "sha256": "fe7f823a1149ae427dae206071477f88abd262abfb23f89db43f915a5b52309b"
   },
   {
     "path": "docs/release/blockers.md",
-    "sha256": "d0e7229bca8ffc425356f4e3369c4e94785952626ca70d51b8f0b666b792b419"
+    "sha256": "73df54a5167f2b64b202c0f26fa83e711dedd7bb7f3089067e3379eeb2077796"
+  },
+  {
+    "path": "docs/release/operations-review.md",
+    "sha256": "459ac812e050f25a0292193124ffb773c433ca20a2161570fb573b31cc5f9c0d"
   },
   {
     "path": "docs/release/publication-checklist.md",
@@ -1705,7 +1721,7 @@
   },
   {
     "path": "docs/release/sprint-3.md",
-    "sha256": "eb22a3d8ce19ef259f86e3b3bec8437fb25cfbc8c0d1ed4324e47d7acdffd0f4"
+    "sha256": "9137ee4060c05997a657581253f0a6de62e1b685d8c72b89fc88f4f819c6afc5"
   },
   {
     "path": "docs/requirements/acceptance-cases.csv",
@@ -1717,11 +1733,11 @@
   },
   {
     "path": "docs/requirements/coverage-report.md",
-    "sha256": "6acdcdd26f9ca5a9e15e6eea95b8c00799070582d05b508831d0813c49c45d42"
+    "sha256": "e11fa800318785caa72d7b076f3e76bb09ba978f4afc0e5294b9929044636fb6"
   },
   {
     "path": "docs/requirements/delta.csv",
-    "sha256": "bf57148f17933d6a265701c60277ebc9e1f46ced039bccb453242577c46699f1"
+    "sha256": "cab1e4e5501135a2725ac99b7d8d0e57d28c65bd49c80b4fb8320e89213c106d"
   },
   {
     "path": "docs/requirements/domain-keys.csv",
@@ -1733,7 +1749,7 @@
   },
   {
     "path": "docs/requirements/final-coverage.md",
-    "sha256": "fd0878d03c8ca4d20b2eea552bd27468df900449165999c3f76a885e8d0b1b1c"
+    "sha256": "dd9d992a3d3d2b7ef8a9a1c314f7e2e757c324b85b9d79a1a76e92996b18d84f"
   },
   {
     "path": "docs/requirements/gap-matrix.csv",
@@ -1765,15 +1781,15 @@
   },
   {
     "path": "docs/requirements/review-matrix.csv",
-    "sha256": "67f5d9d70b5680728c3093b0d4a2eef3f3190d4d41a5ba7994051c4e7aff739a"
+    "sha256": "022041a59ce278c750502d2aaacbcc7c1af05284e8c7f9847abcf86a0d60666d"
   },
   {
     "path": "docs/requirements/source-matrix.csv",
-    "sha256": "9c18677cf9bc61caaea695703b6df5e80366a63e617463d989ec94978a410554"
+    "sha256": "a230534360add9bc7b70f14a88feb50567f23a5aa0ed4bd3e2dac4c184ec627f"
   },
   {
     "path": "docs/requirements/traceability.csv",
-    "sha256": "64d0bfa3a6041b8bb4e4280ffdc38a64ccd6c3aa7c748acb5a5ba1790ba205e9"
+    "sha256": "23e3f54de4f6fb8adbbb7f48c73b458609d0bc12ceed0ed4a2b363241c4b080a"
   },
   {
     "path": "docs/requirements/user-stories/GAP-001.md",
@@ -2253,7 +2269,7 @@
   },
   {
     "path": "docs/security/findings.csv",
-    "sha256": "992bf3c614a64db007d74079e26b0e2e5b735ffcde1512e401caf0a6f966d9d8"
+    "sha256": "afad720220e1e0840d6363fd470a04b7c72208ad841118dbb87f5cf589493055"
   },
   {
     "path": "docs/security/remediation.md",
@@ -2417,11 +2433,11 @@
   },
   {
     "path": "packages/api-client/openapi.json",
-    "sha256": "7cb7071899ed1e242ae0ef16e9d50d7850a8b80d476e932ac5f44892650825d0"
+    "sha256": "316c3e3495149d9eca036b19c17e702634f740954d261fcd739efb40329ac5de"
   },
   {
     "path": "packages/api-client/schema.d.ts",
-    "sha256": "b16f7d8529f42efcb457b28299a5d635c5d3c064c9e19b60b284f6503854903c"
+    "sha256": "f3a9724482ef199e978b6423de934875228d32963ee4c257dab4a9ac9277e5bd"
   },
   {
     "path": "packages/locales/README.md",
@@ -2532,6 +2548,10 @@
     "sha256": "00eff0e384114d165b83fcb0eb66bd28b2b219374c4171e3161f11f4ceeee2ff"
   },
   {
+    "path": "scripts/benchmark_postgres.py",
+    "sha256": "855b98d20d7f353bca353c4b1ce5d76d21f29e76daf4e25166809d896a829397"
+  },
+  {
     "path": "scripts/check_contracts.py",
     "sha256": "af9b5537f53533e309e6fafa69febb8503246d867abfe61ccc820bf5ea197e02"
   },
@@ -2564,6 +2584,10 @@
     "sha256": "cfb324a85e53b761f06c2cdc66557eecb2ce9a1b79598ac8c2af415ca1170c22"
   },
   {
+    "path": "scripts/client_notices.py",
+    "sha256": "050739a0c736080f8b07dbe76f1229d3847f56aeb98714332878c673245aaf7d"
+  },
+  {
     "path": "scripts/compare_mobile_builds.py",
     "sha256": "f544634ea1e875fe4c27b7742f487a98ce5ac1503b3d70f22dc9ad44ec04c5c8"
   },
@@ -2574,6 +2598,10 @@
   {
     "path": "scripts/dev_fixture.py",
     "sha256": "bf2ac84e5c045545232096b5bfc47141524d150e01933ad2e756dcf49a9aba47"
+  },
+  {
+    "path": "scripts/evaluate_forecast.py",
+    "sha256": "98d74713d1e257fd6fc8177c2f0db5342b6aa08aaad8b238144689736b3b5ee2"
   },
   {
     "path": "scripts/gap_review.py",
@@ -2621,7 +2649,7 @@
   },
   {
     "path": "scripts/report_coverage.py",
-    "sha256": "393e0587eb5fa691b15ef7db60b491011f2d2557c0e1ac8100496e072572ba29"
+    "sha256": "6b9e2a8180519a332c075d9488c765b8c3ac4395259fbefa381b95f3e5774e43"
   },
   {
     "path": "scripts/research_index.py",
@@ -2657,7 +2685,7 @@
   },
   {
     "path": "scripts/validate_traceability.py",
-    "sha256": "23d027aa68afffa06ffc998e90a0859f807e48d9dbb15d154bb4251871c8896f"
+    "sha256": "976cef7b511a00cce5d84f069b43987e3e420f4c1cb617f2ab6736a435fa5e7b"
   },
   {
     "path": "scripts/verify_android_release.py",
@@ -2698,6 +2726,10 @@
   {
     "path": "services/api/grove/catalog.py",
     "sha256": "2f484ac5fcaaab765db447a0fb34688678a2c484669a20155c7f1bdfa1aca504"
+  },
+  {
+    "path": "services/api/grove/clamav.py",
+    "sha256": "a02960f92ec5d731e25e457e31918ecd0b1a2ec21ccf43bb4de22f97bc973529"
   },
   {
     "path": "services/api/grove/costing.py",
@@ -2749,7 +2781,7 @@
   },
   {
     "path": "services/api/grove/http_security.py",
-    "sha256": "3ed2295005a13c26fd6d00a8f20c3faf7196723a47036ccd670bb692ac044aeb"
+    "sha256": "5742191f65cb14b2f00648b507a01e4e306fb4d738710dcf7609cfba7f25ecac"
   },
   {
     "path": "services/api/grove/identity_features.py",
@@ -2792,6 +2824,10 @@
     "sha256": "2742475735ee8cdb42a570c841609db65fd4a57b0745ac85265c87b70a02dd76"
   },
   {
+    "path": "services/api/grove/observability.py",
+    "sha256": "9919894853d35b9cabcd9ce85d544474bb1e8891ddbc6077c81a9546ae01941d"
+  },
+  {
     "path": "services/api/grove/ocr.py",
     "sha256": "7efab8c130ab69c057c3ad5bbb2fcb6625a2546bcdec5eeb85b1a094141649f0"
   },
@@ -2800,16 +2836,20 @@
     "sha256": "1b5141523d936a993cf5a73851def2937ed4d28140bc328b33b223073ca98b91"
   },
   {
+    "path": "services/api/grove/payment_providers.py",
+    "sha256": "82c5883a23aef9c95022acd7c4c0b50869f91d00c4b982a9ff0ea0c27983b792"
+  },
+  {
     "path": "services/api/grove/portable.py",
     "sha256": "a9fbed8a5a4b428d43f58c953b1ac106f512dec277d4ebf8135814f02d83022e"
   },
   {
     "path": "services/api/grove/private_files.py",
-    "sha256": "15c446bab1321baa0565381304a23c1c6b59dd73d56897df4b93dd3d62bf68b9"
+    "sha256": "41e4945b9862151548bf437ca830ce87929ba63dd0e3fc51454a22137b4c8f73"
   },
   {
     "path": "services/api/grove/protection.py",
-    "sha256": "a06d065b9313ec7ec85bd5b704b2e92ed14b5ea899b57dc6f0507eb2f2aa0166"
+    "sha256": "2992af71a8e9242291102e071df44dfe954a35d128cc9c67025255767ed72734"
   },
   {
     "path": "services/api/grove/rate_limit.py",
@@ -3149,7 +3189,7 @@
   },
   {
     "path": "tests/test_endpoint_access.py",
-    "sha256": "24059f499e2f3c0c32361de62a056930f0fc7cfc16329600b3de9d408fd3761c"
+    "sha256": "c9935eda8c075444240bff38de339862df1810d4519807611e42d3ac242be577"
   },
   {
     "path": "tests/test_engagement.py",
@@ -3220,6 +3260,10 @@
     "sha256": "57665132ce12805edc46e93779eb962856090fe814519ac00930f3a142644cfc"
   },
   {
+    "path": "tests/test_operations_wave.py",
+    "sha256": "408753d82b3739a564da7ab3b429bf6416548e8035ce15a603bb148076b38071"
+  },
+  {
     "path": "tests/test_ops_snapshot.py",
     "sha256": "0e7a6b434db3949ade07b6f394227608a2e27bf83ace8c31b56fa4f6f640f6eb"
   },
@@ -3230,6 +3274,10 @@
   {
     "path": "tests/test_paired_files.py",
     "sha256": "9e52e1173c8fb6f0af8dfc08be740b1977dc904978f2a2b1083a46e322b7044c"
+  },
+  {
+    "path": "tests/test_payment_providers.py",
+    "sha256": "662d6861f03f4963430f0c74853e8cd7661583ec9ac137440d2d06fea9c8b7a2"
   },
   {
     "path": "tests/test_payments.py",
@@ -3257,7 +3305,7 @@
   },
   {
     "path": "tests/test_production_controls.py",
-    "sha256": "789d8a68c103bff1e8f6602b47cbb2705fdf452898d9024ffa4d2bebce329f11"
+    "sha256": "cc8f09fdeb1fa03d13943ce2c9e1a18c1ad948f868e905cbe427a77795b841f8"
   },
   {
     "path": "tests/test_provisioning.py",

@@ -113,6 +113,9 @@ POST,/api/v1/auth/change-password,change_password_api_v1_auth_change_password_po
 POST,/api/v1/auth/device,exchange_pairing_api_v1_auth_device_post,pairing_token
 POST,/api/v1/auth/login,login_api_v1_auth_login_post,login
 POST,/api/v1/auth/logout,logout_api_v1_auth_logout_post,account_session
+POST,/api/v1/auth/mfa/setup,start_api_v1_auth_mfa_setup_post,account_session
+POST,/api/v1/auth/mfa/verify,confirm_api_v1_auth_mfa_verify_post,account_session
+POST,/api/v1/auth/password-reset,recover_api_v1_auth_password_reset_post,recovery_key
 POST,/api/v1/auth/recover,recover_api_v1_auth_recover_post,recovery_key
 POST,/api/v1/auth/recovery-key,issue_key_api_v1_auth_recovery_key_post,account_session
 POST,/api/v1/auth/register,register_api_v1_auth_register_post,registration

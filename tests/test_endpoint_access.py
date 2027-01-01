@@ -14,6 +14,7 @@ NON_SESSION = {
     ("POST", "/api/v1/auth/login"): "login",
     ("POST", "/api/v1/auth/register"): "registration",
     ("POST", "/api/v1/auth/recover"): "recovery_key",
+    ("POST", "/api/v1/auth/password-reset"): "recovery_key",
     ("POST", "/api/v1/auth/accept-invitation"): "invitation",
     ("POST", "/api/v1/auth/device"): "pairing_token",
     ("GET", "/api/v1/device/store"): "store_device",

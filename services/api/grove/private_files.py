@@ -19,6 +19,7 @@ from pydantic import Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from . import clamav
 from . import db as m
 from .access import bind_scope
 from .auth import database, user
@@ -49,7 +50,7 @@ def inspect_upload(raw: bytes) -> bool:
 
 
 def inspection():
-    return inspect_upload
+    return lambda raw: inspect_upload(raw) and clamav.clean(raw)
 
 
 def poppler(program: str, raw: bytes, *args: str) -> bytes:

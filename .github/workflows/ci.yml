@@ -166,3 +166,55 @@ jobs:
         run: python tests/test_pos_files.py -v
       - name: Check paired queues and operator recovery
         run: python tests/test_paired_files.py -v
+  image-review:
+    name: Container review and passive web baseline
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build private test images
+        run: |
+          docker build -f infra/docker/api.Dockerfile -t local-api:ci .
+          docker build -f infra/docker/web.Dockerfile -t local-web:ci .
+      - name: OWASP ZAP passive baseline on the isolated anonymous shell
+        run: |
+          docker network create --internal synthetic
+          docker run --detach --network synthetic --name web local-web:ci
+          trap 'docker rm -f web && docker network rm synthetic' EXIT
+          for attempt in {1..30}; do
+            if docker exec web node -e 'fetch("http://127.0.0.1:3000/").then(r=>process.exit(r.ok?0:1))'; then break; fi
+            sleep 2
+          done
+          docker exec web node -e 'fetch("http://127.0.0.1:3000/").then(r=>process.exit(r.ok?0:1))'
+          docker run --rm --network synthetic zaproxy/zap-stable@sha256:fe2488fefce791fb4cb8588a19b0a3b055f50c66fb6fb729e0f91e3a2c9d88d8 \
+            zap-baseline.py -t http://web:3000/ -m 1 -T 5 -I
+      - name: Trivy image reports and fixable high or critical gate
+        if: success() || failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/trivy"
+          scanner=aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+          status=0
+          for component in web api; do
+            docker save -o "$RUNNER_TEMP/trivy/$component.tar" "local-$component:ci"
+            docker run --rm -v "$RUNNER_TEMP/trivy:/input:ro" -v trivy-cache:/root/.cache/ \
+              "$scanner" image --input "/input/$component.tar" --scanners vuln --no-progress \
+              --format json > "$RUNNER_TEMP/trivy/$component.json"
+            jq -e '.Results | length > 0' "$RUNNER_TEMP/trivy/$component.json"
+            jq -r '.Results[].Vulnerabilities[]? | [.Severity,.VulnerabilityID,.PkgName,.InstalledVersion,.FixedVersion] | @tsv' \
+              "$RUNNER_TEMP/trivy/$component.json" > "$RUNNER_TEMP/trivy/$component.tsv"
+            if ! jq -e '[.Results[].Vulnerabilities[]? | select((.Severity=="HIGH" or .Severity=="CRITICAL") and ((.FixedVersion // "")|length>0))] | length==0' "$RUNNER_TEMP/trivy/$component.json"; then
+              status=1
+            fi
+          done
+          exit "$status"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: image-scan-results
+          path: |
+            ${{ runner.temp }}/trivy/*.tsv
+            ${{ runner.temp }}/trivy/*.json
+          if-no-files-found: error
+          retention-days: 7

@@ -1,5 +1,7 @@
 # OpenBillX staging acceptance
 
+The [deployment checks](../release/operations-review.md) record the MFA and recovery aliases, optional scanner, metrics, offline payment contracts, benchmark and notice generation. Private staging passed 47 checks twice and both browser groups on schema 0024 at 9d67d3f. Commercial and device approvals remain open.
+
 The [Sprint 2 report](sprint-2.md) records the modular split and migration 0023 receipt checks at a8ceceb. Hosted checks passed. A private staging run exposed a catalog form race. See the [Sprint 3 record](../release/sprint-3.md) for the correction, OCR and local POS tests.
 
 [The Sprint 1 record](sprint-1.md) separates the 0022 security checks from the earlier 0021 private deployment. See [operator steps](../ops/sprint-1.md) for rate limits, TLS configuration and recovery. All live gates remain [blocked](blockers.md).

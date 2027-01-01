@@ -22,16 +22,24 @@ origin = {"Origin": "http://localhost:3000"}
 
 
 def test_authenticator_replay_and_password_recovery(client, monkeypatch):
+    check_recovery(client, monkeypatch, ("authenticator/start", "authenticator/confirm", "recover"))
+
+
+def test_mfa_and_reset_aliases(client, monkeypatch):
+    check_recovery(client, monkeypatch, ("mfa/setup", "mfa/verify", "password-reset"))
+
+
+def check_recovery(client, monkeypatch, paths):
     monkeypatch.setenv("MFA_ENCRYPTION_KEY", Fernet.generate_key().decode())
     h = register(client)
     password = PASSWORD
     credentials = {"email": "owner@example.test", "password": password}
     prior = client.post(auth + "login", headers=origin, json=credentials).json()["access_token"]
     reauth = {"current_password": password}
-    setup = client.post(auth + "authenticator/start", headers=h, json=reauth).json()["setup_key"]
+    setup = client.post(auth + paths[0], headers=h, json=reauth).json()["setup_key"]
     totp = pyotp.TOTP(setup)
     code = totp.now()
-    result = client.post(auth + "authenticator/confirm", headers=h, json={**reauth, "code": code})
+    result = client.post(auth + paths[1], headers=h, json={**reauth, "code": code})
     assert result.status_code == 200, result.text
     backups = result.json()["backup_codes"]
     assert len(set(backups)) == 8
@@ -62,7 +70,7 @@ def test_authenticator_replay_and_password_recovery(client, monkeypatch):
 
     def reset(code):
         return client.post(
-            auth + "recover",
+            auth + paths[2],
             headers=origin,
             json={**credentials, "recovery_key": key, "code": code},
         )

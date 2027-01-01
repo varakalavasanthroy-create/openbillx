@@ -1,0 +1,1 @@
+{"requests": 40, "unique_invoices": 40, "replay_verified": true, "concurrency": 4, "requests_per_second": 11.52, "p50_ms": 304.17, "p95_ms": 532.94, "p99_ms": 604.26, "scope": "Synthetic TestClient with an isolated owner database on PostgreSQL 17. Excludes network, printing and production role overhead."}

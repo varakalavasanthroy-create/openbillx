@@ -131,6 +131,7 @@ def status(account=Depends(user), db: Session = Depends(database)):
     }
 
 
+@router.post("/mfa/setup")
 @router.post("/authenticator/start")
 def start(data: Password, request: Request, account=Depends(user), db: Session = Depends(database)):
     record, _ = authenticate(db, request, account, data)
@@ -142,6 +143,7 @@ def start(data: Password, request: Request, account=Depends(user), db: Session =
     return {"setup_key": seed, "expires_at": record.enrollment_expires}
 
 
+@router.post("/mfa/verify")
 @router.post("/authenticator/confirm")
 def confirm(
     data: Password, request: Request, account=Depends(user), db: Session = Depends(database)
@@ -179,6 +181,7 @@ def issue_key(
     return {"recovery_key": key, "expires_at": record.recovery_expires}
 
 
+@router.post("/password-reset")
 @router.post("/recover")
 def recover(data: Recovery, db: Session = Depends(database)):
     bind_scope(db, "lookup_email", data.email.lower())

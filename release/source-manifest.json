@@ -29,7 +29,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "7a75702e2de9280aa14e3a45e81b5b7a869191d36b9758993288e4c0d5a5d21a"
+    "sha256": "3b2edc160e846c10501866a537a31cf464923d8f47663b9507b6ae1259b5638f"
   },
   {
     "path": ".github/workflows/compose-restart.yml",
@@ -668,6 +668,34 @@
     "sha256": "2b3c2ab33b904da993f9cca8b676b5e94459bdf8d10fbcceb71e32729314c473"
   },
   {
+    "path": "apps/web/app/components/AccountingReportsTab.tsx",
+    "sha256": "687f3afb00e916c3b2b2732a3139f2c39b8016afaba28e3be57c17aab139ed06"
+  },
+  {
+    "path": "apps/web/app/components/AuthGate.tsx",
+    "sha256": "192dcfbc06710fd907aa3bee6a7059bcd10b59e3a7d5ddbd2503aa4191fb13cd"
+  },
+  {
+    "path": "apps/web/app/components/CatalogInventoryTab.tsx",
+    "sha256": "51e8811d9cd3965cc32dc110db9e9ac6858036cc3b9b67f3f12ea5d623c904fd"
+  },
+  {
+    "path": "apps/web/app/components/ConsumerWalletTab.tsx",
+    "sha256": "02726b74e6620e55e98f3ed6477484d3838d565abb30c5cab756db40af958655"
+  },
+  {
+    "path": "apps/web/app/components/CrmLoyaltyTab.tsx",
+    "sha256": "a0481e6eb316e090745a8ae52e78a604c831d4df6a5a0fc5f4ad8603716a928a"
+  },
+  {
+    "path": "apps/web/app/components/InvoicesRegisterTab.tsx",
+    "sha256": "083dd6d463e43df9f89058a4342874b402e587e99801fd8270f94307f9fe7e79"
+  },
+  {
+    "path": "apps/web/app/components/PosCheckoutTab.tsx",
+    "sha256": "aa092189cef3873be175269f157fc2a953a63e94dc3bee368009313e854454b3"
+  },
+  {
     "path": "apps/web/app/demand.tsx",
     "sha256": "d118abfe3394f2f0a053ebae9de554c5ae50170a810a985a15b4746993d80700"
   },
@@ -694,6 +722,14 @@
   {
     "path": "apps/web/app/held-sales.tsx",
     "sha256": "203aa2ee9923a2b68e1ba213f0fbe980c1f838603b2155fa2668e8fd1d06836f"
+  },
+  {
+    "path": "apps/web/app/hooks/useOfflinePos.ts",
+    "sha256": "b35530526a88936ebe7019f26fa3eac14b311f79706f3d995b34ddf31d6395b1"
+  },
+  {
+    "path": "apps/web/app/hooks/useSession.ts",
+    "sha256": "458dc50dba038139271aaa2f3a0d470c48b71d632c382d33845242ca8a3db31c"
   },
   {
     "path": "apps/web/app/identity-settings.tsx",
@@ -737,7 +773,7 @@
   },
   {
     "path": "apps/web/app/page.tsx",
-    "sha256": "4be033d467b469c7226a489f7abe738d9fe381e2c83ae907b71f61c47b8a9cf4"
+    "sha256": "9b20b9dee21dd1aa97c9cae25729f5cf66728be7be2cda9edd280e9f5dec212d"
   },
   {
     "path": "apps/web/app/protection.tsx",

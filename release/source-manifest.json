@@ -1093,7 +1093,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-09.md",
-    "sha256": "bd2a9b845aa8fee7fa89104d7fdc2bd8ed1e7a53d0ad6c9726f0bb4a35f0b60e"
+    "sha256": "fb30a42fcb8e0c114e7f4a4eadb825e308cc8fa452d78e6e87d51d9464148869"
   },
   {
     "path": "docs/implementation/handoffs/stage-10.md",
@@ -1153,7 +1153,7 @@
   },
   {
     "path": "docs/mobile/build.md",
-    "sha256": "4d67624b05a1e535e941add597127a2fa8134dd394e33763726e32e06ce025ac"
+    "sha256": "32b5c6dea476c1c09d0df33b00a41c2de81371f3bce2c4672bacdb51fb647748"
   },
   {
     "path": "docs/mobile/wallet-sync.md",
@@ -2372,8 +2372,12 @@
     "sha256": "0349d6d825f26f0468bb3715590961481ab4d97e5ae0bf8cd1d2922e700e5794"
   },
   {
+    "path": "packages/mobile-core/lib/build_target.dart",
+    "sha256": "44e702bc0c2b7950e11372cc4c3fc3252266c92cdd4d5d517d79cb3292e41515"
+  },
+  {
     "path": "packages/mobile-core/lib/mobile_core.dart",
-    "sha256": "5785e9eafbedffd0cec1e3e0364fbb1fddcff1fe74c6d1d62cb0cc7b3f81b72c"
+    "sha256": "eb5a640856fc55b2b63b816d177b15ff0960c0acf665f7b70bbec6d8e053695b"
   },
   {
     "path": "packages/mobile-core/lib/presentation.dart",
@@ -2388,6 +2392,10 @@
     "sha256": "d1dec9835fdf8919cc839fd313a51098f66c8b0871b6cb2938f28b57bf92c7d4"
   },
   {
+    "path": "packages/mobile-core/test/build_target_test.dart",
+    "sha256": "9c90073b91593e9b5583ffdd72738ef5c1a2050ff91925307da7c5c34736bc58"
+  },
+  {
     "path": "packages/mobile-core/test/compact_login_test.dart",
     "sha256": "1556066aac51dc1e6a93f434f80df5b0b4561b4bf60bb3f8733ef807859a843e"
   },
@@ -2397,7 +2405,7 @@
   },
   {
     "path": "packages/mobile-core/test/outbox_test.dart",
-    "sha256": "2db80552998ab626c4064b0e924964c5e5d769cfac7d3b6b409a17a327139fd2"
+    "sha256": "356189b66cdc9de537603e32fd6767cd9dba045cab7fb507a2cdef9ee8d93b8f"
   },
   {
     "path": "packages/mobile-core/test/wallet_window_test.dart",

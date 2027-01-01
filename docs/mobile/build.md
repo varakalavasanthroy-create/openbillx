@@ -6,15 +6,37 @@ Create a synthetic account in the web workspace before login. A merchant can sel
 
 ## Android
 
-Use an Android SDK compatible with the pinned Flutter and Gradle versions. From either app run `flutter build apk --debug --target-platform android-arm64`. The APK is at build/app/outputs/flutter-apk/app-debug.apk. The test archive contains app-debug.apk. The default API URL is http://10.0.2.2:8004, the Android emulator alias for the host loopback service. Test with a matching ARM64 target and an available development API.
+Use an Android SDK compatible with the pinned Flutter and Gradle versions. From either app run `flutter build apk --debug --target-platform android-arm64`. The APK is at build/app/outputs/flutter-apk/app-debug.apk. The test archive contains app-debug.apk. The Android debug default API URL is http://10.0.2.2:8004, the Android emulator alias for the host loopback service. Test with a matching ARM64 target and an available development API.
 
 ## iOS
 
-On macOS with Xcode, run `flutter build ios --simulator --debug --no-codesign` in either app. The output is build/ios/iphonesimulator/Runner.app. CI wraps the app in simulator-app.tar.gz before archiving. This is a simulator build. For login against an API on the Mac, rebuild using `--dart-define=API_URL=http://127.0.0.1:8004` or configure the approved HTTPS endpoint. The CI app inherits the Android emulator URL by default.
+On macOS with Xcode, run `flutter build ios --simulator --debug --no-codesign` in either app. The output is build/ios/iphonesimulator/Runner.app. CI wraps the app in simulator-app.tar.gz before archiving. This is a simulator build. For login against an API on the Mac, rebuild using `--dart-define=API_URL=http://127.0.0.1:8004` or configure the approved HTTPS endpoint. The default iOS development API runs on the Mac loopback address.
 
 ## Release boundary
 
-See the [verification report](../release/acceptance-report.md) for native outcomes. For a separate authorized remote API, use `flutter run --dart-define=API_URL=https://YOUR_AUTHORIZED_API`. Keep signing keys out of the repository. Replace the template's Android debug signing before release and configure Apple provisioning separately. The app manifests use version 1.0.0+1 for development. The API and web package version is 0.1.0. Agree on a release version and verify the upgrade route before distribution. Check camera, printers, links, push, locale coverage, secure storage, physical airplane-mode recovery, account deletion and current store rules on signed builds.
+See the [verification report](../release/acceptance-report.md) for native outcomes. For a separate authorized remote API, use `flutter run --dart-define=API_URL=https://YOUR_AUTHORIZED_API`. Keep signing keys out of the repository. Configure Android distribution signing and Apple provisioning separately. The app manifests use version 1.0.0+1 for development. The API and web package version is 0.1.0. Agree on a release version and verify the upgrade route before distribution. Check camera, printers, links, push, locale coverage, secure storage, physical airplane-mode recovery, account deletion and current store rules on signed builds.
+
+## Select the deployment at build time
+
+Both apps use the same [Flutter configuration](../../packages/mobile-core/lib/build_target.dart). The build mode and values below apply on Android and iOS. These Dart settings do not create separate native app identifiers. Use a dedicated test device or emulator for each target. Only put public configuration in Dart defines.
+
+| APP_ENV | Build modes | API_URL and WEB_URL |
+|---|---|---|
+| dev | debug | Optional. Defaults use the emulator or loopback. Only local development hosts may use HTTP. |
+| staging | debug, profile, release | Set both to the approved HTTPS origins. Use synthetic accounts. |
+| prod | release | Set both to the reviewed production HTTPS origins. Signing and store approval are separate. |
+
+An omitted APP_ENV selects dev in debug mode. Other modes require a value. Supply a DNS host and optional port without credentials, path, query or fragment. Invalid settings block sign-in before opening the session store. An example for a disposable staging build follows. Replace both reserved domains with approved endpoints before use.
+
+```sh
+flutter run --debug --dart-define=APP_ENV=staging \
+  --dart-define=API_URL=https://api.example.test \
+  --dart-define=WEB_URL=https://receipts.example.test
+```
+
+Before upgrading an existing merchant installation, sync all pending sales in the previous app against its original server. Verify accepted invoices and resolve conflicts before replacing that build. A nonempty version 1 queue has no trusted server identity. Migration refuses to change the table in that case. Preserve the installation and its data for the operator to recover using the original build. Do not clear application data or recreate the sales manually.
+
+The new version requires a fresh login after the upgrade. Sessions and queues are scoped by role, environment and both origins. Within a deployment, the merchant queue also separates users and businesses. A timeout, transport failure, 408, 429 or server error delays retries from two seconds up to five minutes. Reconnect and use Sync now after the delay. The invoice request retains its original identity across process restarts. Session expiry and permission failures stop the batch. Queued data remains in the local sandbox. Device encryption, background delivery, physical device tests and server identity changes still need operator review.
 
 ## Configuration and release safety
 

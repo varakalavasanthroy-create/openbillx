@@ -30,6 +30,10 @@ The Flutter client sends quoted prices and uses integer minor units for inclusiv
 
 The [new comparison](../../quality/mobile/comparison.json) covers two builds with the same Flutter application sources. The first used Apple silicon for the iOS simulator. The second used Intel. All Android package entries matched, but the complete APK bytes differed. Both simulator bundles had seven changed files. See [build instructions and interpretation](../../mobile/build.md). Device testing and release signing remain open.
 
+## Deployment changes and retries
+
+The [build guide](../../mobile/build.md) describes dev, staging and prod settings and the required pre-upgrade sync. [Configuration tests](../../../packages/mobile-core/test/build_target_test.dart) cover invalid hosts, mode selection and session isolation. [SQLite tests](../../../packages/mobile-core/test/outbox_test.dart) exercise upgrade rollback, separation, delayed replay, stable request identity and authorization errors. Validate an actual device upgrade separately using synthetic sales.
+
 ## Remaining work
 
 Full mobile workflows, barcode and camera integration, printers, verified deep links, push, translations, airplane-mode device tests and production signing remain. Native build results are separate from physical device acceptance.

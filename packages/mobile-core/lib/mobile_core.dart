@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'build_target.dart';
 import 'presentation.dart';
 import 'wallet_window.dart';
 import 'dart:io';
@@ -12,11 +14,7 @@ import 'package:uuid/uuid.dart';
 
 typedef Json = Map<String, dynamic>;
 
-String defaultApi() {
-  const url = String.fromEnvironment('API_URL');
-  if (url.isNotEmpty || kReleaseMode) return url;
-  return Platform.isAndroid ? 'http://10.0.2.2:8004' : 'http://127.0.0.1:8004';
-}
+String defaultApi() => BuildTarget.current(merchant: true).api;
 
 String receiptToken(String input, String webOrigin) {
   final tokenPattern = RegExp(r'^[A-Za-z0-9_-]{43}$');
@@ -45,7 +43,13 @@ String receiptToken(String input, String webOrigin) {
 
 class GroveApi {
   GroveApi(this.baseUrl, {http.Client? client})
-    : client = client ?? http.Client();
+    : client = client ?? http.Client(),
+      target = null;
+  GroveApi.forTarget(BuildTarget deployment, {http.Client? client})
+    : client = client ?? http.Client(),
+      target = deployment,
+      baseUrl = deployment.api;
+  final BuildTarget? target;
   final String baseUrl;
   final http.Client client;
   String? token;
@@ -82,14 +86,19 @@ class GroveApi {
     if (response.statusCode >= 300 && response.statusCode < 400) {
       throw StateError('API redirects are disabled. Check API_URL.');
     }
-    final data = jsonDecode(response.body);
     if (response.statusCode >= 400) {
-      throw ApiFailure(
-        response.statusCode,
-        data is Map ? data['detail'].toString() : 'Request failed',
-      );
+      String message = 'Request failed';
+      try {
+        final data = jsonDecode(response.body);
+        if (data is Map && data['detail'] != null) {
+          message = data['detail'].toString();
+        }
+      } on FormatException {
+        // An empty or non-JSON gateway error still has a meaningful status.
+      }
+      throw ApiFailure(response.statusCode, message);
     }
-    return data;
+    return jsonDecode(response.body);
   }
 
   void close() => client.close();
@@ -104,17 +113,39 @@ class ApiFailure implements Exception {
 }
 
 class ProvisionalOutbox {
-  ProvisionalOutbox({this.path});
+  ProvisionalOutbox({required this.target, this.path, DateTime Function()? now})
+    : _now = now ?? DateTime.now;
+  final BuildTarget target;
   final String? path;
+  final DateTime Function() _now;
   Database? _database;
+
+  static Future<void> _create(Database db) => db.execute(
+    'CREATE TABLE sales(id TEXT PRIMARY KEY, scope TEXT NOT NULL, '
+    'user_id TEXT NOT NULL, tenant_id TEXT NOT NULL, payload TEXT NOT NULL, '
+    'error TEXT, attempts INTEGER NOT NULL DEFAULT 0, '
+    'retry_after INTEGER NOT NULL DEFAULT 0)',
+  );
+
   Future<Database> get database async {
+    if (!target.merchant) {
+      throw StateError('Only a merchant register can queue sales.');
+    }
     _database ??= await openDatabase(
       path ?? paths.join(await getDatabasesPath(), 'grove_outbox.db'),
-      version: 1,
-      onCreate: (db, version) async {
-        await db.execute(
-          'CREATE TABLE sales(id TEXT PRIMARY KEY, user_id TEXT NOT NULL, tenant_id TEXT NOT NULL, payload TEXT NOT NULL, error TEXT)',
-        );
+      version: 2,
+      onCreate: (db, version) => _create(db),
+      onUpgrade: (db, oldVersion, newVersion) async {
+        // The v1 table contains no server identity. Never guess a destination.
+        final pending = await db.query('sales', columns: ['id'], limit: 1);
+        if (pending.isNotEmpty) {
+          throw StateError(
+            'Older sales await sync. Use the previous app on its original '
+            'server to finish those sales before upgrading.',
+          );
+        }
+        await db.execute('DROP TABLE sales');
+        await _create(db);
       },
     );
     return _database!;
@@ -124,6 +155,7 @@ class ProvisionalOutbox {
     final id = const Uuid().v4();
     await (await database).insert('sales', {
       'id': id,
+      'scope': target.scope,
       'user_id': user,
       'tenant_id': tenant,
       'payload': jsonEncode(sale),
@@ -134,14 +166,35 @@ class ProvisionalOutbox {
   Future<List<Json>> list(String user, String tenant) async =>
       (await database).query(
         'sales',
-        where: 'user_id=? AND tenant_id=?',
-        whereArgs: [user, tenant],
+        where: 'scope=? AND user_id=? AND tenant_id=?',
+        whereArgs: [target.scope, user, tenant],
+        orderBy: 'rowid',
       );
+
+  Future<void> _defer(Json row) async {
+    final attempts = (row['attempts'] as int) + 1;
+    final delay = Duration(seconds: attempts > 8 ? 300 : 1 << attempts);
+    await (await database).update(
+      'sales',
+      {
+        'error': 'Connection interrupted. Retry in ${delay.inSeconds} seconds.',
+        'attempts': attempts,
+        'retry_after': _now().add(delay).millisecondsSinceEpoch,
+      },
+      where: 'id=? AND scope=?',
+      whereArgs: [row['id'], target.scope],
+    );
+  }
+
   Future<void> sync(GroveApi api, String user, String tenant) async {
-    if (api.tenant != tenant) {
-      throw StateError('Select the business that owns this queue.');
+    if (api.target?.scope != target.scope || api.tenant != tenant) {
+      throw StateError('Select the deployment and business that own this queue.');
     }
     for (final row in await list(user, tenant)) {
+      if (api.tenant != tenant) throw StateError('Business changed during sync.');
+      if ((row['retry_after'] as int) > _now().millisecondsSinceEpoch) {
+        throw StateError('Please wait before retrying this sale.');
+      }
       try {
         await api.request(
           '/pos/checkout',
@@ -150,20 +203,34 @@ class ProvisionalOutbox {
           key: row['id'] as String,
           actor: user,
         );
-        await (await database).delete(
-          'sales',
-          where: 'id=?',
-          whereArgs: [row['id']],
-        );
       } on ApiFailure catch (error) {
-        if (error.status >= 500) rethrow;
+        if (error.status == 401 || error.status == 403) rethrow;
+        if (error.status >= 500 || error.status == 429 || error.status == 408) {
+          await _defer(row);
+          rethrow;
+        }
         await (await database).update(
           'sales',
-          {'error': error.message},
-          where: 'id=?',
-          whereArgs: [row['id']],
+          {'error': error.message, 'retry_after': 0, 'attempts': 0},
+          where: 'id=? AND scope=?',
+          whereArgs: [row['id'], target.scope],
         );
+        continue;
+      } on TimeoutException {
+        await _defer(row);
+        rethrow;
+      } on SocketException {
+        await _defer(row);
+        rethrow;
+      } on http.ClientException {
+        await _defer(row);
+        rethrow;
       }
+      await (await database).delete(
+        'sales',
+        where: 'id=? AND scope=?',
+        whereArgs: [row['id'], target.scope],
+      );
     }
   }
 
@@ -175,16 +242,16 @@ class ProvisionalOutbox {
   Future<bool> hasPending(String user) async => (await (await database).query(
     'sales',
     columns: ['id'],
-    where: 'user_id=?',
-    whereArgs: [user],
+    where: 'scope=? AND user_id=?',
+    whereArgs: [target.scope, user],
     limit: 1,
   )).isNotEmpty;
 
   Future<void> clear(String user) async {
     await (await database).delete(
       'sales',
-      where: 'user_id=?',
-      whereArgs: [user],
+      where: 'scope=? AND user_id=?',
+      whereArgs: [target.scope, user],
     );
   }
 }
@@ -209,16 +276,32 @@ class GroveApplication extends StatelessWidget {
   const GroveApplication({super.key, required this.merchant});
   final bool merchant;
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: merchant ? 'OpenBillX Merchant' : 'OpenBillX Wallet',
-    theme: AppTokens.theme(),
-    home: GroveHome(merchant: merchant),
-  );
+  Widget build(BuildContext context) {
+    Widget home;
+    try {
+      final target = BuildTarget.current(merchant: merchant);
+      home = GroveHome(key: ValueKey(target.scope), target: target);
+    } on FormatException {
+      home = const Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Text('Invalid build configuration. Contact the app operator.'),
+          ),
+        ),
+      );
+    }
+    return MaterialApp(
+      title: merchant ? 'OpenBillX Merchant' : 'OpenBillX Wallet',
+      theme: AppTokens.theme(),
+      home: home,
+    );
+  }
 }
 
 class GroveHome extends StatefulWidget {
-  const GroveHome({super.key, required this.merchant});
-  final bool merchant;
+  const GroveHome({super.key, required this.target});
+  final BuildTarget target;
+  bool get merchant => target.merchant;
   @override
   State<GroveHome> createState() => _GroveHomeState();
 }
@@ -258,10 +341,10 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
   }
 
   static const storage = FlutterSecureStorage();
-  final api = GroveApi(defaultApi());
+  late final api = GroveApi.forTarget(widget.target);
   final oneTimeCode = TextEditingController();
   List<Json> memberships = [];
-  final outbox = ProvisionalOutbox();
+  late final outbox = ProvisionalOutbox(target: widget.target);
   final email = TextEditingController();
   final password = TextEditingController();
   String? userId, storeId;
@@ -292,7 +375,9 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
 
   Future<void> restore() async {
     try {
-      api.token = await storage.read(key: 'session');
+      final saved = await storage.read(key: widget.target.sessionKey);
+      if (!mounted || busy || api.token != null) return;
+      api.token = saved;
       if (mounted && api.token != null) await perform(load);
     } catch (_) {
       if (mounted) {
@@ -313,7 +398,7 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
       if (error.status == 401) {
         clearAccount();
         try {
-          await storage.delete(key: 'session');
+          await storage.delete(key: widget.target.sessionKey);
         } catch (_) {
           message = 'Session expired. Secure storage is unavailable.';
           return;
@@ -349,7 +434,7 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
             )
             as Json;
     api.token = response['access_token'] as String;
-    await storage.write(key: 'session', value: api.token);
+    await storage.write(key: widget.target.sessionKey, value: api.token);
     password.clear();
     oneTimeCode.clear();
     await load();
@@ -358,6 +443,7 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
   Future<void> load() async {
     if (!widget.merchant) wallet.invalidate();
     final profile = await api.request('/me') as Json;
+    if (widget.merchant) await outbox.database;
     userId = (profile['user'] as Json)['id'] as String;
     if (widget.merchant) {
       memberships = (profile['memberships'] as List).cast<Json>();
@@ -413,6 +499,9 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
       message = queued.isEmpty
           ? 'Sale accepted. Your invoice is available in the web register.'
           : 'Review the saved sales below. Only accepted sales have invoices.';
+    } on TimeoutException {
+      message =
+          'Sale response delayed. Sync the saved sale before trying again.';
     } on SocketException {
       message =
           'Provisional sale saved. Reconnect and sync to issue the invoice.';
@@ -465,7 +554,7 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
     final signedOut = userId;
     clearAccount();
     try {
-      await storage.delete(key: 'session');
+      await storage.delete(key: widget.target.sessionKey);
     } finally {
       if (signedOut != null && widget.merchant) await outbox.clear(signedOut);
     }
@@ -513,15 +602,7 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
     );
     controller.dispose();
     if (token == null || token.isEmpty) return;
-    const webOrigin = String.fromEnvironment('WEB_URL');
-    final value = receiptToken(
-      token,
-      webOrigin.isNotEmpty
-          ? webOrigin
-          : kReleaseMode
-          ? api.baseUrl
-          : 'http://localhost:3000',
-    );
+    final value = receiptToken(token, widget.target.web);
     await api.request('/wallet/claim', method: 'POST', body: {'token': value});
     wallet.invalidate(forgetSearch: true);
     if (mounted) searchController.clear();
@@ -548,6 +629,8 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ..._status,
+        if (widget.target.environment == 'staging')
+          const Text('Staging environment • Test data only'),
         const SizedBox(height: 30),
         Text(
           'Your daily workspace',

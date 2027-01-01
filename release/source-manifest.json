@@ -29,7 +29,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "e44092abda5820d3b00e6e7cafed167cc6a59aac2fa0ad756585468ade47e944"
+    "sha256": "9876c6f5ad9f58a07c961a0b93e6f1e4f0c02c2db7d4d4cf6c5d02ecb3d76a54"
   },
   {
     "path": ".github/workflows/compose-restart.yml",
@@ -649,7 +649,7 @@
   },
   {
     "path": "apps/web/app/api.ts",
-    "sha256": "99c19e34f36f589693d2cdb7c110d45ee2d2d9796ed3d630bb9a8077e389b715"
+    "sha256": "d01bffb8542a7c87d9fbd161a4eae3eebf9824b2fe4c028c6cbbc3a5c3b2a3f5"
   },
   {
     "path": "apps/web/app/billing-setup.tsx",
@@ -677,11 +677,11 @@
   },
   {
     "path": "apps/web/app/components/CatalogInventoryTab.tsx",
-    "sha256": "d1ff6ac33c38c8a35d064a0ac35f8300915b99f2a32b6cce51caeffe854fe402"
+    "sha256": "2cf590e725d07b67118d2856b84c22a86e9d5fbef48d3901b4a82ceb717c209e"
   },
   {
     "path": "apps/web/app/components/ConsumerWalletTab.tsx",
-    "sha256": "634a354d08b095f32e099bda3a80e437622b5aa9bc9404b5c2df491fd650e531"
+    "sha256": "a3be45b6b02896afb9c057be0846aaf40387aff06d93cf7e86e34e4ca360f206"
   },
   {
     "path": "apps/web/app/components/CrmLoyaltyTab.tsx",
@@ -693,7 +693,7 @@
   },
   {
     "path": "apps/web/app/components/PosCheckoutTab.tsx",
-    "sha256": "29b0de5feead87ae4f0a5a8134832807e97a8ebad8aa1dfa9459088a5e2c3c78"
+    "sha256": "b7f82910b68761f85f7685dac9588408711198febada7df352b62a234032bbde"
   },
   {
     "path": "apps/web/app/demand.tsx",
@@ -725,11 +725,11 @@
   },
   {
     "path": "apps/web/app/hooks/useOfflinePos.ts",
-    "sha256": "070109b3329065140d46812fc0435a99c37db413996f398b16f9a7a711eece69"
+    "sha256": "58267975b9c4d2f231283e856d21b2223480018299fce37167a9a80be89b109d"
   },
   {
     "path": "apps/web/app/hooks/useSession.ts",
-    "sha256": "7c235216b7c94b9b02633d5032acf0040ea8e95322cb8932efacb7b61b9aa0f0"
+    "sha256": "db022cfba056827ea2b0da312e1099e0aafe0d2c6d91c2693bd18ca2c0b5955c"
   },
   {
     "path": "apps/web/app/identity-settings.tsx",
@@ -765,7 +765,7 @@
   },
   {
     "path": "apps/web/app/offline-workspace.ts",
-    "sha256": "75bfc8fb6112a5bb6299774ba07f868c6aafc08a45ca0dd103341b2e8dbabe9b"
+    "sha256": "3534132d08002078445e93cd5f22e8540656474885311183538d88b11e5c7d05"
   },
   {
     "path": "apps/web/app/outbox.ts",
@@ -773,7 +773,7 @@
   },
   {
     "path": "apps/web/app/page.tsx",
-    "sha256": "9b20b9dee21dd1aa97c9cae25729f5cf66728be7be2cda9edd280e9f5dec212d"
+    "sha256": "af9571ffeaff8c72d585c76095a778525d523f33108e9c65a2793b89e5843c4b"
   },
   {
     "path": "apps/web/app/protection.tsx",
@@ -781,7 +781,7 @@
   },
   {
     "path": "apps/web/app/r/[token]/page.tsx",
-    "sha256": "f9b0ac198fc82a72525aeeaa6461737620dc066091446a31a8e5cd379524daa7"
+    "sha256": "42b4284c3ce347bd167f44c57b488eaf6110f53c34087f451e58e8d7858f1e6d"
   },
   {
     "path": "apps/web/app/register-shifts.tsx",
@@ -1617,7 +1617,7 @@
   },
   {
     "path": "docs/quality/sast.json",
-    "sha256": "ee5eebb53c5726e41f7f5cc36e1499fd6ed9271a46c9d1962cdcb85b9aaec6b4"
+    "sha256": "e618e9f113304c1ec75455cf55eda7147f555f696a7fd559ec0b24c498cc272c"
   },
   {
     "path": "docs/quality/scan-tests.xml",
@@ -2237,7 +2237,7 @@
   },
   {
     "path": "docs/security/findings.csv",
-    "sha256": "1187edb90de16535a090ca570ad081b3bef3f25a82626c1d5206f8020ae0ea91"
+    "sha256": "a77c204e737866b5e3e3f004a6cf207012d561db35029989f93dfa8519c33ac5"
   },
   {
     "path": "docs/security/remediation.md",
@@ -2401,7 +2401,7 @@
   },
   {
     "path": "packages/api-client/openapi.json",
-    "sha256": "1505b6dac0cbc477fb9cdbc21f51d0a78063bc6ff28d48d887cb5f7b1b4b9457"
+    "sha256": "7cb7071899ed1e242ae0ef16e9d50d7850a8b80d476e932ac5f44892650825d0"
   },
   {
     "path": "packages/api-client/schema.d.ts",
@@ -3277,7 +3277,7 @@
   },
   {
     "path": "tests/test_sprint2_receipts.py",
-    "sha256": "4f59362182d17c8a06891bfd08d8839ab2fd70952a15ee3ac9a4073c9ffd9d71"
+    "sha256": "588c99302a889a3c266b42420018ff4bb00e7e09ae6b5b472d24aef0b1b90710"
   },
   {
     "path": "tests/test_stage_evidence.py",

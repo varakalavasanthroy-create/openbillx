@@ -47,17 +47,31 @@ export type Product = {
   batch_tracking?: boolean;
   track_cost?: boolean;
   tax_inclusive?: boolean;
+  cess_bps?: number;
+  reverse_charge?: boolean;
   tax_bps: number;
   stock: string;
   unit: string;
   reorder_level: number;
 };
 export type Store = { id: string; name: string };
-export type Line = {
+export type DeviceCoverage = {
+  serial_numbers?: string[];
+  imei_numbers?: string[];
+  warranty_months?: number;
+  warranty_until?: string;
+};
+export type Line = DeviceCoverage & {
   product_id: string;
   quantity: string;
   discount_minor?: number;
-  quote?: { price_minor: number; tax_bps: number; tax_inclusive: boolean };
+  quote?: {
+    price_minor: number;
+    tax_bps: number;
+    tax_inclusive: boolean;
+    cess_bps?: number;
+    reverse_charge?: boolean;
+  };
 };
 export type Sale = {
   coupon?: string;
@@ -71,14 +85,17 @@ export type Totals = {
   total_minor: number;
   tax_minor: number;
   subtotal_minor: number;
-  lines: {
+  lines: (DeviceCoverage & {
+    cess_minor?: number;
+    reverse_charge?: boolean;
+    buyer_tax_minor?: number;
     batch?: string;
     expires_on?: string;
     product_id: string;
     quantity: string;
     name: string;
     total_minor: number;
-  }[];
+  })[];
 };
 export type Invoice = {
   id: string;
@@ -108,6 +125,7 @@ export type Wallet = {
   currency: string;
   category: string;
   notes: string;
+  warranty_items?: (DeviceCoverage & { product_id: string; name: string })[];
   warranty_until: string | null;
   return_until: string | null;
   provenance: string;
@@ -155,11 +173,15 @@ export function lineEstimate(
   bps: number,
   inclusive: boolean,
   discount = 0,
+  cessBps = 0,
+  reverseCharge = false,
 ) {
   const base = BigInt(price) * BigInt(count) - BigInt(discount);
-  return Number(
-    inclusive
-      ? base
-      : base + (base * BigInt(bps) + BigInt(5000)) / BigInt(10000),
-  );
+  const round = (rate: number, divisor = 10000) =>
+    (base * BigInt(rate) + BigInt(Math.floor(divisor / 2))) / BigInt(divisor);
+  if (inclusive) {
+    const rate = bps + cessBps;
+    return Number(reverseCharge ? base - round(rate, 10000 + rate) : base);
+  }
+  return Number(reverseCharge ? base : base + round(bps) + round(cessBps));
 }

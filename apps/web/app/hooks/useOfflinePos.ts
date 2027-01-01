@@ -37,6 +37,8 @@ export function useOfflinePos(session: Session) {
     setBusy,
     discounts,
     setDiscounts,
+    devices,
+    setDevices,
     practice,
     setPractice,
     setSupply,
@@ -93,6 +95,7 @@ export function useOfflinePos(session: Session) {
   }, [
     cart,
     discounts,
+    devices,
     supply,
     store,
     tenant,
@@ -147,6 +150,8 @@ export function useOfflinePos(session: Session) {
         item.tax_bps,
         item.tax_inclusive === true,
         discount,
+        item.cess_bps,
+        item.reverse_charge,
       );
     }
     return Number.isSafeInteger(total) ? money(total) : null;
@@ -156,7 +161,12 @@ export function useOfflinePos(session: Session) {
       store_id: store,
       lines: Object.entries(cart).map(([product_id, quantity]) => {
         const p = products.find((item) => item.id === product_id)!;
+        const device = devices[product_id];
+        const numbers = (text: string) => text.trim().split(/[\s,]+/).filter(Boolean);
         return {
+          ...(device?.serial && { serial_numbers: numbers(device.serial) }),
+          ...(device?.imei && { imei_numbers: numbers(device.imei) }),
+          ...(device?.months && { warranty_months: Number(device.months) }),
           product_id,
           quantity,
           ...(discounts[product_id]
@@ -168,6 +178,8 @@ export function useOfflinePos(session: Session) {
             price_minor: p.price_minor,
             tax_bps: p.tax_bps,
             tax_inclusive: p.tax_inclusive === true,
+            ...(p.cess_bps ? { cess_bps: p.cess_bps } : {}),
+            ...(p.reverse_charge ? { reverse_charge: true } : {}),
           },
         };
       }),
@@ -235,6 +247,7 @@ export function useOfflinePos(session: Session) {
       await savePending(row);
       setCart({});
       setDiscounts({});
+      setDevices({});
       setPractice(false);
       setSupply("");
       setTender("cash");
@@ -271,6 +284,7 @@ export function useOfflinePos(session: Session) {
         );
       setCart({});
       setDiscounts({});
+      setDevices({});
       setPractice(false);
       setSupply("");
       await refresh();

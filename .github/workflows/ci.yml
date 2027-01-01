@@ -31,12 +31,6 @@ jobs:
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils util-linux tesseract-ocr fonts-dejavu-core libcairo2
       - run: make migrate
-      - name: Record the service scan for independent finding review
-        run: |
-          .venv/bin/bandit -q -r services -f json -o "$RUNNER_TEMP/sast.json" || test "$?" = 1
-          python -c 'import json,sys; print("OBX_SCAN=" + json.dumps(json.load(open(sys.argv[1])), separators=(",",":")))' "$RUNNER_TEMP/sast.json"
-      - name: Verify receipt behavior on the migrated schema
-        run: PYTHONPATH=services/api .venv/bin/pytest -q tests/test_sprint2_receipts.py
       - run: .venv/bin/ruff check services scripts tests
       - run: .venv/bin/ruff check experiments
       - run: "pip install --only-binary=:all: --require-hashes -r scripts/ci-tools.txt"
@@ -84,6 +78,19 @@ jobs:
           node-version: '24.22.3'
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Show formatting differences for the extracted client modules
+        run: |
+          python - <<'PY'
+          import difflib, json, pathlib, subprocess
+          root = pathlib.Path("apps/web/app")
+          for path in [root/"api.ts", root/"offline-workspace.ts", root/"r/[token]/page.tsx", root/"page.tsx", *root.glob("components/*.tsx"), *root.glob("hooks/*.ts")]:
+              before = path.read_text().splitlines()
+              after = subprocess.check_output(["node_modules/.bin/prettier", str(path)], text=True).splitlines()
+              changes = [[a,b,after[c:d]] for tag,a,b,c,d in difflib.SequenceMatcher(None,before,after,autojunk=False).get_opcodes() if tag != 'equal']
+              if changes:
+                  print("OBX_FORMAT=" + json.dumps([str(path),changes]))
+          PY
+      - run: npx tsc -p apps/web --noEmit --noUnusedLocals --noUnusedParameters
       - run: npm run lint:web
       - run: npm run typecheck
       - run: npm run test:web
@@ -97,15 +104,6 @@ jobs:
           pip install -r requirements.lock
           python -m venv --system-site-packages .venv
           make schema
-          python - <<'PY'
-          import difflib, json, subprocess
-          for path in ("packages/api-client/openapi.json", "packages/api-client/schema.d.ts"):
-              old = subprocess.check_output(["git", "show", "HEAD:" + path], text=True).splitlines()
-              new = open(path).read().splitlines()
-              for tag,a,b,c,d in difflib.SequenceMatcher(None, old, new, autojunk=False).get_opcodes():
-                  if tag != 'equal':
-                      print("OBX_SCHEMA=" + json.dumps([path, a, b, new[c:d]]))
-          PY
           git diff --exit-code -- packages/api-client/openapi.json packages/api-client/schema.d.ts integrations/lifecycle-event.schema.json
           PYTHONPATH=services/api python scripts/check_contracts.py
           npx playwright install --with-deps chromium

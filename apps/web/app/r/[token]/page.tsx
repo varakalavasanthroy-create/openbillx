@@ -94,6 +94,12 @@ export default function Receipt({
               <div key={index}>
                 <span>
                   {line.quantity} × {line.name}{" "}
+                  {line.warranty_months && (
+                    <small> · {line.warranty_months} months warranty</small>
+                  )}
+                  {line.reverse_charge && (
+                    <small> · Buyer tax {money(line.buyer_tax_minor ?? 0)}</small>
+                  )}
                   {line.batch && (
                     <small>
                       {" "}
@@ -150,7 +156,7 @@ export default function Receipt({
             </button>
             <a
               className="button full"
-              href={"/api/v1/receipts/" + token + "/pdf"}
+              href={"/api/v1/receipts/" + token + "/pdf?format=" + (paper === "a4" ? paper : paper + "mm")}
             >
               <span lang={language}>{words[4]} ↓</span>
             </a>
@@ -159,6 +165,7 @@ export default function Receipt({
               <select value={paper} onChange={(e) => setPaper(e.target.value)}>
                 <option value="80">80 mm</option>
                 <option value="58">58 mm</option>
+                <option value="a4">A4</option>
               </select>
             </label>
             <button

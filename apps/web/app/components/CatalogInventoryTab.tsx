@@ -77,6 +77,8 @@ export function CatalogInventoryTab({ session }: Props) {
                       <td>
                         {row.tax_bps / 100}%{" "}
                         {row.tax_inclusive ? "included" : "extra"}
+                      {!!row.cess_bps && " · Cess " + row.cess_bps / 100 + "%"}
+                      {row.reverse_charge && " · Reverse charge"}
                       </td>
                       <td>
                         <span
@@ -112,6 +114,8 @@ export function CatalogInventoryTab({ session }: Props) {
                       price_minor: paise(data, "price"),
                       track_cost: data.has("track_cost"),
                       tax_inclusive: data.has("tax_inclusive"),
+                    cess_bps: Math.round(Number(value(data, "cess")) * 100),
+                    reverse_charge: data.has("reverse_charge"),
                       tax_bps: Math.round(Number(value(data, "tax")) * 100),
                       unit: value(data, "unit"),
                       category: value(data, "category"),
@@ -158,6 +162,11 @@ export function CatalogInventoryTab({ session }: Props) {
                     />{" "}
                     Price includes GST
                   </label>
+                  <details>
+                    <summary>Cess and reverse charge</summary>
+                    <Field label="Cess · %" type="number" name="cess" min="0" max="100" step="0.01" defaultValue="0" />
+                    <label><input type="checkbox" name="reverse_charge" /> Buyer accounts for tax under reverse charge</label>
+                  </details>
                   <Field label="Unit" name="unit" defaultValue="unit" />
                   <details className="batch-input">
                     <summary>Variants, packs and expiry</summary>

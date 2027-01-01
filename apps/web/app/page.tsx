@@ -56,6 +56,7 @@ export default function Workspace() {
     setError,
     online,
     setDiscounts,
+    setDevices,
     setPractice,
     setSupply,
     setCart,
@@ -159,6 +160,7 @@ export default function Workspace() {
                   setStore(event.target.value);
                   setCart({});
                   setDiscounts({});
+                  setDevices({});
                   setPractice(false);
                   setSupply("");
                 }}

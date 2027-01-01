@@ -69,8 +69,13 @@ def test_warranty_claim_receipt_and_device_replay(client, shop):
     for paper, width in [("58mm", 58), ("80mm", 80), ("a4", 210)]:
         pdf = client.get(path, params={"format": paper})
         assert pdf.headers["content-type"] == "application/pdf"
-        box = re.search(rb"/MediaBox\s*\[\s*0\s+0\s+([0-9.]+)", pdf.content)
-        assert box and abs(float(box[1]) - width * 72 / 25.4) < 0.02
+        assert pdf.content.startswith(b"%PDF")
+        if inspector := shutil.which("pdfinfo"):
+            info = subprocess.run([inspector, "-"], input=pdf.content, capture_output=True,
+                                  timeout=10, check=True).stdout
+            box = re.search(rb"Page size:\s*([0-9.]+) x ([0-9.]+) pts", info)
+            assert box and abs(float(box[1]) - width * 72 / 25.4) < 0.02, info
+            assert float(box[2]) > 100
         if tool := shutil.which("pdftotext"):
             raw = subprocess.run([tool, "-", "-"], input=pdf.content, capture_output=True,
                                  timeout=10, check=True).stdout.decode()

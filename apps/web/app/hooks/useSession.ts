@@ -67,6 +67,11 @@ export function useSession() {
     [online, setOnline] = useState(true),
     [queue, setQueue] = useState<Pending[]>([]),
     [busy, setBusy] = useState(false);
+  const [devices, setDevices] = useState<Record<string, {
+    serial?: string;
+    imei?: string;
+    months?: string;
+  }>>({});
   const [discounts, setDiscounts] = useState<Record<string, string>>({});
   const [practice, setPractice] = useState(false);
   const [selectedSupply, setSupply] = useState("");
@@ -146,6 +151,7 @@ export function useSession() {
     setQueue([]);
     setCart({});
     setDiscounts({});
+    setDevices({});
     setPractice(false);
     setSupply("");
     setCustomer("");
@@ -277,6 +283,7 @@ export function useSession() {
     if (offlineRestored) return;
     setCart({});
     setDiscounts({});
+    setDevices({});
     setPractice(false);
     setSupply("");
     setStore("");
@@ -493,6 +500,7 @@ export function useSession() {
       signalSessionChanged();
       setCart({});
       setDiscounts({});
+      setDevices({});
       setPractice(false);
       setSupply("");
       setLastReceipt("");
@@ -532,6 +540,8 @@ export function useSession() {
     setBusy,
     discounts,
     setDiscounts,
+    devices,
+    setDevices,
     practice,
     setPractice,
     setSupply,

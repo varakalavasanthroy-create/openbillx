@@ -42,6 +42,7 @@ assert len(ids) == len(requirements)
 passed = set()
 for name in (
     "api-tests.xml",
+    "partner-recovery-tests.xml",
     "postgres-tests.xml",
     "release-tests.xml",
     "feature-tests.xml",

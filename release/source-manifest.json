@@ -1193,7 +1193,7 @@
   },
   {
     "path": "docs/implementation/status.md",
-    "sha256": "6a721e05c0aa575fbc32108e4c14f1be4cf138d955e02bede04f7ef98d03f82f"
+    "sha256": "324e4c09cffde738e931447728db76ebf0913751daa3db37586beb90aba39fca"
   },
   {
     "path": "docs/integrations/account-aggregator.md",
@@ -1257,7 +1257,7 @@
   },
   {
     "path": "docs/ops/partner-activation.md",
-    "sha256": "c69ff48f3941ac0fa92ce6d957e8783ee4110b06ad3e0541bcf457ca9422299e"
+    "sha256": "d99f6f4609412b4abd8191712ad702d9096637f91aeb0945a78a4e3e0149f96b"
   },
   {
     "path": "docs/ops/privacy-template.md",
@@ -1528,6 +1528,10 @@
     "sha256": "c5d0709188aea19e39df5efea566e69aa94c17c332bd6328df04fc297b12451b"
   },
   {
+    "path": "docs/quality/partner-recovery-tests.xml",
+    "sha256": "454cf807258e1edaf7c2632f488f8cc7d4ce1c09a3002a69ffb9bcc9c5b37d92"
+  },
+  {
     "path": "docs/quality/performance-results.md",
     "sha256": "a72fcc22fd0f1271a3e0b0718c641d928038f987805b584327262daa3c3d7ffd"
   },
@@ -1680,6 +1684,10 @@
     "sha256": "ee233a8a8dee8525ac1068947ae7b576b49a84afac9114612b3c50c43f9dc0af"
   },
   {
+    "path": "docs/quality/split-restart.json",
+    "sha256": "cce3d8806ba3b5677fd24525bdb88349c0362f1111f90c1c8ebef51a5a6f1a0b"
+  },
+  {
     "path": "docs/quality/sponsored-tests.xml",
     "sha256": "e5851b768fa5a6fe243aa597e8adc813f648544f0eb441aae2aca4e445ae1e39"
   },
@@ -1733,11 +1741,11 @@
   },
   {
     "path": "docs/release/acceptance-report.md",
-    "sha256": "74dffc0e54c3c4e53bdc2cca98917130b2b67c51513521f6a0bb3e80636e3ee0"
+    "sha256": "4d12014e49e93d4e114d72e927d989c96ed2411dfd641f51d7ddebd4f098aab2"
   },
   {
     "path": "docs/release/blockers.md",
-    "sha256": "e470884e3cedb90a3b9ca907030d0004232cb5535dd0d7671ecb948134d1e282"
+    "sha256": "837d52bd396c83485c3dd70beb8e416eb8a1cf8b78f86ec08eadc171d0673856"
   },
   {
     "path": "docs/release/downloads.md",
@@ -1749,7 +1757,7 @@
   },
   {
     "path": "docs/release/post-checkpoint.md",
-    "sha256": "41f8c21b5dd8c918c25c287fc74a9a075c92560d0210beab7b750a68820cc666"
+    "sha256": "149c5a96edb35ea06f05dc0deed2a943742dd6c43b9a5c5d4949e7886c2d01e1"
   },
   {
     "path": "docs/release/publication-checklist.md",
@@ -1777,7 +1785,7 @@
   },
   {
     "path": "docs/requirements/completion-plan.md",
-    "sha256": "a7014b2150563ba03ddc7237bc3f6b6f27d9551de403b1ea6a3025d2859ce9b1"
+    "sha256": "5b9344d3a1aa2fcbe0d941042e7c0ed83136d9d34799a771db8522eec9dda2dd"
   },
   {
     "path": "docs/requirements/coverage-report.md",
@@ -1785,7 +1793,7 @@
   },
   {
     "path": "docs/requirements/delta.csv",
-    "sha256": "9a0e350ca4ed7c1472a5065c08b792089d4f4044ff1fa53d19c5303115f56f56"
+    "sha256": "6cd62d80e9f3f3543ce97656ac0ee90027705c32a18950ea2c35abd05a552f2c"
   },
   {
     "path": "docs/requirements/domain-keys.csv",
@@ -1821,7 +1829,7 @@
   },
   {
     "path": "docs/requirements/post-0cbc259.csv",
-    "sha256": "7782e22069f2d731eb135c0cb76f5536846a933de886f722982aa9ac42fa7cac"
+    "sha256": "ae885b9d517f8a9a3f755f86d9bb212a1a1b21b03d956b3b01300bacb683ce9c"
   },
   {
     "path": "docs/requirements/prd.md",
@@ -1833,7 +1841,7 @@
   },
   {
     "path": "docs/requirements/review-matrix.csv",
-    "sha256": "2147eb2657387946c7dc0c868f53e99fff324614b768a828fa7926108589292c"
+    "sha256": "e119bac76f20f1f8d3c457843e7993c4998dbf91dbda42a76fe29188b054e61b"
   },
   {
     "path": "docs/requirements/source-matrix.csv",
@@ -1841,7 +1849,7 @@
   },
   {
     "path": "docs/requirements/traceability.csv",
-    "sha256": "b47c662b24600c2729fafcb8f7e56d8a9534866dcd0b1b4847c2589b6c7a15b7"
+    "sha256": "405a63d9cfca208ffa872edd6470bb1ef8b671e247da39e736183dfe5c80a9e1"
   },
   {
     "path": "docs/requirements/user-stories/GAP-001.md",
@@ -2476,6 +2484,10 @@
     "sha256": "6d772ef2f12e3d5c1a41cc29d8cf9b634a702895a574cd715280bc2fe1db4ab7"
   },
   {
+    "path": "integrations/provider_trials/callbacks.py",
+    "sha256": "0f2d2114cb65baa1e64ad6747d50ef991efbe60f8c87d50c21730416bd6b477d"
+  },
+  {
     "path": "integrations/provider_trials/delivery.py",
     "sha256": "55314bd1fbc1955028107f68c4a90fef88f5eb4c15f53aec6a2c7c97630e6b9b"
   },
@@ -2486,6 +2498,10 @@
   {
     "path": "integrations/provider_trials/notifications.py",
     "sha256": "77d85d801cd1080c90d90c884ec4e81e927ca978ebb0248eee3f99cbb11092d6"
+  },
+  {
+    "path": "integrations/provider_trials/privacy.py",
+    "sha256": "894c5e30326b228865afe95a172d45ad76375f57d5a0aa39c036b20205b22590"
   },
   {
     "path": "integrations/provider_trials/registration.py",
@@ -2817,7 +2833,7 @@
   },
   {
     "path": "scripts/validate_traceability.py",
-    "sha256": "65cbed25aadc1ef879b92420ac981e1151c6c6ddf0298e38dd5b169feb21fda5"
+    "sha256": "b24a1f68e479637a8f4d4638d22fd46f6f6b00c2521b30a0386cdfcd6f2d8257"
   },
   {
     "path": "scripts/verify_android_release.py",
@@ -3410,6 +3426,10 @@
   {
     "path": "tests/test_paired_files.py",
     "sha256": "9e52e1173c8fb6f0af8dfc08be740b1977dc904978f2a2b1083a46e322b7044c"
+  },
+  {
+    "path": "tests/test_partner_recovery.py",
+    "sha256": "aca1c4ff8e626a16d70a1dbbb38b708cac435f66c4d50f9612736dc443381ccb"
   },
   {
     "path": "tests/test_payment_providers.py",

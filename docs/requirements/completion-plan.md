@@ -129,7 +129,7 @@ Check each deliverable against the handoff and record evidence for any equivalen
 ### Remaining instructions
 
 - **REQ-S04-004** — Integrate a reviewed OIDC provider, PKCE and mobile token rotation and test revoked session recovery.
-- **REQ-S04-007** — Add lawful basis, policy receipts, processor propagation and independently reviewed erasure and retention handling.
+- **REQ-S04-007** — Test the optional processor contract with authorized data handlers. Review lawful bases, child protection, identity proof, legal holds and erasure decisions with counsel.
 
 ### Evidence to check
 
@@ -350,7 +350,7 @@ Check each deliverable against the handoff and record evidence for any equivalen
 ### Remaining instructions
 
 - **REQ-S11-002** — Verify current gateway, RBI, NPCI and app-store obligations with an authorized merchant sandbox.
-- **REQ-S11-003** — Implement the selected provider's documented callback verification, expiry, rotation and ordered reconciliation.
+- **REQ-S11-003** — Exercise the verified local rotation, expiry and duplicate rules against authorized provider sandbox events. Reconcile partial captures, refunds, delayed notifications and settlement imports under supervised key custody.
 - **REQ-S11-004** — Integrate authorized split links and reconcile reversals without pooling customer funds.
 - **REQ-S11-007** — Validate applicability, authorization, sandbox IRN issue, failure, cancellation and corrected GSTIN states.
 - **REQ-S11-008** — Six manual comparison destinations share a tested invoice summary format. Verify native versioned vendor schemas, units, item taxes, credential scopes and reconciliation in approved sandboxes before supporting native files or posting.
@@ -415,10 +415,10 @@ Check each deliverable against the handoff and record evidence for any equivalen
 ### Remaining instructions
 
 - **REQ-S13-002** — Anonymous requests, missing merchant membership and untrusted browser origins are covered. Verify per-resource authorization, production rotation and native SDK privacy with independent sign-off.
-- **REQ-S13-003** — Complete image and mobile scans, controlled staging assessment and severity-based remediation retests.
-- **REQ-S13-004** — Run combined end-to-end fault scenarios for offline checkout, callbacks, consent withdrawal and recovery on target devices.
+- **REQ-S13-003** — Approve exact production image digests and assess native binaries, authenticated routes and the two passive scan warnings independently.
+- **REQ-S13-004** — Exercise the lost acknowledgement, consent withdrawal, refund and export sequence on signed physical clients. Validate localization and provider fault handling on each platform.
 - **REQ-S13-006** — Exercise actual provider unavailability and physical device reconnection. Disabled sandbox callbacks and Chromium recovery passed.
-- **REQ-S13-007** — Verify the TLS overlay on an approved host, test edge throttling, rotate offsite backups and measure production capacity.
+- **REQ-S13-007** — On approved infrastructure, verify actual DNS, TLS renewal, restricted ingress, edge limits, remote encrypted backup restoration and operational alerts.
 
 ### Evidence to check
 
@@ -447,9 +447,9 @@ Check each deliverable against the handoff and record evidence for any equivalen
 
 ### Remaining instructions
 
-- **REQ-S14-002** — Source archive reproduced, clean installation and seed verified. Review the self-host restart report for each candidate and reproduce signed packages with approved toolchains.
+- **REQ-S14-002** — Reproduce the reviewed packages independently on authorized target toolchains and verify signed installations and upgrade paths.
 - **REQ-S14-003** — Perform release-tree, native binary, bundled asset and transitive license clearance before redistribution.
-- **REQ-S14-009** — Produce signed release packages, checksums, image digests, notices and independent provenance for approved targets.
+- **REQ-S14-009** — Review the release tree, binary notices and signed artifacts. Obtain release authorization, activate Pages, verify signed installation and publish only on an approved tag.
 
 ### Evidence to check
 

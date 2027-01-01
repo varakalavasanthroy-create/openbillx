@@ -36,7 +36,7 @@ devices 1 rows matched
 service_credentials 1 rows matched
 provision_actions 1 rows matched
 sponsored_offers 1 rows matched
-Migration 0023
+Migration 0024
 93 public schema policies
 Restored invoice cess and device warranty verified
 Restored OCR retry schema verified

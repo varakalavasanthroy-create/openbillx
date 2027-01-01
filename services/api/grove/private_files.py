@@ -189,6 +189,7 @@ def retry_scan(
     if not inspect_upload(raw) or raw.startswith(b"%PDF-"):
         fail("Only verified, sanitized images can be reprocessed", 409)
     doc.state = "pending"
+    doc.next_retry_at = None
     doc.result = {"attempts": attempts, "retry": True}
     record(db, account, "document.retry", doc.id)
     return {"state": "pending", "attempts": attempts}

@@ -1,6 +1,6 @@
 {
   "errors": [],
-  "generated_at": "2027-01-01T08:08:31Z",
+  "generated_at": "2027-01-01T12:42:07Z",
   "metrics": {
     "_totals": {
       "CONFIDENCE.HIGH": 4,
@@ -11,7 +11,7 @@
       "SEVERITY.LOW": 11,
       "SEVERITY.MEDIUM": 8,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 13977,
+      "loc": 14590,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -232,7 +232,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 232,
+      "loc": 247,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -272,6 +272,19 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 269,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/api/grove/indian_receipts.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 51,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -388,7 +401,7 @@
       "SEVERITY.LOW": 2,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 129,
+      "loc": 198,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -427,7 +440,7 @@
       "SEVERITY.LOW": 2,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 292,
+      "loc": 293,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -466,7 +479,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 123,
+      "loc": 137,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -1055,6 +1068,19 @@
       "nosec": 0,
       "skipped_tests": 0
     },
+    "services/api/migrations/versions/0024_ocr_retry.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 43,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
     "services/pos-agent/agent.py": {
       "CONFIDENCE.HIGH": 0,
       "CONFIDENCE.LOW": 0,
@@ -1064,7 +1090,7 @@
       "SEVERITY.LOW": 0,
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
-      "loc": 332,
+      "loc": 523,
       "nosec": 0,
       "skipped_tests": 0
     },
@@ -1078,6 +1104,19 @@
       "SEVERITY.MEDIUM": 0,
       "SEVERITY.UNDEFINED": 0,
       "loc": 293,
+      "nosec": 0,
+      "skipped_tests": 0
+    },
+    "services/pos-agent/shop_exports.py": {
+      "CONFIDENCE.HIGH": 0,
+      "CONFIDENCE.LOW": 0,
+      "CONFIDENCE.MEDIUM": 0,
+      "CONFIDENCE.UNDEFINED": 0,
+      "SEVERITY.HIGH": 0,
+      "SEVERITY.LOW": 0,
+      "SEVERITY.MEDIUM": 0,
+      "SEVERITY.UNDEFINED": 0,
+      "loc": 229,
       "nosec": 0,
       "skipped_tests": 0
     }
@@ -1132,7 +1171,7 @@
       "test_name": "hardcoded_password_string"
     },
     {
-      "code": "5 import shutil\n6 import subprocess\n7 import time\n",
+      "code": "6 import shutil\n7 import subprocess\n8 import time\n",
       "col_offset": 0,
       "end_col_offset": 17,
       "filename": "services/api/grove/ocr.py",
@@ -1143,16 +1182,16 @@
       },
       "issue_severity": "LOW",
       "issue_text": "Consider possible security implications associated with the subprocess module.",
-      "line_number": 6,
+      "line_number": 7,
       "line_range": [
-        6
+        7
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/blacklists/blacklist_imports.html#b404-import-subprocess",
       "test_id": "B404",
       "test_name": "blacklist"
     },
     {
-      "code": "26     prepared, geometry = prepare_ocr(raw)\n27     result = subprocess.run(\n28         [\n29             shutil.which(\"tesseract\", path=\"/usr/bin:/usr/local/bin\") or \"/usr/bin/tesseract\",\n30             \"stdin\",\n31             \"stdout\",\n32             \"-l\",\n33             language,\n34             \"--psm\",\n35             \"6\",\n36             \"-c\",\n37             \"tessedit_create_tsv=1\",\n38         ],\n39         input=prepared,\n40         capture_output=True,\n41         timeout=25,\n42         check=True,\n43         env={\n44             \"PATH\": \"/usr/bin:/usr/local/bin\",\n45             \"OMP_THREAD_LIMIT\": \"1\",\n46             **(\n47                 {\"TESSDATA_PREFIX\": os.environ[\"TESSDATA_PREFIX\"]}\n48                 if os.getenv(\"TESSDATA_PREFIX\")\n49                 else {}\n50             ),\n51         },\n52     )\n53     if b\"Failed loading language\" in result.stderr or b\"Error opening data file\" in result.stderr:\n",
+      "code": "83     prepared, geometry = prepare_ocr(raw)\n84     result = subprocess.run(\n85         [\n86             shutil.which(\"tesseract\", path=\"/usr/bin:/usr/local/bin\") or \"/usr/bin/tesseract\",\n87             \"stdin\",\n88             \"stdout\",\n89             \"-l\",\n90             language,\n91             \"--psm\",\n92             \"6\",\n93             \"-c\",\n94             \"tessedit_create_tsv=1\",\n95         ],\n96         input=prepared,\n97         capture_output=True,\n98         timeout=25,\n99         check=False,\n100         env={\n101             \"PATH\": \"/usr/bin:/usr/local/bin\",\n102             \"OMP_THREAD_LIMIT\": \"1\",\n103             **(\n104                 {\"TESSDATA_PREFIX\": os.environ[\"TESSDATA_PREFIX\"]}\n105                 if os.getenv(\"TESSDATA_PREFIX\")\n106                 else {}\n107             ),\n108         },\n109     )\n110     if b\"Failed loading language\" in result.stderr or b\"Error opening data file\" in result.stderr:\n",
       "col_offset": 13,
       "end_col_offset": 5,
       "filename": "services/api/grove/ocr.py",
@@ -1163,34 +1202,34 @@
       },
       "issue_severity": "LOW",
       "issue_text": "subprocess call - check for execution of untrusted input.",
-      "line_number": 27,
+      "line_number": 84,
       "line_range": [
-        27,
-        28,
-        29,
-        30,
-        31,
-        32,
-        33,
-        34,
-        35,
-        36,
-        37,
-        38,
-        39,
-        40,
-        41,
-        42,
-        43,
-        44,
-        45,
-        46,
-        47,
-        48,
-        49,
-        50,
-        51,
-        52
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109
       ],
       "more_info": "https://bandit.readthedocs.io/en/1.9.4/plugins/b603_subprocess_without_shell_equals_true.html",
       "test_id": "B603",

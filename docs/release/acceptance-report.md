@@ -1,6 +1,6 @@
 # OpenBillX staging acceptance
 
-The [Sprint 2 report](sprint-2.md) records the verified modular split at 00ffa6a. Receipt and warranty features require a separate migration 0023 acceptance run.
+The [Sprint 2 report](sprint-2.md) records the modular split and migration 0023 receipt checks at a8ceceb. Hosted checks passed. A private staging run exposed a catalog form race. See the [Sprint 3 record](../release/sprint-3.md) for the correction, OCR and local POS tests.
 
 [The Sprint 1 record](sprint-1.md) separates the 0022 security checks from the earlier 0021 private deployment. See [operator steps](../ops/sprint-1.md) for rate limits, TLS configuration and recovery. All live gates remain [blocked](blockers.md).
 

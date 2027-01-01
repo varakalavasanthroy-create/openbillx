@@ -67,7 +67,7 @@ services:
       XDG_CACHE_HOME: /tmp/openbillx-cache
       DATABASE_URL: postgresql+psycopg://grove_runtime:${GROVE_DB_PASSWORD}@db:5432/grove
       WORKER_HEARTBEAT: /tmp/worker-alive
-      OCR_LANGUAGES: ${OCR_LANGUAGES:-eng}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-eng+tel+hin}
     command: [python, -m, grove.ocr]
     healthcheck:
       test: [CMD, python, -c, "import os,time,sys; sys.exit(time.time()-os.stat('/tmp/worker-alive').st_mtime>90)"]

@@ -419,6 +419,10 @@ function DocumentReview({
         text?: string;
         attempts?: number;
         error?: string;
+        suggested_warranty_until?: string | null;
+        suggested_serial_numbers?: string[];
+        suggested_imei_numbers?: string[];
+        evidence?: { merchant?: { value?: string | null } };
         suggested_total_minor?: number | null;
         suggested_purchased_on?: string | null;
         suggested_items?: {
@@ -445,10 +449,10 @@ function DocumentReview({
       {documents.map((row) => (
         <div className="ocr-result" key={row.id}>
           <strong>{row.state.replaceAll("_", " ")}</strong>
-          {row.state === "failed" && (
+          {(row.state === "failed" || row.state === "dead_letter") && (
             <>
               <p role="alert">{row.result.error || "Scan failed."}</p>
-              {(row.result.attempts ?? 1) < 3 ? (
+              {row.state === "failed" && (row.result.attempts ?? 1) < 3 ? (
                 <Form
                   onSubmit={async () => {
                     await api("/documents/" + row.id + "/retry", {
@@ -513,6 +517,12 @@ function DocumentReview({
           {row.result.warnings?.includes("line_arithmetic_mismatch") && (
             <p>One or more lines did not add up. Check the original.</p>
           )}
+          {row.result.suggested_serial_numbers?.map((serial) => (
+            <p key={"scan-serial-" + serial}>Suggested serial {serial}</p>
+          ))}
+          {row.result.suggested_imei_numbers?.map((imei) => (
+            <p key={"scan-imei-" + imei}>Suggested IMEI {imei}</p>
+          ))}
           {row.state === "review_required" && (
             <Form
               onSubmit={async (data) => {
@@ -524,6 +534,7 @@ function DocumentReview({
                     amount_minor: paise(data, "amount"),
                     currency: value(data, "currency").toUpperCase(),
                     category: value(data, "category"),
+                    warranty_until: value(data, "warranty") || null,
                     confirmed: data.has("confirmed"),
                   }),
                 });
@@ -531,8 +542,24 @@ function DocumentReview({
                 await onSaved();
               }}
             >
-              <Field label="Scanned merchant" name="merchant" />
-              <Field label="Date on receipt" type="date" name="date" />
+              <Field
+                label="Scanned merchant"
+                name="merchant"
+                defaultValue={row.result.evidence?.merchant?.value ?? ""}
+              />
+              <Field
+                label="Date on receipt"
+                type="date"
+                name="date"
+                defaultValue={row.result.suggested_purchased_on ?? ""}
+              />
+              <Field
+                label="Reviewed warranty through"
+                type="date"
+                name="warranty"
+                required={false}
+                defaultValue={row.result.suggested_warranty_until ?? ""}
+              />
               <Field
                 label="Reviewed currency"
                 name="currency"
@@ -547,6 +574,11 @@ function DocumentReview({
                 name="amount"
                 min="0"
                 step="0.01"
+                defaultValue={
+                  row.result.suggested_total_minor == null
+                    ? ""
+                    : (row.result.suggested_total_minor / 100).toFixed(2)
+                }
                 placeholder="Enter the printed total"
               />
               <Field

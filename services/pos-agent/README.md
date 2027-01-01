@@ -1,10 +1,10 @@
 # Opt-in point of sale exports
 
-Use this console tool on a merchant-controlled computer with permission to read one export or a dedicated folder. It needs Python 3.12, SQLite and the pinned HTTP client. There is no printer hook, service, folder watcher or background upload. A failed import cannot interrupt the original till or print job. The [compatibility record](../../docs/integrations/pos-compatibility.md) lists the supported formats.
+Use this console tool on a merchant-controlled computer with permission to read one export or a dedicated folder. It needs Python 3.12, SQLite, the pinned HTTP client and defusedxml. A folder watcher, loopback print listener and synchronization are separate operator choices. No driver is installed. The [compatibility record](../../docs/integrations/pos-compatibility.md) lists the supported formats.
 
 ## Start offline
 
-From the repository root in a private virtual environment, install the client with `python -m pip install -c requirements.lock httpx`. On Windows, `py -3.12` selects the interpreter if needed. Choose a local directory on encrypted storage with access restricted to the operator. Windows requires a private folder ACL. Keep exports and queues in separate folders outside the repository, shared drives, synced folders and backups accessible to other users. Use a fully resolved path without links or junctions.
+From the repository root in a private virtual environment, install the client with `python -m pip install -c requirements.lock httpx defusedxml`. On Windows, `py -3.12` selects the interpreter if needed. Choose a local directory on encrypted storage with access restricted to the operator. Windows requires a private folder ACL. Keep exports and queues in separate folders outside the repository, shared drives, synced folders and backups accessible to other users. Use a fully resolved path without links or junctions.
 
 Run these commands individually in a test directory. Substitute your own private paths.
 
@@ -36,7 +36,7 @@ Only after checking the exports and counts, provide a valid merchant session thr
 
 A timeout, revoked session, authorization failure, rate limit or server failure leaves outstanding rows pending. Exit status 1 indicates that review, retry or setup is required. Resolve the cause before another explicit sync. Other rejected responses mark the sale for review. A successful replay after a lost acknowledgement uses the original idempotency key. Acknowledged rows remain as history.
 
-Revoke the session in account settings before removal. Clear the environment variable, reconcile every pending and review item, then archive or remove source files, quarantine and queue files under the merchant retention policy. No listener or driver needs removal. Keep real customer data off test installations.
+Revoke the session in account settings before removal. Clear the environment variable, reconcile every pending and review item, then archive or remove source files, quarantine and queue files under the merchant retention policy. Stop the daemon and restore the original print route before retiring the queue. Keep real customer data off test installations.
 
 ## Pair a store and use the encrypted queue
 
@@ -60,3 +60,32 @@ A sync submits up to 25 eligible sales. It stops on the first problem. Transient
 The queue stores authenticated ciphertext in SQLite and retains up to 500 sales, including acknowledgements, with an 8 MiB state limit. Quarantine holds up to 500 digests. Exit 1 indicates failed setup, rejected input or unresolved sync. Keep separate encrypted storage for original exports. A missing key or altered ciphertext requires recovery from a trusted copy. Encryption does not protect a compromised operator session.
 
 **Remove or rotate a till.** Reconcile outstanding items and compare the invoice register with the original exports. Revoke the device in Settings and run `--retire` locally to drop the stored credential. It refuses unresolved items. Revoke the operator session, clear injected variables and archive or remove the database, sidecars, exports and key according to retention rules. If a till is lost, revoke immediately and reconcile from a trusted device. No driver, print hook or service is installed.
+
+## Drop folder and loopback capture
+
+Use a separate directory and database per shop, store and till. Keep a single importer for each queue. Give only the operator write access to the export folder and configuration. An example shop.json for synthetic receipts follows.
+
+```json
+{
+  "adapter": "vyapar",
+  "merchant": "Shop",
+  "store_id": "counter",
+  "place_of_supply": "36",
+  "tender": "external_pending",
+  "columns": {"quantity": "Qty"},
+  "products": {
+    "Tea": {"product_id": "one", "price_minor": 1000, "tax_bps": 500, "tax_inclusive": false}
+  }
+}
+```
+
+```sh
+python services/pos-agent/agent.py --database till.sqlite --mapping shop.json --watch-dir bills
+python services/pos-agent/agent.py --database print.sqlite --mapping shop.json --spool-port 9100 --daemon
+```
+
+- Finish each export outside the watched directory and rename it into place atomically. The watcher accepts canonical JSON, Sales vouchers in Tally XML, and mapped CSV. Without a profile, CSV uses the canonical format. With a profile, choose vyapar or marg. Defaults are Invoice No, Date, Item, Quantity and Grand Total. Each CSV line repeats the full invoice total. A test line for the example profile is `A200,05/01/2027,Tea,2,21.00` with header `Invoice No,Date,Item,Qty,Grand Total`.
+- Each XML voucher needs a dated invoice number, original Sales action, stock entries with billed quantities and one party ledger amount or an explicit total. Optional, cancelled, altered, unrecognized and unbalanced sales require operator review. The profiles cover up to 100 invoices per export, up to 200 items each, at the configured standard quote. Never feed a changed invoice or a second format of the same bill to a live queue. The event ID hashes the adapter, invoice number, ISO date and total paise. A changed total or different adapter makes a different ID. Retain source documents for reconciliation.
+- The print listener binds to 127.0.0.1. Any local process can submit a job. Use a trusted single-operator host. Send one UTF-8 job per connection and close it. A supported sample has separate lines for Shop, Bill No A-1, Date 05-Jan-2027, Tea x 2 21.00 and Grand Total 21.00. Only recognized control sequences are removed from the parsing copy. Capture requires an exact merchant match and a balanced catalog quote. Print captures remain in review and cannot be issued by sync. Reconcile against the original sale. Never issue a second sale for a printed invoice.
+- Optional `--forward-printer HOST:PORT` or `--forward-printer /dev/usb/lp0` streams original bytes before parsing. A separate printer endpoint must be reachable. Never forward to the listener. The capture limit is 1 MiB. Larger and unknown jobs are still forwarded. A network or printer failure may leave a partially printed receipt. There is no automatic reprint. Keep the original print route available and check the physical output before retrying. A hardware trial is outstanding.
+- Without `--daemon` the watcher runs once and the spool port consumes one job. With it, each loop updates pos-agent-status.json beside the private queue. It records counters and a timestamp. Monitor its age and error counts. Move rejected inputs aside for review. Add `--sync`, a tenant and a verified endpoint only when authorized to issue every pending file sale. Authentication, transport and transient server failures back off from 2 to 300 seconds. A rejected file pauses synchronization. Stopping the process retains the SQLite queue. Review pending rows and resume with the same tenant and endpoint.

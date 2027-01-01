@@ -4,6 +4,10 @@
 
 **PARTIAL** · The [isolated package audit](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53110442141/job/164462945175) found CVE-2026-137940 in Pillow 13.0.0, a dependency in the requested ReportLab configuration. No fixed version was listed. Keep Cairo in the application lock. Recheck the advisory and run `pip-audit -r requirements.lock` with a corrected candidate in an isolated branch before changing renderers. Require PDF text, page-size and physical printer checks. No vulnerability waiver is recorded.
 
+## Local shop readiness
+
+The [Sprint 3 record](sprint-3.md) covers the fixed export profiles, synthetic print stream, opt-in recognition adapter and local restore. Vendor compatibility, physical printing and regional accuracy remain EXTERNAL_GATE_BLOCKED. Test jobs must never dispatch production messages or submit real sales. A hardware reviewer must verify printer status, reconnects, encoding and reprints on the target model before switching a live print path.
+
 ## External verification by stage
 
 A passing synthetic test does not satisfy an external gate. Retain the evidence owner, target revision, scope and test date before changing any status.

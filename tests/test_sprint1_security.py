@@ -139,6 +139,31 @@ def test_runtime_private_tables_and_ocr_scope(client):
         bind_scope(db, "task", "ocr")
         assert db.scalars(select(m.Document.state)).all() == ["pending"]
         assert rate_limit.check_and_record_auth_attempt(db, "192.0.2.1")[0]
+        document_id = db.scalar(select(m.Document.id))
+        bind_scope(db, "document_batch", document_id)
+        assert db.execute(text("""UPDATE documents SET state='failed',
+            attempts=1, next_retry_at=4102444800 WHERE id=:id"""), {"id": document_id}).rowcount == 1
+
+    for due in (False, True):
+        if due:
+            with sessions.begin() as db:
+                db.execute(text("UPDATE documents SET next_retry_at=1 WHERE id=:id"),
+                           {"id": document_id})
+        with sessions.begin() as db:
+            db.execute(text("SET LOCAL ROLE grove_test_runtime"))
+            bind_scope(db, "worker", "ocr")
+            bind_scope(db, "task", "ocr")
+            assert db.scalars(select(m.Document.id)).all() == ([document_id] if due else [])
+            if due:
+                bind_scope(db, "document_batch", document_id)
+                assert db.execute(text("""UPDATE documents SET state='dead_letter', attempts=3
+                    WHERE id=:id"""), {"id": document_id}).rowcount == 1
+    with sessions.begin() as db:
+        db.execute(text("SET LOCAL ROLE grove_test_runtime"))
+        bind_scope(db, "worker", "ocr")
+        bind_scope(db, "task", "ocr")
+        assert not db.scalars(select(m.Document.id)).all()
+
 
 
 def test_consistent_four_table_restore_drill(client, shop):

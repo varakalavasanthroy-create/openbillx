@@ -35,7 +35,7 @@ def test_restart_policy_snapshot_requires_enabled_row_security():
 
 def test_compose_restart_rejects_drift_and_reports_only_counts():
     state = {
-        "schema": "0023",
+        "schema": "0024",
         "policies": (93, "sensitive-policy-digest"),
         "tables": {name: (3, "sensitive-row-digest") for name in check.TABLES},
         "files": {"private-id": "d" * 64},
@@ -55,7 +55,7 @@ def test_compose_restart_rejects_drift_and_reports_only_counts():
     assert report["matched_policies"] == 93
     assert "sensitive-policy-digest" not in json.dumps(report)
     for after in [
-        {**state, "schema": "0022"},
+        {**state, "schema": "0023"},
         {**state, "policies": (93, "changed")},
         {**state, "tables": {**state["tables"], "bank_entries": (4, "changed")}},
         {**state, "files": {}},

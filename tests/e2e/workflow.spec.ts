@@ -13,6 +13,15 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
   await page
     .getByRole("button", { name: "New here? Create an account" })
     .click();
+  // Exercise the period when the store is selected but its tax defaults are still loading.
+  let releaseDefaults!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    releaseDefaults = resolve;
+  });
+  await page.route("**/stores/*/preferences", async (route) => {
+    await ready;
+    await route.continue().catch(() => {}); // Overview may be cancelled on navigation.
+  });
   const suffix = Date.now();
   await page.getByLabel("Your name").fill("Casey Test");
   await page.getByLabel("Business name").fill("Synthetic OpenBillX Store");
@@ -28,6 +37,9 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
     .getByRole("navigation")
     .getByRole("button", { name: "Products", exact: true })
     .click();
+  await expect(page.getByText("Loading store preferences…")).toBeVisible();
+  await expect(page.getByLabel("Product name", { exact: true })).toHaveCount(0);
+  releaseDefaults();
   await page.getByLabel("Product name", { exact: true }).fill("Synthetic Tea");
   await page.getByLabel("SKU or barcode").fill("TEA");
   await page.getByLabel("Track average cost per store").check();
@@ -56,7 +68,9 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
     .click();
   await page.getByText("Device and warranty", { exact: true }).click();
   await page.getByLabel("Serial numbers", { exact: true }).fill("DEMO-01");
-  await page.getByLabel("IMEI numbers", { exact: true }).fill("490154203237518");
+  await page
+    .getByLabel("IMEI numbers", { exact: true })
+    .fill("490154203237518");
   await page.getByLabel("Warranty months", { exact: true }).fill("12");
   await expect(
     page.getByRole("button", { name: "Record cash sale" }),

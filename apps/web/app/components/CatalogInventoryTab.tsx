@@ -37,6 +37,15 @@ export function CatalogInventoryTab({ session }: Props) {
     mutate,
   } = session;
 
+  // An uncontrolled form must mount once with this store's tax defaults.
+  if (
+    view === "Products" &&
+    ["owner", "manager", "inventory"].includes(role) &&
+    !activeDefaults
+  ) {
+    return <p role="status">Loading store preferences…</p>;
+  }
+
   return (
     <>
       {view === "Inventory" &&
@@ -103,10 +112,7 @@ export function CatalogInventoryTab({ session }: Props) {
           </Panel>
           {["owner", "manager", "inventory"].includes(role) && (
             <div className="stack">
-              <Panel
-                key={store + ":" + activeDefaults?.revision}
-                title="Add a product"
-              >
+              <Panel key={store} title="Add a product">
                 <Form
                   onSubmit={async (data) => {
                     await mutate("/products", {

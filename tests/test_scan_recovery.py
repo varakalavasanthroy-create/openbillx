@@ -117,3 +117,30 @@ def test_only_owner_can_requeue_under_postgres_policies(client, scoped):
         record.result = {"attempts": 1}
     for auth, status in [(other, 404), (h, 202), (h, 202)]:
         assert client.post(path, headers=auth, json={"attempts": 1}).status_code == status
+
+
+def test_automatic_retries_are_durable_and_terminal(client, monkeypatch):
+    import time
+    from types import SimpleNamespace
+
+    auth = register(client, business=None)
+    worker(monkeypatch)
+    doc = send(client, auth, pdf(1), "application/pdf").json()
+    route = DOCS + "/" + doc["id"]
+    now = int(time.time())
+    monkeypatch.setattr(ocr, "time", SimpleNamespace(time=lambda: now))
+    monkeypatch.setattr(ocr, "extract", timeout)
+    for index, delay in enumerate((30, 120, 600), start=1):
+        assert ocr.run_once()
+        status = client.get(route, headers=auth).json()
+        assert status["attempts"] == index
+        assert status["next_retry_at"] == now + delay
+        assert status["state"] == ("dead_letter" if index == 3 else "failed")
+        now += delay - 1
+        ocr.run_once()
+        assert client.get(route, headers=auth).json()["attempts"] == index
+        now += 1
+    now += 86400
+    ocr.run_once()
+    assert client.get(route, headers=auth).json()["attempts"] == 3
+    assert client.get("/api/v1/wallet", headers=auth).json() == []

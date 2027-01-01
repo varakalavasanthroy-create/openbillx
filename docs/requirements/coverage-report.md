@@ -1,6 +1,6 @@
 # Requirements coverage
 
-The [Sprint 2 report](../release/sprint-2.md) records the verified modular split at 00ffa6a. Receipt and warranty features require a separate migration 0023 acceptance run.
+The [Sprint 2 report](../release/sprint-2.md) records the modular split and migration 0023 receipt checks at a8ceceb. Hosted checks passed. A private staging run exposed a catalog form race. See the [Sprint 3 record](../release/sprint-3.md) for the correction, OCR and local POS tests.
 
 The [Sprint 1 report](../release/sprint-1.md) records hosted verification for migration 0022 and the [security procedure](../ops/sprint-1.md). Independent approval and deployment evidence remain separate.
 

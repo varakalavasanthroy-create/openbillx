@@ -121,7 +121,7 @@ WHERE to_regclass('public.ix_documents_retry') IS NOT NULL
 SQL
 )"
 printf '%s\n' "$actual"
-[[ "$actual" == 'Migration 0023
+[[ "$actual" == 'Migration 0024
 93 public schema policies
 Restored invoice cess and device warranty verified
 Restored OCR retry schema verified' ]]

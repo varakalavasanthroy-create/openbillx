@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from .domain import valid_gstin
+from .indian_receipts import device_hints, local_date
 
 
 class Strict(BaseModel):
@@ -115,9 +116,11 @@ MONEY_LABELS = {
     "gst": "tax",
     "total tax": "tax",
     "sub total": "subtotal",
+    "taxable subtotal": "subtotal",
+    "taxable value": "subtotal",
 }
 MONEY = re.compile(
-    r"(grand total|total tax|total|amount(?: due)?|कुल|మొత్తం|மொத்தம்|sub ?total|discount|cgst|sgst|igst|cess|gst|tax)\s*[:=]?\s*(INR|Rs\.?|₹)?\s*([0-9]{1,7}|[0-9]{1,3}(?:,[0-9]{2})?,[0-9]{3})\.([0-9]{2})",
+    r"(taxable subtotal|taxable value|grand total|total tax|total|amount(?: due)?|कुल|మొత్తం|மொத்தம்|sub ?total|discount|cgst|sgst|igst|cess|gst|tax)(?:\s*@?\s*[0-9]{1,2}(?:\.[0-9]{1,2})?%)?\s*[:=]?\s*(INR|Rs\.?|₹)?\s*([0-9]{1,7}|[0-9]{1,3}(?:,[0-9]{2})?,[0-9]{3})\.([0-9]{2})",
     re.I,
 )
 ITEM = re.compile(
@@ -163,6 +166,11 @@ def fields(text: str, regions=None):
                 found["currency"]["INR"] = index
         if curr := re.fullmatch(r"currency\s*[:=]?\s*([A-Z]{3})", line, re.I):
             found["currency"][curr[1].upper()] = index
+        try:
+            if local := local_date(line):
+                found["purchased_on"][local] = index
+        except ValueError:
+            warnings.append("invalid_calendar_date")
         if day := re.fullmatch(
             r"(?:date|invoice date|दिनांक|తేదీ|தேதி)\s*:?\s*([0-9]{4}-[0-9]{2}-[0-9]{2})", line, re.I
         ):
@@ -170,7 +178,7 @@ def fields(text: str, regions=None):
                 found["purchased_on"][date.fromisoformat(day[1]).isoformat()] = index
             except ValueError:
                 warnings.append("invalid_calendar_date")
-        if gst := re.fullmatch(r"GSTIN\s*:?\s*([A-Z0-9]{15})", line.upper()):
+        for gst in re.finditer(r"\bGSTIN(?:\s*/\s*UIN)?\s*[:=]?\s*([A-Z0-9]{15})\b", line.upper()):
             if valid_gstin(gst[1]):
                 found["gstin"][gst[1]] = index
         for key, pattern in LABELS.items():
@@ -245,7 +253,14 @@ def fields(text: str, regions=None):
         warnings.append("subtotal_tax_total_mismatch")
     warnings = list(dict.fromkeys(warnings))
     evidence = ReceiptEvidence.model_validate({**candidates, "items": items, "warnings": warnings})
+    day_hint = candidates["purchased_on"].value
     return {
+        **device_hints(text, day_hint if isinstance(day_hint, str) else None),
+        "review_required": True,
+        "suggested_subtotal_minor": subtotal,
+        "suggested_cgst_minor": cgst,
+        "suggested_sgst_minor": sgst,
+        "suggested_igst_minor": igst,
         "suggested_total_minor": total,
         "suggested_purchased_on": candidates["purchased_on"].value,
         "suggested_gstin": candidates["gstin"].value,

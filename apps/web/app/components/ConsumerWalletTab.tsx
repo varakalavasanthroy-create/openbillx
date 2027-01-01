@@ -113,9 +113,15 @@ export function ConsumerWalletTab({ session }: Props) {
                       {row.warranty_items.map((item) => (
                         <div key={item.product_id}>
                           <strong>{item.name}</strong>
-                          {item.serial_numbers?.map((code) => <p key={"serial-" + code}>Serial {code}</p>)}
-                          {item.imei_numbers?.map((code) => <p key={"imei-" + code}>IMEI {code}</p>)}
-                          {item.warranty_until && <p>Through {item.warranty_until}</p>}
+                          {item.serial_numbers?.map((code) => (
+                            <p key={"serial-" + code}>Serial {code}</p>
+                          ))}
+                          {item.imei_numbers?.map((code) => (
+                            <p key={"imei-" + code}>IMEI {code}</p>
+                          ))}
+                          {item.warranty_until && (
+                            <p>Through {item.warranty_until}</p>
+                          )}
                         </div>
                       ))}
                     </details>

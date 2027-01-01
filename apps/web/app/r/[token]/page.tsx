@@ -98,7 +98,10 @@ export default function Receipt({
                     <small> · {line.warranty_months} months warranty</small>
                   )}
                   {line.reverse_charge && (
-                    <small> · Buyer tax {money(line.buyer_tax_minor ?? 0)}</small>
+                    <small>
+                      {" "}
+                      · Buyer tax {money(line.buyer_tax_minor ?? 0)}
+                    </small>
                   )}
                   {line.batch && (
                     <small>
@@ -156,7 +159,12 @@ export default function Receipt({
             </button>
             <a
               className="button full"
-              href={"/api/v1/receipts/" + token + "/pdf?format=" + (paper === "a4" ? paper : paper + "mm")}
+              href={
+                "/api/v1/receipts/" +
+                token +
+                "/pdf?format=" +
+                (paper === "a4" ? paper : paper + "mm")
+              }
             >
               <span lang={language}>{words[4]} ↓</span>
             </a>

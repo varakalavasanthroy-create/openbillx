@@ -54,12 +54,19 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
   await page
     .getByRole("button", { name: "Synthetic Tea", exact: false })
     .click();
+  await page.getByText("Device and warranty", { exact: true }).click();
+  await page.getByLabel("Serial numbers", { exact: true }).fill("DEMO-01");
+  await page.getByLabel("IMEI numbers", { exact: true }).fill("490154203237518");
+  await page.getByLabel("Warranty months", { exact: true }).fill("12");
   await expect(
     page.getByRole("button", { name: "Record cash sale" }),
   ).toBeEnabled();
   await page.getByRole("button", { name: "Record cash sale" }).click();
   await expect(
     page.getByText("Sale recorded. Your receipt is ready."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Share on WhatsApp" }),
   ).toBeVisible();
   const link = await page
     .getByRole("link", { name: "Open customer receipt" })
@@ -73,6 +80,10 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
   const anonymousContext = await context.browser()!.newContext();
   const anonymousPage = await anonymousContext.newPage();
   await anonymousPage.goto("http://localhost:3000" + link);
+  await expect(anonymousPage.getByText(/12 months warranty/)).toBeVisible();
+  await anonymousPage.getByLabel("Print width").selectOption("58");
+  const pdf = anonymousPage.getByRole("link", { name: /Download PDF/ });
+  await expect(pdf).toHaveAttribute("href", /pdf\?format=58mm$/);
   await anonymousPage
     .getByRole("button", { name: "Save to my wallet" })
     .click();

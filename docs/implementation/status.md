@@ -1,5 +1,7 @@
 # Implementation status
 
+The [Sprint 2 report](../release/sprint-2.md) records the verified modular split at 00ffa6a. Receipt and warranty features require a separate migration 0023 acceptance run.
+
 The [Sprint 1 report](../release/sprint-1.md) records hosted verification for migration 0022 and the [security procedure](../ops/sprint-1.md). Independent approval and deployment evidence remain separate.
 
 OpenBillX is a developer build. The table records the work verified or documented in each stage. PASS applies only to the named local acceptance scope in that handoff. Each stage retains its full backlog. PARTIAL means that checks or features in the acceptance gate remain open. See the [acceptance report](../release/acceptance-report.md), [open requirements](../release/blockers.md), [risk register](risk-register.md) and [historical checkpoint](recovery-checkpoint.md).

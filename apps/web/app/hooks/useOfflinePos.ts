@@ -162,7 +162,11 @@ export function useOfflinePos(session: Session) {
       lines: Object.entries(cart).map(([product_id, quantity]) => {
         const p = products.find((item) => item.id === product_id)!;
         const device = devices[product_id];
-        const numbers = (text: string) => text.trim().split(/[\s,]+/).filter(Boolean);
+        const numbers = (text: string) =>
+          text
+            .trim()
+            .split(/[\s,]+/)
+            .filter(Boolean);
         return {
           ...(device?.serial && { serial_numbers: numbers(device.serial) }),
           ...(device?.imei && { imei_numbers: numbers(device.imei) }),

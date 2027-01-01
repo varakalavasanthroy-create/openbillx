@@ -10,11 +10,10 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 import pytest
 from conftest import register
-from test_workflows import checkout
-
 from grove import messaging
 from grove.domain import calculate
 from grove.warranty import add_months, valid_imei
+from test_workflows import checkout
 
 
 def test_half_up_tax_cess_and_reverse_charge():

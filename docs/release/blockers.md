@@ -1,5 +1,9 @@
 # Open release requirements
 
+## Receipt renderer
+
+**PARTIAL** · The [isolated package audit](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53110442141/job/164462945175) found CVE-2026-137940 in Pillow 13.0.0, a dependency in the requested ReportLab configuration. No fixed version was listed. Keep Cairo in the application lock. Recheck the advisory and run `pip-audit -r requirements.lock` with a corrected candidate in an isolated branch before changing renderers. Require PDF text, page-size and physical printer checks. No vulnerability waiver is recorded.
+
 ## External verification by stage
 
 A passing synthetic test does not satisfy an external gate. Retain the evidence owner, target revision, scope and test date before changing any status.

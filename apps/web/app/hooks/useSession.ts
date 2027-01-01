@@ -67,11 +67,16 @@ export function useSession() {
     [online, setOnline] = useState(true),
     [queue, setQueue] = useState<Pending[]>([]),
     [busy, setBusy] = useState(false);
-  const [devices, setDevices] = useState<Record<string, {
-    serial?: string;
-    imei?: string;
-    months?: string;
-  }>>({});
+  const [devices, setDevices] = useState<
+    Record<
+      string,
+      {
+        serial?: string;
+        imei?: string;
+        months?: string;
+      }
+    >
+  >({});
   const [discounts, setDiscounts] = useState<Record<string, string>>({});
   const [practice, setPractice] = useState(false);
   const [selectedSupply, setSupply] = useState("");

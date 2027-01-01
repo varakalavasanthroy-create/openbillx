@@ -1,5 +1,7 @@
 # OpenBillX staging acceptance
 
+The [Sprint 2 report](sprint-2.md) records the verified modular split at 00ffa6a. Receipt and warranty features require a separate migration 0023 acceptance run.
+
 [The Sprint 1 record](sprint-1.md) separates the 0022 security checks from the earlier 0021 private deployment. See [operator steps](../ops/sprint-1.md) for rate limits, TLS configuration and recovery. All live gates remain [blocked](blockers.md).
 
 [Draft PR 4](https://github.com/varakalavasanthroy-create/openbillx/pull/4) continues from 0ee1baf. [Application baseline c7a962c](https://github.com/varakalavasanthroy-create/openbillx/commit/c7a962cbbb31e927d13d6ef942cf34126ba5a6e5) was an earlier private staging build with synthetic data. **Production remains blocked.**

@@ -309,8 +309,9 @@ export function PosCheckoutTab({ session, checkout }: Props) {
                       <small>
                         {row.tax_inclusive ? "includes" : "+"}{" "}
                         {row.tax_bps / 100}% tax
-                      {!!row.cess_bps && " + " + row.cess_bps / 100 + "% cess"}
-                      {row.reverse_charge && " · Reverse charge"}
+                        {!!row.cess_bps &&
+                          " + " + row.cess_bps / 100 + "% cess"}
+                        {row.reverse_charge && " · Reverse charge"}
                       </small>
                     </span>
                   </button>
@@ -382,26 +383,37 @@ export function PosCheckoutTab({ session, checkout }: Props) {
                         </small>
                         <details>
                           <summary>Device and warranty</summary>
-                          <small>Separate numbers with commas. Enter one serial and up to two IMEIs per unit.</small>
-                          {(["serial", "imei", "months"] as const).map((field) => (
-                            <label className="discount-field" key={field}>
-                              {{ serial: "Serial numbers", imei: "IMEI numbers", months: "Warranty months" }[field]}
-                              <input
-                                type={field === "months" ? "number" : "text"}
-                                autoComplete="off"
-                                min={field === "months" ? 1 : undefined}
-                                max={field === "months" ? 240 : undefined}
-                                value={devices[id]?.[field] || ""}
-                                onChange={(event) => {
-                                  const value = event.target.value;
-                                  setDevices((previous) => ({
-                                    ...previous,
-                                    [id]: { ...previous[id], [field]: value },
-                                  }));
-                                }}
-                              />
-                            </label>
-                          ))}
+                          <small>
+                            Separate numbers with commas. Enter one serial and
+                            up to two IMEIs per unit.
+                          </small>
+                          {(["serial", "imei", "months"] as const).map(
+                            (field) => (
+                              <label className="discount-field" key={field}>
+                                {
+                                  {
+                                    serial: "Serial numbers",
+                                    imei: "IMEI numbers",
+                                    months: "Warranty months",
+                                  }[field]
+                                }
+                                <input
+                                  type={field === "months" ? "number" : "text"}
+                                  autoComplete="off"
+                                  min={field === "months" ? 1 : undefined}
+                                  max={field === "months" ? 240 : undefined}
+                                  value={devices[id]?.[field] || ""}
+                                  onChange={(event) => {
+                                    const value = event.target.value;
+                                    setDevices((previous) => ({
+                                      ...previous,
+                                      [id]: { ...previous[id], [field]: value },
+                                    }));
+                                  }}
+                                />
+                              </label>
+                            ),
+                          )}
                         </details>
                         {canManage && (
                           <label className="discount-field">
@@ -569,9 +581,22 @@ export function PosCheckoutTab({ session, checkout }: Props) {
                 <button
                   type="button"
                   onClick={() => {
-                    if (!window.confirm("Share this private receipt with WhatsApp? Confirm the customer agreed and check the recipient before sending.")) return;
-                    const url = new URL("/r/" + lastReceipt, window.location.origin);
-                    window.open("https://wa.me/?text=" + encodeURIComponent("Your private receipt: " + url.href), "_blank", "noopener,noreferrer");
+                    if (
+                      !window.confirm(
+                        "Share this private receipt with WhatsApp? Confirm the customer agreed and check the recipient before sending.",
+                      )
+                    )
+                      return;
+                    const url = new URL(
+                      "/r/" + lastReceipt,
+                      window.location.origin,
+                    );
+                    window.open(
+                      "https://wa.me/?text=" +
+                        encodeURIComponent("Your private receipt: " + url.href),
+                      "_blank",
+                      "noopener,noreferrer",
+                    );
                   }}
                 >
                   Share on WhatsApp

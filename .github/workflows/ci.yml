@@ -177,6 +177,7 @@ jobs:
       - name: Build private test images
         run: |
           docker build -f infra/docker/api.Dockerfile -t local-api:ci .
+          docker build -f infra/docker/worker.Dockerfile -t local-worker:ci .
           docker build -f infra/docker/web.Dockerfile -t local-web:ci .
       - name: OWASP ZAP passive baseline on the isolated anonymous shell
         run: |
@@ -196,7 +197,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/trivy"
           scanner=aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
           status=0
-          for component in web api; do
+          for component in web api worker; do
             docker save -o "$RUNNER_TEMP/trivy/$component.tar" "local-$component:ci"
             docker run --rm -v "$RUNNER_TEMP/trivy:/input:ro" -v trivy-cache:/root/.cache/ \
               "$scanner" image --input "/input/$component.tar" --scanners vuln --no-progress \

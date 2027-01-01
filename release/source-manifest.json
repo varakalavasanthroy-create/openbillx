@@ -33,7 +33,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "639037565b07f376b10398dd7e706bdfa2c44a2bb634a330f400f8f09f3019a5"
+    "sha256": "59cb631471c7de26c1911a17972116d0ed97d3a121a4a91a6029544990864f52"
   },
   {
     "path": ".github/workflows/compose-restart.yml",
@@ -865,7 +865,7 @@
   },
   {
     "path": "compose.yaml",
-    "sha256": "687ceeb658db1eed1a2104830421a16782f5353fb8e6fc09bc2174b29a25f2bb"
+    "sha256": "465a6076f234287fecaf133b9073827fd31edc57e8d3ecf77de81c61e7aa31ce"
   },
   {
     "path": "docs/architecture/accounting-posting-rules.md",
@@ -2369,11 +2369,15 @@
   },
   {
     "path": "infra/docker/api.Dockerfile",
-    "sha256": "ad5e798e75173bc478c43b0e97085bd988590ed2325724eb9e9381edef7fd842"
+    "sha256": "10305e1811680d2d12c704e8aa10035cb865c24c18b015a18361a01dcc0ef084"
   },
   {
     "path": "infra/docker/web.Dockerfile",
-    "sha256": "1aa151ec38aab1035e876f61287133d4433f4a4f06ff79cf6a4c83803e9cc43d"
+    "sha256": "44c70a80f92bda8d8ad978a29117f9f58368ff03fe34b8c1a663e850a2be7422"
+  },
+  {
+    "path": "infra/docker/worker.Dockerfile",
+    "sha256": "c3154feeeb11473051aeb10dbb8acd38a9eaa8e12fa668d3415ebbe300a9a881"
   },
   {
     "path": "infra/postgres/01-runtime.sh",

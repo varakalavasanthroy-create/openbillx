@@ -31,6 +31,10 @@ jobs:
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - run: sudo apt-get update && sudo apt-get install -y poppler-utils util-linux tesseract-ocr fonts-dejavu-core libcairo2
       - run: make migrate
+      - name: Record the service scan for independent finding review
+        run: |
+          .venv/bin/bandit -q -r services -f json -o "$RUNNER_TEMP/sast.json" || test "$?" = 1
+          python -c 'import json,sys; print("OBX_SCAN=" + json.dumps(json.load(open(sys.argv[1])), separators=(",",":")))' "$RUNNER_TEMP/sast.json"
       - run: .venv/bin/ruff check services scripts tests
       - run: .venv/bin/ruff check experiments
       - run: "pip install --only-binary=:all: --require-hashes -r scripts/ci-tools.txt"
@@ -78,6 +82,9 @@ jobs:
           node-version: '24.22.3'
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Review installed App Router client boundary guidance
+        run: |
+          find node_modules/next/dist/docs -name '*server-and-client-components*.md*' -exec cat {} \;
       - run: npm run lint:web
       - run: npm run typecheck
       - run: npm run test:web
@@ -89,6 +96,9 @@ jobs:
       - name: Exercise checkout, recovery and payouts in Chromium
         run: |
           pip install -r requirements.lock
+          python -m venv --system-site-packages .venv
+          make schema
+          git diff --exit-code -- packages/api-client/openapi.json packages/api-client/schema.d.ts integrations/lifecycle-event.schema.json
           PYTHONPATH=services/api python scripts/check_contracts.py
           npx playwright install --with-deps chromium
           export PYTHONPATH=services/api

@@ -29,7 +29,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "814b572c08876ec38e2ab77ff2ff7d9c7615fd51b196c432f26fb44bdbc588b4"
+    "sha256": "b47b4e54f3da5f3d904da474484ed5216557a3c34d8aa5f9c9e44f5c73482540"
   },
   {
     "path": ".github/workflows/compose-restart.yml",
@@ -2692,6 +2692,14 @@
     "sha256": "68f2133493cabfa545e942b2f42710d98895bbc492592da1d8ec814a5171795a"
   },
   {
+    "path": "services/api/grove/http_helpers.py",
+    "sha256": "0de8b29c9820791b84252a8730be16842777bb6bae65ed32132b898ba96630fb"
+  },
+  {
+    "path": "services/api/grove/http_security.py",
+    "sha256": "585f734e57eca7e8f7f2f572035ff4834cb6f99d7cef91e4af372ba2f1f80486"
+  },
+  {
     "path": "services/api/grove/identity_features.py",
     "sha256": "c64073da9515ea7e0785107fbbd3560f598c64842ef4c58851c96d105a70f74a"
   },
@@ -2713,7 +2721,7 @@
   },
   {
     "path": "services/api/grove/main.py",
-    "sha256": "091516beadb7e94275a71b030680e70baf4c55e755ee42a47f5796f4da396c52"
+    "sha256": "3092b09616a2e91b80dfe7e61d77b4954d5226ff3ea35a8302ebdb9b76c6ab2f"
   },
   {
     "path": "services/api/grove/media.py",
@@ -2750,6 +2758,38 @@
   {
     "path": "services/api/grove/rewards.py",
     "sha256": "8d0d21385ea0e19b7e389f5ab19724060191b82743a8cb85b19ee80019608993"
+  },
+  {
+    "path": "services/api/grove/routers/__init__.py",
+    "sha256": "994b5f1f2f38069ea28d082cda8146e20a6f8904406fbe0f3a53b9efb7c38d53"
+  },
+  {
+    "path": "services/api/grove/routers/accounting.py",
+    "sha256": "0ab6a215196a377c5ad3cba31ff8640dd19d0dc25912cb999408179334b82051"
+  },
+  {
+    "path": "services/api/grove/routers/auth.py",
+    "sha256": "9ac9da22392ce2298e77c92e653a3f232c64227931d48d11f78359df2f1ce21e"
+  },
+  {
+    "path": "services/api/grove/routers/catalog.py",
+    "sha256": "3b89ea8e17d4aa8efeb4851c58e07f3de6be492609daad82207a05e8d9673866"
+  },
+  {
+    "path": "services/api/grove/routers/crm.py",
+    "sha256": "de96d7e17f55b6b935d13c1ff754480d109064914992b18e0cd5beaf05118662"
+  },
+  {
+    "path": "services/api/grove/routers/pos.py",
+    "sha256": "bedc737de8f2f2dd6a7c35aa2276d8bf98deb83bec8429a48d68271e94923b85"
+  },
+  {
+    "path": "services/api/grove/routers/procurement.py",
+    "sha256": "7e92c9136efd86cbc62e6b5d1d9c3a98c7109620c6f0117777ba6a5c130d62ff"
+  },
+  {
+    "path": "services/api/grove/routers/wallet.py",
+    "sha256": "82a447b1bce6b9f2bf676f6e99b5952e5afc1aab4a22cc3b3966324529d6614f"
   },
   {
     "path": "services/api/grove/sales_reports.py",
@@ -3145,7 +3185,7 @@
   },
   {
     "path": "tests/test_recovered_boundaries.py",
-    "sha256": "f8c41ac808c85b5961fbc7edc28230e8defce33bf4121c0289f14f877c3cac61"
+    "sha256": "ec179c154fc5591fe54fe87788fcc0d767cb35721dbe0497d363d94ed58dcab5"
   },
   {
     "path": "tests/test_recovery.py",

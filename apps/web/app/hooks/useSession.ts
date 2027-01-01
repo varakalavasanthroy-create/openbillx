@@ -344,6 +344,14 @@ export function useSession() {
   const refresh = useCallback(async () => {
     if (!profile) return;
     const expected = profile.user.id;
+    // A late callback must not cancel a new account's in-flight catalog fetch.
+    if (
+      accountId.current !== expected ||
+      scope.current.tenant !== tenant ||
+      scope.current.store !== store ||
+      scope.current.view !== view
+    )
+      return;
     const sequence = ++refreshIndex.current;
     viewRequest.current?.abort();
     const controller = new AbortController();

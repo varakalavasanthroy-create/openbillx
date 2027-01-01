@@ -226,7 +226,7 @@ export function PosCheckoutTab({ session, checkout }: Props) {
       {view === "Checkout" && (
         <div className="pos-layout">
           <Panel title="Choose your items">
-            {catalogStore === store && (
+            {store && catalogStore === store && (
               <CartDictation
                 key={"CartDictation:" + tenant + ":" + store}
                 products={products}

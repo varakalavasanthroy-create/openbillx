@@ -29,7 +29,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "1e5a897d6cb30e19589b24bcfca1bd8de574112dade3905908bf074f65666e32"
+    "sha256": "7a75702e2de9280aa14e3a45e81b5b7a869191d36b9758993288e4c0d5a5d21a"
   },
   {
     "path": ".github/workflows/compose-restart.yml",
@@ -693,7 +693,7 @@
   },
   {
     "path": "apps/web/app/components/PosCheckoutTab.tsx",
-    "sha256": "54acb4ebd9c3105cce5b4386e4ccfef2f4e9acb9864c0333ac1da35ce7c90608"
+    "sha256": "29b0de5feead87ae4f0a5a8134832807e97a8ebad8aa1dfa9459088a5e2c3c78"
   },
   {
     "path": "apps/web/app/demand.tsx",
@@ -729,7 +729,7 @@
   },
   {
     "path": "apps/web/app/hooks/useSession.ts",
-    "sha256": "2bc95e6b5ad295d30ec86fd26b226443374eb87ec133747d6e5db8586621c245"
+    "sha256": "7c235216b7c94b9b02633d5032acf0040ea8e95322cb8932efacb7b61b9aa0f0"
   },
   {
     "path": "apps/web/app/identity-settings.tsx",

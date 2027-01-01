@@ -150,6 +150,8 @@ class Invitation(TenantRecord):
 class Product(TenantRecord):
     __tablename__ = "products"
     track_cost: Mapped[bool] = mapped_column(default=False)
+    cess_bps: Mapped[int] = mapped_column(default=0)
+    reverse_charge: Mapped[bool] = mapped_column(default=False)
     tax_inclusive: Mapped[bool] = mapped_column(default=False)
     __table_args__ = (
         UniqueConstraint("tenant_id", "sku"),
@@ -286,6 +288,7 @@ class WalletReceipt(Record):
     currency: Mapped[str] = mapped_column(String(3), default="INR")
     category: Mapped[str] = mapped_column(String(60), default="Other")
     notes: Mapped[str] = mapped_column(String(2000), default="")
+    warranty_items: Mapped[list] = mapped_column(JSON, default=list)
     warranty_until: Mapped[str | None] = mapped_column(String(10))
     return_until: Mapped[str | None] = mapped_column(String(10))
     provenance: Mapped[str] = mapped_column(String(30), default="manual")
@@ -311,6 +314,9 @@ class Share(Record):
 
 
 class Document(Record):
+    attempts: Mapped[int] = mapped_column(default=0)
+    next_retry_at: Mapped[int | None] = mapped_column(BigInteger)
+    __table_args__ = (Index("ix_documents_retry", "state", "next_retry_at", "created_at"),)
     storage_digest: Mapped[str | None] = mapped_column(String(64))
     size_bytes: Mapped[int | None] = mapped_column(Integer)
     __tablename__ = "documents"

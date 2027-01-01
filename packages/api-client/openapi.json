@@ -10728,6 +10728,21 @@
               "type": "string",
               "title": "Token"
             }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "a4",
+                "80mm",
+                "58mm"
+              ],
+              "type": "string",
+              "default": "a4",
+              "title": "Format"
+            }
           }
         ],
         "responses": {
@@ -13728,6 +13743,16 @@
           "tax_inclusive": {
             "type": "boolean",
             "title": "Tax Inclusive"
+          },
+          "cess_bps": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Cess Bps"
+          },
+          "reverse_charge": {
+            "type": "boolean",
+            "title": "Reverse Charge"
           }
         },
         "additionalProperties": false,
@@ -15516,6 +15541,16 @@
             "title": "Tax Inclusive",
             "default": false
           },
+          "cess_bps": {
+            "type": "integer",
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Cess Bps"
+          },
+          "reverse_charge": {
+            "type": "boolean",
+            "title": "Reverse Charge"
+          },
           "sku": {
             "type": "string",
             "maxLength": 80,
@@ -16446,6 +16481,36 @@
       },
       "SaleLine": {
         "properties": {
+          "serial_numbers": {
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._/-]{1,64}$"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Serial Numbers"
+          },
+          "imei_numbers": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "title": "Imei Numbers"
+          },
+          "warranty_months": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 240.0,
+                "minimum": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warranty Months"
+          },
           "batch": {
             "anyOf": [
               {

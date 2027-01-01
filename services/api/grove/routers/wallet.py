@@ -14,6 +14,7 @@ from ..access import bind_scope
 from ..auth import database, user
 from ..domain import fail, request_digest
 from ..http_helpers import encoded, output, receipt_by_token, wallet_owned
+from ..warranty import coverage
 
 router = APIRouter()
 
@@ -134,6 +135,8 @@ def claim(data: s.Claim, account=Depends(user), db: DbSession = Depends(database
     if existing:
         return output(existing)
     invoice.claimed_by = account.id
+    items = coverage(invoice.snapshot)
+    deadlines = [item["warranty_until"] for item in items if "warranty_until" in item]
     row = m.WalletReceipt(
         user_id=account.id,
         invoice_id=invoice.id,
@@ -141,6 +144,8 @@ def claim(data: s.Claim, account=Depends(user), db: DbSession = Depends(database
         purchased_on=invoice.snapshot["issued_on"],
         amount_minor=invoice.total_minor,
         provenance="issuer",
+        warranty_items=items,
+        warranty_until=min(deadlines, default=None),
         currency=invoice.snapshot.get("currency", "INR"),
     )
     expenses.categorize(db, row)

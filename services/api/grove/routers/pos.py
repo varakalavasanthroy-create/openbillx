@@ -19,6 +19,7 @@ from .. import (
     engagement,
     lots,
     loyalty,
+    messaging,
     settlements,
     shifts,
     store_preferences,
@@ -77,7 +78,15 @@ def price_cart(data, ctx, db):
     )
     trade.classify(totals, price_list)
     selected = lots.sale_lots(db, ctx, data, products)
+    details = {line.product_id: line for line in data.lines}
     for issued in totals["lines"]:
+        line = details[issued["product_id"]]
+        if line.serial_numbers:
+            issued["serial_numbers"] = line.serial_numbers
+        if line.imei_numbers:
+            issued["imei_numbers"] = line.imei_numbers
+        if line.warranty_months:
+            issued["warranty_months"] = line.warranty_months
         if issued["product_id"] in selected:
             batch, expiry = selected[issued["product_id"]]
             issued["batch"] = batch
@@ -155,6 +164,13 @@ def issue_sale(data, idempotency_key, x_checkout_actor, ctx, db):
     if payload["coupon"] is None:
         del payload["coupon"]
     for line in payload["lines"]:
+        for field in ("serial_numbers", "imei_numbers", "warranty_months"):
+            if not line[field]:
+                del line[field]
+        if line["quote"] is not None:
+            for field in ("cess_bps", "reverse_charge"):
+                if not line["quote"][field]:
+                    del line["quote"][field]
         if line["batch"] is None:
             del line["batch"]
         if line["quote"] is None:
@@ -266,7 +282,12 @@ def issue_sale(data, idempotency_key, x_checkout_actor, ctx, db):
         )
     )
     audit(db, ctx, "invoice.issued", invoice.id)
-    return {**output(invoice), "receipt_token": token, "replayed": False}
+    return {
+        **output(invoice),
+        "receipt_token": token,
+        "replayed": False,
+        "whatsapp_link": messaging.click_to_share(token),
+    }
 
 
 @router.get("/api/v1/invoices")
@@ -341,7 +362,7 @@ def renew_receipt(invoice_id: str, ctx=Depends(context), db: DbSession = Depends
         False,
     )
     audit(db, ctx, "receipt.link_rotated", row.id)
-    return {"receipt_token": token}
+    return {"receipt_token": token, "whatsapp_link": messaging.click_to_share(token)}
 
 
 @router.delete("/api/v1/invoices/{invoice_id}/receipt-link")
@@ -619,10 +640,12 @@ def qr(token: str, db: DbSession = Depends(database)):
 
 
 @router.get("/api/v1/receipts/{token}/pdf")
-def receipt_pdf(token: str, db: DbSession = Depends(database)):
+def receipt_pdf(
+    token: str, db: DbSession = Depends(database), format: Literal["a4", "80mm", "58mm"] = "a4"
+):
     row = receipt_by_token(db, token)
     return Response(
-        pdf_bytes(row.snapshot),
+        pdf_bytes(row.snapshot, format, messaging.receipt_url(token)),
         media_type="application/pdf",
         headers={"Content-Disposition": 'attachment; filename="receipt.pdf"'},
     )

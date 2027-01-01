@@ -1,8 +1,10 @@
 from datetime import date
 from decimal import Decimal
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from .warranty import valid_imei
 
 
 class Input(BaseModel):
@@ -49,6 +51,8 @@ class ProductInput(Input):
 
     track_cost: bool = False
     tax_inclusive: bool = False
+    cess_bps: int = Field(default_factory=int, ge=0, le=10000, strict=True)
+    reverse_charge: bool = Field(default_factory=bool, strict=True)
     sku: str = Field(min_length=1, max_length=80)
     name: str = Field(min_length=1, max_length=200)
     price_minor: int = Field(ge=0, le=100000000)
@@ -76,14 +80,35 @@ class CatalogQuote(Input):
     price_minor: int = Field(ge=0, le=100000000)
     tax_bps: int = Field(ge=0, le=10000)
     tax_inclusive: bool
+    cess_bps: int = Field(default_factory=int, ge=0, le=10000, strict=True)
+    reverse_charge: bool = Field(default_factory=bool, strict=True)
 
 
 class SaleLine(Input):
+    serial_numbers: list[Annotated[str, Field(pattern=r"^[A-Za-z0-9._/-]{1,64}$")]] = Field(
+        default_factory=list, max_length=100
+    )
+    imei_numbers: list[str] = Field(default_factory=list, max_length=200)
+    warranty_months: int | None = Field(default=None, ge=1, le=240, strict=True)
+
     batch: str | None = Field(default=None, pattern=r"^[a-zA-Z0-9._-]{1,64}$")
     quote: CatalogQuote | None = None
     product_id: str
     quantity: Decimal = Field(gt=0, le=100000, max_digits=9, decimal_places=3)
     discount_minor: int = Field(default=0, ge=0)
+
+    @model_validator(mode="after")
+    def devices(self):
+        if self.serial_numbers or self.imei_numbers:
+            if self.quantity != int(self.quantity):
+                raise ValueError("Device quantities must be whole units")
+            if self.serial_numbers and len(self.serial_numbers) != self.quantity:
+                raise ValueError("Provide one serial per unit")
+            if self.imei_numbers and len(self.imei_numbers) not in (self.quantity, self.quantity * 2):
+                raise ValueError("Provide one or two IMEIs per unit")
+        if not all(valid_imei(number) for number in self.imei_numbers):
+            raise ValueError("Invalid IMEI")
+        return self
 
 
 STATE_CODE = r"^(0[1-9]|1[0-9]|2[0-4679]|3[0-8]|97)$"
@@ -97,6 +122,14 @@ class Sale(Input):
     lines: list[SaleLine] = Field(min_length=1, max_length=200)
     tender: Literal["cash", "external_pending"] = "cash"
     place_of_supply: str = Field(default="36", pattern=STATE_CODE)
+
+    @model_validator(mode="after")
+    def unique_devices(self):
+        for field in ("serial_numbers", "imei_numbers"):
+            values = [value.casefold() for line in self.lines for value in getattr(line, field)]
+            if len(values) != len(set(values)):
+                raise ValueError("Duplicate device identifier")
+        return self
 
 
 class ReturnLine(Input):

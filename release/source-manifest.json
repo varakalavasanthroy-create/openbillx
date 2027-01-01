@@ -9,7 +9,7 @@
   },
   {
     "path": ".env.example",
-    "sha256": "9aa18f33426a1c784fdba6c1ec4d213c6f3a4066458a1e887cebf20e034e5239"
+    "sha256": "d1da522f8c5d8d888363c36c0a85a934219838258e233b7d4e33d24124e357c1"
   },
   {
     "path": ".github/ISSUE_TEMPLATE/bug.md",
@@ -29,7 +29,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "7a75702e2de9280aa14e3a45e81b5b7a869191d36b9758993288e4c0d5a5d21a"
+    "sha256": "e44092abda5820d3b00e6e7cafed167cc6a59aac2fa0ad756585468ade47e944"
   },
   {
     "path": ".github/workflows/compose-restart.yml",
@@ -2401,11 +2401,11 @@
   },
   {
     "path": "packages/api-client/openapi.json",
-    "sha256": "3ef65ccad81ab1b7d411d1c92915b5664fefdb542aea931ebcef6e15fbb27962"
+    "sha256": "1505b6dac0cbc477fb9cdbc21f51d0a78063bc6ff28d48d887cb5f7b1b4b9457"
   },
   {
     "path": "packages/api-client/schema.d.ts",
-    "sha256": "03f653574c92f08d94820e8b9dce186ab4d0c3a2afbfdddbfdbda19c6b1a8eed"
+    "sha256": "b16f7d8529f42efcb457b28299a5d635c5d3c064c9e19b60b284f6503854903c"
   },
   {
     "path": "packages/locales/README.md",
@@ -2689,7 +2689,7 @@
   },
   {
     "path": "services/api/grove/db.py",
-    "sha256": "b386f0fd647b544ab62240c92d29a9bbf09cd6cca59d5215786035ddaab149d5"
+    "sha256": "93b905888f2987a6aec66ef050b140e5e13edf0b1f4ba9f5c5c07a38c0e4b926"
   },
   {
     "path": "services/api/grove/delivery.py",
@@ -2705,7 +2705,7 @@
   },
   {
     "path": "services/api/grove/domain.py",
-    "sha256": "95541c610661dcad67e95239f16f521e52e67731888f5807e2ab73f6551a2001"
+    "sha256": "4193ae574d3df31a4207ec151b455208ebf2c4dc428fc51d015656a9f0503ee5"
   },
   {
     "path": "services/api/grove/engagement.py",
@@ -2757,11 +2757,15 @@
   },
   {
     "path": "services/api/grove/main.py",
-    "sha256": "3092b09616a2e91b80dfe7e61d77b4954d5226ff3ea35a8302ebdb9b76c6ab2f"
+    "sha256": "146c852ca5dff318d080a6835c42057ca7bbe03eb4c5f2327c31da2fbb208f49"
   },
   {
     "path": "services/api/grove/media.py",
-    "sha256": "6d8b0cdf29c3e52c634655162bdf78825c74b8e2d4eb072e427a43985e7d6d22"
+    "sha256": "d6cbc383bb4323f14a26c0c989e85d0134384608118e741456728a55a38d727d"
+  },
+  {
+    "path": "services/api/grove/messaging.py",
+    "sha256": "a58382373393f9be2deb69a4c7ff14be26432e975d45307918d6afcd199b01b4"
   },
   {
     "path": "services/api/grove/modules.py",
@@ -2792,6 +2796,10 @@
     "sha256": "0742b9cb72a1e9557e94a7155c002ee0c6ac598fce8a052fc2e78118bdfe752d"
   },
   {
+    "path": "services/api/grove/receipt_pdf.py",
+    "sha256": "92042191a5e82a446612e5bf592c4d1606363752aa693e70e69ebb71efe1bd1b"
+  },
+  {
     "path": "services/api/grove/rewards.py",
     "sha256": "8d0d21385ea0e19b7e389f5ab19724060191b82743a8cb85b19ee80019608993"
   },
@@ -2817,7 +2825,7 @@
   },
   {
     "path": "services/api/grove/routers/pos.py",
-    "sha256": "bedc737de8f2f2dd6a7c35aa2276d8bf98deb83bec8429a48d68271e94923b85"
+    "sha256": "107a73d2f09761a2ef7269d2b4eb46ac05c07094002ec610180d33a927461584"
   },
   {
     "path": "services/api/grove/routers/procurement.py",
@@ -2825,7 +2833,7 @@
   },
   {
     "path": "services/api/grove/routers/wallet.py",
-    "sha256": "82a447b1bce6b9f2bf676f6e99b5952e5afc1aab4a22cc3b3966324529d6614f"
+    "sha256": "77fd58dde6a5977b2102d0fde4aa0badcef20581145c03735f3eb7fe7320fd6a"
   },
   {
     "path": "services/api/grove/sales_reports.py",
@@ -2833,7 +2841,7 @@
   },
   {
     "path": "services/api/grove/schemas.py",
-    "sha256": "eb8da051413e8d7c027f3d60ee5e5594d43be2140c3aea369155a13215114a79"
+    "sha256": "952f66c45694231e08b43dd0668c41e230669d8a0aff8b27c2509170a9b01f72"
   },
   {
     "path": "services/api/grove/settlements.py",
@@ -2861,7 +2869,7 @@
   },
   {
     "path": "services/api/grove/trade.py",
-    "sha256": "daa18f3cd1b9b34d17b555f89237c04b0702cbb7db4436c888bf7af0fba845df"
+    "sha256": "e6b180e5400ef17c626c106f0d2eddb0384093f5dd3c1d54917f8320d6b430a6"
   },
   {
     "path": "services/api/grove/wallet_features.py",
@@ -2870,6 +2878,10 @@
   {
     "path": "services/api/grove/wallet_groups.py",
     "sha256": "d940413ccb5db8772618f2a74db823bda2783d6a6ce3691ca3b7e18e1c16a320"
+  },
+  {
+    "path": "services/api/grove/warranty.py",
+    "sha256": "49c12504deaba150e97de455259fc29b61a7ec87ddd6feacbee9be059d14b117"
   },
   {
     "path": "services/api/migrations/env.py",
@@ -2962,6 +2974,10 @@
   {
     "path": "services/api/migrations/versions/0022_sprint1_security.py",
     "sha256": "edbad8969f3a9989281bf41175c8967ff6d98a6a9c1fc834ce55fef78a5c48bc"
+  },
+  {
+    "path": "services/api/migrations/versions/0023_receipt_warranty_ocr.py",
+    "sha256": "19b4cceeb1dfb7b34147921f56ae39cb09390426968ef53def5ff448ce5c8124"
   },
   {
     "path": "services/pos-agent/README.md",
@@ -3258,6 +3274,10 @@
   {
     "path": "tests/test_sprint1_security.py",
     "sha256": "858754c9c83ee9391a10e25794c829f9a8284c3dc530fe3a800f41cd4653f9b8"
+  },
+  {
+    "path": "tests/test_sprint2_receipts.py",
+    "sha256": "4f59362182d17c8a06891bfd08d8839ab2fd70952a15ee3ac9a4073c9ffd9d71"
   },
   {
     "path": "tests/test_stage_evidence.py",

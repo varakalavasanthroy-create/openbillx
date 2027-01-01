@@ -3475,6 +3475,10 @@ export interface components {
             tax_bps: number;
             /** Tax Inclusive */
             tax_inclusive: boolean;
+            /** Cess Bps */
+            cess_bps?: number;
+            /** Reverse Charge */
+            reverse_charge?: boolean;
         };
         /** Change */
         Change: {
@@ -4113,6 +4117,10 @@ export interface components {
              * @default false
              */
             tax_inclusive: boolean;
+            /** Cess Bps */
+            cess_bps?: number;
+            /** Reverse Charge */
+            reverse_charge?: boolean;
             /** Sku */
             sku: string;
             /** Name */
@@ -4426,6 +4434,12 @@ export interface components {
         };
         /** SaleLine */
         SaleLine: {
+            /** Serial Numbers */
+            serial_numbers?: string[];
+            /** Imei Numbers */
+            imei_numbers?: string[];
+            /** Warranty Months */
+            warranty_months?: number | null;
             /** Batch */
             batch?: string | null;
             quote?: components["schemas"]["CatalogQuote"] | null;
@@ -11561,7 +11575,9 @@ export interface operations {
     };
     receipt_pdf_api_v1_receipts__token__pdf_get: {
         parameters: {
-            query?: never;
+            query?: {
+                format?: "a4" | "80mm" | "58mm";
+            };
             header?: never;
             path: {
                 token: string;

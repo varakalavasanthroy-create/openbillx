@@ -107,7 +107,8 @@ def priced(product, price_list):
         fail("Product missing from this price list", 409)
     validate_category(product, item["tax_category"])
     # Pricing must never dirty the ORM product or affect inventory costing.
-    fields = ("active", "id", "sku", "name", "unit", "hsn", "tax_bps", "tax_inclusive")
+    fields = ("active", "id", "sku", "name", "unit", "hsn", "tax_bps", "tax_inclusive",
+              "cess_bps", "reverse_charge")
     return SimpleNamespace(
         **{k: getattr(product, k) for k in fields}, price_minor=item["price_minor"]
     )

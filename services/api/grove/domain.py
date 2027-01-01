@@ -35,6 +35,13 @@ class ReturnedLine(TypedDict):
 
 
 class IssuedLine(ReturnedLine):
+    cess_bps: NotRequired[int]
+    cess_minor: NotRequired[int]
+    reverse_charge: NotRequired[bool]
+    buyer_tax_minor: NotRequired[int]
+    serial_numbers: NotRequired[list[str]]
+    imei_numbers: NotRequired[list[str]]
+    warranty_months: NotRequired[int]
     batch: NotRequired[str]
     expires_on: NotRequired[str]
     sku: str
@@ -57,12 +64,26 @@ def calculate(lines, interstate=False):
         if discount > base:
             fail("Discount exceeds line value")
         net = base - discount
+        cess_rate = getattr(product, "cess_bps", 0) or 0
+        reverse = bool(getattr(product, "reverse_charge", False))
+        if not 0 <= cess_rate <= 10000:
+            fail("Invalid cess rate")
         if product.tax_inclusive:
-            tax = minor(Decimal(net) * product.tax_bps / (10000 + product.tax_bps))
-            taxable = net - tax
+            # Round combined tax once. Allocate the residual to GST so the
+            # inclusive amount equals taxable + GST + cess down to the paise.
+            denominator = 10000 + product.tax_bps + cess_rate
+            combined = minor(Decimal(net) * (product.tax_bps + cess_rate) / denominator)
+            cess = minor(Decimal(net) * cess_rate / denominator)
+            taxable = net - combined
+            tax = combined - cess
         else:
             taxable = net
             tax = minor(Decimal(taxable) * product.tax_bps / 10000)
+            cess = minor(Decimal(taxable) * cess_rate / 10000)
+        buyer_tax = tax + cess if reverse else 0
+        if reverse:
+            # Recipient accounts for the liability. Never book it as seller GST.
+            tax = cess = 0
         cgst = 0 if interstate else tax // 2
         snapshots.append(
             IssuedLine(
@@ -80,10 +101,15 @@ def calculate(lines, interstate=False):
                 cgst_minor=cgst,
                 sgst_minor=0 if interstate else tax - cgst,
                 igst_minor=tax if interstate else 0,
-                tax_minor=tax,
-                total_minor=taxable + tax,
+                tax_minor=tax + cess,
+                total_minor=taxable + tax + cess,
             )
         )
+        if cess_rate or reverse:
+            snapshots[-1]["cess_bps"] = cess_rate
+            snapshots[-1]["cess_minor"] = cess
+            snapshots[-1]["reverse_charge"] = reverse
+            snapshots[-1]["buyer_tax_minor"] = buyer_tax
     return dict(
         lines=snapshots,
         subtotal_minor=sum(line["taxable_minor"] for line in snapshots),

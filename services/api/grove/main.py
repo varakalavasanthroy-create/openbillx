@@ -93,7 +93,7 @@ app.include_router(offers.router)
 app.include_router(store_preferences.router)
 http_security.install(app)
 
-SCHEMA = "0022"
+SCHEMA = "0023"
 
 
 @app.get("/health/live")

@@ -821,7 +821,7 @@
   },
   {
     "path": "compose.yaml",
-    "sha256": "eb85c2adcfe75ce510ebea680c34b5e0fd9e126eccbd3e30caddc34bbb6a387c"
+    "sha256": "ef40778048f22f9ad4d1433cb670167ca38b516347219f2cb1d89ccd2d257a8d"
   },
   {
     "path": "docs/architecture/accounting-posting-rules.md",
@@ -865,7 +865,7 @@
   },
   {
     "path": "docs/architecture/dependency-audit.md",
-    "sha256": "b0c5a4e9dc32274af6f0a748ce258eeb1595a381a6a9ed4d7b94baa2fbe8b895"
+    "sha256": "39c6ec997317f8d25c79e737944a53a93a1c41e08b930fd4fb32583acd29cb85"
   },
   {
     "path": "docs/architecture/erd.md",
@@ -2164,6 +2164,10 @@
     "sha256": "efc34186a31b66a8909af05893ceac1d3939b3f942a16244dc867f95ae5c0c89"
   },
   {
+    "path": "docs/research/upstream-observations.csv",
+    "sha256": "cab09c9b07ba29c97e197f310001fc5e982a250dccf9f9bfafd7c717ff7d52f6"
+  },
+  {
     "path": "docs/research/verification-recovery-sources.json",
     "sha256": "920ecfb9635600cc18bfeeed3311b84275aca28bc81c48f66dcc03ab0eff1c06"
   },
@@ -2573,7 +2577,7 @@
   },
   {
     "path": "scripts/staging_check.py",
-    "sha256": "41ffb7ccdf3830fdf269b1d3b6a3b1b31f52c4566306247640e2d04752600ba2"
+    "sha256": "4a0c8edd02a8870ebc8750421ad225de80bf35548c74df84b1b9be6b2e2ac9f2"
   },
   {
     "path": "scripts/validate_traceability.py",
@@ -2970,6 +2974,10 @@
   {
     "path": "tests/test_commit_boundary.py",
     "sha256": "7c9e68f6a1350ef578d411c86edf260f77f5a012f64ee51f5b5406f1dd0b4e19"
+  },
+  {
+    "path": "tests/test_component_observations.py",
+    "sha256": "861954772c32c6415300feeda17ec488eb8788c7b858436104b22a3e849e80dc"
   },
   {
     "path": "tests/test_compose_restart.py",

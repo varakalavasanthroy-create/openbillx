@@ -45,3 +45,17 @@ One web archive still lacks attribution. Ten sharp-libvips platform archives now
 ## Single-page document imports
 
 The Linux API image installs Poppler utilities and util-linux from its distribution. The application invokes pdfinfo and pdftoppm as local processes under prlimit. No PDF originals are distributed to clients. Record the exact package versions, security advisories, copyright files, applicable GPL source obligations and transitive libraries for each shipped image. Image redistribution remains subject to that review. See [receipt operations](../ops/private-receipts.md) for parser limits and scanner deployment requirements.
+
+## Repository observations on 2027-01-01
+
+The [upstream register](../research/upstream-observations.csv) preserves the order, IDs and URLs of all 105 original component rows. GitHub returned a HEAD commit for 102 entries. A root license file was retrieved at that commit for 101. The recorded blob IDs identify the Git objects returned by GitHub. The commit date is repository metadata. It does not establish release freshness, maintainer support, signature validity or security status.
+
+For each GitHub URL, resolve HEAD and request LICENSE, LICENSE.md, LICENSE.txt, license.txt or COPYING at the resulting SHA. For a project with a different naming convention, inspect the project tree and record the relevant file. Check the original and resolved repository identity before adopting any dependency. Source rows and reported terms stay unchanged. The [consistency check](../../tests/test_component_observations.py) validates the source mapping and requires license links to use the recorded commit.
+
+- COMPONENTS-011 points to SourceForge and needs separate retrieval. GitHub could not confirm HEAD for COMPONENTS-075 and COMPONENTS-083. Do not substitute similarly named repositories without establishing provenance.
+- COMPONENTS-034 resolves to an API catalog entry. The lookup found no conventional root license. It cannot establish the terms of the underlying service.
+- COMPONENTS-005, 012, 015, 048 and 078 report a commit date earlier than 2026-01-01. Check supported releases and meaningful fixes separately before selection.
+- COMPONENTS-033 has an MIT file alongside [enterprise terms](https://github.com/novuhq/novu/blob/f5611df6010a6410e9a9257476ad517cda3f3d89/LICENSE-ENTERPRISE) and a [separate proprietary notice](https://github.com/novuhq/novu/blob/f5611df6010a6410e9a9257476ad517cda3f3d89/EE-PACKAGES-LICENSE). Review the boundary of each package.
+- COMPONENTS-043 provides AGPL terms and a [commercial license route](https://github.com/element-hq/synapse/blob/e223e522f4618ace57bacb400eb99330b2525a0f/LICENSE-COMMERCIAL). COMPONENTS-100 has a root file and [source-available provisions](https://github.com/Dokploy/dokploy/blob/d60ee4e3d7523c780cd84742b1a31714d41101c9/LICENSE_PROPRIETARY.md). Record the files and features selected before making a redistribution decision.
+
+The register lists a single starting file per candidate. A complete review needs all applicable notices, dependency versions, security advisories, signatures, subdirectory exceptions, platform terms and qualified review of the intended distribution. No candidate code was added to OpenBillX through this inventory.

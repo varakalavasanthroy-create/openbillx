@@ -89,7 +89,8 @@ def billing_probe(request, shop, outsider):
     store = request("GET", "/stores", shop).json()[0]["id"]
     product = request(
         "POST", "/products", shop, 201,
-        json=dict(sku="STAGED", name="Synthetic tea", price_minor=12000, tax_bps=1800),
+        json=dict(sku="STAGED", name="Synthetic tea", price_minor=12000, tax_bps=1800,
+                  hsn="0902", unit="kg"),
     ).json()["id"]
     line = {"product_id": product, "quantity": "1"}
     request("POST", "/inventory/adjust", shop, 201,
@@ -99,6 +100,13 @@ def billing_probe(request, shop, outsider):
         "items": [dict(product_id=product, price_minor=10001, tax_category="taxable")],
     }
     path = "/pos/prices/" + store
+    unclassified = request(
+        "POST", "/products", shop, 201,
+        json=dict(sku="UNCLASSIFIED", name="Synthetic item", price_minor=100, tax_bps=1800),
+    ).json()
+    incomplete = {**prices, "items": [dict(prices["items"][0], product_id=unclassified["id"])]}
+    rejected = request("PUT", path, keyed(), 409, json=incomplete)
+    assert "HSN" in rejected.json()["detail"]
     headers = keyed()
     listing = request("PUT", path, headers, json=prices).json()
     assert request("PUT", path, headers, json=prices).json() == listing

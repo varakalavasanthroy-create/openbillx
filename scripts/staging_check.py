@@ -13,6 +13,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from urllib.parse import urlsplit
+from zoneinfo import ZoneInfo
 
 import cairocffi as cairo
 import httpx
@@ -78,6 +79,97 @@ def store_probe(request, shop, headers, data, invoice, store):
         "checkout_replays": summary(r[1] for r in times),
         "invoices_after_replay": report["invoice_count"],
     }
+
+
+def billing_probe(request, shop, outsider):
+    """Issue one synthetic held basket and reconcile it using only the public API."""
+    def keyed():
+        return {**shop, "Idempotency-Key": secrets.token_hex(16)}
+
+    store = request("GET", "/stores", shop).json()[0]["id"]
+    product = request(
+        "POST", "/products", shop, 201,
+        json=dict(sku="STAGED", name="Synthetic tea", price_minor=12000, tax_bps=1800),
+    ).json()["id"]
+    line = {"product_id": product, "quantity": "1"}
+    request("POST", "/inventory/adjust", shop, 201,
+            json={**line, "store_id": store, "reason": "Opening stock"})
+    prices = {
+        "name": "Wholesale", "revision": 0,
+        "items": [dict(product_id=product, price_minor=10001, tax_category="taxable")],
+    }
+    path = "/pos/prices/" + store
+    headers = keyed()
+    listing = request("PUT", path, headers, json=prices).json()
+    assert request("PUT", path, headers, json=prices).json() == listing
+    sale = dict(store_id=store, lines=[line], price_list_id=listing["id"], tender="external_pending")
+    draft = request("POST", "/pos/drafts", keyed(), 201, json=sale).json()
+    path = "/pos/drafts/" + draft["id"]
+    request("GET", path, outsider, 404)
+    validate = {"action": "validate", "revision": 1}
+    assert request("POST", path, keyed(), json=validate).json()["state"] == "validated"
+    request("POST", path, keyed(), 409, json=validate)
+    assert not request("GET", "/invoices", shop).json()
+    headers = keyed()
+    issue = {"action": "issue", "revision": 2}
+    issued = request("POST", path, headers, json=issue).json()
+    replay = request("POST", path, headers, json=issue).json()
+    iid = issued["invoice_id"]
+    assert issued["receipt_token"] and replay["invoice_id"] == iid and replay["receipt_token"] is None
+    invoices = request("GET", "/invoices", shop).json()
+    assert len(invoices) == 1 and invoices[0]["total_minor"] == 11801
+
+    bank = "/accounting/bank-entries"
+    deposit = dict(reference="deposit", invoice_id=iid, amount_minor=9000, kind="collection",
+                   currency="INR", fee_minor=100, confirmed=True)
+    request("POST", bank, keyed(), 201, json=deposit)
+    debit = dict(deposit, reference="chargeback", amount_minor=2000, kind="chargeback", fee_minor=0)
+    headers = keyed()
+    assert request("POST", bank, headers, 201, json=debit).json()["net_minor"] == -2000
+    assert request("POST", bank, headers, 201, json=debit).json()["replayed"]
+    request("POST", bank, keyed(), 409, json=dict(debit, reference="excess", amount_minor=7001))
+
+    path = "/accounting/invoices/" + iid
+    body = dict(reason="Price correction", additional_taxable_minor=150, product_id=product,
+                confirmed=True)
+    note = request("POST", path + "/debit", keyed(), 201, json=body).json()
+    assert note["amount_minor"] == 177
+    reverse = path + "/reverse/" + note["id"]
+    credit = dict(reason="Original price confirmed", confirmed=True)
+    assert request("POST", reverse, keyed(), 201, json=credit).json()["reverses"] == note["id"]
+    request("POST", reverse, keyed(), 409, json=credit)
+    cutoff = datetime.now(ZoneInfo("Asia/Kolkata")).date().isoformat()
+    report = request("GET", "/accounting/books", shop, params={"through": cutoff}).json()
+    assert report["balanced"] and report["controls"]["billing_difference_minor"] == 0
+    assert report["statements"]["assets"]["note_receivables"] == 0
+    assert report["cash_basis"]["net_change_minor"] == 6900
+    assert request("GET", "/invoices", shop).json()[0]["snapshot"] == invoices[0]["snapshot"]
+
+    target = "/reports/exports"
+    for fmt in ("csv", "json", "pdf"):
+        headers = keyed()
+        filters = dict(store_id=store, format=fmt, sku="STAGED")
+        job = request("POST", target, headers, 201, json=filters).json()
+        assert request("POST", target, headers, 201, json=filters).json() == job
+        assert job["count"] == 1 and job["state"] == "ready"
+        download = target + "/" + job["id"] + "/download"
+        request("POST", download, outsider, 404, json=filters)
+        request("POST", download, shop, 409, json=dict(filters, sku="OTHER"))
+        export = request("POST", download, shop, json=filters)
+        assert "no-store" in export.headers["cache-control"]
+        if fmt == "json":
+            assert export.json()[0]["number"] == issued["number"]
+        elif fmt == "csv":
+            assert len(export.text.splitlines()) == 2
+        else:
+            assert export.content.startswith(b"%PDF-") and b"%%EOF" in export.content
+    return [
+        "store price list and held sale",
+        "single issue after a lost draft response",
+        "confirmed chargeback and excess reversal rejection",
+        "debit reversal and balanced cash report",
+        "owner-only exports in three formats",
+    ]
 
 
 def full_cart_probe(request, shop):
@@ -602,6 +694,7 @@ def verify(base, origin, secure=True, revocation_cycles=1, profile_stores=False,
                 "field selection and membership revocation",
             ]
         )
+        checks.extend(billing_probe(request, register("Synthetic billing controls"), shop))
         cart = full_cart_probe(request, register("Synthetic full cart")) if full_cart else None
         return {
             **({"full_cart": cart} if cart else {}),

@@ -1173,7 +1173,7 @@
   },
   {
     "path": "docs/ops/deploy.md",
-    "sha256": "2cb785fa436d89d046da98c20cf174757d0f7294419ff9d0ea7b2dadc116bcbb"
+    "sha256": "862102987d15053610e7e0d47211bb493426e58ea13c658888a2b88f146098ef"
   },
   {
     "path": "docs/ops/incident-response.md",
@@ -2573,7 +2573,7 @@
   },
   {
     "path": "scripts/staging_check.py",
-    "sha256": "749f406fc57b2ca88cc5a0e4dca3da1be1abd50339b5384b7c24368f893611dc"
+    "sha256": "41ffb7ccdf3830fdf269b1d3b6a3b1b31f52c4566306247640e2d04752600ba2"
   },
   {
     "path": "scripts/validate_traceability.py",
@@ -2585,7 +2585,7 @@
   },
   {
     "path": "scripts/verify_compose_restart.py",
-    "sha256": "c89f14dbb41ef16418b0e0be86b9545e965e1c8da234812ffce465576b4b9aac"
+    "sha256": "59327b8f39cfc0592c3c8416cb3d16229908326ee5502b7085203d5ae6751ada"
   },
   {
     "path": "scripts/verify_release.py",
@@ -2973,7 +2973,7 @@
   },
   {
     "path": "tests/test_compose_restart.py",
-    "sha256": "ea78a795c39ac8be3acd3479344ff314343b9d1b864cad92c8ffa1a03f294cdc"
+    "sha256": "1e2515696b7f9af19ae3baf87e88f50bb12a87d8ce7103d46b49dfe614bd2f6f"
   },
   {
     "path": "tests/test_contract_gates.py",

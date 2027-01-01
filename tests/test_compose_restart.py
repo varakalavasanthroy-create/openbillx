@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
+from conftest import register
 
 path = Path(__file__).resolve().parents[1] / "scripts/verify_compose_restart.py"
 spec = importlib.util.spec_from_file_location("verify_compose_restart", path)
@@ -34,14 +35,17 @@ def test_compose_restart_rejects_drift_and_reports_only_counts():
     run = {
         "synthetic": True,
         "full_cart": {"items": 200, "balanced": True},
-        "passed": [f"check {n}" for n in range(42)],
+        "passed": [f"check {n}" for n in range(47)],
     }
     report = check.report(state, state, images, images, run, run)
     assert report["matched_documents"] == 1 and report["matched_rows"]["invoices"] == 3
+    assert report["matched_rows"]["bank_entries"] == 3
+    assert report["matched_rows"]["inventory_events"] == 3
     assert "private-id" not in json.dumps(report)
     assert "sensitive-row-digest" not in json.dumps(report)
     for after in [
         {**state, "schema": "0017"},
+        {**state, "tables": {**state["tables"], "bank_entries": (4, "changed")}},
         {**state, "files": {}},
         {**state, "tables": {**state["tables"], "invoices": (3, "different")}},
     ]:
@@ -57,3 +61,21 @@ def test_compose_restart_rejects_drift_and_reports_only_counts():
     ]:
         with pytest.raises(ValueError):
             check.report(state, state, images, images, run, second)
+
+
+def test_billing_restart_probe_on_disposable_api(client):
+    module = importlib.util.spec_from_file_location(
+        "staging_check", path.with_name("staging_check.py")
+    )
+    staging = importlib.util.module_from_spec(module)
+    module.loader.exec_module(staging)
+    merchant = register(client)
+    other = register(client, "another@example.test", "Second shop")
+
+    def request(method, endpoint, headers, code=200, **kwargs):
+        result = client.request(method, "/api/v1" + endpoint, headers=headers, **kwargs)
+        assert result.status_code == code, (method, endpoint.split("/")[1], result.status_code)
+        return result
+
+    checks = staging.billing_probe(request, merchant, other)
+    assert len(set(checks)) == 5

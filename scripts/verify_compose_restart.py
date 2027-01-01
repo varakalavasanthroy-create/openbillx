@@ -18,6 +18,8 @@ TABLES = (
     "invoices",
     "stock_movements",
     "journals",
+    "inventory_events",
+    "bank_entries",
     "refunds",
     "wallet_receipts",
     "documents",
@@ -96,7 +98,7 @@ def report(before, after, images, restarted, first, second):
     for check in (first, second):
         if (
             not check["synthetic"]
-            or len(set(check["passed"])) < 42
+            or len(set(check["passed"])) < 47
             or check["full_cart"]["items"] != 200
             or not check["full_cart"]["balanced"]
         ):

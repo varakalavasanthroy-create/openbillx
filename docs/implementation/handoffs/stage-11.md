@@ -20,7 +20,7 @@ Migration 0011 adds append-only bank postings. Verified collections and refunds 
 
 ## Remaining work
 
-Live gateway, IRP and bank access, external refunds, supplier invoice matching, full period statements, automated settlement feeds, outbound webhooks and ERP adapters remain. Manual recording cannot move funds.
+Live gateway, IRP and bank access, external refunds, supplier invoice matching, full period statements, automated settlement feeds, approved live webhook deployments and ERP adapters remain. Manual recording cannot move funds.
 
 ## Reproduction and evidence
 
@@ -29,3 +29,7 @@ See the [acceptance report and commands](../../release/acceptance-report.md), [r
 ## Billing and reporting update
 
 The [posting rules](../../architecture/accounting-posting-rules.md) cover manual partial chargebacks, linked debit notes and single credit reversals. Books by date displays accrual statements and cash movements with billing and stock controls. This evidence covers local seller records. Partner settlement feeds, tax filing, opening balances and reviewed statutory reporting are outstanding.
+
+## Lifecycle subscriptions
+
+The [optional event relay](../../../integrations/event_relay/README.md) uses a private database per merchant. Operator keys provision read-only topic accounts. The SDK acknowledges owner events after durable reception. The local factory disables callback delivery. Run the synthetic harness with `PYTHONPATH=services/api .venv/bin/pytest -q tests/test_event_relay.py`. Independent review, authorization of each external recipient and deployment of a managed delivery worker remain open.

@@ -1101,7 +1101,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-11.md",
-    "sha256": "8656af4435c0af940977e3dde9f83eb108f5b45e030f208222c195fb1fd56a72"
+    "sha256": "08f216e54c118e6d4902f6b59ac506b2fafdcec54d67de76444474b3a113b217"
   },
   {
     "path": "docs/implementation/handoffs/stage-12.md",
@@ -2249,7 +2249,7 @@
   },
   {
     "path": "integrations/README.md",
-    "sha256": "32cdc37e90554fa494b81258b8fe14525240b2f80f6b8b673b14904faa60f73c"
+    "sha256": "33514046b2d0a9d1ef70a76e877a93ee467625e05cb5458108239483cd81a02e"
   },
   {
     "path": "integrations/account-aggregator/README.md",
@@ -2274,6 +2274,30 @@
   {
     "path": "integrations/account-aggregator/server.py",
     "sha256": "7f82f243be697a87a5e342ecf4c3f61aa9bdcb64f31277e553ffaac524472a05"
+  },
+  {
+    "path": "integrations/event_relay/README.md",
+    "sha256": "ac25579bf7e46bcfec2f4a1b5e4565825ab4e9a9f47a64bc41dc3753699f6b61"
+  },
+  {
+    "path": "integrations/event_relay/__init__.py",
+    "sha256": "df3127a86b719b69f822106076749a52e551f1d7dc8dff696d6131eddc030786"
+  },
+  {
+    "path": "integrations/event_relay/delivery.py",
+    "sha256": "d2f4f67d91dea17de92baf6b657acab8260b2ae82825d6f8e43e4e8f92585ac3"
+  },
+  {
+    "path": "integrations/event_relay/local.py",
+    "sha256": "7667d1c9cd6c71ab531e94e44f055db9d368f433e964a2d11bcc702a5852c376"
+  },
+  {
+    "path": "integrations/event_relay/sdk.py",
+    "sha256": "8f829ff2fe1ea9d172b55f4a34f6e175f80ea2ac566ca0579a999c9eae63a645"
+  },
+  {
+    "path": "integrations/event_relay/service.py",
+    "sha256": "6475daa7795ad6b833eadce6ed0130076616cae68b5b2b3fdc94eddb68ff8736"
   },
   {
     "path": "integrations/invoice-comparison.csv",
@@ -2930,6 +2954,10 @@
   {
     "path": "tests/test_engagement.py",
     "sha256": "c88d19c645b9a0a438ebed1c4d9d6c953b7b7c0084606f62b3f5539274608a8c"
+  },
+  {
+    "path": "tests/test_event_relay.py",
+    "sha256": "2e72407b711f0f19b8a00122e9bf4c1e4bb503e382afeac6c044a209fd96ecb4"
   },
   {
     "path": "tests/test_export_jobs.py",

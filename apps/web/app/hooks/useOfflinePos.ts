@@ -301,12 +301,7 @@ export function useOfflinePos(session: Session) {
     if (!selected) return;
     const current = profileRevision.current;
     try {
-      await enableOfflineWorkspace(
-        profile,
-        tenant,
-        selected,
-        products,
-      );
+      await enableOfflineWorkspace(profile, tenant, selected, products);
       if (current !== profileRevision.current) {
         await clearOfflineWorkspace();
         return;
@@ -323,7 +318,14 @@ export function useOfflinePos(session: Session) {
       .catch(tell);
   }
 
-  return { enableOffline, disableOffline, finishSale, provisionalTotal, sale, sync };
+  return {
+    enableOffline,
+    disableOffline,
+    finishSale,
+    provisionalTotal,
+    sale,
+    sync,
+  };
 }
 
 export type OfflinePos = ReturnType<typeof useOfflinePos>;

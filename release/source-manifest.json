@@ -29,7 +29,7 @@
   },
   {
     "path": ".github/workflows/ci.yml",
-    "sha256": "3b2edc160e846c10501866a537a31cf464923d8f47663b9507b6ae1259b5638f"
+    "sha256": "1e5a897d6cb30e19589b24bcfca1bd8de574112dade3905908bf074f65666e32"
   },
   {
     "path": ".github/workflows/compose-restart.yml",
@@ -669,31 +669,31 @@
   },
   {
     "path": "apps/web/app/components/AccountingReportsTab.tsx",
-    "sha256": "687f3afb00e916c3b2b2732a3139f2c39b8016afaba28e3be57c17aab139ed06"
+    "sha256": "ce21f99869f9f9c760b7a3083a36c070eac145de8434f17c22078300807fcced"
   },
   {
     "path": "apps/web/app/components/AuthGate.tsx",
-    "sha256": "192dcfbc06710fd907aa3bee6a7059bcd10b59e3a7d5ddbd2503aa4191fb13cd"
+    "sha256": "6ce98ade916c5b3806ae82f013483c1e73a2d62cb5ef7cd419cba4f0cee08018"
   },
   {
     "path": "apps/web/app/components/CatalogInventoryTab.tsx",
-    "sha256": "51e8811d9cd3965cc32dc110db9e9ac6858036cc3b9b67f3f12ea5d623c904fd"
+    "sha256": "d1ff6ac33c38c8a35d064a0ac35f8300915b99f2a32b6cce51caeffe854fe402"
   },
   {
     "path": "apps/web/app/components/ConsumerWalletTab.tsx",
-    "sha256": "02726b74e6620e55e98f3ed6477484d3838d565abb30c5cab756db40af958655"
+    "sha256": "634a354d08b095f32e099bda3a80e437622b5aa9bc9404b5c2df491fd650e531"
   },
   {
     "path": "apps/web/app/components/CrmLoyaltyTab.tsx",
-    "sha256": "a0481e6eb316e090745a8ae52e78a604c831d4df6a5a0fc5f4ad8603716a928a"
+    "sha256": "c591649549ca758a62aa911b07a830643140f541fe4f83cd0a5dc5ddb9072a40"
   },
   {
     "path": "apps/web/app/components/InvoicesRegisterTab.tsx",
-    "sha256": "083dd6d463e43df9f89058a4342874b402e587e99801fd8270f94307f9fe7e79"
+    "sha256": "b10341447cb8612490f5879f3b022b3e2ddd807af6da6220781913a8c8b92d1e"
   },
   {
     "path": "apps/web/app/components/PosCheckoutTab.tsx",
-    "sha256": "aa092189cef3873be175269f157fc2a953a63e94dc3bee368009313e854454b3"
+    "sha256": "54acb4ebd9c3105cce5b4386e4ccfef2f4e9acb9864c0333ac1da35ce7c90608"
   },
   {
     "path": "apps/web/app/demand.tsx",
@@ -725,11 +725,11 @@
   },
   {
     "path": "apps/web/app/hooks/useOfflinePos.ts",
-    "sha256": "b35530526a88936ebe7019f26fa3eac14b311f79706f3d995b34ddf31d6395b1"
+    "sha256": "070109b3329065140d46812fc0435a99c37db413996f398b16f9a7a711eece69"
   },
   {
     "path": "apps/web/app/hooks/useSession.ts",
-    "sha256": "458dc50dba038139271aaa2f3a0d470c48b71d632c382d33845242ca8a3db31c"
+    "sha256": "2bc95e6b5ad295d30ec86fd26b226443374eb87ec133747d6e5db8586621c245"
   },
   {
     "path": "apps/web/app/identity-settings.tsx",
@@ -3205,7 +3205,7 @@
   },
   {
     "path": "tests/test_private_expenses.py",
-    "sha256": "81685130f7d8c252a35d6e90a39e2f7fb4dfbbd2681957c83558d12e9eeb6fac"
+    "sha256": "a2e87da315d6af56d6eaaffeeaf69268e68e95a9a1580fdd43d6d46c9bcd32c3"
   },
   {
     "path": "tests/test_private_files.py",
@@ -3261,7 +3261,7 @@
   },
   {
     "path": "tests/test_stage_evidence.py",
-    "sha256": "2d371172818269d431e957eb6ca4dc7988feb2a5319ebaa82dbb9988eda38587"
+    "sha256": "7cc890a46801cab84190b970ace3069e2989c2dd071451b2b17f3ca3abfd3889"
   },
   {
     "path": "tests/test_stage_workflows.py",

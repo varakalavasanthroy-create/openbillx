@@ -225,8 +225,7 @@ export function ConsumerWalletTab({ session }: Props) {
                     body: JSON.stringify(purchase),
                   });
                   if (
-                    (suggestion.duplicates.length ||
-                      suggestion.truncated) &&
+                    (suggestion.duplicates.length || suggestion.truncated) &&
                     !window.confirm(
                       suggestion.duplicates.length
                         ? "This merchant, date and amount match another purchase in your wallet. Save a separate purchase?"
@@ -284,11 +283,7 @@ export function ConsumerWalletTab({ session }: Props) {
                   name="category"
                   required={false}
                 />
-                <Field
-                  label="Notes · optional"
-                  name="notes"
-                  required={false}
-                />
+                <Field label="Notes · optional" name="notes" required={false} />
                 <button className="primary full">Save purchase</button>
               </Form>
             </Panel>

@@ -6,10 +6,7 @@ import { signalSessionChanged, type Session } from "../hooks/useSession";
 type Props = {
   session: Pick<
     Session,
-    | "registering"
-    | "setRegistering"
-    | "error"
-    | "loadProfile"
+    "registering" | "setRegistering" | "error" | "loadProfile"
   >;
 };
 
@@ -30,8 +27,8 @@ export function AuthGate({ session }: Props) {
             Better records.
           </h1>
           <p>
-            A home for your store’s sales and your customers’ receipts. Built
-            to keep the everyday simple.
+            A home for your store’s sales and your customers’ receipts. Built to
+            keep the everyday simple.
           </p>
           <div className="paper">
             <span>YOUR NEXT CHAPTER</span>
@@ -65,8 +62,8 @@ export function AuthGate({ session }: Props) {
               payment details and customer records out of the demo.
             </p>
             <p>
-              Merchants record sales and stock. Customers can claim receipts
-              in a separate wallet. A receipt link grants access to its holder
+              Merchants record sales and stock. Customers can claim receipts in
+              a separate wallet. A receipt link grants access to its holder
               until it expires or is revoked.
             </p>
             <p>

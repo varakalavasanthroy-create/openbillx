@@ -106,18 +106,14 @@ export function PosCheckoutTab({ session, checkout }: Props) {
         <section className="queue">
           <div>
             <strong>
-              {queue.length} provisional{" "}
-              {queue.length === 1 ? "sale" : "sales"} on this device
+              {queue.length} provisional {queue.length === 1 ? "sale" : "sales"}{" "}
+              on this device
             </strong>
             <p>
-              Invoices are issued after the server confirms stock and
-              totals.
+              Invoices are issued after the server confirms stock and totals.
             </p>
           </div>
-          <button
-            disabled={busy || !online || offlineRestored}
-            onClick={sync}
-          >
+          <button disabled={busy || !online || offlineRestored} onClick={sync}>
             Sync now
           </button>
           {queue.map((row) => (
@@ -134,9 +130,8 @@ export function PosCheckoutTab({ session, checkout }: Props) {
                 onClick={() => {
                   const lines = row.sale.lines.map((item, index) => {
                     const name =
-                      products.find(
-                        (product) => product.id === item.product_id,
-                      )?.name || "Item " + (index + 1);
+                      products.find((product) => product.id === item.product_id)
+                        ?.name || "Item " + (index + 1);
                     const price = item.quote
                       ? " at " + money(item.quote.price_minor) + " per unit"
                       : "";
@@ -190,8 +185,8 @@ export function PosCheckoutTab({ session, checkout }: Props) {
         ["owner", "manager", "cashier"].includes(role) && (
           <Panel title="Offline checkout">
             <p>
-              Save this store catalog on this device for 24 hours. Sales
-              saved offline stay provisional until you reconnect.
+              Save this store catalog on this device for 24 hours. Sales saved
+              offline stay provisional until you reconnect.
             </p>
             <button
               disabled={catalogStore !== store || !products.length}
@@ -199,11 +194,7 @@ export function PosCheckoutTab({ session, checkout }: Props) {
             >
               Enable offline checkout
             </button>
-            <button
-              onClick={disableOffline}
-            >
-              Remove offline catalog
-            </button>
+            <button onClick={disableOffline}>Remove offline catalog</button>
           </Panel>
         )}
       {view === "Checkout" &&
@@ -249,17 +240,12 @@ export function PosCheckoutTab({ session, checkout }: Props) {
                 id="catalog-search"
                 aria-keyshortcuts="Alt+F"
                 onKeyDown={(event) => {
-                  if (
-                    event.key !== "Enter" ||
-                    event.repeat ||
-                    !search.trim()
-                  )
+                  if (event.key !== "Enter" || event.repeat || !search.trim())
                     return;
                   event.preventDefault();
                   const item = products.find(
                     (p) =>
-                      p.barcode === search.trim() ||
-                      p.sku === search.trim(),
+                      p.barcode === search.trim() || p.sku === search.trim(),
                   );
                   if (!item || Number(item.stock) <= 0) {
                     setError("Scan an in-stock SKU or barcode.");
@@ -278,8 +264,8 @@ export function PosCheckoutTab({ session, checkout }: Props) {
               />
             </label>
             <p className="fine-print">
-              Alt + F to search · Enter to add an exact SKU or barcode · Alt
-              + Q for quantity
+              Alt + F to search · Enter to add an exact SKU or barcode · Alt + Q
+              for quantity
             </p>
             <div className="product-grid">
               {products
@@ -384,8 +370,7 @@ export function PosCheckoutTab({ session, checkout }: Props) {
                               ?.price_minor || 0,
                           )}{" "}
                           each,{" "}
-                          {products.find((row) => row.id === id)
-                            ?.tax_inclusive
+                          {products.find((row) => row.id === id)?.tax_inclusive
                             ? "including tax"
                             : "before tax"}
                         </small>
@@ -488,9 +473,7 @@ export function PosCheckoutTab({ session, checkout }: Props) {
                     <option value="external_pending">
                       Unpaid · collect later
                     </option>
-                    <option value="practice">
-                      Sandbox · practice only
-                    </option>
+                    <option value="practice">Sandbox · practice only</option>
                   </select>
                 </label>
                 <label className="field">
@@ -569,9 +552,7 @@ export function PosCheckoutTab({ session, checkout }: Props) {
               totals &&
               !practice &&
               Object.keys(cart).length > 0 &&
-              Object.keys(cart).every((id) =>
-                products.some((p) => p.id === id),
-              )
+              Object.keys(cart).every((id) => products.some((p) => p.id === id))
                 ? sale()
                 : null
             }

@@ -370,7 +370,11 @@ export function useSession() {
       merchantScope?: string,
     ) {
       try {
-        const data = await api<T>(path, { signal: controller.signal }, merchantScope);
+        const data = await api<T>(
+          path,
+          { signal: controller.signal },
+          merchantScope,
+        );
         if (current()) update(data);
       } catch (reason) {
         if (current()) throw reason;

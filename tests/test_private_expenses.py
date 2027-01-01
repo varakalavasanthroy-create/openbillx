@@ -247,15 +247,17 @@ def test_expired_invitation_and_receipt_never_create_membership_or_claim(
     import time
     from types import SimpleNamespace
 
-    from grove import main, wallet_groups
+    from grove import http_helpers, wallet_groups
+    from grove.routers import pos
 
     seller, _, _, sale = shop
     guest = register(client, "recipient@example.test", None)
     now = int(time.time())
     clock = SimpleNamespace(time=lambda: now, monotonic=time.monotonic)
-    monkeypatch.setattr(main, "time", clock)
+    monkeypatch.setattr(pos, "time", clock)
+    monkeypatch.setattr(http_helpers, "time", clock)
     monkeypatch.setattr(wallet_groups, "time", clock)
-    monkeypatch.setattr(main, "RECEIPT_TTL", 86400)
+    monkeypatch.setattr(pos, "RECEIPT_TTL", 86400)
     invoice = checkout(client, seller, sale)
     invite = {"email": "recipient@example.test", "label": "Reader", "group_name": "Home"}
     first = client.post(GROUP + "/invitations", headers=seller, json=invite).json()

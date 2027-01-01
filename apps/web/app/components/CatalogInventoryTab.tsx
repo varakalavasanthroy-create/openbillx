@@ -204,13 +204,13 @@ export function CatalogInventoryTab({ session }: Props) {
                       batches and expiry dates
                     </label>
                     <p>
-                      Enter prices and costs per base unit. Each sale uses
-                      the earliest unexpired batch with enough units.
+                      Enter prices and costs per base unit. Each sale uses the
+                      earliest unexpired batch with enough units.
                     </p>
                   </details>
                   <label>
-                    <input name="track_cost" type="checkbox" /> Track
-                    average cost per store
+                    <input name="track_cost" type="checkbox" /> Track average
+                    cost per store
                   </label>
                   <p className="fine-print">
                     Choose at creation. Costed products require a cost for

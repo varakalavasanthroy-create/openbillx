@@ -430,13 +430,16 @@ def test_link_expiry_and_rotation(client, shop, monkeypatch):
     import time
     from types import SimpleNamespace
 
-    from grove import main
+    from grove import http_helpers
+    from grove.routers import pos
     from test_workflows import checkout
 
     h, _, _, sale = shop
     now = int(time.time())
-    monkeypatch.setattr(main, "time", SimpleNamespace(time=lambda: now, monotonic=time.monotonic))
-    monkeypatch.setattr(main, "RECEIPT_TTL", 90)
+    clock = SimpleNamespace(time=lambda: now, monotonic=time.monotonic)
+    monkeypatch.setattr(pos, "time", clock)
+    monkeypatch.setattr(http_helpers, "time", clock)
+    monkeypatch.setattr(pos, "RECEIPT_TTL", 90)
     invoice = checkout(client, h, sale)
     token = invoice["receipt_token"]
     assert len(token) >= 40 and invoice["receipt_expires"] == now + 90

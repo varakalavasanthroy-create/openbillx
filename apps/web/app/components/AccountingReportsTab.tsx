@@ -154,16 +154,16 @@ export function AccountingReportsTab({ session }: Props) {
                 <button className="button">Apply filters</button>
               </form>
               <small>
-                Sales, invoice count and credits use the original issue date
-                in India and include later returns. Recent sales and stock
-                stay unfiltered.
+                Sales, invoice count and credits use the original issue date in
+                India and include later returns. Recent sales and stock stay
+                unfiltered.
               </small>
             </details>
           )}
           {(reportRange.start || reportRange.end || reportRange.local) && (
             <p role="status">
-              {reportRange.local ? "Current store" : "All assigned stores"}{" "}
-              · {reportRange.start || "First invoice"} to{" "}
+              {reportRange.local ? "Current store" : "All assigned stores"} ·{" "}
+              {reportRange.start || "First invoice"} to{" "}
               {reportRange.end || "today"}
             </p>
           )}
@@ -245,9 +245,7 @@ export function AccountingReportsTab({ session }: Props) {
                       <div>
                         <strong>{row.number}</strong>
                         <small>
-                          {new Date(row.created_at).toLocaleDateString(
-                            "en-IN",
-                          )}
+                          {new Date(row.created_at).toLocaleDateString("en-IN")}
                         </small>
                       </div>
                       <div className="right">
@@ -275,8 +273,8 @@ export function AccountingReportsTab({ session }: Props) {
                 can keep.
               </h2>
               <p>
-                Every checkout creates a private QR receipt. Customers can
-                save it to their own wallet.
+                Every checkout creates a private QR receipt. Customers can save
+                it to their own wallet.
               </p>
               <button onClick={() => setView("Checkout")}>
                 Open checkout <span aria-hidden="true">→</span>
@@ -313,9 +311,7 @@ export function AccountingReportsTab({ session }: Props) {
                 ))}
               </div>
             ) : (
-              <Empty>
-                Add products and opening stock to start selling.
-              </Empty>
+              <Empty>Add products and opening stock to start selling.</Empty>
             )}
           </Panel>
         </>
@@ -351,9 +347,9 @@ export function AccountingReportsTab({ session }: Props) {
               </Empty>
             )}
             <p className="fine-print">
-              Accrual records include cost of goods sold for costed
-              products. Supplier invoices and statutory reports require
-              further implementation and accounting review.
+              Accrual records include cost of goods sold for costed products.
+              Supplier invoices and statutory reports require further
+              implementation and accounting review.
             </p>
           </Panel>
           {["owner", "accountant"].includes(role) && (

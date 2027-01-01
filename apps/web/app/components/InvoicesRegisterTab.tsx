@@ -44,10 +44,9 @@ export function InvoicesRegisterTab({ session }: Props) {
               onClick={async (event) => {
                 event.preventDefault();
                 try {
-                  const response = await fetch(
-                    "/api/v1/export/invoices.csv",
-                    { headers: { "X-Tenant": tenant } },
-                  );
+                  const response = await fetch("/api/v1/export/invoices.csv", {
+                    headers: { "X-Tenant": tenant },
+                  });
                   if (!response.ok) throw new Error("Export failed");
                   const url = URL.createObjectURL(await response.blob());
                   const link = document.createElement("a");
@@ -165,16 +164,10 @@ export function InvoicesRegisterTab({ session }: Props) {
               </tbody>
             </table>
           </div>
-          {!invoices.length && (
-            <Empty>Issued invoices will appear here.</Empty>
-          )}
+          {!invoices.length && <Empty>Issued invoices will appear here.</Empty>}
           {lastReceipt && (
             <p className="receipt-link">
-              <a
-                href={"/r/" + lastReceipt}
-                target="_blank"
-                rel="noreferrer"
-              >
+              <a href={"/r/" + lastReceipt} target="_blank" rel="noreferrer">
                 Open latest receipt link →
               </a>
             </p>

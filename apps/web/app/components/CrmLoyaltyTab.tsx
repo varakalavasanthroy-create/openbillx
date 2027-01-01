@@ -59,16 +59,13 @@ export function CrmLoyaltyTab({ session }: Props) {
                   <div>
                     <strong>{row.name}</strong>
                     <small>
-                      {row.contact || "No contact details"} ·{" "}
-                      {row.purchases} purchases{" "}
-                      {row.segment &&
-                        " · " + row.segment.replaceAll("_", " ")}
+                      {row.contact || "No contact details"} · {row.purchases}{" "}
+                      purchases{" "}
+                      {row.segment && " · " + row.segment.replaceAll("_", " ")}
                     </small>
                   </div>
                   <div className="right">
-                    {row.points !== null && (
-                      <strong>{row.points} pts</strong>
-                    )}
+                    {row.points !== null && <strong>{row.points} pts</strong>}
                     {row.net_spend_minor !== undefined && (
                       <small>
                         Net spend {money(row.net_spend_minor)}
@@ -103,9 +100,7 @@ export function CrmLoyaltyTab({ session }: Props) {
                               }
                             }}
                           >
-                            {granted
-                              ? "Record consent"
-                              : "Withdraw consent"}
+                            {granted ? "Record consent" : "Withdraw consent"}
                           </button>
                         ))}
                       </>
@@ -192,9 +187,7 @@ export function CrmLoyaltyTab({ session }: Props) {
                             "/campaigns/" +
                               row.id +
                               "/state?state=" +
-                              (row.status === "paused"
-                                ? "resume"
-                                : "pause"),
+                              (row.status === "paused" ? "resume" : "pause"),
                             { method: "POST" },
                             tenant,
                           );
@@ -260,11 +253,9 @@ export function CrmLoyaltyTab({ session }: Props) {
               <label className="field">
                 Test channel
                 <select name="channel">
-                  {["local", "email", "sms", "whatsapp", "push"].map(
-                    (c) => (
-                      <option key={c}>{c}</option>
-                    ),
-                  )}
+                  {["local", "email", "sms", "whatsapp", "push"].map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
                 </select>
               </label>
               <Field label="Campaign title" name="title" />
@@ -289,25 +280,23 @@ export function CrmLoyaltyTab({ session }: Props) {
                   <option value="high_value">
                     High value · ₹1,000 or more
                   </option>
-                  <option value="regular">
-                    Regular · 2 or more purchases
-                  </option>
+                  <option value="regular">Regular · 2 or more purchases</option>
                   <option value="new">New · 1 purchase</option>
                   <option value="lapsed">Lapsed · over 90 days</option>
                   <option value="no_purchase">No purchases</option>
                 </select>
               </label>
               <small>
-                Returns reduce spend. Lapsed takes priority, then high
-                value, then frequency.
+                Returns reduce spend. Lapsed takes priority, then high value,
+                then frequency.
               </small>
               <label className="field">
                 Message
                 <textarea name="message" required maxLength={1000} />
               </label>
               <p className="fine-print">
-                Enable local messaging in Integrations before scheduling.
-                Every channel runs in the local sandbox.
+                Enable local messaging in Integrations before scheduling. Every
+                channel runs in the local sandbox.
               </p>
               <button className="primary full">Save campaign</button>
             </Form>
@@ -328,9 +317,7 @@ export function CrmLoyaltyTab({ session }: Props) {
             }}
             key={
               tenant +
-              JSON.stringify(
-                campaigns.map((c) => [c.id, c.status, c.reviewed]),
-              )
+              JSON.stringify(campaigns.map((c) => [c.id, c.status, c.reviewed]))
             }
             tenant={tenant}
             owner={role === "owner"}

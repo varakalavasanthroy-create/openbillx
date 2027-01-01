@@ -3,6 +3,42 @@ on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
+  receipt-dependencies:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.14'
+      - name: Audit the proposed receipt renderer and collect distribution notices
+        run: |
+          cp requirements.lock "$RUNNER_TEMP/receipt.lock"
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.lock
+          .venv/bin/pip install --only-binary=:all: "reportlab==5.1.3" "pillow==13.0.0"
+          printf 'reportlab==5.1.3\npillow==13.0.0\n' >> "$RUNNER_TEMP/receipt.lock"
+          .venv/bin/pip check
+          .venv/bin/python scripts/license_inventory.py
+          .venv/bin/python - <<'PY'
+          import csv, json, pathlib
+          rows = list(csv.reader(open("docs/compliance/python-dependencies.csv")))
+          notice = pathlib.Path("THIRD_PARTY_LICENSES.md").read_text()
+          for lib in ["pillow", "reportlab"]:
+              row = next(r for r in rows if r[0].lower() == lib)
+              start = notice.index("\n## " + row[0] + " " + row[1] + "\n")
+              print("OBX_NOTICE=" + json.dumps([row,notice[start:notice.index("\n## ",start+1)]]))
+          PY
+          .venv/bin/pip-audit -r "$RUNNER_TEMP/receipt.lock" --disable-pip --no-deps -f json -o "$RUNNER_TEMP/audit.json" || test "$?" = 1
+          .venv/bin/python -c 'import json,sys; print("OBX_audit="+json.dumps(json.load(open(sys.argv[1]))))' "$RUNNER_TEMP/audit.json"
+          .venv/bin/pip-audit -r "$RUNNER_TEMP/receipt.lock" --disable-pip --no-deps -f cyclonedx-json -o "$RUNNER_TEMP/sbom.json"
+          python - <<'PY'
+          import json, pathlib, os
+          for name in ("audit","sbom"):
+              print("OBX_"+name+"="+json.dumps(json.loads((pathlib.Path(os.environ["RUNNER_TEMP"])/(name+".json")).read_text())))
+          PY
   api:
     runs-on: ubuntu-latest
     services:
@@ -78,19 +114,6 @@ jobs:
           node-version: '24.22.3'
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Show formatting differences for the extracted client modules
-        run: |
-          python - <<'PY'
-          import difflib, json, pathlib, subprocess
-          root = pathlib.Path("apps/web/app")
-          for path in [root/"page.tsx", *root.glob("components/*.tsx"), *root.glob("hooks/*.ts")]:
-              before = path.read_text().splitlines()
-              after = subprocess.check_output(["node_modules/.bin/prettier", str(path)], text=True).splitlines()
-              changes = [[a,b,after[c:d]] for tag,a,b,c,d in difflib.SequenceMatcher(None,before,after,autojunk=False).get_opcodes() if tag != 'equal']
-              if changes:
-                  print("OBX_FORMAT=" + json.dumps([str(path),changes]))
-          PY
-      - run: npx tsc -p apps/web --noEmit --noUnusedLocals --noUnusedParameters
       - run: npm run lint:web
       - run: npm run typecheck
       - run: npm run test:web

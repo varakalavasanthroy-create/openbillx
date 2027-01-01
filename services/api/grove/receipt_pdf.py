@@ -26,25 +26,45 @@ def pdf_bytes(snapshot, format="a4", link=None):
     surface = cairo.PDFSurface(stream, width, height)
     surface.set_metadata(cairo.PDF_METADATA_TITLE, "Receipt " + snapshot["number"])
     surface.set_metadata(cairo.PDF_METADATA_CREATE_DATE, snapshot["issued_on"])
-    page = cairo.Context(surface)
-    page.select_font_face("DejaVu Sans")
-    page.set_font_size(size)
+
+    def start_page():
+        # Cairo can discard drawing operations if a PDF page is resized after
+        # drawing starts. Record each page, then set its size before painting.
+        recording = cairo.RecordingSurface(cairo.CONTENT_COLOR_ALPHA, (0, 0, width, height))
+        context = cairo.Context(recording)
+        context.select_font_face("DejaVu Sans")
+        context.set_font_size(size)
+        return context
+
+    page = start_page()
     y = margin
 
+    def finish_page():
+        if thermal:
+            surface.set_size(width, min(height, y + margin))
+        target = cairo.Context(surface)
+        target.set_source_surface(page.get_target())
+        target.paint()
+        target.show_page()
+
     def reserve(points):
-        nonlocal y
+        nonlocal y, page
         if y + points > height - margin:
-            page.show_page()
+            finish_page()
+            page = start_page()
             y = margin
             write("Continued " + snapshot["number"])
 
     def write(value, bold=False):
         nonlocal y
         value = " ".join(str(value).replace("\x00", "").split())
-        page.select_font_face("DejaVu Sans", cairo.FONT_SLANT_NORMAL,
-                              cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL)
         while value:
             reserve(size + 5)
+            page.select_font_face(
+                "DejaVu Sans",
+                cairo.FONT_SLANT_NORMAL,
+                cairo.FONT_WEIGHT_BOLD if bold else cairo.FONT_WEIGHT_NORMAL,
+            )
             # Split at a measured boundary, including long unbroken serials.
             low, high = 1, len(value)
             while low < high:
@@ -129,7 +149,6 @@ def pdf_bytes(snapshot, format="a4", link=None):
         page.fill()
         page.restore()
         y += side
-    if thermal:
-        surface.set_size(width, y + margin)
+    finish_page()
     surface.finish()
     return stream.getvalue()

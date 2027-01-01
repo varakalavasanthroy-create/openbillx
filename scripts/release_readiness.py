@@ -362,6 +362,11 @@ def quality_checks(pins):
     ):
         issues.append("SQLite restore comparison failed")
     postgres = (base / "postgres-restore.txt").read_text()
+    # The API readiness probe and the restore drill must agree on the deployed revision.
+    entrypoint = ROOT / "services/api/grove/main.py"
+    schema = re.findall(r'^SCHEMA = "(\d+)"$', entrypoint.read_text(), re.MULTILINE)
+    migrations = re.findall(r"^Migration (.*)$", postgres, re.MULTILINE)
+    policy_counts = re.findall(r"^(.*) public schema policies$", postgres, re.MULTILINE)
     restored = set(re.findall(r"^(\w+) [1-9]\d* rows matched$", postgres, re.MULTILINE))
     if (
         not {
@@ -404,8 +409,11 @@ def quality_checks(pins):
             "provision_actions",
         }
         <= restored
-        or "Migration 0022" not in postgres.splitlines()
-        or "93 public schema policies" not in postgres.splitlines()
+        or len(schema) != 1
+        or migrations != schema
+        or policy_counts != ["93"]
+        or "Restored invoice cess and device warranty verified" not in postgres.splitlines()
+        or "Restored OCR retry schema verified" not in postgres.splitlines()
     ):
         issues.append("PostgreSQL restore must cover the reviewed schema and private tables")
     return issues

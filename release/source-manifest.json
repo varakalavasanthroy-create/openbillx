@@ -1121,7 +1121,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-05.md",
-    "sha256": "05cfad74f3c045f367a9ce568b665e901bc1026c9585be94892ca2b55f5d782a"
+    "sha256": "afbc2db5e57708ab3f7c45437bd50451baa1f729225ac7ddc618582f5e7e31f2"
   },
   {
     "path": "docs/implementation/handoffs/stage-06.md",
@@ -1153,7 +1153,7 @@
   },
   {
     "path": "docs/implementation/handoffs/stage-13.md",
-    "sha256": "7c47714c301b7a07ebf13ef83a4b3483683cfe21f181a57e2807619ab6f46ee0"
+    "sha256": "83490da4937ebd4d63825603f82ed34edbdb1c8f56f577887862cbfa006b4b46"
   },
   {
     "path": "docs/implementation/handoffs/stage-14.md",
@@ -1217,7 +1217,7 @@
   },
   {
     "path": "docs/ops/deploy.md",
-    "sha256": "862102987d15053610e7e0d47211bb493426e58ea13c658888a2b88f146098ef"
+    "sha256": "3787e3aca4afed1db94babefb3ed3976d09ebd018a0edc7ee510208f79389f71"
   },
   {
     "path": "docs/ops/incident-response.md",
@@ -1505,7 +1505,7 @@
   },
   {
     "path": "docs/quality/postgres-restore.txt",
-    "sha256": "fc7ff81096bea3fcb6a18ed1c0b4d35b3e369b55c62d32e907d2ebc377b4099e"
+    "sha256": "38cf0492ea5649b342b20e801cd3d147ac5501c35a6d9be06723470449609a84"
   },
   {
     "path": "docs/quality/postgres-tests.xml",
@@ -1709,7 +1709,7 @@
   },
   {
     "path": "docs/requirements/delta.csv",
-    "sha256": "a62bcff11ca01d0c99942ac071e610498f0bbd319ca143fbb1d3ec64886c1bd8"
+    "sha256": "36ab15178dfaa1eed758b6e9e687d6f851125a772337bcbc136782ede09c74c2"
   },
   {
     "path": "docs/requirements/domain-keys.csv",
@@ -1757,7 +1757,7 @@
   },
   {
     "path": "docs/requirements/source-matrix.csv",
-    "sha256": "61af70ebec519d68e9b67844f1e3b31c24cdfbf9d257a118f2cd3d1dc6756997"
+    "sha256": "988da7b8e20566911eca3023df58ad16f26a28f6fed5750850b547fb315968d7"
   },
   {
     "path": "docs/requirements/traceability.csv",
@@ -1769,11 +1769,11 @@
   },
   {
     "path": "docs/requirements/user-stories/GAP-002.md",
-    "sha256": "48afc27d1e1ac850699fd5dd75f2396f1ce845c967fd15002c3933019718d91e"
+    "sha256": "2298f01ea3770351318db257a871796945191ddea1ef53feaee69631d5581ebd"
   },
   {
     "path": "docs/requirements/user-stories/GAP-003.md",
-    "sha256": "66ab724f58da9b03511bd524879ded22a0994b8bdf9fb7c577448646dd03e1af"
+    "sha256": "0e23949e445b4ff9fcc37841b7863df09fefb1ea6c83d4ee354c758750ed81c5"
   },
   {
     "path": "docs/requirements/user-stories/GAP-004.md",
@@ -2533,7 +2533,7 @@
   },
   {
     "path": "scripts/check_postgres_recovery.sh",
-    "sha256": "6a3bd3eea87c5eea9475838109c7679d069b632fac71f4b4e0106248f3fe4d15"
+    "sha256": "bc710d976e0a22f7abbc707ef1fa22180f4679c41541bebc6f78501e4484ec34"
   },
   {
     "path": "scripts/check_secrets.sh",
@@ -2605,7 +2605,7 @@
   },
   {
     "path": "scripts/release_readiness.py",
-    "sha256": "8c8427cee94d73d8e4f0cb79a435cca40f00a7cf4f8f821a056f3295eba8ef0d"
+    "sha256": "1ba8af55e00db6c0db9822157a454b26fe1f75b8c32cdf779afe04bd5298be01"
   },
   {
     "path": "scripts/report_coverage.py",
@@ -2653,7 +2653,7 @@
   },
   {
     "path": "scripts/verify_compose_restart.py",
-    "sha256": "59327b8f39cfc0592c3c8416cb3d16229908326ee5502b7085203d5ae6751ada"
+    "sha256": "ebbacde72ee0ae8bfaf80fdea0bebc15e5cda2673c927e77f249e6a3a32f6b65"
   },
   {
     "path": "scripts/verify_release.py",
@@ -2801,7 +2801,7 @@
   },
   {
     "path": "services/api/grove/receipt_pdf.py",
-    "sha256": "92042191a5e82a446612e5bf592c4d1606363752aa693e70e69ebb71efe1bd1b"
+    "sha256": "6382a6ed50998cc2d0cbde38fb210500ef0e30616e547169bf4178e95f2319fc"
   },
   {
     "path": "services/api/grove/rewards.py",
@@ -3109,7 +3109,7 @@
   },
   {
     "path": "tests/test_compose_restart.py",
-    "sha256": "1e2515696b7f9af19ae3baf87e88f50bb12a87d8ce7103d46b49dfe614bd2f6f"
+    "sha256": "c28787184a791a5c784f2c4f79359b9202e31cdfb3150c334368014eeef24515"
   },
   {
     "path": "tests/test_contract_gates.py",
@@ -3249,7 +3249,7 @@
   },
   {
     "path": "tests/test_release_readiness.py",
-    "sha256": "b7d6674e5ea98ad3bce2deb631c1ddf42e1fe3f2cfdf710b6d5cfb13a09b89de"
+    "sha256": "464b803aa8823f6d583ed828f85216ac72819e710d455b2f5e8ef35ee800031d"
   },
   {
     "path": "tests/test_retry_profile.py",
@@ -3281,7 +3281,7 @@
   },
   {
     "path": "tests/test_sprint2_receipts.py",
-    "sha256": "1aadb60fafb5bda607eace69f9171ab4b0d5c4e185b406d167d37edbc2da3ec7"
+    "sha256": "5fb7caac772e6059329b53147a69ca8f8efb24c09ec4004a881481796f112a72"
   },
   {
     "path": "tests/test_stage_evidence.py",

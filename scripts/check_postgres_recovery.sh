@@ -52,14 +52,18 @@ with TestClient(app) as client:
     campaign=post("campaigns",title="Test",message="Local only")["id"]
     post("engagement/campaigns/"+campaign+"/review",budget_minor=5,unit_minor=1)
     post("engagement/campaigns/"+campaign+"/action",action="schedule")
-    p=client.post("/api/v1/products",headers=h,json={"sku":"DEMO","name":"Test","price_minor":10000,"tax_bps":500}).json()["id"]
+    p=client.post("/api/v1/products",headers=h,json={"sku":"DEMO","name":"Test","price_minor":10000,"tax_bps":300,"cess_bps":200}).json()["id"]
     assert client.post("/api/v1/inventory/adjust",headers=h,json={"quantity":"2","product_id":p,"store_id":store,"reason":"Opening"}).status_code==201
-    inv=client.post("/api/v1/pos/checkout",headers={**h,"Idempotency-Key":"recovery-001"},json={"store_id":store,"tender":"external_pending","lines":[{"product_id":p,"quantity":"1"}]}).json()
+    inv=client.post("/api/v1/pos/checkout",headers={**h,"Idempotency-Key":"recovery-001"},json={"store_id":store,"tender":"external_pending","lines":[{"product_id":p,"quantity":"1","serial_numbers":["DRILL-0001"],"warranty_months":12}]}).json()
+    assert inv["total_minor"] == 10500 and inv["snapshot"]["lines"][0]["cess_minor"] == 200
     bank=client.post("/api/v1/accounting/bank-entries",headers={**h,"Idempotency-Key":"recovery-002"},json={"invoice_id":inv["id"],"reference":"bank-test","kind":"collection","amount_minor":10500,"fee_minor":10,"currency":"INR","confirmed":True})
     assert bank.status_code==201,bank.text
     assert client.get("/api/v1/accounting/trial-balance",headers=h).json()["balanced"]
     assert client.post("/api/v1/auth/recovery-key",headers=h,json={"current_password":password}).is_success
     receipt=client.post("/api/v1/wallet/claim",headers=h,json={"token":inv["receipt_token"]}).json()
+    item=receipt["warranty_items"][0]
+    assert item["serial_numbers"] == ["DRILL-0001"] and item["warranty_months"] == 12
+    assert item["warranty_until"] == receipt["warranty_until"]
     url="/api/v1/wallet/"+receipt["id"]
     assert client.patch(url,headers=h,json={"return_until":"2030-12-01"}).is_success
     assert client.put(url+"/reminders/return",headers=h,json={"days_before":5,"timezone":"Asia/Kolkata"}).is_success
@@ -97,5 +101,27 @@ for table in products invoices journals stock_movements bank_entries account_sec
   [[ "$before" == "$after" && "$before" != '0|' ]]
   echo "$table ${before%%|*} rows matched"
 done
-docker exec "$container" psql -U grove -d recovery_restored -At -v ON_ERROR_STOP=1 -c \
-  "SELECT version_num FROM alembic_version; SELECT count(*) FROM pg_policies WHERE schemaname='public';"
+# The row comparisons above cover values. Also check the upgraded schema and
+# relationship between a restored invoice and its claimed device coverage.
+actual="$(docker exec -i "$container" psql -XAt -U grove -d recovery_restored -v ON_ERROR_STOP=1 <<'SQL'
+SELECT 'Migration ' || version_num FROM alembic_version;
+SELECT count(*) || ' public schema policies' FROM pg_policies WHERE schemaname='public';
+SELECT 'Restored invoice cess and device warranty verified'
+FROM invoices i JOIN wallet_receipts w ON w.invoice_id = i.id
+WHERE i.total_minor = 10500 AND i.snapshot #>> '{lines,0,cess_minor}' = '200'
+  AND i.snapshot #>> '{lines,0,serial_numbers,0}' = 'DRILL-0001'
+  AND w.warranty_items #>> '{0,serial_numbers,0}' = 'DRILL-0001'
+  AND w.warranty_items #>> '{0,warranty_months}' = '12'
+  AND w.warranty_items #>> '{0,warranty_until}' = w.warranty_until;
+SELECT 'Restored OCR retry schema verified'
+WHERE to_regclass('public.ix_documents_retry') IS NOT NULL
+  AND (SELECT count(*) FROM information_schema.columns
+       WHERE table_schema='public' AND table_name='documents'
+       AND column_name IN ('attempts','next_retry_at')) = 2;
+SQL
+)"
+printf '%s\n' "$actual"
+[[ "$actual" == 'Migration 0023
+93 public schema policies
+Restored invoice cess and device warranty verified
+Restored OCR retry schema verified' ]]

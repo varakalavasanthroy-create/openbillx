@@ -46,6 +46,14 @@ def check_documents(expected, actual):
         raise ValueError("Invalid stored document digest")
 
 
+def policy_snapshot(rows: bytes):
+    """Include definitions in the comparison without exposing policy expressions."""
+    records = rows.splitlines()
+    if len(records) != 93 or not all(row.endswith(b"|t") for row in records):
+        raise ValueError("Missing public policies or disabled row security")
+    return len(records), hashlib.sha256(rows).hexdigest()
+
+
 def snapshot(compose):
     def sql(query):
         return compose(
@@ -78,7 +86,14 @@ def snapshot(compose):
     )
     actual = json.loads(compose("exec", "-T", "api", "python", "-c", FILES))
     check_documents(expected, actual)
+    policies = sql(
+        "SELECT to_jsonb(p), c.relrowsecurity FROM pg_policies p "
+        "JOIN pg_namespace n ON n.nspname = p.schemaname "
+        "JOIN pg_class c ON c.relnamespace = n.oid AND c.relname = p.tablename "
+        "WHERE p.schemaname = 'public' ORDER BY p.tablename, p.policyname"
+    )
     return {
+        "policies": policy_snapshot(policies),
         "tables": tables,
         "files": actual,
         "schema": sql("SELECT version_num FROM alembic_version").decode().strip(),
@@ -107,6 +122,7 @@ def report(before, after, images, restarted, first, second):
         raise ValueError("Workflow coverage changed across restart")
     return {
         "schema": before["schema"],
+        "matched_policies": before["policies"][0],
         "synthetic": True,
         "image_ids": images,
         "matched_rows": {name: row[0] for name, row in before["tables"].items()},

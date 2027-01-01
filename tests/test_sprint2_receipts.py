@@ -12,6 +12,7 @@ import pytest
 from conftest import register
 from grove import messaging
 from grove.domain import calculate
+from grove.receipt_pdf import pdf_bytes
 from grove.warranty import add_months, valid_imei
 from test_workflows import checkout
 
@@ -139,3 +140,43 @@ def test_whatsapp_requires_opt_in_and_does_not_follow_redirects(monkeypatch):
     with pytest.raises(RuntimeError):
         adapter.send(phone, token, consent=True)
     assert len(requests) == 2
+
+
+@pytest.mark.parametrize("paper", ["58mm", "80mm", "a4"])
+def test_multi_page_receipt_preserves_every_device_and_final_total(paper):
+    tool = shutil.which("pdftotext")
+    if not tool:
+        pytest.skip("Poppler is required to inspect the rendered PDF")
+    snapshot = {
+        "merchant": "Receipt test",
+        "number": "SAMPLE-01",
+        "issued_on": "2026-12-31",
+        "lines": [
+            {
+                "quantity": "1",
+                "name": "Device",
+                "total_minor": 1200,
+                "serial_numbers": [f"TEST-{n:03d}"],
+                "warranty_months": 12,
+                "taxable_minor": 1000,
+                "tax_bps": 1800,
+                "cgst_minor": 90,
+                "sgst_minor": 90,
+                "cess_bps": 200,
+                "cess_minor": 20,
+            }
+            for n in range(120)
+        ],
+        "tax_minor": 24000,
+        "total_minor": 144000,
+    }
+    pdf = pdf_bytes(snapshot, paper, "https://example.test/r/sample")
+    text = subprocess.run(
+        [tool, "-", "-"], input=pdf, capture_output=True, timeout=10, check=True
+    ).stdout.decode()
+    pages = text.removesuffix("\f").split("\f")
+    assert len(pages) > 1 and all(page.strip() for page in pages)
+    assert all("Continued SAMPLE-01" in page for page in pages[1:])
+    assert re.findall(r"TEST-\d{3}", text) == [f"TEST-{n:03d}" for n in range(120)]
+    assert text.count("Warranty 12 months") == 120
+    assert text.count("Total INR 1440.00") == 1

@@ -100,6 +100,9 @@ def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monke
     shutil.copyfile(
         release.ROOT / "docs/security/findings.csv", tmp_path / "docs/security/findings.csv"
     )
+    entrypoint = Path("services/api/grove/main.py")
+    (tmp_path / entrypoint).parent.mkdir(exist_ok=True, parents=True)
+    shutil.copyfile(release.ROOT / entrypoint, tmp_path / entrypoint)
     for row in release.read("docs/security/findings.csv"):
         source = tmp_path / row["path"]
         source.parent.mkdir(exist_ok=True, parents=True)
@@ -134,9 +137,17 @@ def test_release_rejects_stale_inventories_and_incomplete_drills(tmp_path, monke
     ):
         drill.write_text(complete.replace(item, "other"))
         assert any("PostgreSQL restore" in error for error in release.quality_checks(pins))
-    assert "93 public schema policies" in complete.splitlines()
-    drill.write_text(complete.replace("93 public", "193 public"))
-    assert any("PostgreSQL restore" in error for error in release.quality_checks(pins))
+    for changed in (
+        complete.replace("Migration 0023", "Migration 0022"),
+        complete + "Migration 0022\n",
+        complete.replace("93 public", "193 public"),
+        complete + "193 public schema policies\n",
+        complete.replace("Restored invoice cess and device warranty verified", ""),
+        complete.replace("Restored OCR retry schema verified", ""),
+    ):
+        assert changed != complete
+        drill.write_text(changed)
+        assert any("PostgreSQL restore" in error for error in release.quality_checks(pins))
     drill.write_text(complete)
     for name in ("web", "python"):
         target = quality / (name + "-sbom.json")

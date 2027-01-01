@@ -25,9 +25,18 @@ def test_compose_restart_rejects_missing_extra_or_changed_files():
         check.check_documents({"id": "bad"}, {"id": "bad"})
 
 
+def test_restart_policy_snapshot_requires_enabled_row_security():
+    sample = b'{"policyname":"example"}|t\n'
+    assert check.policy_snapshot(sample * 93)[0] == 93
+    for invalid in (sample * 92, sample * 94, sample * 92 + b"{}|f\n"):
+        with pytest.raises(ValueError, match="row security"):
+            check.policy_snapshot(invalid)
+
+
 def test_compose_restart_rejects_drift_and_reports_only_counts():
     state = {
-        "schema": "0018",
+        "schema": "0023",
+        "policies": (93, "sensitive-policy-digest"),
         "tables": {name: (3, "sensitive-row-digest") for name in check.TABLES},
         "files": {"private-id": "d" * 64},
     }
@@ -43,8 +52,11 @@ def test_compose_restart_rejects_drift_and_reports_only_counts():
     assert report["matched_rows"]["inventory_events"] == 3
     assert "private-id" not in json.dumps(report)
     assert "sensitive-row-digest" not in json.dumps(report)
+    assert report["matched_policies"] == 93
+    assert "sensitive-policy-digest" not in json.dumps(report)
     for after in [
-        {**state, "schema": "0017"},
+        {**state, "schema": "0022"},
+        {**state, "policies": (93, "changed")},
         {**state, "tables": {**state["tables"], "bank_entries": (4, "changed")}},
         {**state, "files": {}},
         {**state, "tables": {**state["tables"], "invoices": (3, "different")}},

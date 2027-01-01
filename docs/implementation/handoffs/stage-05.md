@@ -31,3 +31,11 @@ A 200-line cart issued once, preserved input order, rejected a changed store and
 ## Billing and reporting update
 
 See [checkout controls](../../architecture/adr/0006-billing-controls.md) for versioned store prices, declared classification, rounding examples, resumable held baskets and restricted transitions. The scanner test uses keyboard input. Validate the real devices, product classification, statutory notes and local cancellation rules before deployment.
+
+## Thermal receipt regression
+
+At cf851c1, Poppler found no text on either thermal size. Changing the PDF page height after drawing discarded the page contents. The renderer now records each page and sets the page size before painting it. The [receipt tests](../../../tests/test_sprint2_receipts.py) check the three widths, device data, tax labels and total. A 120-device run also checks that every page has text, all serial numbers appear in order and the total appears once.
+
+On Linux with Python 3.12 and Poppler, run `PYTHONPATH=services/api .venv/bin/pytest -q tests/test_sprint2_receipts.py tests/test_compose_restart.py tests/test_release_readiness.py`. All 18 cases passed. Starlette reported its client deprecation and Alembic warned about an unnamed SQLite check during table recreation.
+
+In a separate synthetic check, 58 mm, 80 mm and A4 each produced one page for one device. For 120 devices the respective counts were 6, 6 and 10 pages. Rasterizing the last page at 203 dpi with Poppler and decoding it with ZXing-C++ 3.2.3 returned the original example.test link in all six cases. The decoder ran outside the application environment. Actual printer margins, cutter behavior, paper quality, scans from printed copies and reviewed tax samples remain open.

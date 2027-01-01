@@ -6,8 +6,8 @@ The [agent](../../services/pos-agent/README.md) supports operator-selected files
 |---|---|---|---|---|
 | Generic export | Local CSV or JSON as defined in [import schema](../architecture/import-schema.md), v1 | Windows, Linux and macOS | Read the selected file or dedicated folder and write a private queue | Synthetic input passed. Verify merchant mapping before import |
 | Print fixture | OpenBillX test sale v1 | Windows, Linux and macOS | Read one selected file | Preview only. No printer interaction |
-| Tally | Sales voucher XML profile | Linux, synthetic | Owner-approved export required | Compare tax components and credit note references to a licensed fixture |
-| Marg / Vyapar | Mapped CSV export | Linux, synthetic | Owner-approved export required | Map pack size, expiry and batch returns with a licensed fixture |
+| Tally | Sales voucher XML profile. No native version verified | Linux, synthetic | Owner-approved export required | Compare tax components and credit note references to a licensed fixture |
+| Marg / Vyapar | Mapped CSV export. No native version verified | Linux, synthetic | Owner-approved export required | Map pack size, expiry and batch returns with a licensed fixture |
 | Print stream | UTF-8 ESC/POS subset | Linux loopback socket | Merchant-controlled test queue | Original bytes received by a synthetic endpoint. Validate on hardware before live use |
 | Petpooja | No native version verified | None | Official export authorization required | Compare order splits, voids and service amounts |
 | GoFrugal | No native version verified | None | Store-approved export required | Verify outlet identifiers and offline replay |

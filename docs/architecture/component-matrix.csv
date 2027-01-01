@@ -32,3 +32,11 @@ payments,REQ-ACC-004,manual confirmed posting,5,4,4,4,5,5,record an existing tra
 payments,REQ-PAY-001,hosted payment gateway,2,5,3,3,3,2,blocked pending onboarding and independent reconciliation,3.20
 deployment,REQ-S03-002,Compose,4,5,4,4,4,5,retain local isolated service network,4.30
 deployment,REQ-S03-002,managed cluster,3,3,4,2,4,2,defer production infrastructure and operator commitments,3.10
+Indic OCR,REQ-S10-004,Tesseract eng+tel+hin,4,3,4,4,5,5,local default pending representative receipt scores,3.90
+Indic OCR,REQ-S10-004,Structured model adapter,1,4,2,2,3,2,disabled until weight terms and consent are reviewed,2.35
+WhatsApp,REQ-S05-008,User-initiated wa.me,5,3,4,5,5,5,enabled for explicit sharing with preview,4.30
+WhatsApp,REQ-S05-008,Meta Cloud utility template,2,5,3,3,4,2,disabled until templates and credentials are approved,3.30
+payment adapters,REQ-S11-002,Razorpay Orders,2,5,3,3,3,2,sandbox contract only pending onboarding,3.20
+payment adapters,REQ-S11-002,Cashfree PG,2,5,3,3,3,2,sandbox contract only pending onboarding,3.20
+payment adapters,REQ-S11-002,UPI Collect,2,2,2,2,3,2,restricted pending eligibility and bank approval,2.10
+payment adapters,REQ-S11-002,Manual verified transfer,5,3,4,4,5,5,use independent reconciliation with bank references,4.15

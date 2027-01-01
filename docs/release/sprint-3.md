@@ -11,3 +11,9 @@ The [POS guide](../../services/pos-agent/README.md) covers export profiles, prin
 - The [isolated restore rehearsal](../quality/upgrade-0024.json) compared the previous columns of 59 tables, preserving 17,691 rows and checking 62 file digests. The restricted role without a scope saw zero rows. The synthetic PostgreSQL restore checked cess, warranty links, the retry schema and 93 policies.
 - Focused OCR, export and file tests reported `24 passed, 1 warning in 9.40s`. The restricted PostgreSQL and recovery suite reported `10 passed, 1 skipped, 1 warning in 29.99s`. The isolated run omitted the separate dump test.
 - The contract regeneration produced no OpenAPI or TypeScript diff. The local build reported `✓ Compiled successfully in 743ms`. Ruff and ty each reported `All checks passed!`. Bandit at medium severity reported `No issues identified.` The full scan recorded ten low findings under the API package. Reviewed findings for the full services tree remain tracked separately.
+
+## Verification correction at 9d67d3f
+
+The first local SQLite run reported `1 failed, 261 passed, 23 skipped, 2 warnings in 270.18s (0:04:30)`. The compatibility table identified the synthetic profiles and lost the explicit native-version disclaimer. Restoring it for both affected entries left the test assertion intact. The targeted stage suite then reported `18 passed, 2 warnings in 14.81s`.
+
+The [acceptance matrix](../requirements/gap-matrix.csv) now specifies preconditions, actions and observable outcomes for all 15 stories. The [weighted review](../architecture/component-matrix.csv) compares alternatives using 25% license, 25% fit, 20% security, 15% maintenance, 10% portability and 5% cost. These are design judgments. The [adapter inventory](../compliance/shop-adapters.csv) distinguishes distributed packages from external terms. The provider rows identify candidate contracts. Their live availability and licensing remain unverified.

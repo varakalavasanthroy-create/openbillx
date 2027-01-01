@@ -29,3 +29,7 @@ The [single-merchant relay](event_relay/README.md) accepts lifecycle envelopes v
 ## Wallet passes
 
 The optional [wallet library](wallet_passes/README.md) checks ownership and prepares Google Wallet operations and signed Apple pass archives. It ships without credentials or a provider transport. Use synthetic fixtures for evaluation.
+
+## Partner test contracts
+
+The [provider handoff tests](provider_trials/README.md) cover one-use sign-in callbacks, private device wakeups and invoice registration review. Live services remain disabled.

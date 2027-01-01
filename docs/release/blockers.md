@@ -1,6 +1,6 @@
 # Open release requirements
 
-The [deployment checks](../release/operations-review.md) record the MFA and recovery aliases, optional scanner, metrics, offline payment contracts, benchmark and notice generation. Private staging passed 47 checks twice and both browser groups on schema 0024 at 07ac8a1. At e0fcba2 the 47 service checks passed again before and after restart. [Mobile capture](../mobile/capture.md) records the scanner, receipt link, printer simulation and connected client results. The image review still blocks release. Commercial and device approvals remain open.
+The [deployment checks](../release/operations-review.md) record the MFA and recovery aliases, optional scanner, metrics, offline payment contracts, benchmark and notice generation. Private staging passed 47 checks twice and both browser groups on schema 0024 at 07ac8a1. At e0fcba2 all 47 service checks passed before and after restart. Both Chromium groups passed again, covering 17 tests. The [partner trials](../../integrations/provider_trials/README.md) add limited evidence for stages 04, 07, 09 and 11. [Mobile capture](../mobile/capture.md) records the scanner, receipt link, printer simulation and connected client results. The image review still blocks release. Commercial and device approvals remain open.
 
 ## Container and device review
 

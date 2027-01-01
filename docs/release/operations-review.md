@@ -149,3 +149,97 @@ The earlier 07ac8a1 private deployment passed 47 service checks twice and report
 ## Device and accounting follow-up
 
 See [mobile capture](../mobile/capture.md) for device limits and the analysis and test summaries. The [synthetic merchant credit book](../../scripts/gift_credit_rehearsal.py) posts paired debit and credit lines for a simulated issue and use against a receivable. It has no production database configuration, public endpoint or conversion to funds. Two competing 3,500-paise uses against a 5,000-paise balance leave 1,500 paise. Replay, changed amount, missing approval, cross-merchant use and alteration are checked in the fixture. The focused run reported `1 passed, 1 warning in 0.09s`. REQ-S07-007 remains open for regulatory review, integration with approved sales, durable customer-level controls and referral rules.
+
+## Mobile and connected checks at 156c22d
+
+Git reports 28 files changed since e0fcba2, seven added and 21 modified, with 876 insertions, 35 deletions and no files deleted. The server and web application sources are identical. The restricted PostgreSQL deployment on 0024 passed 47 service checks before restart and all 47 again afterward. The two Chromium shards exercised the private app via its local listener with a temporary TLS bridge. They reported the following results.
+
+```text
+10 passed (1.7m)
+7 passed (1.5m)
+```
+
+This includes accessibility, the delayed store settings regression, the offline reload and the full checkout workflow. The Cloud sign-in gateway, physical printers and real customer data were outside the check. The local API runs preceding the additional credit and provider tests reported the following results.
+
+```text
+272 passed, 23 skipped, 2 warnings in 268.23s (0:04:28)
+293 passed, 2 skipped, 1 warning in 624.77s (0:10:24)
+```
+
+## Partner boundary tests
+
+The [provider handoff tests](../../integrations/provider_trials/README.md) use injected doubles and real synthetic invoice snapshots. They cover one-use sign-in, cancellation during exchange, push token changes, withdrawal, mismatched owners, lost responses, cancellation and reconciliation. The [PostgreSQL result](../quality/provider-trials.xml) also includes the closed-loop credit test. The hostname has been removed. The focused run reported `8 passed, 1 warning in 4.65s`. All four source rows remain in progress. The SDK, connected service, durable storage, real devices and applicable approvals remain open.
+
+The [pull request check at 156c22d](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53142890449) recorded the following excerpts. This revision predates the partner contract tests.
+
+[api](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53142890449/job/164564447877)
+
+```text
+PYTHONPATH=services/api .venv/bin/alembic upgrade head
+All checks passed!
+All checks passed!
+All checks passed!
+Test results:
+	No issues identified.
+274 passed, 22 skipped, 2 warnings in 62.86s (0:01:02)
+295 passed, 1 skipped, 1 warning in 91.89s (0:01:31)
+Validated 68 competitors, B000, 15 priorities, 203 requirements and 285 passing test names.
+Validated 29 benchmark mappings, 46 analysis candidates and 15 acceptance examples.
+Matched all 69 source profiles to 96 retrieval records and the stage tracker.
+Matched Python, web and mobile inventories. 1 open web notices.
+No known vulnerabilities found
+```
+
+[mobile (apps/mobile-consumer)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53142890449/job/164564447891)
+
+```text
+No issues found! (ran in 8.1s)
+🎉 1 test passed.
+```
+
+[mobile (apps/mobile-merchant)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53142890449/job/164564447821)
+
+```text
+No issues found! (ran in 7.4s)
+🎉 1 test passed.
+```
+
+[mobile (packages/mobile-core)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53142890449/job/164564447857)
+
+```text
+No issues found! (ran in 7.7s)
+🎉 22 tests passed.
+00:01 +2: All tests passed!
+```
+
+[web (1)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53142890449/job/164564447795)
+
+```text
+npm run typecheck
+> openbillx@0.1.0 pretypecheck
+> openbillx@0.1.0 typecheck
+> @openbillx/web@0.1.0 typecheck
+> tsc --noEmit
+▲ Next.js 16.5.0 (Turbopack)
+✓ Compiled successfully in 2.5s
+  Running TypeScript ...
+  Finished TypeScript in 4.4s ...
+▲ Next.js 16.5.0
+  10 passed (22.6s)
+```
+
+[web (2)](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/53142890449/job/164564447724)
+
+```text
+npm run typecheck
+> openbillx@0.1.0 pretypecheck
+> openbillx@0.1.0 typecheck
+> @openbillx/web@0.1.0 typecheck
+> tsc --noEmit
+▲ Next.js 16.5.0 (Turbopack)
+✓ Compiled successfully in 2.1s
+  Running TypeScript ...
+  Finished TypeScript in 3.5s ...
+▲ Next.js 16.5.0
+  7 passed (16.0s)
+```

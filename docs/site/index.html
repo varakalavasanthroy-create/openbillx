@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Run OpenBillX in your own shop. Record sales, manage stock and give shoppers a private digital receipt and warranty wallet.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>OpenBillX — Billing and private receipt wallets</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="#home" aria-label="OpenBillX home">
+      <svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true"><path d="M3 32V2h26v30l-6.5-4-6.5 4-6.5-4Z" fill="#153f32"/><path d="M9 9h14M9 15h14M9 21h7" stroke="#cbfa83" stroke-width="3"/></svg>OpenBillX
+    </a>
+    <nav aria-label="Main"><a href="#downloads">Downloads</a><a href="https://github.com/varakalavasanthroy-create/openbillx">GitHub →</a></nav>
+  </header>
+  <main id="home">
+    <section class="hero" aria-labelledby="headline">
+      <div class="copy">
+        <p class="eyebrow">Open source · Apache 2.0</p>
+        <h1 id="headline">Your shop.<br>Your <em>receipts.</em></h1>
+        <p>Bill a sale, update stock and share a private QR receipt. Shoppers can save their purchases and track warranties in one place.</p>
+        <div class="actions">
+          <a class="button" href="https://github.com/varakalavasanthroy-create/openbillx#quick-start">Run the web app <span aria-hidden="true">→</span></a>
+          <a href="#downloads">Get the apps ↓</a>
+        </div>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="circle"></div>
+        <div class="wallet"></div>
+        <div class="slip">
+          <strong>Tea House</strong><small>HANAMKONDA · DEMO</small>
+          <div><span>Tea · 1 pack</span>₹180.00</div>
+          <div><span>CGST 2.5%</span>₹4.50</div>
+          <div><span>SGST 2.5%</span>₹4.50</div>
+          <div class="sum"><span>Total</span>₹189.00</div>
+          <i>PAID</i>
+        </div>
+        <div class="pocket"><b>✳</b> Receipt wallet</div>
+      </div>
+    </section>
+    <section id="downloads" aria-labelledby="choices">
+      <p class="eyebrow">Self-hosted preview</p>
+      <h2 id="choices">Choose your platform</h2>
+      <p>Use synthetic data for testing. Download buttons will work once the first release includes the matching files. Until then, use the <a href="https://github.com/varakalavasanthroy-create/openbillx/actions/workflows/release-artifacts.yml">test builds on GitHub</a>.</p>
+      <ul>
+        <li><div><h3>Web app</h3><p>Run checkout and the wallet on your own server.</p></div><a href="https://github.com/varakalavasanthroy-create/openbillx#quick-start">Self-host guide →</a></li>
+        <li><div><h3>Windows POS agent</h3><p>Import existing bills on x64. Check the release for signing status.</p></div><a href="https://github.com/varakalavasanthroy-create/openbillx/releases/latest/download/openbillx-pos-agent-windows-x64.exe">Windows .exe ↓</a></li>
+        <li><div><h3>Android for merchants</h3><p>Run the counter and queue sales offline on ARM64.</p></div><a href="https://github.com/varakalavasanthroy-create/openbillx/releases/latest/download/openbillx-merchant-android-arm64.apk">Merchant .apk ↓</a></li>
+        <li><div><h3>Android for shoppers</h3><p>Claim receipts and check warranty dates on ARM64.</p></div><a href="https://github.com/varakalavasanthroy-create/openbillx/releases/latest/download/openbillx-consumer-android-arm64.apk">Consumer .apk ↓</a></li>
+        <li><div><h3>Apple iOS</h3><p>Simulator apps need a Mac. iPhones require a signed build and TestFlight access.</p></div><div class="links"><a href="https://github.com/varakalavasanthroy-create/openbillx/releases/latest/download/openbillx-merchant-ios-simulator.tar.gz">Merchant simulator ↓</a><a href="https://github.com/varakalavasanthroy-create/openbillx/releases/latest/download/openbillx-consumer-ios-simulator.tar.gz">Consumer simulator ↓</a><a href="https://github.com/varakalavasanthroy-create/openbillx/blob/main/docs/release/downloads.md">TestFlight setup →</a></div></li>
+      </ul>
+      <div class="actions"><a href="https://github.com/varakalavasanthroy-create/openbillx/releases/latest">All release files →</a><a href="https://github.com/varakalavasanthroy-create/openbillx/releases/latest/download/SHA256SUMS.txt">SHA-256 checksums ↓</a></div>
+    </section>
+  </main>
+  <footer><strong>OpenBillX</strong><a href="https://github.com/varakalavasanthroy-create/openbillx">Documentation &amp; source →</a></footer>
+</body>
+</html>

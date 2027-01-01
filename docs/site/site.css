@@ -1,0 +1,68 @@
+:root {
+  --ink: #153f32;
+  --mint: #cbfa83;
+  --line: #bacbbd;
+  background: #faf9f3;
+  color: var(--ink);
+  font: 17px/1.55 system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+body { max-width: 1280px; padding: 0 4vw; margin: auto }
+a { color: inherit; font-weight: 650; text-underline-offset: .23em }
+a:focus-visible { outline: 4px solid #df732f; outline-offset: 4px }
+a:hover { text-decoration-thickness: .18em }
+header, footer, nav, .actions, li, .brand { display: flex; align-items: center; gap: 1.6rem }
+header, footer, li { justify-content: space-between }
+header { padding: 1.4rem 0 }
+nav a, .brand, .button { text-decoration: none }
+nav a:hover { text-decoration: underline }
+.brand { font-size: 1.37rem; font-weight: 850; letter-spacing: -.055em; gap: .4rem }
+.hero { display: grid; grid-template-columns: 55% 45%; align-items: center; border-radius: 26px;
+  background: radial-gradient(ellipse at 78% 70%, #31624b, transparent 49%),var(--ink); color: white; overflow: hidden }
+.copy { padding: clamp(2rem,5vw,4.5rem) 0 clamp(2rem,5vw,4.5rem) clamp(1.5rem,5vw,4rem); z-index: 1 }
+.eyebrow { font: 700 .78rem/1.5 ui-monospace, monospace; letter-spacing: .13em; text-transform: uppercase; margin: 0 }
+.hero .eyebrow, em { color: var(--mint) }
+h1, h2, h3 { margin: 0; line-height: 1.05; letter-spacing: -.055em }
+h1 { margin: .26em 0; font-size: clamp(3rem,6.18vw,5.1rem); letter-spacing: -.07em }
+em { font-family: Georgia, serif; font-weight: 500; letter-spacing: -.055em }
+.copy > p:not(.eyebrow) { max-width: 26em; color: #e9f5ea; font-size: 1.1rem }
+.actions { flex-wrap: wrap; margin-top: 1.9rem }
+.button { padding: .8rem 1.2rem; background: var(--mint); color: var(--ink); border-radius: 10px }
+.button:hover { background: white }
+.button span { margin-left: .6em }
+.art { font-size: clamp(11px,1.27vw,17px); position: relative; width: 24em; height: 29em; margin: auto; color: var(--ink) }
+.circle { position: absolute; inset: 5% -4%; border: 1px solid #ffffff2b; border-radius: 50%; box-shadow: 0 0 0 2em #ffffff0b,0 0 0 4em #ffffff09,0 0 0 6em #ffffff06 }
+.wallet, .pocket { position: absolute; width: 21em; left: 1.5em; border-radius: 1.5em; transform: rotate(-5deg) }
+.wallet { bottom: 2em; height: 14em; background: #082d22; box-shadow: 0 2em 2.5em #001c1780 }
+.slip { position: absolute; top: 2em; left: 3.4em; width: 17em; height: 23em; padding: 1.6em 1.4em; background: #fffdf4; transform: rotate(6deg);
+  font: 1em/1.7 ui-monospace,monospace; box-shadow: 0 .6em 1.5em #0c291b47 }
+.slip::before { position: absolute; content: ''; inset: -.35em 0 auto; height: .4em; background: linear-gradient(135deg,transparent 50%,#fffdf4 50%) 0 0/.5em .5em }
+.slip strong,.slip small { display: block; text-align: center }
+.slip strong { font: 700 1.6em/1.3 Georgia,serif }
+.slip small { font-size: .72em; letter-spacing: .09em; padding: .3em 0 1.3em; border-bottom: 1px dashed; margin-bottom: 1.2em }
+.slip div { display: flex; justify-content: space-between; font-size: .95em }
+.slip .sum { margin-top: .7em; border-top: 1px dashed; padding-top: .45em; font-size: 1.25em; font-weight: bold }
+.slip i { display: inline-block; border: .14em double; color: #a64c1c; padding: 0 .6em; font-weight: bold; transform: rotate(-13deg); margin-top: .5em }
+.pocket { bottom: 1.8em; height: 8em; padding: 1.5em; display: flex; align-items: end; gap: .7em; background: linear-gradient(130deg,#d3f995,#79c597); font-weight: 700; box-shadow: inset 0 .12em #ffffff82,0 -.5em 1em #10221026 }
+.pocket b { font-size: 1.9em; line-height: .9 }
+#downloads { max-width: 940px; margin: 4.5rem auto }
+h2 { margin: .32em 0; font-size: clamp(2rem,4.2vw,3.2rem) }
+h3 { font-size: 1.25rem; letter-spacing: -.035em }
+#downloads > p { max-width: 47em }
+ul { padding: 0; border-top: 1px solid var(--line); margin-top: 2rem }
+li { padding: 1.55rem 0; border-bottom: 1px solid var(--line) }
+li p { color: #405c51; margin: .4rem 0 0; font-size: .96rem }
+li a { white-space: nowrap; padding: .65em .95em; background: #e2efe1; text-decoration: none; border-radius: 8px }
+li a:hover { background: var(--mint) }
+.links { display: grid; gap: .6rem; text-align: center }
+footer { border-top: 1px solid var(--line); padding: 2rem 0; flex-wrap: wrap }
+@media (max-width: 780px) {
+  .hero { grid-template-columns: 1fr }
+  .copy { padding: 2.2rem 7% 0 }
+  h1 { font-size: clamp(2.45rem,10.3vw,4.2rem) }
+  .art { font-size: min(3.6vw,14px); margin: 1rem auto }
+  header, nav, .actions { flex-wrap: wrap; gap: 1rem; font-size: .9rem }
+  .brand { font-size: 1.1rem }
+  li { gap: 1rem; flex-direction: column; align-items: flex-start }
+  #downloads { margin: 3rem 3% }
+}

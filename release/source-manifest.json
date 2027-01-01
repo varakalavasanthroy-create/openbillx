@@ -40,8 +40,12 @@
     "sha256": "ca299070b14ccce994ca546319e964c7dc54ab12a4e3381e7f82c5c747eea070"
   },
   {
+    "path": ".github/workflows/pages.yml",
+    "sha256": "970a24418966427f1d9d184ded18ce23fbb10e28dca3a50b507783a39d561742"
+  },
+  {
     "path": ".github/workflows/release-artifacts.yml",
-    "sha256": "7977ff0bf893e2d0b59c7c80093ffddc5718aae910f7a5b20719b1e9d085569a"
+    "sha256": "f23f09407529744285a3f73ac4c33cab9977e4a075eefa1ec2aba735f61d150d"
   },
   {
     "path": ".gitignore",
@@ -85,7 +89,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "2ecbd68137d03d31779d901a86fa53b9a202290ed4c87f50a3375087311ab704"
+    "sha256": "0d353aa54f4ba152f8c749d8f8517a8619671f4c3d3dbadb9117133573b245d3"
   },
   {
     "path": "SECURITY.md",
@@ -1736,6 +1740,10 @@
     "sha256": "e470884e3cedb90a3b9ca907030d0004232cb5535dd0d7671ecb948134d1e282"
   },
   {
+    "path": "docs/release/downloads.md",
+    "sha256": "e19ba1fa61a21e876be7a8a433a79c65d831b48009cc14c7a968aa5abf24d638"
+  },
+  {
     "path": "docs/release/operations-review.md",
     "sha256": "f66eb049335eec387caae094949b898fa0554d8c572f7feefa4c9f5c91a20c94"
   },
@@ -2328,6 +2336,14 @@
     "sha256": "e229c2cf60d442e9ae35c9101d9fc0a20273f47c809f85d2fdb9b9120c06c874"
   },
   {
+    "path": "docs/site/index.html",
+    "sha256": "df0ca3589d28fe6b85dd222c32cee251e3409f44ef0bfa052214096af2008015"
+  },
+  {
+    "path": "docs/site/site.css",
+    "sha256": "a3a921cc48c3e18d105ce4632c53f267159772bb3c8b9954bdcebd38796965c4"
+  },
+  {
     "path": "docs/user/guide.md",
     "sha256": "4b7700b2803132238638275a889de903533940885358802c49e1790108248cf2"
   },
@@ -2670,6 +2686,10 @@
   {
     "path": "scripts/check_secrets.sh",
     "sha256": "d39f749221b48f8ac7a2f1a2db3c0651bd4bbabdf564b535df464d06b6572a48"
+  },
+  {
+    "path": "scripts/check_site.py",
+    "sha256": "f385cb63f9efc599698541ec94f73aaaf7620708d69d932a03de65f5d184feb8"
   },
   {
     "path": "scripts/check_wallet_pwa.mjs",
@@ -3449,7 +3469,7 @@
   },
   {
     "path": "tests/test_release_readiness.py",
-    "sha256": "bbb4ef992817859daf2b5e5247356530f26c0b5328d9c3bca5f234395f5bdad1"
+    "sha256": "bcf8d91763572b48f2671b4d78b188b064e262d065cc415cffeb15e3fff50ec7"
   },
   {
     "path": "tests/test_retry_profile.py",

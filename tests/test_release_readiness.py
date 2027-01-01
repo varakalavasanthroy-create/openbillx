@@ -239,15 +239,58 @@ def test_ci_workflows_keep_checks_unprivileged_and_pinned():
         raw = workflow.read_text()
         config = yaml.safe_load(raw)
         assert config["permissions"] == {"contents": "read"}
-        assert not re.search(r"\bsecrets\s*[.\[]", raw, re.I) and "pull_request_target" not in raw
-        for job in config["jobs"].values():
-            assert "permissions" not in job and "environment" not in job
+        assert "pull_request_target" not in raw
+        secrets = re.compile(r"\bsecrets\s*[.\[]", re.I)
+        packages = workflow.name == "release-artifacts.yml"
+        if packages:
+            triggers = config.get("on", config.get(True))
+            assert triggers["push"] == {"tags": ["v*"]}
+            assert set(triggers) == {"push", "pull_request", "workflow_dispatch"}
+            assert set(config["jobs"]) == {
+                "windows-exe", "android-apk", "ios-simulator", "checksums", "publish",
+            }
+        else:
+            assert not secrets.search(raw)
+        # No pull request may obtain a write token, environment or signing material.
+        guard = ("github.event_name != 'pull_request' && "
+                 "(github.ref_type == 'tag' || github.ref == 'refs/heads/main')")
+        expected_secrets = 0
+        for name, job in config["jobs"].items():
+            if packages and name == "publish":
+                assert job["if"] == "github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')"
+                assert job["needs"] == "checksums"
+                assert job["permissions"] == {"contents": "write"}
+                assert "environment" not in job
+                assert all("checkout@" not in s.get("uses", "") for s in job["steps"])
+            elif workflow.name == "pages.yml" and name == "deploy":
+                assert job["if"] == "github.ref == 'refs/heads/main' && github.event_name != 'pull_request'"
+                assert job["environment"]["name"] == "github-pages"
+                assert job["permissions"] == {"pages": "write", "id-token": "write"}
+                assert job["needs"] == "build"
+                assert [s["uses"].split("@")[0] for s in job["steps"]] == [
+                    "actions/configure-pages", "actions/deploy-pages",
+                ]
+            else:
+                assert "permissions" not in job and "environment" not in job
             for step in job["steps"]:
+                for value in step.get("env", {}).values():
+                    if secrets.search(str(value)):
+                        assert packages
+                        expected_secrets += 1
+                        if name == "ios-simulator":
+                            assert step["if"] == guard
+                            assert re.fullmatch(r"\$\{\{ secrets\.[A-Z0-9_]+ \}\}", value)
+                        else:
+                            assert name in {"windows-exe", "android-apk"}
+                            prefix = "${{ " + guard + " && "
+                            assert value.startswith(prefix)
+                            assert re.fullmatch(r"secrets\.[A-Z0-9_]+ \|\| '' \}\}", value[len(prefix):])
                 if "uses" in step:
                     assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", step["uses"])
                     if step["uses"].startswith("actions/checkout@"):
                         assert step["with"]["persist-credentials"] is False
                 commands.append(step.get("run", ""))
+        assert len(secrets.findall(raw)) == expected_secrets
     for name in (
         "npm run lint:web",
         "npm run test:web",

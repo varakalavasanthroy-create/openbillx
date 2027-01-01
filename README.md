@@ -13,6 +13,22 @@
 
 **OpenBillX** connects a shop’s cash register to a shopper’s private receipt wallet. Record a sale, update stock and issue a QR receipt in one checkout. The shopper can save the receipt, add a warranty date or download a PDF.
 
+## Website & Downloads
+
+The [web app](#quick-start) runs on your own server. For testing before publication, use the [platform build artifacts](https://github.com/varakalavasanthroy-create/openbillx/actions/workflows/release-artifacts.yml). GitHub sign-in is required for temporary artifacts. Use synthetic data only.
+
+| Platform | Destination |
+|---|---|
+| Website | [OpenBillX on GitHub Pages](https://varakalavasanthroy-create.github.io/openbillx/) |
+| GitHub Releases | [All platforms](https://github.com/varakalavasanthroy-create/openbillx/releases/latest) |
+| Windows POS agent | [Windows x64 .exe](https://github.com/varakalavasanthroy-create/openbillx/releases/latest/download/openbillx-pos-agent-windows-x64.exe) · Check the release notes for signing status |
+| Android merchant | [ARM64 .apk](https://github.com/varakalavasanthroy-create/openbillx/releases/latest/download/openbillx-merchant-android-arm64.apk) |
+| Android consumer | [ARM64 .apk](https://github.com/varakalavasanthroy-create/openbillx/releases/latest/download/openbillx-consumer-android-arm64.apk) |
+| Apple iOS | [Release](https://github.com/varakalavasanthroy-create/openbillx/releases/latest) · [Merchant simulator](https://github.com/varakalavasanthroy-create/openbillx/releases/latest/download/openbillx-merchant-ios-simulator.tar.gz) · [Consumer simulator](https://github.com/varakalavasanthroy-create/openbillx/releases/latest/download/openbillx-consumer-ios-simulator.tar.gz) |
+| Verify downloads | [SHA-256 checksums](https://github.com/varakalavasanthroy-create/openbillx/releases/latest/download/SHA256SUMS.txt) |
+
+Enable **Settings → Pages → Source → GitHub Actions** and deploy from main for the website. Release links resolve after the first `v0.1.0` release publishes each named file. Unsigned Android previews use separate `-debug.apk` names. Physical iPhones require Apple Developer signing and a [TestFlight invitation](docs/release/downloads.md).
+
 <p align="center">
   <a href="docs/images/tea-dashboard.png"><img src="docs/images/tea-dashboard.png" width="59%" alt="Demo shop dashboard showing one ₹189 sale and 49 packs of tea remaining"></a>
   <a href="docs/images/tea-receipt.png"><img src="docs/images/tea-receipt.png" width="37%" alt="Private demo receipt for one pack of Assam breakfast tea, ₹180 plus ₹9 GST, total ₹189"></a>

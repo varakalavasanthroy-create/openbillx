@@ -1153,7 +1153,7 @@
   },
   {
     "path": "docs/mobile/build.md",
-    "sha256": "32b5c6dea476c1c09d0df33b00a41c2de81371f3bce2c4672bacdb51fb647748"
+    "sha256": "1d7430e2ea71f947626a489924f8a2321caf251ed9cf983994cc05dc5317d58e"
   },
   {
     "path": "docs/mobile/wallet-sync.md",
@@ -2580,6 +2580,10 @@
     "sha256": "23d027aa68afffa06ffc998e90a0859f807e48d9dbb15d154bb4251871c8896f"
   },
   {
+    "path": "scripts/verify_android_release.py",
+    "sha256": "c21c7189d4753c2528162f46b096fd25af80f024ccbbfc52196bc8f7c1685c61"
+  },
+  {
     "path": "scripts/verify_compose_restart.py",
     "sha256": "c89f14dbb41ef16418b0e0be86b9545e965e1c8da234812ffce465576b4b9aac"
   },
@@ -2954,6 +2958,10 @@
   {
     "path": "tests/test_analysis_controls.py",
     "sha256": "1ee26a2f508c5b1e45ee3e0d0f3c0e046dec50193ef7c5e917b172d5b1fd4837"
+  },
+  {
+    "path": "tests/test_android_release.py",
+    "sha256": "f3dab9722d96aceb467380571ecf91654f57bacd2c294f2b976cea1c7f3b6bf4"
   },
   {
     "path": "tests/test_cart_queries.py",

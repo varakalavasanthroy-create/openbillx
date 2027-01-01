@@ -107,3 +107,20 @@ On the [consumer job](https://github.com/varakalavasanthroy-create/openbillx/act
 The [macOS run](https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52826551644) used a fresh iPhone simulator for each role. The [simulator checks](../quality/mobile/simulator-checks.json) identify the SDK runtime and the two job logs. Each role displayed its title and both credential labels on first launch and relaunch. The [four archives](../quality/mobile/simulator-artifacts.json) matched the digests and sizes listed by GitHub. The payloads contained the expected Flutter libraries for ARM64 Android or the expected simulator bundle identifier for iOS. These results apply to developer builds only.
 
 The [host checks](../quality/simulator-runner-tests.xml) include simulator selection, rejection of incompatible platforms and roles, cleanup after failed startup and the workflow order. Linux runs passed 12 shared Flutter tests, one widget test per app and the connected web and Flutter scenario. No authorized signing identity, Apple team, provisioning profile or TestFlight approval was supplied. No device archive or upload was attempted.
+
+## Inspect a release APK pair offline
+
+On Linux or macOS, install the reviewed Android SDK command-line tools and a stable Build Tools version. Use the project's locked Python environment. Run [the verifier](../../scripts/verify_android_release.py) against copies of the merchant and consumer APKs. Keep the originals immutable.
+
+```sh
+python scripts/verify_android_release.py --sdk "$ANDROID_HOME" --build-tools "$BUILD_TOOLS" \
+  --merchant "$MERCHANT_APK" --consumer "$CONSUMER_APK" --policy "$APPROVED_POLICY"
+```
+
+Prepare the policy independently before checking a candidate. Use a JSON object with a numeric `minimum_target_sdk` and two objects named `merchant` and `consumer`. Each must contain the approved integer `version_code`, the lowercase 64-digit hex `certificate_sha256` without separators and an exact `permissions` array of Android permission names, including merged library declarations. Select the correct certificate for the distribution channel. An upload key can differ from a Play app signing key. Never derive the expected identity or permission list from the candidate being reviewed.
+
+Check the [current Google Play target requirement](https://developer.android.com/google/play/requirements/target-sdk) for the intended app, distribution and date. Record the source and reviewer with the policy. The verifier's minimum of API 28 reflects Android's cleartext default only. It cannot establish the current Play target.
+
+The verifier uses [apksigner](https://developer.android.com/tools/apksigner) for signature verification and [apkanalyzer](https://developer.android.com/tools/apkanalyzer) for the packaged manifest. It compares both identities, version codes and permissions, rejects debugging, test packages, backup, cleartext and unreviewed custom network configuration, and reports package hashes. Archive its JSON output together with the approved policy and build records. A debug APK, split APK or AAB cannot satisfy this check. Verify Play delivery, device permissions, supported ABIs, store policy and upgrades separately.
+
+Run `pytest -q tests/test_android_release.py` for negative tests and a no-code test package with a one-hour synthetic certificate. The SDK exercise needs Android platform 35, Build Tools 35.0.0 and the command-line tools. An unavailable local SDK skips that exercise. The fixture has no OpenBillX app ID, production key or customer data.

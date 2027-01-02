@@ -1,0 +1,56 @@
+{
+  "builds": [
+    {
+      "commit": "63b5d20b390529c7169644c29f5eeff960dd378d",
+      "run": "https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52758672470"
+    },
+    {
+      "commit": "c7a962cbbb31e927d13d6ef942cf34126ba5a6e5",
+      "run": "https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52765000408"
+    }
+  ],
+  "files": [
+    {
+      "filename": "openbillx-consumer-android-debug.zip",
+      "archive_matches": false,
+      "payload_matches": false,
+      "unchanged_files": 155,
+      "changed_files": [],
+      "removed_files": [],
+      "added_files": []
+    },
+    {
+      "filename": "openbillx-consumer-ios-simulator.zip",
+      "archive_matches": false,
+      "payload_matches": false,
+      "unchanged_files": 60,
+      "changed_files": [
+        "Runner.app/Frameworks/objective_c.framework/objective_c",
+        "Runner.app/Info.plist"
+      ],
+      "removed_files": [],
+      "added_files": []
+    },
+    {
+      "filename": "openbillx-merchant-android-debug.zip",
+      "archive_matches": false,
+      "payload_matches": false,
+      "unchanged_files": 156,
+      "changed_files": [],
+      "removed_files": [],
+      "added_files": []
+    },
+    {
+      "filename": "openbillx-merchant-ios-simulator.zip",
+      "archive_matches": false,
+      "payload_matches": false,
+      "unchanged_files": 60,
+      "changed_files": [
+        "Runner.app/Frameworks/objective_c.framework/objective_c",
+        "Runner.app/Info.plist"
+      ],
+      "removed_files": [],
+      "added_files": []
+    }
+  ]
+}

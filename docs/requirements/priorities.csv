@@ -1,0 +1,16 @@
+gap_id,impact,evidence,feasibility,risk,cost,dependency,decision
+GAP-001,high,report,medium,high,medium,5,Explicit imports first to protect original tills
+GAP-002,high,report,medium,high,medium,4,Preserve retries and legal invoice history before expanding POS
+GAP-003,high,report,high,high,variable,4,Start with QR and gate paid messaging
+GAP-004,high,report,medium,high,medium,4,Prove withdrawal before any communication
+GAP-005,high,report,high,high,low,5,Separate consumer access and personal deadlines
+GAP-006,high,report,medium,high,medium,8,Require review until each script passes a licensed evaluation
+GAP-007,high,report,medium,high,medium,5,Route requests to accountants before reporting a correction
+GAP-008,high,report,medium,medium,medium,3,Prioritize reviewed checkout and receipt strings
+GAP-009,medium,report,medium,high,medium,6,Reuse immutable billing across vertical workflows
+GAP-010,medium,report,medium,high,variable,11,Start with private obligations and defer transfer processing
+GAP-011,medium,report,low,high,high,9,Wait for on-device quality and consent testing
+GAP-012,medium,report,medium,medium,medium,6,Compare forecasts with historical holdouts first
+GAP-013,low,report,medium,high,variable,7,Keep monetization off pending consent controls
+GAP-014,medium,report,low,medium,variable,9,Use portable JSON while pass signing is unavailable
+GAP-015,medium,report,low,high,variable,11,Require regulated partner and verified consent

@@ -11,7 +11,11 @@ type Line = {
   returned_quantity: string;
   remaining_quantity: string;
 };
-type ReturnStatus = { lines: Line[]; remaining_minor: number };
+type ReturnStatus = {
+  history: { id: string; amount_minor: number; settlement: string }[];
+  lines: Line[];
+  remaining_minor: number;
+};
 
 export function InvoiceReturns({
   invoice,
@@ -40,9 +44,70 @@ export function InvoiceReturns({
           refresh().catch((reason) => setError(reason.message));
       }}
     >
-      <summary>Return selected items</summary>
+      <summary>Returns and payouts</summary>
       {error && <p role="alert">{error}</p>}
       {notice && <p role="status">{notice}</p>}
+      {status?.history.map((credit) => {
+        const initiating = credit.settlement === "payable";
+        const active = initiating || credit.settlement === "initiated";
+        const labels: Record<string, string> = {
+          payable: "Cash owed",
+          initiated: "Awaiting cash handover",
+          settled: "Cash paid",
+          credited: "Credit applied",
+          legacy_review: "Check prior payout records",
+        };
+        return (
+          <div key={credit.id}>
+            <p>
+              {labels[credit.settlement]} · {money(credit.amount_minor)}
+            </p>
+            {active && (
+              <Form
+                key={credit.settlement}
+                onSubmit={async (data) => {
+                  await api(
+                    "/refunds/" + credit.id + "/cash-payout",
+                    {
+                      method: "POST",
+                      body: JSON.stringify({
+                        state: initiating ? "initiated" : "settled",
+                        amount_minor: credit.amount_minor,
+                        reference: value(data, "reference"),
+                      }),
+                    },
+                    tenant,
+                  );
+                  await Promise.all([refresh(), onChanged()]);
+                  setNotice(
+                    initiating
+                      ? "Payout started. Confirm after handing over cash."
+                      : "Cash payout recorded.",
+                  );
+                }}
+              >
+                <Field
+                  label={
+                    initiating ? "Till reference" : "Payout slip reference"
+                  }
+                  name="reference"
+                  minLength={3}
+                  maxLength={100}
+                />
+                {!initiating && (
+                  <label>
+                    <input required type="checkbox" /> I handed{" "}
+                    {money(credit.amount_minor)} to the customer
+                  </label>
+                )}
+                <button type="submit">
+                  {initiating ? "Start cash payout" : "Confirm cash paid"}
+                </button>
+              </Form>
+            )}
+          </div>
+        );
+      })}
       {status && (
         <Form
           onSubmit={async (data) => {

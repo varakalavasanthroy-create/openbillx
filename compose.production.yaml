@@ -1,11 +1,21 @@
 services:
+  migrate:
+    volumes:
+      - ./scripts/migrate_runtime.py:/app/migrate_runtime.py:ro
+    command: [python, /app/migrate_runtime.py]
   web:
     restart: unless-stopped
   api:
     restart: unless-stopped
     environment:
+      APP_ENV: production
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:?Supply the persistent Fernet key}
+      PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:?Supply the HTTPS origin}
+      ALLOWED_ORIGINS: ${PUBLIC_WEB_URL:?Supply the HTTPS origin}
       COOKIE_SECURE: 'true'
   worker:
     restart: unless-stopped
+    environment:
+      APP_ENV: production
   db:
     restart: unless-stopped

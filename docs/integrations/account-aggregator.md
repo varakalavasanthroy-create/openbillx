@@ -1,0 +1,26 @@
+# Account Aggregator consent and partner review
+
+**Decision for GAP-015 and REQ-S12-010** · Allow the [local synthetic exercise](../../integrations/account-aggregator/README.md) only. No bank connection, Account Aggregator registration, Financial Information User entitlement, partnership, official sandbox or compliance approval has been established. The wallet and merchant application have no dependency on the simulator. Keep real bank data and customer credentials outside it.
+
+## Primary evidence
+
+Reviewed on 30 December 2026. The [RBI master directions index](https://www.rbi.org.in/Scripts/BS_ViewMasterDirections.aspx) lists [Reserve Bank of India (Non-Banking Financial Companies – Account Aggregator) Directions, 2025](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12936), issued 28 November 2025, RBI/DoR/2025-26/368. The [earlier 2016 directions](https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=10598) were updated in September 2024. The following working notes use the 2025 text. Recheck the applicable consolidated rules and amendments before any onboarding. This engineering record provides no legal opinion.
+
+| RBI provisions | What the text covers | OpenBillX decision |
+|---|---|---|
+| 8(12), 11 and 29 | A Financial Information User must be registered with and regulated by a financial sector regulator. Operating an Account Aggregator generally requires a company with an RBI certificate, subject to the sector-specific exception in 11. Certain RBI-regulated users must also join as information providers if eligible. | Establish the precise role, regulator, eligibility and legal entity of every participant. Verify current registration, scope, any exception and reciprocal provider duty. Merchant ownership of a bank account alone gives no right to operate a regulated service. |
+| 14(1)–(11) | Explicit customer consent, agreements, identification, permitted recipients and limits on activities. The aggregator cannot support customer transactions, retain customer financial information, use third parties to undertake aggregation or access provider authentication credentials. | No proxy aggregation, delegated credential collection, funds movement or production storage. Require specialist review of any proposed technical role, recipient processing and data flow. An agreement with a licensed party alone cannot resolve every restriction. |
+| 15–21 | The standardized consent artefact covers customer, information type, purpose, recipient, use notification address, creation, expiry and aggregator identity and signature. Customers need notice, grievance information and full or partial revocation. Revocation requires a fresh artefact for the provider. Consent must support logging, audit and verification. | Simulate explicit approval, fixed information type, purpose, account, recipient, dates, activity and scope replacement. No signature or real notification is issued. Require approved disclosures, authentic consent, redress and notification delivery evidence before any live design. |
+| 22–28 | Providers verify consent, dates, usage and aggregator credentials, sign and transfer data securely. The aggregator checks the intended user. Use and disclosure must stay within the authorization. | Validate scope before the simulated fetch and again on return. Reject the entire invalid batch. Test withdrawal while a reply is outstanding. Real signatures, provider identity, secure transport, end-to-end revocation and recipient controls require an approved environment. |
+| 30 and 33 | Information security controls and applicable ReBIT technical specifications, as updated. | Confirm the current [ReBIT technical specifications](https://api.rebit.org.in/), exact message versions, security, audit, retention and grievance requirements with qualified reviewers and the authorized entities. No protocol conformance is claimed. |
+
+## What would be required for live work
+
+1. Record the legal review and named participants, their regulated roles and current authorization, purpose, agreements and permitted processing boundaries. Establish whether the proposed role is permitted at all.
+2. Agree the minimum fields, their lawful retention, notice, use alerts, complaint process, consent verification and revocation propagation. Prove that the integration cannot obtain banking login credentials or make payments.
+3. Use an authorized test environment with reviewed technical specifications. Verify expiry and partial withdrawal at each participant, retries, conflict resolution, failure handling and deletion. Require independent security, privacy, accounting and operator acceptance.
+4. Keep every live adapter disabled until those conditions and separate release authorization are recorded. No configuration switch in the demo can connect it to a live provider.
+
+## Local evidence
+
+The [Python cases](../../tests/test_aa_sandbox.py) exercise scopes, date boundaries, stale grants, expiry, request limits, concurrent withdrawal, exact replay, conflict quarantine, bearer isolation and continuing wallet use when the source is offline. The [Chromium scenario](../../tests/e2e/aa-sandbox.spec.ts) exercises the independent loopback service with fictional data. The [local results](../quality/aa-tests.xml) and [browser report](../quality/aa-browser.json) cover this scope only.

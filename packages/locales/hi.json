@@ -1,0 +1,11 @@
+{
+  "checkout.save_offline": null,
+  "checkout.sync": null,
+  "checkout.copy": null,
+  "wallet.claim": null,
+  "wallet.private_export": null,
+  "wallet.duplicate": null,
+  "account.sign_in": null,
+  "validation.invalid": null,
+  "validation.offline": null
+}

@@ -1,0 +1,48 @@
+{
+  "full_cart": {
+    "items": 200,
+    "amount_minor": 39900,
+    "invoice_count": 1,
+    "zero_balances": 200,
+    "changed_branch": 409,
+    "exhausted_stock": 409,
+    "balanced": true,
+    "elapsed_ms": {
+      "preview": 70,
+      "issue": 198,
+      "replay": 250
+    }
+  },
+  "checked_utc": "2026-12-30T14:10:33.212699+00:00",
+  "revocation_probe": {
+    "cycles": 20,
+    "immediate_verify_404": 20,
+    "immediate_read_404": 20,
+    "wait_between_revoke_and_verify": false,
+    "last_link_revoked": true
+  },
+  "store_probe": {
+    "workers": 4,
+    "store_reads": {
+      "count": 120,
+      "p95_ms": 448.02,
+      "maximum_ms": 679.58
+    },
+    "checkout_replays": {
+      "count": 120,
+      "p95_ms": 724.13,
+      "maximum_ms": 1382.8
+    },
+    "invoices_after_replay": 1
+  },
+  "api_timing_ms": {
+    "requests": 482,
+    "p95": 440,
+    "maximum": 1383
+  },
+  "synthetic": true,
+  "secure_cookie_required": true,
+  "application_commit": "c7a962cbbb31e927d13d6ef942cf34126ba5a6e5",
+  "scope": "Repeated the same synthetic four-worker checkout, receipt revocation and 200-item cart exercise after the database recovery trials finished. Shared infrastructure.",
+  "checks_passed": 42
+}

@@ -1,0 +1,23 @@
+{
+  "created": "2027-01-01T19:51:34.004591+00:00",
+  "postgres": "pg_dump (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)",
+  "synthetic": true,
+  "matched_tables": {
+    "inventory_events": {
+      "rows": 1,
+      "sha256": "8644e97b4607eca7719b5b22c62c07e376f51b01320df382bec1795e5a0828b2"
+    },
+    "invoices": {
+      "rows": 1,
+      "sha256": "036956210fe516323789af23a646e2b8f1674595a387f9c6213d6310ca5d0ece"
+    },
+    "journals": {
+      "rows": 1,
+      "sha256": "37beb9ec9b6d3ac5434e5c26a8b13aa7d2eec37f6c69df7ba92639391dce17c7"
+    },
+    "stock_movements": {
+      "rows": 2,
+      "sha256": "e98c4195b356bfc8ccc3cba9d23eb58d75856d417e8dd49764432cf13000ca05"
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "checked_utc": "2026-12-30T14:02:05.189163+00:00",
+  "synthetic": true,
+  "secure_cookie_required": true,
+  "revocation_probe": {
+    "cycles": 20,
+    "immediate_verify_404": 20,
+    "immediate_read_404": 20,
+    "wait_between_revoke_and_verify": false,
+    "last_link_revoked": true
+  },
+  "store_probe": {
+    "workers": 4,
+    "store_reads": {
+      "count": 120,
+      "p95_ms": 712.38,
+      "maximum_ms": 1196.02
+    },
+    "checkout_replays": {
+      "count": 120,
+      "p95_ms": 854.83,
+      "maximum_ms": 1405.23
+    },
+    "invoices_after_replay": 1
+  },
+  "application_commit": "c7a962cbbb31e927d13d6ef942cf34126ba5a6e5",
+  "middleware_timing_ms": {
+    "store_reads": {
+      "count": 120,
+      "p50_ms": 136,
+      "p95_ms": 614,
+      "maximum_ms": 1160
+    },
+    "checkout_replays": {
+      "count": 120,
+      "p50_ms": 204,
+      "p95_ms": 753,
+      "maximum_ms": 1382
+    }
+  },
+  "api_timing_ms": {
+    "requests": 484,
+    "p95": 777,
+    "maximum": 3064
+  },
+  "checks_passed": 42,
+  "version": "0016",
+  "role": "grove_runtime",
+  "metadata_select_before": true,
+  "metadata_select_after": true,
+  "metadata_writable_before": false,
+  "metadata_writable_after": false,
+  "public_tables": 54,
+  "row_security_tables": 45,
+  "policies": 53,
+  "record_counts_unchanged": true,
+  "migration_files": {
+    "compose.production.yaml": "f07cb9d9ba490ab88069ad28bdb6a2343f79f0efaf70e54d512ae21337abdc0a",
+    "scripts/migrate_runtime.py": "d7978d0ad3eb4f8d7eb5268d9b823d026715de9aac632200eef05170ed2c81ab"
+  }
+}

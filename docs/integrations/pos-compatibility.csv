@@ -1,4 +1,8 @@
 format,platform,status
-canonical checkout JSON envelope,Python CLI,source-event duplicate and conflict handling tested
-ESC/POS printer,Windows/Linux/macOS,hardware unavailable and adapter pending
+canonical checkout JSON envelope,Windows/Linux/macOS,synthetic CLI tests for drop import and invalid input
+canonical CSV sale v1,Windows/Linux/macOS,synthetic multi-line import and replay with conflicts
+OpenBillX test sale v1,Windows/Linux/macOS,offline ESC/POS fixture preview only
+POS checkout network,API test client on Linux,synthetic dropped acknowledgement and revoked session
+ESC/POS printer,Windows/Linux/macOS,physical printing pending permission and hardware
 Tally/Marg/Petpooja exports,vendor specific,authorized samples and adapter pending
+browser print styles,Chromium,58 and 80 mm CSS layouts require physical calibration

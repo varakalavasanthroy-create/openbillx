@@ -2,7 +2,9 @@
 
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from "react";
 import { api, Product, Store } from "./api";
-import { Field, Panel as Card, value } from "./ui";
+import { LotFields, lotData, LotReport } from "./lot-report";
+import { StockReport, type Valuation } from "./stock-report";
+import { Field, Panel as Card, value, paise } from "./ui";
 
 type Props = {
   tenant: string;
@@ -63,6 +65,7 @@ function ProductField({ products }: { products: Product[] }) {
         {products.map((product) => (
           <option key={product.id} value={product.id}>
             {product.sku} · {product.name}
+            {product.track_cost ? " (costed)" : ""}
           </option>
         ))}
       </select>
@@ -74,7 +77,7 @@ const field = (form: FormData, name: string) => value(form, name).trim();
 const notice = (error: unknown) =>
   error instanceof Error ? error.message : "Please try again.";
 
-async function requestKey(tenant: string, path: string, body?: object) {
+export async function requestKey(tenant: string, path: string, body?: object) {
   const bytes = new TextEncoder().encode(JSON.stringify([tenant, path, body]));
   const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   const fingerprint = Array.from(digest, (byte) =>
@@ -94,6 +97,7 @@ export function StoreOperations({
   role,
   onChange,
 }: Props) {
+  const [valuation, setValuation] = useState<Valuation | null>(null);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [orders, setOrders] = useState<Order[]>([]);
   const [transfers, setTransfers] = useState<Transfer[]>([]);
@@ -106,11 +110,12 @@ export function StoreOperations({
   const canApprove = role === "owner" || role === "manager";
 
   const load = useCallback(async () => {
-    const [nextSuppliers, nextOrders, nextTransfers, detail] =
+    const [nextSuppliers, nextOrders, nextTransfers, totals, detail] =
       await Promise.all([
         api<Supplier[]>("/suppliers", {}, tenant),
         api<Order[]>("/purchases", {}, tenant),
         api<Transfer[]>("/inventory/transfers", {}, tenant),
+        api<Valuation>("/inventory/valuation?store_id=" + store, {}, tenant),
         orderId
           ? api<{ outstanding: Outstanding[] }>(
               `/purchases/${orderId}/receipts`,
@@ -119,6 +124,7 @@ export function StoreOperations({
             )
           : Promise.resolve(null),
       ]);
+    setValuation(totals);
     setSuppliers(nextSuppliers);
     setOrders(nextOrders.filter((order) => order.store_id === store));
     setTransfers(
@@ -176,6 +182,15 @@ export function StoreOperations({
 
   return (
     <div className="stack">
+      <LotReport key={String(busy)} tenant={tenant} store={store} />
+      {valuation && (
+        <StockReport
+          tenant={tenant}
+          store={store}
+          name={storeName(store)}
+          valuation={valuation}
+        />
+      )}
       {message && <p role="status">{message}</p>}
       {error && (
         <p className="error" role="alert">
@@ -229,6 +244,9 @@ export function StoreOperations({
                     {
                       product_id: field(values, "product"),
                       quantity: field(values, "quantity"),
+                      ...(field(values, "cost")
+                        ? { unit_cost_minor: paise(values, "cost") }
+                        : {}),
                     },
                   ],
                 });
@@ -258,6 +276,14 @@ export function StoreOperations({
                 type="number"
                 min="0.001"
                 step="0.001"
+              />
+              <Field
+                label="Purchase unit cost · INR for costed products"
+                name="cost"
+                type="number"
+                min="0"
+                step="0.01"
+                required={false}
               />
               <button type="submit">Create draft purchase</button>
             </fieldset>
@@ -330,6 +356,7 @@ export function StoreOperations({
                     await post(`/purchases/${selected.id}/receipts`, {
                       lines: [
                         {
+                          ...lotData(values),
                           product_id: field(values, "product"),
                           quantity: field(values, "quantity"),
                         },
@@ -355,6 +382,7 @@ export function StoreOperations({
                         ))}
                     </select>
                   </label>
+                  <LotFields />
                   <Field
                     label="Received quantity"
                     name="quantity"
@@ -379,6 +407,7 @@ export function StoreOperations({
                   destination_store_id: field(values, "target"),
                   lines: [
                     {
+                      ...lotData(values),
                       product_id: field(values, "product"),
                       quantity: field(values, "quantity"),
                     },
@@ -404,6 +433,7 @@ export function StoreOperations({
                     ))}
                 </select>
               </label>
+              <LotFields expiry={false} />
               <ProductField products={products} />
               <Field
                 label="Transfer quantity"
@@ -468,6 +498,7 @@ export function StoreOperations({
                     reason,
                     lines: [
                       {
+                        ...lotData(values),
                         product_id: field(values, "product"),
                         counted_quantity: field(values, "quantity"),
                       },
@@ -482,6 +513,7 @@ export function StoreOperations({
           >
             <fieldset disabled={busy || !store}>
               <ProductField products={products} />
+              <LotFields />
               <Field
                 label="Counted quantity"
                 name="quantity"
@@ -504,25 +536,29 @@ export function StoreOperations({
                   </li>
                 ))}
               </ul>
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() =>
-                  run(async () => {
-                    const { lines, ...body } = count;
-                    await post("/inventory/stocktakes", {
-                      ...body,
-                      lines: lines.map(
-                        ({ difference: _difference, ...line }) => line,
-                      ),
-                    });
-                    setCount(null);
-                    return "Stock count applied.";
-                  })
-                }
-              >
-                Apply reviewed count
-              </button>
+              {canApprove ? (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() =>
+                    run(async () => {
+                      const { lines, ...body } = count;
+                      await post("/inventory/stocktakes", {
+                        ...body,
+                        lines: lines.map(
+                          ({ difference: _difference, ...line }) => line,
+                        ),
+                      });
+                      setCount(null);
+                      return "Stock count applied.";
+                    })
+                  }
+                >
+                  Apply reviewed count
+                </button>
+              ) : (
+                <p>A manager must verify and apply this count.</p>
+              )}
             </div>
           )}
         </Panel>

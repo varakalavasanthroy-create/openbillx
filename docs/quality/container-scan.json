@@ -1,0 +1,161 @@
+{
+  "source": "0053a3fdb3b414c4766aa5adbf6a688d7d1308f6",
+  "job": 164668459752,
+  "run": 53175943639,
+  "artifact": 18416331422,
+  "artifact_sha256": "9ef99ce36eb1216b41fdaa21cd1e0086692db416e1be9503e6b7fe9a83675ef6",
+  "unit": "Each Trivy package/advisory row in a Linux runtime image. The earlier API image also ran the worker. No duplicated baseline worker.",
+  "baseline": {
+    "api": {
+      "counts": {
+        "HIGH": 124,
+        "CRITICAL": 4
+      },
+      "packages": {
+        "dpkg": 1,
+        "gzip": 1,
+        "libacl1": 1,
+        "libc-bin": 1,
+        "libc6": 1,
+        "libcurl4": 5,
+        "libglib2.0-0": 7,
+        "libgssapi-krb5-2": 17,
+        "libharfbuzz0b": 1,
+        "libk5crypto3": 17,
+        "libkrb5-3": 17,
+        "libkrb5support0": 17,
+        "libldap-2.5-0": 1,
+        "libncursesw6": 1,
+        "libnss3": 1,
+        "libsqlite3-0": 9,
+        "libsystemd0": 1,
+        "libtesseract5": 6,
+        "libtiff6": 1,
+        "libtinfo6": 1,
+        "libudev1": 1,
+        "libx11-6": 1,
+        "libx11-data": 1,
+        "libxml2": 7,
+        "libxrender1": 1,
+        "ncurses-base": 1,
+        "ncurses-bin": 1,
+        "perl-base": 1,
+        "tesseract-ocr": 6,
+        "zlib1g": 1
+      },
+      "report_sha256": "bc6d78da929e6583782b352c5580b5ba7ad586687550c0282254d45735c09036"
+    },
+    "web": {
+      "counts": {
+        "HIGH": 11,
+        "CRITICAL": 1
+      },
+      "packages": {
+        "dpkg": 1,
+        "gzip": 1,
+        "libacl1": 1,
+        "libc-bin": 1,
+        "libc6": 1,
+        "libsystemd0": 1,
+        "libtinfo6": 1,
+        "libudev1": 1,
+        "ncurses-base": 1,
+        "ncurses-bin": 1,
+        "perl-base": 1,
+        "zlib1g": 1
+      },
+      "report_sha256": "bb133aa1d8b7655e99fc16bd94a74d51064e42fd502f3edb36ded59e5b0b6230"
+    }
+  },
+  "images": {
+    "api": {
+      "image_id": "sha256:f46ce292b2a0a4cd40f11e5e46db3ade6b202c5f37ef769b23316695cf375443",
+      "report_sha256": "a234a48954a0b88d10bd35ac7da29df6650971017c3b08bd878e11415a83a809",
+      "created": "2027-01-01T17:53:15.314360399Z",
+      "trivy": {
+        "Version": "0.77.0"
+      },
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.2"
+      },
+      "types": [
+        "alpine",
+        "python-pkg"
+      ],
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "high_or_critical_with_fix": 0,
+      "high_or_critical_without_fix": 0,
+      "review": [],
+      "inputs_sha256": "2aa55c8d0d6dc4a629bdf165a239a58494c32ddfa15f7fd623209ca74f670129"
+    },
+    "worker": {
+      "image_id": "sha256:dc50d19fc02319bf51fd9fc0903742e029cc7d8174b067aacad613afafb70afc",
+      "report_sha256": "09a8ccd070a2cac0b506f5d9451f7789865cbd60076f01135db568202854a1a6",
+      "created": "2027-01-01T17:53:18.78908024Z",
+      "trivy": {
+        "Version": "0.77.0"
+      },
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.2"
+      },
+      "types": [
+        "alpine",
+        "python-pkg"
+      ],
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "high_or_critical_with_fix": 0,
+      "high_or_critical_without_fix": 0,
+      "review": [],
+      "inputs_sha256": "b0e68e730998725a316c09e85d8bef10b277388297a767855f82ce6bf90df936"
+    },
+    "web": {
+      "image_id": "sha256:48803e964ac25f1b9f26253b77a6726b10046d4223bdcebfbd1dd130f4bcc91b",
+      "report_sha256": "5e21e5821271c9b18f23b8be2bbd6b64ffbc4b8bc436aaad6712c407914d0250",
+      "created": "2027-01-01T17:53:04.020353709Z",
+      "trivy": {
+        "Version": "0.77.0"
+      },
+      "os": {
+        "Family": "alpine",
+        "Name": "3.24.4"
+      },
+      "types": [
+        "alpine",
+        "node-pkg"
+      ],
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 0,
+        "UNKNOWN": 0
+      },
+      "high_or_critical_with_fix": 0,
+      "high_or_critical_without_fix": 0,
+      "review": [],
+      "inputs_sha256": "e54e04c0b42f49652ead2c1f0246c232b652626265e42206cfa66e1b23ef64ad"
+    }
+  },
+  "zap": {
+    "passed": 60,
+    "failed": 0,
+    "warnings": [
+      "CSP script-src unsafe-inline (10055)",
+      "Modern Web Application (10109)"
+    ]
+  }
+}

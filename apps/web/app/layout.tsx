@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import "@fontsource/dm-sans/400.css";
 import "@fontsource/dm-sans/500.css";
@@ -13,7 +14,12 @@ export const metadata: Metadata = {
   description: "A considered workspace for your store and your receipts.",
   manifest: "/manifest.webmanifest",
 };
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  await connection();
   return (
     <html lang="en">
       <body>{children}</body>

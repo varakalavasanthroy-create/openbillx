@@ -2,6 +2,7 @@ import hashlib
 import json
 import re
 from decimal import ROUND_HALF_UP, Decimal
+from typing import NoReturn, NotRequired, TypedDict
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
@@ -17,7 +18,7 @@ def request_digest(value):
     return digest(json.dumps(value, sort_keys=True, separators=(",", ":"), default=str))
 
 
-def fail(message, status=400):
+def fail(message, status=400) -> NoReturn:
     raise HTTPException(status, message)
 
 
@@ -25,17 +26,67 @@ def minor(value):
     return int(Decimal(value).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
+class ReturnedLine(TypedDict):
+    product_id: str
+    quantity: str
+    taxable_minor: int
+    tax_minor: int
+    total_minor: int
+
+
+class IssuedLine(ReturnedLine):
+    cess_bps: NotRequired[int]
+    cess_minor: NotRequired[int]
+    reverse_charge: NotRequired[bool]
+    buyer_tax_minor: NotRequired[int]
+    serial_numbers: NotRequired[list[str]]
+    imei_numbers: NotRequired[list[str]]
+    warranty_months: NotRequired[int]
+    batch: NotRequired[str]
+    expires_on: NotRequired[str]
+    sku: str
+    name: str
+    hsn: str
+    unit: str
+    price_minor: int
+    discount_minor: int
+    tax_bps: int
+    tax_inclusive: bool
+    cgst_minor: int
+    sgst_minor: int
+    igst_minor: int
+
+
 def calculate(lines, interstate=False):
-    snapshots = []
+    snapshots: list[IssuedLine] = []
     for product, quantity, discount in lines:
         base = minor(Decimal(product.price_minor) * quantity)
         if discount > base:
             fail("Discount exceeds line value")
-        taxable = base - discount
-        tax = minor(Decimal(taxable) * product.tax_bps / 10000)
+        net = base - discount
+        cess_rate = getattr(product, "cess_bps", 0) or 0
+        reverse = bool(getattr(product, "reverse_charge", False))
+        if not 0 <= cess_rate <= 10000:
+            fail("Invalid cess rate")
+        if product.tax_inclusive:
+            # Round combined tax once. Allocate the residual to GST so the
+            # inclusive amount equals taxable + GST + cess down to the paise.
+            denominator = 10000 + product.tax_bps + cess_rate
+            combined = minor(Decimal(net) * (product.tax_bps + cess_rate) / denominator)
+            cess = minor(Decimal(net) * cess_rate / denominator)
+            taxable = net - combined
+            tax = combined - cess
+        else:
+            taxable = net
+            tax = minor(Decimal(taxable) * product.tax_bps / 10000)
+            cess = minor(Decimal(taxable) * cess_rate / 10000)
+        buyer_tax = tax + cess if reverse else 0
+        if reverse:
+            # Recipient accounts for the liability. Never book it as seller GST.
+            tax = cess = 0
         cgst = 0 if interstate else tax // 2
         snapshots.append(
-            dict(
+            IssuedLine(
                 product_id=product.id,
                 sku=product.sku,
                 name=product.name,
@@ -46,13 +97,19 @@ def calculate(lines, interstate=False):
                 discount_minor=discount,
                 taxable_minor=taxable,
                 tax_bps=product.tax_bps,
+                tax_inclusive=product.tax_inclusive,
                 cgst_minor=cgst,
                 sgst_minor=0 if interstate else tax - cgst,
                 igst_minor=tax if interstate else 0,
-                tax_minor=tax,
-                total_minor=taxable + tax,
+                tax_minor=tax + cess,
+                total_minor=taxable + tax + cess,
             )
         )
+        if cess_rate or reverse:
+            snapshots[-1]["cess_bps"] = cess_rate
+            snapshots[-1]["cess_minor"] = cess
+            snapshots[-1]["reverse_charge"] = reverse
+            snapshots[-1]["buyer_tax_minor"] = buyer_tax
     return dict(
         lines=snapshots,
         subtotal_minor=sum(line["taxable_minor"] for line in snapshots),

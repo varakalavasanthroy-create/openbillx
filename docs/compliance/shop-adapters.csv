@@ -1,0 +1,9 @@
+option,artifact_or_contract,distribution,license_or_terms,source,decision,unresolved_evidence
+Tesseract eng+tel+hin,Debian language packs and command line,container,Apache-2.0 upstream,https://github.com/tesseract-ocr/tessdata_fast,retain local processing,verify packaged notices and accuracy by language on licensed corpus
+Structured model adapter,callback only,no weights bundled,provider and model dependent,services/api/grove/ocr.py,disabled by default,model card and data processing agreement and per-document consent
+User-initiated wa.me,HTTPS share link,no Meta SDK,service terms apply,https://www.whatsapp.com/legal/,only with user action,verify destination and recipient authorization before sharing
+Meta Cloud utility template,HTTP adapter,no Meta SDK,WhatsApp business terms,https://developers.facebook.com/docs/whatsapp/,disabled,approved template and processor review and revocation tests
+Razorpay Orders,HTTP provider contract,no provider SDK,merchant terms,https://razorpay.com/docs/api/,sandbox only,merchant onboarding and callback policy
+Cashfree PG,HTTP provider contract,no provider SDK,merchant terms,https://www.cashfree.com/docs/api-reference/payments/,sandbox only,merchant onboarding and callback policy
+UPI Collect,bank provider contract,no bank SDK,bank and NPCI rules,https://www.npci.org.in/,hold,confirm current eligibility and bank authorization
+Manual verified transfer,local bank posting,project source,Apache-2.0,services/api/grove/settlements.py,operator reconciliation,independent financial review and retention

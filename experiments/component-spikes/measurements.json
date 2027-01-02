@@ -1,0 +1,26 @@
+{
+  "system": "Linux",
+  "architecture": "x86_64",
+  "python": "3.12.14",
+  "versions": {
+    "fastapi": "0.165.2",
+    "segno": "1.6.6",
+    "sqlalchemy": "2.1.10"
+  },
+  "app": "0.1.0",
+  "import_ms": 15912.33,
+  "peak_rss_native_units": 122908,
+  "cpu_seconds": 14.681,
+  "samples_per_operation": 100,
+  "timings": {
+    "receipt_qr_encode": {
+      "median_ms": 20.77,
+      "p95_ms": 92.16
+    },
+    "receipt_text_parse": {
+      "median_ms": 0.02,
+      "p95_ms": 0.06
+    }
+  },
+  "limitations": "Local process only. Import includes module initialization. Peak RSS uses KiB on Linux. QR does not test camera decoding. Text parsing excludes OCR image recognition."
+}

@@ -1,3 +1,7 @@
 # Quality requirements
 
 Financial changes must be atomic and idempotent. Tenant and consumer reads must be scoped on the server. Issued snapshots and movement ledgers must preserve history. Private API responses use no-store. Cookie-authenticated mutations require an allowlisted origin. Uploads have size and pixel limits and are decoded before processing. OCR output requires review. Recovery must restore database and private documents from a consistent backup. Hardware, app stores, localization, load and external provider claims require recorded tests.
+
+## Initial operating targets
+
+These are product quality goals, separate from competitor observations. For a single-store pilot target 99.5% monthly availability measured at the authenticated checkout route. During a documented workload of five active tills aim for p95 under two seconds per online checkout and under one second for a single-day sales report. Record failures as well as percentiles. Never disable tenant checks to meet the budget. Page operations if error rate exceeds 1% for five minutes or a verified backup exceeds 24 hours. Preserve zero duplicate postings over repeated identical submissions and require zero unapproved cross-account disclosures. Target at most 24 hours of data loss and four hours to a reconciled restored checkout. Validate under representative load and a timed restore before committing to these targets.

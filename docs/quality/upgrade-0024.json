@@ -1,0 +1,22 @@
+{
+  "synthetic": true,
+  "backup_reference": "preflight24",
+  "checked_utc": "2027-01-01T12:43:14.699365+00:00",
+  "scope": "Restored a private staging backup to a disposable PostgreSQL 17 cluster. Checked seven counts against the original service and all retained files against their digests. Compared ordered digests of all prior columns and verified bank constraints and the immutable history trigger before and after two idempotent schema checks. Checked visibility as the restricted role with an empty transaction scope. No user or document values recorded.",
+  "version_before": "0023",
+  "version_after": "0024",
+  "unchanged_data_tables": 59,
+  "all_protected_tables": 59,
+  "organizations_checked": 196,
+  "rows_unchanged": 17691,
+  "document_digests_checked": 62,
+  "provisioning_tables": [
+    "organizations",
+    "devices",
+    "service_credentials",
+    "provision_actions"
+  ],
+  "unscoped_rows": 0,
+  "metadata_writable": false,
+  "public_policies": 93
+}

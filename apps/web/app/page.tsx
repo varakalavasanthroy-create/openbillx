@@ -1,52 +1,24 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  clearOfflineWorkspace,
-  enableOfflineWorkspace,
-  readOfflineWorkspace,
-} from "./offline-workspace";
-import { StoreOperations } from "./store-operations";
-import { AccountSecurity } from "./identity-settings";
-import { InvoiceReturns } from "./invoice-returns";
-import { Form, Field, Panel, Empty, value, paise } from "./ui";
-import {
-  api,
-  ApiError,
-  Budget,
-  Campaign,
-  Customer,
-  Invoice,
-  money,
-  Product,
-  Profile,
-  Sale,
-  Store,
-  Totals,
-  Wallet,
-} from "./api";
-import {
-  clearPending,
-  pending,
-  pendingForUser,
-  Pending,
-  removePending,
-  savePending,
-  syncPending,
-} from "./outbox";
 
-type View =
-  | "Overview"
-  | "Checkout"
-  | "Products"
-  | "Inventory"
-  | "Invoices"
-  | "Customers"
-  | "Campaigns"
-  | "My wallet"
-  | "Budgets"
-  | "Accounting"
-  | "Integrations"
-  | "Settings";
+import { BusinessSettings, NewBusiness } from "./business-settings";
+import { StoreAccess } from "./store-access";
+import { BillingSetup } from "./billing-setup";
+import { StoreDefaults } from "./store-defaults";
+import { Sandbox } from "./engagement";
+import { Protection } from "./protection";
+import { AccountSecurity } from "./identity-settings";
+import { Form, Field, Panel, value } from "./ui";
+import { api } from "./api";
+import { useSession, type View } from "./hooks/useSession";
+import { useOfflinePos } from "./hooks/useOfflinePos";
+import { AuthGate } from "./components/AuthGate";
+import { PosCheckoutTab } from "./components/PosCheckoutTab";
+import { CatalogInventoryTab } from "./components/CatalogInventoryTab";
+import { InvoicesRegisterTab } from "./components/InvoicesRegisterTab";
+import { CrmLoyaltyTab } from "./components/CrmLoyaltyTab";
+import { ConsumerWalletTab } from "./components/ConsumerWalletTab";
+import { AccountingReportsTab } from "./components/AccountingReportsTab";
+
 const navigation: View[] = [
   "Overview",
   "Checkout",
@@ -62,550 +34,53 @@ const navigation: View[] = [
   "Settings",
 ];
 const glyphs = ["◫", "＋", "▦", "▤", "≡", "♧", "→", "▤", "◔", "∑", "⌘", "⚙"];
-function signalSessionChanged() {
-  if (typeof BroadcastChannel === "undefined") return;
-  const channel = new BroadcastChannel("openbillx-session-v1");
-  channel.postMessage("refresh");
-  channel.close();
-}
-
-const emptySummary = {
-  gross_sales_minor: 0,
-  refunds_minor: 0,
-  net_sales_including_tax_minor: 0,
-  invoice_count: 0,
-};
 
 export default function Workspace() {
-  const [profile, setProfile] = useState<Profile | null>(null),
-    [loading, setLoading] = useState(true),
-    [registering, setRegistering] = useState(false);
-  const [view, setView] = useState<View>("Overview"),
-    [tenant, setTenant] = useState(""),
-    [stores, setStores] = useState<Store[]>([]),
-    [store, setStore] = useState("");
-  const [products, setProducts] = useState<Product[]>([]),
-    [invoices, setInvoices] = useState<Invoice[]>([]),
-    [customers, setCustomers] = useState<Customer[]>([]),
-    [campaigns, setCampaigns] = useState<Campaign[]>([]),
-    [wallet, setWallet] = useState<Wallet[]>([]),
-    [budgets, setBudgets] = useState<Budget[]>([]);
-  const [notice, setNotice] = useState(""),
-    [error, setError] = useState(""),
-    [online, setOnline] = useState(true),
-    [queue, setQueue] = useState<Pending[]>([]),
-    [busy, setBusy] = useState(false);
-  const [cart, setCart] = useState<Record<string, string>>({}),
-    [totals, setTotals] = useState<Totals | null>(null),
-    [search, setSearch] = useState(""),
-    [customer, setCustomer] = useState(""),
-    [lastReceipt, setLastReceipt] = useState("");
-  const [summary, setSummary] = useState(emptySummary);
-  const [offlineRestored, setOfflineRestored] = useState(false);
-  const [catalogStore, setCatalogStore] = useState("");
-  const profileRevision = useRef(0);
-  const accountId = useRef<string | null>(null);
-  const scope = useRef({ tenant, store, view });
-  scope.current = { tenant, store, view };
-  const [accounts, setAccounts] = useState<
-      {
-        account: string;
-        debit_minor: number;
-        credit_minor: number;
-        balance_minor: number;
-      }[]
-    >([]),
-    [integrations, setIntegrations] = useState<
-      { name: string; state: string; requires: string }[]
-    >([]);
-  const current = profile?.memberships.find((row) => row.tenant_id === tenant),
-    role = current?.role || "consumer";
-  const merchant = !!current,
-    canManage = ["owner", "manager"].includes(role),
-    canReport = ["owner", "manager", "accountant"].includes(role);
-  const tell = useCallback((reason: unknown) => {
-    setError(
-      reason instanceof Error
-        ? reason.message
-        : "An unexpected error occurred.",
-    );
-  }, []);
-  const clearSessionView = useCallback(() => {
-    setStores([]);
-    setStore("");
-    setProducts([]);
-    setCatalogStore("");
-    setInvoices([]);
-    setCustomers([]);
-    setCampaigns([]);
-    setWallet([]);
-    setBudgets([]);
-    setQueue([]);
-    setCart({});
-    setCustomer("");
-    setTotals(null);
-    setLastReceipt("");
-    setNotice("");
-    setError("");
-    setSummary(emptySummary);
-    setAccounts([]);
-    setIntegrations([]);
-  }, []);
-  const loadProfile = useCallback(async () => {
-    const revision = ++profileRevision.current;
-    try {
-      const row = await api<Profile>("/me");
-      if (revision !== profileRevision.current) return;
-      if (accountId.current !== row.user.id) {
-        clearSessionView();
-        setView(row.memberships.length ? "Overview" : "My wallet");
-      }
-      accountId.current = row.user.id;
-      const cached = readOfflineWorkspace();
-      if (cached && cached.userId !== row.user.id)
-        void clearOfflineWorkspace().catch(() => {});
-      setOfflineRestored(false);
-      setNotice((previous) =>
-        previous.startsWith("Offline checkout restored")
-          ? "Session verified. Review and sync provisional sales."
-          : previous,
-      );
-      setProfile(row);
-      setTenant((previous) =>
-        row.memberships.some((member) => member.tenant_id === previous)
-          ? previous
-          : row.memberships[0]?.tenant_id || "",
-      );
-    } catch (reason) {
-      if (revision !== profileRevision.current) return;
-      if (reason instanceof ApiError && [401, 403].includes(reason.status)) {
-        accountId.current = null;
-        setOfflineRestored(false);
-        void clearOfflineWorkspace().catch(() => {});
-        clearSessionView();
-        setProfile(null);
-        setTenant("");
-        return;
-      }
-      if (!navigator.onLine) {
-        const cached = readOfflineWorkspace();
-        if (cached) {
-          clearSessionView();
-          accountId.current = cached.userId;
-          setOfflineRestored(true);
-          setProfile({
-            user: { id: cached.userId, name: "Offline checkout", email: "" },
-            memberships: [
-              {
-                tenant_id: cached.tenantId,
-                business: "Saved merchant",
-                role: cached.role,
-              },
-            ],
-          });
-          setTenant(cached.tenantId);
-          setStores([cached.store]);
-          setStore(cached.store.id);
-          setView("Checkout");
-          setProducts(cached.products);
-          setCatalogStore(cached.store.id);
-          setNotice(
-            "Offline checkout restored. Verify the session online before issuing invoices.",
-          );
-          return;
-        }
-      }
-      throw reason;
-    }
-  }, [clearSessionView]);
-  useEffect(() => {
-    loadProfile()
-      .catch(() => {})
-      .finally(() => setLoading(false));
-    setOnline(navigator.onLine);
-    const update = () => setOnline(navigator.onLine);
-    window.addEventListener("online", update);
-    window.addEventListener("offline", update);
-    const channel =
-      typeof BroadcastChannel === "undefined"
-        ? null
-        : new BroadcastChannel("openbillx-session-v1");
-    if (channel)
-      channel.onmessage = (event) => {
-        if (event.data !== "refresh") return;
-        profileRevision.current++;
-        accountId.current = null;
-        setOfflineRestored(false);
-        void clearOfflineWorkspace().catch(() => {});
-        clearSessionView();
-        setProfile(null);
-        setTenant("");
-        loadProfile().catch(tell);
-      };
-    return () => {
-      profileRevision.current++;
-      channel?.close();
-      window.removeEventListener("online", update);
-      window.removeEventListener("offline", update);
-    };
-  }, [loadProfile, clearSessionView, tell]);
-  useEffect(() => {
-    if (online && offlineRestored) loadProfile().catch(tell);
-  }, [online, offlineRestored, loadProfile, tell]);
-  useEffect(() => {
-    if (offlineRestored) return;
-    setCart({});
-    setStore("");
-    setStores([]);
-    setProducts([]);
-    setCatalogStore("");
-    setInvoices([]);
-    setCustomers([]);
-    setCampaigns([]);
-    setQueue([]);
-    setCustomer("");
-    setLastReceipt("");
-    setSummary(emptySummary);
-    setAccounts([]);
-    setIntegrations([]);
-    if (!tenant || !profile) return;
-    const controller = new AbortController();
-    const expected = profile.user.id;
-    api<Store[]>("/stores", { signal: controller.signal }, tenant)
-      .then((rows) => {
-        if (
-          controller.signal.aborted ||
-          accountId.current !== expected ||
-          scope.current.tenant !== tenant
-        )
-          return;
-        setStores(rows);
-        setStore(rows[0]?.id || "");
-      })
-      .catch((reason) => {
-        if (!controller.signal.aborted) tell(reason);
-      });
-    return () => controller.abort();
-  }, [tenant, profile?.user.id, offlineRestored, tell]);
-  const refresh = useCallback(async () => {
-    if (!profile) return;
-    const expected = profile.user.id;
-    const current = () =>
-      accountId.current === expected &&
-      scope.current.tenant === tenant &&
-      scope.current.store === store &&
-      scope.current.view === view;
-    if (!current()) return;
-    if (offlineRestored || !navigator.onLine) {
-      if (tenant) {
-        const rows = await pending(expected, tenant);
-        if (current()) setQueue(rows);
-      }
-      return;
-    }
-    setError("");
-    async function read<T>(
-      path: string,
-      update: (data: T) => void,
-      merchantScope?: string,
-    ) {
-      try {
-        const data = await api<T>(path, {}, merchantScope);
-        if (current()) update(data);
-      } catch (reason) {
-        if (current()) throw reason;
-      }
-    }
-    if (view === "My wallet") await read<Wallet[]>("/wallet", setWallet);
-    if (view === "Budgets") await read<Budget[]>("/budgets", setBudgets);
-    if (
-      tenant &&
-      store &&
-      ["Products", "Checkout", "Overview", "Inventory"].includes(view)
-    )
-      await read<Product[]>(
-        "/products?store_id=" + store,
-        (rows) => {
-          setProducts(rows);
-          setCatalogStore(store);
-        },
-        tenant,
-      );
-    if (tenant && ["Invoices", "Overview"].includes(view))
-      await read<Invoice[]>("/invoices", setInvoices, tenant);
-    if (tenant && ["Customers", "Checkout"].includes(view))
-      await read<Customer[]>("/customers", setCustomers, tenant);
-    if (tenant && view === "Campaigns")
-      await read<Campaign[]>("/campaigns", setCampaigns, tenant);
-    if (tenant && view === "Overview" && canReport)
-      await read<typeof emptySummary>("/reports/summary", setSummary, tenant);
-    if (tenant && view === "Accounting")
-      await read<{ accounts: typeof accounts }>(
-        "/accounting/trial-balance",
-        (result) => setAccounts(result.accounts),
-        tenant,
-      );
-    if (tenant && view === "Integrations")
-      await read<typeof integrations>("/integrations", setIntegrations, tenant);
-    if (tenant) {
-      const rows = await pending(expected, tenant);
-      if (current()) setQueue(rows);
-    }
-  }, [profile, view, store, tenant, canReport, offlineRestored]);
-  useEffect(() => {
-    refresh().catch(tell);
-  }, [refresh, tell]);
-  useEffect(() => {
-    if (
-      !online ||
-      offlineRestored ||
-      !tenant ||
-      !store ||
-      !Object.keys(cart).length
-    ) {
-      setTotals(null);
-      return;
-    }
-    const controller = new AbortController();
-    api<Totals>(
-      "/pos/preview",
-      {
-        method: "POST",
-        body: JSON.stringify(sale()),
-        signal: controller.signal,
-      },
-      tenant,
-    )
-      .then(setTotals)
-      .catch((reason) => {
-        if (reason.name !== "AbortError") {
-          setTotals(null);
-          if (navigator.onLine) tell(reason);
-        }
-      });
-    return () => controller.abort();
-  }, [cart, store, tenant, customer, online, offlineRestored]);
-  function sale(): Sale {
-    return {
-      store_id: store,
-      lines: Object.entries(cart).map(([product_id, quantity]) => ({
-        product_id,
-        quantity,
-      })),
-      tender: "cash",
-      place_of_supply: "36",
-      ...(customer ? { customer_id: customer } : {}),
-    };
-  }
-  async function mutate(path: string, data: unknown, method = "POST") {
-    return api(path, { method, body: JSON.stringify(data) }, tenant);
-  }
-  async function finishSale() {
-    if (
-      !profile ||
-      !Object.keys(cart).length ||
-      busy ||
-      (offlineRestored && navigator.onLine)
-    )
-      return;
-    setBusy(true);
-    setError("");
-    const row: Pending = {
-      id: crypto.randomUUID(),
-      user: profile.user.id,
-      tenant,
-      sale: sale(),
-      created: new Date().toISOString(),
-    };
-    try {
-      await savePending(row);
-      setCart({});
-      if (navigator.onLine) {
-        try {
-          const issued = await api<Invoice>(
-            "/pos/checkout",
-            {
-              method: "POST",
-              body: JSON.stringify(row.sale),
-              headers: {
-                "Idempotency-Key": row.id,
-                "X-Checkout-Actor": row.user,
-              },
-            },
-            tenant,
-          );
-          await removePending(row.id);
-          setLastReceipt(issued.receipt_token || "");
-          setNotice("Sale recorded. Your receipt is ready.");
-        } catch (reason) {
-          if (reason instanceof ApiError) {
-            await savePending({ ...row, error: reason.message });
-            throw reason;
-          }
-          setNotice("Provisional sale saved. Reconnect to issue the invoice.");
-        }
-      } else
-        setNotice(
-          "Provisional sale saved on this device. Reconnect to issue the invoice.",
-        );
-      setCart({});
-      await refresh();
-    } catch (reason) {
-      tell(reason);
-      setQueue(await pending(profile.user.id, tenant));
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function sync() {
-    if (!profile || offlineRestored || !navigator.onLine) return;
-    setBusy(true);
-    try {
-      await syncPending(profile.user.id, tenant);
-      await refresh();
-      setNotice("Sync finished. Review any sales requiring attention.");
-    } catch (reason) {
-      tell(reason);
-    } finally {
-      setBusy(false);
-    }
-  }
-  async function signOut() {
-    const unsynced = profile ? await pendingForUser(profile.user.id) : [];
-    if (
-      profile &&
-      unsynced.length &&
-      !window.confirm(
-        "Signing out clears provisional sales stored on this device. Continue?",
-      )
-    )
-      return;
-    try {
-      await api("/auth/logout", { method: "POST" });
-      if (profile) await clearPending(profile.user.id);
-      await clearOfflineWorkspace().catch(() => {});
-      setOfflineRestored(false);
-      profileRevision.current++;
-      accountId.current = null;
-      clearSessionView();
-      setProfile(null);
-      setTenant("");
-      signalSessionChanged();
-      setCart({});
-      setLastReceipt("");
-    } catch (reason) {
-      tell(reason);
-    }
-  }
+  const session = useSession();
+  const checkout = useOfflinePos(session);
+  const {
+    loading,
+    profile,
+    view,
+    setView,
+    tenant,
+    setTenant,
+    stores,
+    setStores,
+    store,
+    setStore,
+    setProducts,
+    notice,
+    setNotice,
+    error,
+    setError,
+    online,
+    setDiscounts,
+    setDevices,
+    setPractice,
+    setSupply,
+    setCart,
+    setSearch,
+    offlineRestored,
+    setPreferences,
+    setCatalogStore,
+    integrations,
+    activeDefaults,
+    current,
+    role,
+    merchant,
+    canManage,
+    canReport,
+    tell,
+    loadProfile,
+    refresh,
+    mutate,
+    signOut,
+  } = session;
+
   if (loading) return <main className="loading">Opening your workspace…</main>;
-  if (!profile)
-    return (
-      <main className="auth-shell">
-        <section className="auth-story">
-          <a className="wordmark" href="/">
-            ◈ openbillx
-          </a>
-          <div>
-            <p className="eyebrow">A little order. Every day.</p>
-            <h1>
-              Good business.
-              <br />
-              Better records.
-            </h1>
-            <p>
-              A home for your store’s sales and your customers’ receipts. Built
-              to keep the everyday simple.
-            </p>
-            <div className="paper">
-              <span>YOUR NEXT CHAPTER</span>
-              <strong>Every sale has a story.</strong>
-              <div className="paper-rule" />
-              <p>
-                Keep the details.
-                <br />
-                Make room for what’s next.
-              </p>
-              <span>OPENBILLX · OPEN SOURCE</span>
-            </div>
-          </div>
-          <p className="auth-footer">
-            Independent software for independent businesses.
-          </p>
-        </section>
-        <section className="auth-form">
-          <div>
-            <p className="eyebrow">Your daily workspace</p>
-            <h2>{registering ? "Make yourself at home" : "Welcome back"}</h2>
-            <p>
-              {registering
-                ? "Create your account to get started."
-                : "Sign in to pick up where you left off."}
-            </p>
-            <Form
-              onSubmit={async (data) => {
-                await api("/auth/" + (registering ? "register" : "login"), {
-                  method: "POST",
-                  body: JSON.stringify({
-                    email: value(data, "email"),
-                    password: value(data, "password"),
-                    ...(registering
-                      ? {
-                          name: value(data, "name"),
-                          business: value(data, "business") || null,
-                        }
-                      : {}),
-                  }),
-                });
-                await loadProfile();
-                signalSessionChanged();
-              }}
-            >
-              {registering && (
-                <>
-                  <Field label="Your name" name="name" autoComplete="name" />
-                  <Field
-                    label="Business name · optional for shoppers"
-                    name="business"
-                    required={false}
-                  />
-                </>
-              )}
-              <Field
-                label="Email address"
-                name="email"
-                type="email"
-                autoComplete="email"
-              />
-              <Field
-                label="Password · at least 12 characters"
-                name="password"
-                type="password"
-                minLength={12}
-                maxLength={128}
-                autoComplete={registering ? "new-password" : "current-password"}
-              />
-              <button className="primary full">
-                {registering ? "Create account" : "Sign in"}{" "}
-                <span aria-hidden="true">→</span>
-              </button>
-            </Form>
-            <button
-              className="text-button"
-              onClick={() => setRegistering(!registering)}
-            >
-              {registering
-                ? "Already have an account? Sign in"
-                : "New here? Create an account"}
-            </button>
-            {error && (
-              <p className="error" role="alert">
-                {error}
-              </p>
-            )}
-          </div>
-        </section>
-      </main>
-    );
+  if (!profile) return <AuthGate session={session} />;
+  const active = { ...session, profile };
   const visible = navigation.filter((item) => {
     if (offlineRestored) return item === "Checkout";
     if (["My wallet", "Budgets", "Settings"].includes(item)) return true;
@@ -681,8 +156,13 @@ export default function Workspace() {
                 onChange={(event) => {
                   setProducts([]);
                   setCatalogStore("");
+                  setPreferences(null);
                   setStore(event.target.value);
                   setCart({});
+                  setDiscounts({});
+                  setDevices({});
+                  setPractice(false);
+                  setSupply("");
                 }}
               >
                 {stores.map((row) => (
@@ -766,1023 +246,12 @@ export default function Workspace() {
               </button>
             </div>
           )}
-          {queue.length > 0 && (
-            <section className="queue">
-              <div>
-                <strong>
-                  {queue.length} provisional{" "}
-                  {queue.length === 1 ? "sale" : "sales"} on this device
-                </strong>
-                <p>
-                  Invoices are issued after the server confirms stock and
-                  totals.
-                </p>
-              </div>
-              <button
-                disabled={busy || !online || offlineRestored}
-                onClick={sync}
-              >
-                Sync now
-              </button>
-              {queue.map((row) => (
-                <div className="queue-row" key={row.id}>
-                  <span>
-                    {new Date(row.created).toLocaleString()} ·{" "}
-                    {row.error || "Waiting to sync"}
-                  </span>
-                  <button
-                    onClick={async () => {
-                      if (window.confirm("Discard this provisional sale?")) {
-                        await removePending(row.id);
-                        await refresh();
-                      }
-                    }}
-                  >
-                    Discard
-                  </button>
-                </div>
-              ))}
-            </section>
-          )}
-          {view === "Inventory" &&
-            store &&
-            ["owner", "manager", "inventory"].includes(role) && (
-              <StoreOperations
-                key={tenant + ":" + store}
-                tenant={tenant}
-                store={store}
-                stores={stores}
-                products={products}
-                role={role}
-                onChange={refresh}
-              />
-            )}
-          {view === "Overview" && (
-            <>
-              <div className="metrics">
-                {[
-                  [
-                    "Net sales",
-                    money(summary.net_sales_including_tax_minor),
-                    "Including tax, after refunds",
-                  ],
-                  [
-                    "Invoices",
-                    String(summary.invoice_count),
-                    "Issued across your business",
-                  ],
-                  [
-                    "Refunds",
-                    money(summary.refunds_minor),
-                    "Recorded credit notes",
-                  ],
-                  [
-                    "Low stock",
-                    String(
-                      products.filter((row) => Number(row.stock) < 5).length,
-                    ),
-                    "Below 5 units at this store",
-                  ],
-                ].map(([label, total, note]) => (
-                  <section className="metric" key={label}>
-                    <span>{label}</span>
-                    <strong>{total}</strong>
-                    <small>{note}</small>
-                  </section>
-                ))}
-              </div>
-              <div className="overview-grid">
-                <Panel
-                  title="Recent sales"
-                  action={
-                    <button
-                      className="text-button"
-                      onClick={() => setView("Invoices")}
-                    >
-                      View all →
-                    </button>
-                  }
-                >
-                  {invoices.length ? (
-                    <div className="rows">
-                      {invoices.slice(0, 6).map((row) => (
-                        <div className="row" key={row.id}>
-                          <span className="receipt-symbol" aria-hidden="true">
-                            ▤
-                          </span>
-                          <div>
-                            <strong>{row.number}</strong>
-                            <small>
-                              {new Date(row.created_at).toLocaleDateString(
-                                "en-IN",
-                              )}
-                            </small>
-                          </div>
-                          <div className="right">
-                            <strong>{money(row.total_minor)}</strong>
-                            <small>
-                              {row.refunded_minor
-                                ? row.refunded_minor === row.total_minor
-                                  ? "Fully returned"
-                                  : "Partially returned"
-                                : row.payment_status.replaceAll("_", " ")}
-                            </small>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <Empty>Your first sale will appear here.</Empty>
-                  )}
-                </Panel>
-                <section className="green-card">
-                  <p className="eyebrow">FROM COUNTER TO CUSTOMER</p>
-                  <h2>
-                    A receipt they
-                    <br />
-                    can keep.
-                  </h2>
-                  <p>
-                    Every checkout creates a private QR receipt. Customers can
-                    save it to their own wallet.
-                  </p>
-                  <button onClick={() => setView("Checkout")}>
-                    Open checkout <span aria-hidden="true">→</span>
-                  </button>
-                  <div className="green-art" aria-hidden="true">
-                    ▤
-                  </div>
-                </section>
-              </div>
-              <Panel
-                title="On your shelves"
-                action={
-                  <button
-                    className="text-button"
-                    onClick={() => setView("Products")}
-                  >
-                    Manage products →
-                  </button>
-                }
-              >
-                {products.length ? (
-                  <div className="shelf">
-                    {products.slice(0, 5).map((row) => (
-                      <div key={row.id}>
-                        <span className="product-letter" aria-hidden="true">
-                          {row.name.slice(0, 1)}
-                        </span>
-                        <strong>{row.name}</strong>
-                        <small>
-                          {row.stock} {row.unit} in stock
-                        </small>
-                        <span>{money(row.price_minor)}</span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <Empty>
-                    Add products and opening stock to start selling.
-                  </Empty>
-                )}
-              </Panel>
-            </>
-          )}
-          {view === "Checkout" &&
-            online &&
-            !offlineRestored &&
-            ["owner", "manager", "cashier"].includes(role) && (
-              <Panel title="Offline checkout">
-                <p>
-                  Save this store catalog on this device for 24 hours. Sales
-                  saved offline stay provisional until you reconnect.
-                </p>
-                <button
-                  disabled={catalogStore !== store || !products.length}
-                  onClick={async () => {
-                    const selected = stores.find((row) => row.id === store);
-                    if (!selected) return;
-                    const current = profileRevision.current;
-                    try {
-                      await enableOfflineWorkspace(
-                        profile,
-                        tenant,
-                        selected,
-                        products,
-                      );
-                      if (current !== profileRevision.current) {
-                        await clearOfflineWorkspace();
-                        return;
-                      }
-                      setNotice("Offline checkout enabled on this device.");
-                    } catch (reason) {
-                      tell(reason);
-                    }
-                  }}
-                >
-                  Enable offline checkout
-                </button>
-                <button
-                  onClick={() =>
-                    clearOfflineWorkspace()
-                      .then(() => setNotice("Offline catalog removed."))
-                      .catch(tell)
-                  }
-                >
-                  Remove offline catalog
-                </button>
-              </Panel>
-            )}
-          {view === "Checkout" && (
-            <div className="pos-layout">
-              <Panel title="Choose your items">
-                <label className="search-label">
-                  Search catalog
-                  <input
-                    placeholder="Product name or SKU"
-                    value={search}
-                    onChange={(event) => setSearch(event.target.value)}
-                  />
-                </label>
-                <div className="product-grid">
-                  {products
-                    .filter((row) =>
-                      (row.name + row.sku)
-                        .toLowerCase()
-                        .includes(search.toLowerCase()),
-                    )
-                    .map((row) => (
-                      <button
-                        className="product-card"
-                        disabled={Number(row.stock) <= 0}
-                        key={row.id}
-                        onClick={() =>
-                          setCart({
-                            ...cart,
-                            [row.id]: String(Number(cart[row.id] || 0) + 1),
-                          })
-                        }
-                      >
-                        <span className="product-letter" aria-hidden="true">
-                          {row.name.slice(0, 1)}
-                        </span>
-                        <strong>{row.name}</strong>
-                        <small>
-                          {row.stock} {row.unit} available
-                        </small>
-                        <span>
-                          {money(row.price_minor)}{" "}
-                          <small>+ {row.tax_bps / 100}% tax</small>
-                        </span>
-                      </button>
-                    ))}
-                </div>
-                {!products.length && (
-                  <Empty>Add a product and stock before checkout.</Empty>
-                )}
-              </Panel>
-              <Panel title="Current sale">
-                <label className="field">
-                  Customer · optional
-                  <select
-                    value={customer}
-                    onChange={(event) => setCustomer(event.target.value)}
-                  >
-                    <option value="">Walk-in customer</option>
-                    {customers.map((row) => (
-                      <option value={row.id} key={row.id}>
-                        {row.name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                {Object.keys(cart).length ? (
-                  <>
-                    <div className="cart-items">
-                      {Object.entries(cart).map(([id, quantity]) => (
-                        <div className="cart-item" key={id}>
-                          <div>
-                            <strong>
-                              {products.find((row) => row.id === id)?.name}
-                            </strong>
-                            <small>
-                              {money(
-                                products.find((row) => row.id === id)
-                                  ?.price_minor || 0,
-                              )}{" "}
-                              each, before tax
-                            </small>
-                          </div>
-                          <input
-                            aria-label={
-                              "Quantity for " +
-                              products.find((row) => row.id === id)?.name
-                            }
-                            type="number"
-                            min="0.001"
-                            step="0.001"
-                            value={quantity}
-                            onChange={(event) =>
-                              setCart({ ...cart, [id]: event.target.value })
-                            }
-                          />
-                          <button
-                            aria-label="Remove item"
-                            onClick={() => {
-                              const copy = { ...cart };
-                              delete copy[id];
-                              setCart(copy);
-                            }}
-                          >
-                            ×
-                          </button>
-                        </div>
-                      ))}
-                    </div>
-                    {totals ? (
-                      <div className="totals">
-                        <div>
-                          <span>Subtotal</span>
-                          <span>{money(totals.subtotal_minor)}</span>
-                        </div>
-                        <div>
-                          <span>GST</span>
-                          <span>{money(totals.tax_minor)}</span>
-                        </div>
-                        <div className="total">
-                          <strong>Total</strong>
-                          <strong>{money(totals.total_minor)}</strong>
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="muted">
-                        {online
-                          ? "Checking totals…"
-                          : "Server totals will be confirmed on sync."}
-                      </p>
-                    )}
-                    <p className="fine-print">
-                      Cash recorded by staff. Place of supply is Telangana (36).
-                      Offline sales stay provisional until accepted.
-                    </p>
-                    <button
-                      className="primary full"
-                      disabled={
-                        busy ||
-                        !store ||
-                        (online && (!totals || offlineRestored))
-                      }
-                      onClick={finishSale}
-                    >
-                      {busy
-                        ? "Saving…"
-                        : online
-                          ? "Record cash sale"
-                          : "Save provisional sale"}{" "}
-                      →
-                    </button>
-                  </>
-                ) : (
-                  <Empty>Your basket is ready for its first item.</Empty>
-                )}
-                {lastReceipt && (
-                  <div className="receipt-ready">
-                    <strong>Receipt ready</strong>
-                    <img
-                      alt="QR code for the new receipt"
-                      src={"/api/v1/receipts/" + lastReceipt + "/qr"}
-                    />
-                    <a
-                      className="button"
-                      href={"/r/" + lastReceipt}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      Open customer receipt →
-                    </a>
-                  </div>
-                )}
-              </Panel>
-            </div>
-          )}
-          {view === "Products" && (
-            <div className="split-layout">
-              <Panel title="Product catalog">
-                <div className="table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        <th>Product</th>
-                        <th>SKU</th>
-                        <th>Price</th>
-                        <th>GST</th>
-                        <th>Stock</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {products.map((row) => (
-                        <tr key={row.id}>
-                          <td>
-                            <strong>{row.name}</strong>
-                          </td>
-                          <td>{row.sku}</td>
-                          <td>{money(row.price_minor)}</td>
-                          <td>{row.tax_bps / 100}%</td>
-                          <td>
-                            <span
-                              className={
-                                Number(row.stock) < 5 ? "low-stock" : ""
-                              }
-                            >
-                              {row.stock}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                {!products.length && (
-                  <Empty>Your product catalog starts here.</Empty>
-                )}
-              </Panel>
-              {["owner", "manager", "inventory"].includes(role) && (
-                <div className="stack">
-                  <Panel title="Add a product">
-                    <Form
-                      onSubmit={async (data) => {
-                        await mutate("/products", {
-                          name: value(data, "name"),
-                          sku: value(data, "sku"),
-                          price_minor: paise(data, "price"),
-                          tax_bps: Math.round(Number(value(data, "tax")) * 100),
-                          unit: value(data, "unit"),
-                        });
-                        await refresh();
-                        setNotice("Product added. Add opening stock below.");
-                      }}
-                    >
-                      <Field label="Product name" name="name" />
-                      <Field label="SKU or barcode" name="sku" />
-                      <div className="form-pair">
-                        <Field
-                          label="Price · INR, before tax"
-                          name="price"
-                          type="number"
-                          min="0"
-                          step="0.01"
-                        />
-                        <Field
-                          label="GST rate · %"
-                          name="tax"
-                          type="number"
-                          min="0"
-                          max="100"
-                          step="0.01"
-                          defaultValue="0"
-                        />
-                      </div>
-                      <Field label="Unit" name="unit" defaultValue="unit" />
-                      <button className="primary full">Add product</button>
-                    </Form>
-                  </Panel>
-                  <Panel title="Adjust stock">
-                    <Form
-                      onSubmit={async (data) => {
-                        await mutate("/inventory/adjust", {
-                          store_id: store,
-                          product_id: value(data, "product"),
-                          quantity: value(data, "quantity"),
-                          reason: value(data, "reason"),
-                        });
-                        await refresh();
-                        setNotice("Stock adjustment recorded.");
-                      }}
-                    >
-                      <label className="field">
-                        Product
-                        <select aria-label="Product" name="product" required>
-                          <option value="">Choose product</option>
-                          {products.map((row) => (
-                            <option key={row.id} value={row.id}>
-                              {row.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      <Field
-                        label="Quantity change · use minus to reduce"
-                        name="quantity"
-                        type="number"
-                        step="0.001"
-                      />
-                      <Field label="Reason" name="reason" minLength={3} />
-                      <button className="button full">Record adjustment</button>
-                    </Form>
-                  </Panel>
-                </div>
-              )}
-            </div>
-          )}
-          {view === "Invoices" && (
-            <Panel
-              title="Invoice register"
-              action={
-                <a
-                  className="button"
-                  href="/api/v1/export/invoices.csv"
-                  onClick={async (event) => {
-                    event.preventDefault();
-                    try {
-                      const response = await fetch(
-                        "/api/v1/export/invoices.csv",
-                        { headers: { "X-Tenant": tenant } },
-                      );
-                      if (!response.ok) throw new Error("Export failed");
-                      const url = URL.createObjectURL(await response.blob());
-                      const link = document.createElement("a");
-                      link.href = url;
-                      link.download = "invoices.csv";
-                      link.click();
-                      URL.revokeObjectURL(url);
-                    } catch (reason) {
-                      tell(reason);
-                    }
-                  }}
-                >
-                  Export CSV ↓
-                </a>
-              }
-            >
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Invoice</th>
-                      <th>Date</th>
-                      <th>Amount</th>
-                      <th>Payment</th>
-                      <th>Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {invoices.map((row) => (
-                      <tr key={row.id}>
-                        <td>
-                          <strong>{row.number}</strong>
-                        </td>
-                        <td>{row.snapshot.issued_on}</td>
-                        <td>{money(row.total_minor)}</td>
-                        <td>
-                          {row.refunded_minor
-                            ? row.refunded_minor === row.total_minor
-                              ? "Fully returned"
-                              : "Partially returned"
-                            : row.payment_status.replaceAll("_", " ")}
-                        </td>
-                        <td className="table-actions">
-                          <button
-                            onClick={async () => {
-                              try {
-                                const link = await api<{
-                                  receipt_token: string;
-                                }>(
-                                  "/invoices/" + row.id + "/receipt-link",
-                                  { method: "POST" },
-                                  tenant,
-                                );
-                                setLastReceipt(link.receipt_token);
-                                setNotice(
-                                  "New receipt link created. Previous link has expired.",
-                                );
-                              } catch (reason) {
-                                tell(reason);
-                              }
-                            }}
-                          >
-                            Receipt
-                          </button>
-                          {canManage && (
-                            <InvoiceReturns
-                              key={tenant + row.id}
-                              invoice={row}
-                              tenant={tenant}
-                              onChanged={refresh}
-                            />
-                          )}
-                          {canManage && !row.refunded_minor && (
-                            <button
-                              onClick={async () => {
-                                const reason = window.prompt(
-                                  "Reason for full refund. Returned stock will be restored.",
-                                );
-                                if (!reason) return;
-                                try {
-                                  await api(
-                                    "/invoices/" + row.id + "/refund",
-                                    {
-                                      method: "POST",
-                                      body: JSON.stringify({
-                                        reason,
-                                        restock: true,
-                                      }),
-                                      headers: {
-                                        "Idempotency-Key": crypto.randomUUID(),
-                                      },
-                                    },
-                                    tenant,
-                                  );
-                                  await refresh();
-                                  setNotice(
-                                    "Full refund and stock return recorded.",
-                                  );
-                                } catch (reason) {
-                                  tell(reason);
-                                }
-                              }}
-                            >
-                              Refund
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {!invoices.length && (
-                <Empty>Issued invoices will appear here.</Empty>
-              )}
-              {lastReceipt && (
-                <p className="receipt-link">
-                  <a
-                    href={"/r/" + lastReceipt}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Open latest receipt link →
-                  </a>
-                </p>
-              )}
-            </Panel>
-          )}
-          {view === "Customers" && (
-            <div className="split-layout">
-              <Panel title="Customer directory">
-                <div className="rows">
-                  {customers.map((row) => (
-                    <div className="row" key={row.id}>
-                      <span className="avatar">{row.name[0]}</span>
-                      <div>
-                        <strong>{row.name}</strong>
-                        <small>
-                          {row.contact || "No contact details"} ·{" "}
-                          {row.purchases} purchases
-                        </small>
-                      </div>
-                      <div className="right">
-                        <strong>{row.points} pts</strong>
-                        {canManage && (
-                          <button
-                            onClick={async () => {
-                              try {
-                                await mutate("/consents", {
-                                  customer_id: row.id,
-                                  purpose: "marketing",
-                                  granted: window.confirm(
-                                    "Record this customer’s explicit marketing opt-in? Cancel records a withdrawal.",
-                                  ),
-                                  policy_version: "operator-v1",
-                                });
-                                setNotice("Consent choice recorded.");
-                              } catch (reason) {
-                                tell(reason);
-                              }
-                            }}
-                          >
-                            Record consent
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                {!customers.length && (
-                  <Empty>
-                    Add customers when they choose to share their details.
-                  </Empty>
-                )}
-              </Panel>
-              <Panel title="Add customer">
-                <Form
-                  onSubmit={async (data) => {
-                    await mutate("/customers", {
-                      name: value(data, "name"),
-                      contact: value(data, "contact"),
-                      tags: value(data, "tags"),
-                    });
-                    await refresh();
-                  }}
-                >
-                  <Field label="Name" name="name" />
-                  <Field
-                    label="Email or phone · optional"
-                    name="contact"
-                    required={false}
-                  />
-                  <Field label="Tags · optional" name="tags" required={false} />
-                  <p className="fine-print">
-                    Creating a profile leaves marketing consent pending.
-                  </p>
-                  <button className="primary full">Add customer</button>
-                </Form>
-              </Panel>
-            </div>
-          )}
-          {view === "Campaigns" && (
-            <div className="split-layout">
-              <Panel title="Local previews">
-                <div className="rows">
-                  {campaigns.map((row) => (
-                    <div className="campaign" key={row.id}>
-                      <div>
-                        <strong>{row.title}</strong>
-                        <small>{row.status.replaceAll("_", " ")}</small>
-                      </div>
-                      <p>{row.message}</p>
-                      <button
-                        className="button"
-                        onClick={async () => {
-                          try {
-                            const result = await api<{
-                              local_previews: number;
-                            }>(
-                              "/campaigns/" + row.id + "/preview-send",
-                              { method: "POST" },
-                              tenant,
-                            );
-                            setNotice(
-                              result.local_previews +
-                                " local previews created. Live messages sent 0.",
-                            );
-                            await refresh();
-                          } catch (reason) {
-                            tell(reason);
-                          }
-                        }}
-                      >
-                        Create eligible previews
-                      </button>
-                    </div>
-                  ))}
-                </div>
-                {!campaigns.length && (
-                  <Empty>Create a campaign to preview your message.</Empty>
-                )}
-              </Panel>
-              <Panel title="New campaign">
-                <Form
-                  onSubmit={async (data) => {
-                    await mutate("/campaigns", {
-                      title: value(data, "title"),
-                      message: value(data, "message"),
-                      channel: "local",
-                    });
-                    await refresh();
-                  }}
-                >
-                  <Field label="Campaign title" name="title" />
-                  <label className="field">
-                    Message
-                    <textarea name="message" required maxLength={1000} />
-                  </label>
-                  <p className="fine-print">
-                    Local previews check the latest marketing consent. Configure
-                    an authorized provider for live delivery.
-                  </p>
-                  <button className="primary full">Save campaign</button>
-                </Form>
-              </Panel>
-            </div>
-          )}
-          {view === "My wallet" && (
-            <div className="split-layout">
-              <Panel
-                title="Saved receipts"
-                action={<span className="muted">{wallet.length} receipts</span>}
-              >
-                <div className="wallet-grid">
-                  {wallet.map((row) => (
-                    <article className="wallet-card" key={row.id}>
-                      <div>
-                        <span className="receipt-symbol" aria-hidden="true">
-                          ▤
-                        </span>
-                        <span className="tag">
-                          {row.provenance === "issuer"
-                            ? "Merchant issued"
-                            : "Personal entry"}
-                        </span>
-                      </div>
-                      <h3>{row.merchant}</h3>
-                      <p>
-                        {row.purchased_on} · {row.category}
-                      </p>
-                      <strong>{money(row.amount_minor, row.currency)}</strong>
-                      {row.warranty_until && (
-                        <p className="warranty">
-                          Warranty recorded through {row.warranty_until}
-                        </p>
-                      )}
-                      {row.notes && <p>{row.notes}</p>}
-                      <button
-                        className="text-button"
-                        onClick={async () => {
-                          const until = window.prompt(
-                            "Warranty end date · YYYY-MM-DD",
-                            row.warranty_until || "",
-                          );
-                          if (until === null) return;
-                          try {
-                            await api("/wallet/" + row.id, {
-                              method: "PATCH",
-                              body: JSON.stringify({
-                                category: row.category,
-                                notes: row.notes,
-                                warranty_until: until || null,
-                              }),
-                            });
-                            await refresh();
-                          } catch (reason) {
-                            tell(reason);
-                          }
-                        }}
-                      >
-                        Set warranty date →
-                      </button>
-                    </article>
-                  ))}
-                </div>
-                {!wallet.length && (
-                  <Empty>
-                    Claim a QR receipt or add a purchase to keep it here.
-                  </Empty>
-                )}
-              </Panel>
-              <div className="stack">
-                <Panel title="Add a purchase">
-                  <Form
-                    onSubmit={async (data) => {
-                      await api("/wallet", {
-                        method: "POST",
-                        body: JSON.stringify({
-                          merchant: value(data, "merchant"),
-                          purchased_on: value(data, "date"),
-                          amount_minor: paise(data, "amount"),
-                          category: value(data, "category"),
-                          notes: value(data, "notes"),
-                        }),
-                      });
-                      await refresh();
-                    }}
-                  >
-                    <Field label="Merchant" name="merchant" />
-                    <Field label="Purchase date" name="date" type="date" />
-                    <Field
-                      label="Total · INR"
-                      name="amount"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                    />
-                    <Field
-                      label="Category"
-                      name="category"
-                      defaultValue="Other"
-                    />
-                    <Field
-                      label="Notes · optional"
-                      name="notes"
-                      required={false}
-                    />
-                    <button className="primary full">Save purchase</button>
-                  </Form>
-                </Panel>
-                <Panel title="Scan a receipt">
-                  <Form
-                    onSubmit={async (data) => {
-                      await api("/documents", { method: "POST", body: data });
-                      setNotice(
-                        "Image queued for OCR. Review the extraction before saving.",
-                      );
-                    }}
-                  >
-                    <Field
-                      label="Receipt image · JPEG or PNG, up to 5 MB"
-                      name="file"
-                      type="file"
-                      accept="image/jpeg,image/png"
-                    />
-                    <button className="button full">Upload for review</button>
-                  </Form>
-                  <DocumentReview onError={tell} onSaved={refresh} />
-                </Panel>
-              </div>
-            </div>
-          )}
-          {view === "Budgets" && (
-            <div className="split-layout">
-              <Panel title="Monthly plans">
-                {budgets.map((row) => (
-                  <div className="budget" key={row.id}>
-                    <div>
-                      <strong>{row.category}</strong>
-                      <span>{row.month}</span>
-                    </div>
-                    <p>
-                      {money(row.spent_minor, row.currency)} of{" "}
-                      {money(row.limit_minor, row.currency)}
-                    </p>
-                    <progress
-                      aria-label={row.category + " budget used"}
-                      value={row.spent_minor}
-                      max={row.limit_minor || 1}
-                    />
-                  </div>
-                ))}
-                {!budgets.length && (
-                  <Empty>
-                    Set a budget for a category to follow your spending.
-                  </Empty>
-                )}
-              </Panel>
-              <Panel title="Set a budget">
-                <Form
-                  onSubmit={async (data) => {
-                    await api("/budgets", {
-                      method: "POST",
-                      body: JSON.stringify({
-                        month: value(data, "month"),
-                        category: value(data, "category"),
-                        limit_minor: paise(data, "amount"),
-                      }),
-                    });
-                    await refresh();
-                  }}
-                >
-                  <Field label="Month" name="month" type="month" />
-                  <Field
-                    label="Category · match your receipt category"
-                    name="category"
-                  />
-                  <Field
-                    label="Monthly limit · INR"
-                    name="amount"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                  />
-                  <button className="primary full">Save budget</button>
-                </Form>
-              </Panel>
-            </div>
-          )}
-          {view === "Accounting" && (
-            <Panel title="Trial balance · INR">
-              <div className="table-scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Account</th>
-                      <th>Debits</th>
-                      <th>Credits</th>
-                      <th>Balance</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {accounts.map((row) => (
-                      <tr key={row.account}>
-                        <td>{row.account.replaceAll("_", " ")}</td>
-                        <td>{money(row.debit_minor)}</td>
-                        <td>{money(row.credit_minor)}</td>
-                        <td>{money(row.balance_minor)}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {!accounts.length && (
-                <Empty>
-                  Checkout and refunds create balanced journal entries.
-                </Empty>
-              )}
-              <p className="fine-print">
-                Accrual records for sales and refunds. Inventory costing,
-                settlement fees, and statutory reports require further
-                implementation and accounting review.
-              </p>
-            </Panel>
-          )}
+          <PosCheckoutTab session={active} checkout={checkout} />
+          <CatalogInventoryTab session={active} />
+          <InvoicesRegisterTab session={active} />
+          <CrmLoyaltyTab session={active} />
+          <ConsumerWalletTab session={active} />
+          <AccountingReportsTab session={active} />
           {view === "Integrations" && (
             <div className="integration-grid">
               {integrations.map((row) => (
@@ -1792,14 +261,99 @@ export default function Workspace() {
                   action={<span className="tag">{row.state}</span>}
                 >
                   <p>{row.requires}</p>
+                  <small>
+                    Last sync ·{" "}
+                    {row.last_sync
+                      ? new Date(row.last_sync).toLocaleString()
+                      : "Never"}
+                  </small>
+                  <p>{row.setup}</p>
+                  {role === "owner" && row.version !== undefined && (
+                    <Sandbox
+                      tenant={tenant}
+                      version={row.version}
+                      state={row.state}
+                      refresh={refresh}
+                    />
+                  )}
                 </Panel>
               ))}
             </div>
+          )}
+          {view === "Settings" && role === "owner" && (
+            <>
+              {store && (
+                <BillingSetup
+                  key={"BillingSetup:" + tenant + ":" + store}
+                  tenant={tenant}
+                  store={store}
+                  refresh={loadProfile}
+                />
+              )}
+              <Panel title="Merchant administration">
+                <p>
+                  Check store and membership counts, review pending events and
+                  manage optional modules.
+                </p>
+                <a
+                  className="button"
+                  href={"/admin#" + encodeURIComponent(tenant)}
+                >
+                  Open administration
+                </a>
+              </Panel>
+              {store && (
+                <StoreDefaults
+                  key={"StoreDefaults:" + tenant + ":" + store}
+                  location={
+                    stores.find((x) => x.id === store)?.name ??
+                    "Selected location"
+                  }
+                  tenant={tenant}
+                  defaults={activeDefaults}
+                  refresh={refresh}
+                />
+              )}
+              <BusinessSettings
+                key={profile.user.id + tenant}
+                tenant={tenant}
+                stores={stores}
+                refresh={loadProfile}
+              />
+              <StoreAccess key={tenant} stores={stores} tenant={tenant} />
+            </>
+          )}
+          {view === "Settings" && (
+            <Protection key={"protection" + profile.user.id} />
           )}
           {view === "Settings" && <AccountSecurity key={profile.user.id} />}
           {view === "Settings" && (
             <div className="split-layout">
               <Panel title="Account & privacy">
+                <NewBusiness key={profile.user.id} refresh={loadProfile} />
+                <details>
+                  <summary>Join another business</summary>
+                  <Form
+                    onSubmit={async (data) => {
+                      await api("/memberships/join", {
+                        method: "POST",
+                        body: JSON.stringify({ token: value(data, "token") }),
+                      });
+                      await loadProfile();
+                      setNotice(
+                        "Business added. Choose it from the business menu.",
+                      );
+                    }}
+                  >
+                    <Field
+                      name="token"
+                      label="Private code for this account"
+                      type="password"
+                      autoComplete="off"
+                    />
+                    <button>Accept invitation</button>
+                  </Form>
+                </details>
                 <dl className="details">
                   <dt>Name</dt>
                   <dd>{profile.user.name}</dd>
@@ -1884,52 +438,6 @@ export default function Workspace() {
           </footer>
         </main>
       </div>
-    </div>
-  );
-}
-function DocumentReview({
-  onError,
-  onSaved,
-}: {
-  onError: (reason: unknown) => void;
-  onSaved: () => Promise<void>;
-}) {
-  const [documents, setDocuments] = useState<
-    {
-      id: string;
-      state: string;
-      result: { text?: string; suggested_total_minor?: number | null };
-    }[]
-  >([]);
-  async function load() {
-    try {
-      setDocuments(await api("/documents"));
-    } catch (error) {
-      onError(error);
-    }
-  }
-  return (
-    <div>
-      <button className="text-button" onClick={load}>
-        Refresh OCR jobs ↻
-      </button>
-      {documents.map((row) => (
-        <div className="ocr-result" key={row.id}>
-          <strong>{row.state.replaceAll("_", " ")}</strong>
-          {row.result.text && (
-            <details>
-              <summary>Extracted text · review required</summary>
-              <pre>{row.result.text}</pre>
-            </details>
-          )}
-          {row.result.suggested_total_minor != null && (
-            <p>Suggested total {money(row.result.suggested_total_minor)}</p>
-          )}
-          <p className="fine-print">
-            Use the reviewed values in “Add a purchase” to save.
-          </p>
-        </div>
-      ))}
     </div>
   );
 }

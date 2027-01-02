@@ -22,7 +22,7 @@ def test_business_midnight_controls_invoice_date_and_series(client, shop, monkey
             actual = datetime.fromisoformat("2026-03-31T20:00:00+00:00")
             return actual.astimezone(tz) if tz else actual.replace(tzinfo=None)
 
-    monkeypatch.setattr("grove.main.datetime", FrozenTime)
+    monkeypatch.setattr("grove.routers.pos.datetime", FrozenTime)
     headers, _, _, sale = shop
     invoice = checkout(client, headers, sale)
     assert invoice["snapshot"]["issued_on"] == "2026-04-01"

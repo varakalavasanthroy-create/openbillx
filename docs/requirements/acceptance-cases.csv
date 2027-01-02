@@ -1,0 +1,16 @@
+gap_id,setup,exercise,expected,scope
+GAP-001,Two authorized stores and a two-line CSV,Repeat the import then change the source store,Only one invoice and two movements survive. Conflicting scope is refused,Local CSV and authorized hardware
+GAP-002,Two offline tills quoting the last unit,Reconnect both and retry each acknowledgement,One issued sale and one conflict. No stock below zero,Android and iOS
+GAP-003,Receipt link and revoked messaging grant,Request both paths and rotate the QR,Old link fails. New link opens. Delivery receives no outbound message,Web and provider sandbox
+GAP-004,Separate marketing and receipt grants,Withdraw marketing before preview and export the decision history,Marketing stops and receipt preference remains unchanged,Web and API
+GAP-005,Two consumers and an issued receipt with warranty,Claim simultaneously then edit the winner's personal deadline,Only one owner and no change to the issuer snapshot,Web and mobile
+GAP-006,Licensed script-labeled total fixtures,Run each pack on held-out low contrast images and review failures,Record exact matches and show uncertainty with no silent posting,Worker and device
+GAP-007,Issued invoice and buyer tax correction request,Reject an invalid identifier then submit a reviewed correction,No overwrite of the original. Authorized decision and new document reference exist,Merchant and IRP sandbox
+GAP-008,Reviewed Tamil Telugu Hindi and English text,Print a mixed-script receipt and read it with assistive technology,All totals and labels retain meaning without clipped glyphs,Web and thermal printer
+GAP-009,Kitchen ticket and a separate pharmacy batch,Repeat ticket completion and attempt sale of an expired lot,Single checkout and blocked expired lot. Record vertical-specific results,Merchant device
+GAP-010,Odd paise total and unequal weights,Settle one share and retry then refund one item,Split totals reconcile exactly. Refund requires review before settlement changes,Wallet and approved payment sandbox
+GAP-011,Device without microphone permission,Try a voice order then grant temporary permission and cancel the draft,Permission denial leaves manual entry available. Cancel issues no sale,Android and iOS
+GAP-012,Sparse SKU series and a known future spike,Run a rolling forecast then change data beyond the cutoff,Predictions before the cutoff stay identical. Sparse series shows fallback,Analytics
+GAP-013,Opted-in customer with an impression cap,Reach cap and revoke before the next impression,No later sponsored impression or new attribution record,Approved advertising sandbox
+GAP-014,Two devices and a signed test pass,Rotate the pass then revoke and attempt to open the old capability,Old capability fails. Device status agrees with issuer,Apple and Google test accounts
+GAP-015,Approved consent sandbox and a duplicated statement event,Replay the event and withdraw consent before the next fetch,Single matched collection and no further fetch after withdrawal,Licensed partner sandbox

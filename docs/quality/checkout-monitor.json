@@ -1,0 +1,55 @@
+{
+  "scope": "Private staging with synthetic data. Withheld the database sample and supplied a synthetic identifier to the collector. Restored a fresh aggregate from a read-only query. The private alert file and structured history reflected both states. No external delivery.",
+  "application_commit": "c7a962cbbb31e927d13d6ef942cf34126ba5a6e5",
+  "rejected_sample": {
+    "metrics": {
+      "observed_seconds": 1798639325,
+      "database_sample_valid": 0,
+      "api_requests": 814,
+      "api_5xx": 0,
+      "api_4xx": 106,
+      "api_p95_ms": 753,
+      "api_max_ms": 4908,
+      "web_probes": 3,
+      "web_probe_errors": 0,
+      "anonymous_successes": 0,
+      "web_probe_max_ms": 89,
+      "web_probe_median_ms": 86,
+      "backup_file_age_seconds": 275
+    },
+    "alerts": [
+      "database_sample_unavailable"
+    ]
+  },
+  "recovered": {
+    "metrics": {
+      "observed_seconds": 1798639326,
+      "database_sample_valid": 1,
+      "sample_time_seconds": 1798639326,
+      "database_connections": 7,
+      "connection_limit": 100,
+      "ocr_failed": 0,
+      "ocr_pending": 0,
+      "ocr_queue_seconds": 0,
+      "delivery_queue_seconds": 0,
+      "reminder_queue_seconds": 0,
+      "sync_pending": 132,
+      "sync_unacknowledged": 123,
+      "message_dead_letters": 0,
+      "campaign_estimate_paise": 24,
+      "api_requests": 816,
+      "api_5xx": 0,
+      "api_4xx": 109,
+      "api_p95_ms": 753,
+      "api_max_ms": 4908,
+      "web_probes": 3,
+      "web_probe_errors": 0,
+      "anonymous_successes": 0,
+      "web_probe_max_ms": 10,
+      "web_probe_median_ms": 10,
+      "backup_file_age_seconds": 276
+    },
+    "alerts": []
+  },
+  "identifying_input_retained": false
+}

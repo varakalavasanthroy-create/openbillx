@@ -1,5 +1,8 @@
 # Installed frontend notices
 
+The [archive index](docs/compliance/web-notices/index.json) and its adjacent text files preserve additional notices for locked platform and tooling packages. See [review limits](docs/architecture/dependency-audit.md) before distribution.
+
+The client-only alias uses the project’s Apache-2.0 client boundary. See [license review](docs/compliance/license-policy.md).
 
 ## node_modules/@axe-core/playwright 4.11.1
 
@@ -365,6 +368,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
       This Source Code Form is "Incompatible
       With Secondary Licenses", as defined by
       the Mozilla Public License, v. 2.0.
+
 ## node_modules/@babel/code-frame 7.29.17
 
 MIT License
@@ -984,7 +988,7 @@ SOFTWARE.
 
 ## node_modules/@playwright/test 1.61.1
 
-                                 Apache License
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -1211,7 +1215,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-
 ## node_modules/@redocly/config 0.22.0
 
 Copyright 2024 Redocly Inc.
@@ -1224,7 +1227,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## node_modules/@swc/helpers 0.5.24
 
-                              Apache License
+Apache License
                         Version 2.0, January 2004
                      http://www.apache.org/licenses/
 
@@ -1425,9 +1428,10 @@ distributed under the License is distributed on an "AS IS" BASIS,
 WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
+
 ## node_modules/@types/node 24.10.1
 
-    MIT License
+MIT License
 
     Copyright (c) Microsoft Corporation.
 
@@ -1451,7 +1455,7 @@ limitations under the License.
 
 ## node_modules/@types/react 19.2.14
 
-    MIT License
+MIT License
 
     Copyright (c) Microsoft Corporation.
 
@@ -1475,7 +1479,7 @@ limitations under the License.
 
 ## node_modules/@types/react-dom 19.2.3
 
-    MIT License
+MIT License
 
     Copyright (c) Microsoft Corporation.
 
@@ -1521,6 +1525,7 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
 CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 ## node_modules/ansi-colors 4.1.3
 
 The MIT License (MIT)
@@ -2171,7 +2176,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 -----------------------------------------------------------------------------
                               MIT License
-  Applies to: 
+  Applies to:
   - colorjs.io; Copyright (c) 2021 Lea Verou, Chris Lilley
   - core-js-pure; Copyright (c) 2014-2023 Denis Pushkarev
   - css-selector-parser; Copyright (c) 2013 Dulin Marat
@@ -2212,7 +2217,7 @@ THE SOFTWARE.
 
 -----------------------------------------------------------------------------
                               ISC License
-  Applies to: 
+  Applies to:
   - d; Copyright (c) 2013-2019, Mariusz Nowak, @medikoo, medikoo.com
   - es5-ext; Copyright (c) 2011-2022, Mariusz Nowak, @medikoo, medikoo.com
   - es6-symbol; Copyright (c) 2013-2019, Mariusz Nowak, @medikoo, medikoo.com
@@ -2262,7 +2267,7 @@ SOFTWARE.
 
 ## node_modules/baseline-browser-mapping 2.11.42
 
-                                 Apache License
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -2541,7 +2546,7 @@ exhaustive, and do not form part of our licenses.
      such as asking that all changes be marked or described.
      Although not required by our licenses, you are encouraged to
      respect those requests where reasonable. More_considerations
-     for the public: 
+     for the public:
 	wiki.creativecommons.org/Considerations_for_licensees
 
 =======================================================================
@@ -2940,10 +2945,9 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMA
 WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-
 ## node_modules/detect-libc 2.1.2
 
-                                 Apache License
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -3193,6 +3197,7 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
 CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 ## node_modules/index-to-position 1.2.0
 
 MIT License
@@ -3253,7 +3258,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-## node_modules/js-yaml 4.3.2
+## node_modules/js-yaml 4.3.3
 
 (The MIT License)
 
@@ -3446,7 +3451,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ## node_modules/playwright 1.61.1
 
-                                 Apache License
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -3651,7 +3656,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ## node_modules/playwright-core 1.65.2
 
-                                 Apache License
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -3856,7 +3861,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ## node_modules/playwright/node_modules/playwright-core 1.61.1
 
-                                 Apache License
+Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
 
@@ -4426,7 +4431,6 @@ third-party archives.
 
 ## node_modules/source-map-js 1.3.0
 
-
 Copyright (c) 2009-2011, Mozilla Foundation and contributors
 All rights reserved.
 
@@ -4633,7 +4637,7 @@ Apache License
 
 Version 2.0, January 2004
 
-http://www.apache.org/licenses/ 
+http://www.apache.org/licenses/
 
 TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
 
@@ -4727,6 +4731,7 @@ PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIG
 HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
 OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
 SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
 ## node_modules/yaml-ast-parser 0.0.43
 
 Copyright 2015 (c) MuleSoft, Inc.

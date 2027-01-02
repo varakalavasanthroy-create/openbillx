@@ -2,62 +2,62 @@ path,version,reported_license,license_sha256,status
 node_modules/@axe-core/playwright,4.11.1,MPL-2.0,812e9d96e900a093ae4d1d3f22c5f82f568a0a0461c3007a99d00573d41c5461,bundled_files_read
 node_modules/@babel/code-frame,7.29.17,MIT,117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76,bundled_files_read
 node_modules/@babel/helper-validator-identifier,7.29.17,MIT,117da2af0d4ce0fe1c8e19b5cff9dcd806adf973d328d27b11d4448c4ff24f76,bundled_files_read
-node_modules/@emnapi/runtime,1.11.3,MIT,,manual_review_pending
+node_modules/@emnapi/runtime,1.11.3,MIT,2088f55c6731498410b20c95ebd345ed4a4a800bf74c0fba4d282fd2a021daaa,archive_notices
 node_modules/@fontsource/dm-sans,5.3.1,OFL-1.1,6fbd040a29c2037a765dfb9f2561e9965b5c95c6dcb5dce516089d63d5f17af7,bundled_files_read
 node_modules/@fontsource/manrope,5.3.1,OFL-1.1,638bcd49dc65d44e9b7c427147ace7929dce7f1b51ea36c841c00c1fd500df21,bundled_files_read
-node_modules/@openbillx/web,,,,manual_review_pending
+node_modules/@openbillx/web,,,cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30,project_license
 node_modules/@img/colour,1.1.0,MIT,e2eaa4603c14cb26f301e88648c12a853fa3f0f5da6d4b0972958c666e7f2ab8,bundled_files_read
-node_modules/@img/sharp-darwin-arm64,0.35.6,Apache-2.0,,manual_review_pending
-node_modules/@img/sharp-darwin-x64,0.35.6,Apache-2.0,,manual_review_pending
-node_modules/@img/sharp-freebsd-wasm32,0.35.6,Apache-2.0,,manual_review_pending
-node_modules/@img/sharp-libvips-darwin-arm64,1.3.5,LGPL-3.0-or-later,,manual_review_pending
-node_modules/@img/sharp-libvips-darwin-x64,1.3.5,LGPL-3.0-or-later,,manual_review_pending
-node_modules/@img/sharp-libvips-linux-arm,1.3.5,LGPL-3.0-or-later,,manual_review_pending
-node_modules/@img/sharp-libvips-linux-arm64,1.3.5,LGPL-3.0-or-later,,manual_review_pending
-node_modules/@img/sharp-libvips-linux-ppc64,1.3.5,LGPL-3.0-or-later,,manual_review_pending
-node_modules/@img/sharp-libvips-linux-riscv64,1.3.5,LGPL-3.0-or-later,,manual_review_pending
-node_modules/@img/sharp-libvips-linux-s390x,1.3.5,LGPL-3.0-or-later,,manual_review_pending
-node_modules/@img/sharp-libvips-linux-x64,1.3.5,LGPL-3.0-or-later,,manual_review_pending
-node_modules/@img/sharp-libvips-linuxmusl-arm64,1.3.5,LGPL-3.0-or-later,,manual_review_pending
-node_modules/@img/sharp-libvips-linuxmusl-x64,1.3.5,LGPL-3.0-or-later,,manual_review_pending
-node_modules/@img/sharp-linux-arm,0.35.6,Apache-2.0,,manual_review_pending
-node_modules/@img/sharp-linux-arm64,0.35.6,Apache-2.0,,manual_review_pending
-node_modules/@img/sharp-linux-ppc64,0.35.6,Apache-2.0,,manual_review_pending
-node_modules/@img/sharp-linux-riscv64,0.35.6,Apache-2.0,,manual_review_pending
-node_modules/@img/sharp-linux-s390x,0.35.6,Apache-2.0,,manual_review_pending
+node_modules/@img/sharp-darwin-arm64,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,archive_notices
+node_modules/@img/sharp-darwin-x64,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,archive_notices
+node_modules/@img/sharp-freebsd-wasm32,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,archive_notices
+node_modules/@img/sharp-libvips-darwin-arm64,1.3.5,LGPL-3.0-or-later,6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe,source_notice
+node_modules/@img/sharp-libvips-darwin-x64,1.3.5,LGPL-3.0-or-later,6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe,source_notice
+node_modules/@img/sharp-libvips-linux-arm,1.3.5,LGPL-3.0-or-later,6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe,source_notice
+node_modules/@img/sharp-libvips-linux-arm64,1.3.5,LGPL-3.0-or-later,6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe,source_notice
+node_modules/@img/sharp-libvips-linux-ppc64,1.3.5,LGPL-3.0-or-later,6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe,source_notice
+node_modules/@img/sharp-libvips-linux-riscv64,1.3.5,LGPL-3.0-or-later,6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe,source_notice
+node_modules/@img/sharp-libvips-linux-s390x,1.3.5,LGPL-3.0-or-later,6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe,source_notice
+node_modules/@img/sharp-libvips-linux-x64,1.3.5,LGPL-3.0-or-later,6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe,source_notice
+node_modules/@img/sharp-libvips-linuxmusl-arm64,1.3.5,LGPL-3.0-or-later,6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe,source_notice
+node_modules/@img/sharp-libvips-linuxmusl-x64,1.3.5,LGPL-3.0-or-later,6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe,source_notice
+node_modules/@img/sharp-linux-arm,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,archive_notices
+node_modules/@img/sharp-linux-arm64,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,archive_notices
+node_modules/@img/sharp-linux-ppc64,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,archive_notices
+node_modules/@img/sharp-linux-riscv64,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,archive_notices
+node_modules/@img/sharp-linux-s390x,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,archive_notices
 node_modules/@img/sharp-linux-x64,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,bundled_files_read
-node_modules/@img/sharp-linuxmusl-arm64,0.35.6,Apache-2.0,,manual_review_pending
-node_modules/@img/sharp-linuxmusl-x64,0.35.6,Apache-2.0,,manual_review_pending
-node_modules/@img/sharp-wasm32,0.35.6,Apache-2.0 AND LGPL-3.0-or-later AND MIT,,manual_review_pending
-node_modules/@img/sharp-webcontainers-wasm32,0.35.6,Apache-2.0,,manual_review_pending
-node_modules/@img/sharp-win32-arm64,0.35.6,Apache-2.0 AND LGPL-3.0-or-later,,manual_review_pending
-node_modules/@img/sharp-win32-ia32,0.35.6,Apache-2.0 AND LGPL-3.0-or-later,,manual_review_pending
-node_modules/@img/sharp-win32-x64,0.35.6,Apache-2.0 AND LGPL-3.0-or-later,,manual_review_pending
+node_modules/@img/sharp-linuxmusl-arm64,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,archive_notices
+node_modules/@img/sharp-linuxmusl-x64,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,archive_notices
+node_modules/@img/sharp-wasm32,0.35.6,Apache-2.0 AND LGPL-3.0-or-later AND MIT,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,archive_notices
+node_modules/@img/sharp-webcontainers-wasm32,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68,archive_notices
+node_modules/@img/sharp-win32-arm64,0.35.6,Apache-2.0 AND LGPL-3.0-or-later,dc1f5d2d43c5531dfe0acaf4e950ea5dbe3e61e1850cf0e983bda7efc10d6693,archive_notices
+node_modules/@img/sharp-win32-ia32,0.35.6,Apache-2.0 AND LGPL-3.0-or-later,dc1f5d2d43c5531dfe0acaf4e950ea5dbe3e61e1850cf0e983bda7efc10d6693,archive_notices
+node_modules/@img/sharp-win32-x64,0.35.6,Apache-2.0 AND LGPL-3.0-or-later,dc1f5d2d43c5531dfe0acaf4e950ea5dbe3e61e1850cf0e983bda7efc10d6693,archive_notices
 node_modules/@next/env,16.5.0,MIT,ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224,bundled_files_read
 node_modules/@next/safe-image-optimization,0.0.5,MIT,592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed,bundled_files_read
-node_modules/@next/safe-image-optimization-darwin-arm64,0.0.5,MIT,,manual_review_pending
-node_modules/@next/safe-image-optimization-darwin-x64,0.0.5,MIT,,manual_review_pending
-node_modules/@next/safe-image-optimization-freebsd-wasm,0.0.5,MIT,,manual_review_pending
-node_modules/@next/safe-image-optimization-linux-arm64-gnu,0.0.5,MIT,,manual_review_pending
-node_modules/@next/safe-image-optimization-linux-arm64-musl,0.0.5,MIT,,manual_review_pending
-node_modules/@next/safe-image-optimization-linux-riscv64-gnu,0.0.5,MIT,,manual_review_pending
+node_modules/@next/safe-image-optimization-darwin-arm64,0.0.5,MIT,22d9d1eb0aceaafdf33e3de099af0d513f2a74c8adf60a10085f6e8821922bb2 592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed,archive_notices
+node_modules/@next/safe-image-optimization-darwin-x64,0.0.5,MIT,201fb921259a7f540fe8548bedd87ce4fcb30f1b85cf2cf6d7992e9a5cb87b34 592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed,archive_notices
+node_modules/@next/safe-image-optimization-freebsd-wasm,0.0.5,MIT,a601d8557dee342fbe5f937d22babda3dd0f2fb8ec41af14bc772c5c10b7ef9b 592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed,archive_notices
+node_modules/@next/safe-image-optimization-linux-arm64-gnu,0.0.5,MIT,28b487c47559472c995468a0c392e7a422c85a623029487a49b837ea993dbdc8 592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed,archive_notices
+node_modules/@next/safe-image-optimization-linux-arm64-musl,0.0.5,MIT,239da61d1b9c0b3002cd785ce5e59b664c61b8d65d9b528a2b6f12dd73fad3da 592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed,archive_notices
+node_modules/@next/safe-image-optimization-linux-riscv64-gnu,0.0.5,MIT,cf6834bc8c7044200af21bcce6a74a1ef55998e9bf6c8d53723c29402909ef92 592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed,archive_notices
 node_modules/@next/safe-image-optimization-linux-x64-gnu,0.0.5,MIT,592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed,bundled_files_read
-node_modules/@next/safe-image-optimization-linux-x64-musl,0.0.5,MIT,,manual_review_pending
-node_modules/@next/safe-image-optimization-webcontainers-wasm,0.0.5,MIT,,manual_review_pending
-node_modules/@next/safe-image-optimization-win32-arm64-msvc,0.0.5,MIT,,manual_review_pending
-node_modules/@next/safe-image-optimization-win32-x64-msvc,0.0.5,MIT,,manual_review_pending
-node_modules/@next/swc-darwin-arm64,16.5.0,MIT,,manual_review_pending
-node_modules/@next/swc-darwin-x64,16.5.0,MIT,,manual_review_pending
-node_modules/@next/swc-linux-arm64-gnu,16.5.0,MIT,,manual_review_pending
-node_modules/@next/swc-linux-arm64-musl,16.5.0,MIT,,manual_review_pending
+node_modules/@next/safe-image-optimization-linux-x64-musl,0.0.5,MIT,b5b7a66c3ffb901515241cd52f00bd55f6c5ecf6fab61e53882e0b0ff5f3d852 592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed,archive_notices
+node_modules/@next/safe-image-optimization-webcontainers-wasm,0.0.5,MIT,ebf0442369041b357ce4eae857901757a3fc4522cba760da3907952361c8905b 592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed,archive_notices
+node_modules/@next/safe-image-optimization-win32-arm64-msvc,0.0.5,MIT,c17cb281820df785893b99488c8e57cc437580a63f4623217b092f900500948b 592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed,archive_notices
+node_modules/@next/safe-image-optimization-win32-x64-msvc,0.0.5,MIT,a0b2549a32b1abc27da5a92285f10784f7b025954d52ad34b020d27533b172ce 592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed,archive_notices
+node_modules/@next/swc-darwin-arm64,16.5.0,MIT,ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224,archive_notices
+node_modules/@next/swc-darwin-x64,16.5.0,MIT,ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224,archive_notices
+node_modules/@next/swc-linux-arm64-gnu,16.5.0,MIT,ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224,archive_notices
+node_modules/@next/swc-linux-arm64-musl,16.5.0,MIT,ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224,archive_notices
 node_modules/@next/swc-linux-x64-gnu,16.5.0,MIT,ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224,bundled_files_read
-node_modules/@next/swc-linux-x64-musl,16.5.0,MIT,,manual_review_pending
-node_modules/@next/swc-win32-arm64-msvc,16.5.0,MIT,,manual_review_pending
-node_modules/@next/swc-win32-x64-msvc,16.5.0,MIT,,manual_review_pending
+node_modules/@next/swc-linux-x64-musl,16.5.0,MIT,ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224,archive_notices
+node_modules/@next/swc-win32-arm64-msvc,16.5.0,MIT,ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224,archive_notices
+node_modules/@next/swc-win32-x64-msvc,16.5.0,MIT,ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224,archive_notices
 node_modules/@playwright/test,1.61.1,Apache-2.0,45873d00a0dd243596deb4aa23b2493b3d1f0671921bf2538ea431d7380220eb,bundled_files_read
 node_modules/@redocly/ajv,8.11.2,MIT,a05350a88e318e4f5f2c2a1ff1e2e88daa4dd38e6e78b71cccae422bdc762cc3,bundled_files_read
 node_modules/@redocly/config,0.22.0,MIT,92bb818822d131f7c4987ee5c4191eb3d73ea831b1f40904ea4f028b3cde1d64,bundled_files_read
-node_modules/@redocly/openapi-core,1.34.24,MIT,,manual_review_pending
+node_modules/@redocly/openapi-core,1.34.25,MIT,f6bf9ce4d84b47c1cdda9d8988ac977efc314f00ad65e498fc514ddf118440b5,source_notice
 node_modules/@swc/helpers,0.5.24,Apache-2.0,d96eba1f1881334d50ffc144276dfa98e147a415e7c591ecdfcb81680361dc91,bundled_files_read
 node_modules/@types/node,24.10.1,MIT,c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383,bundled_files_read
 node_modules/@types/react,19.2.14,MIT,c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383,bundled_files_read
@@ -70,19 +70,19 @@ node_modules/balanced-match,1.0.2,MIT,a1bd5deadb6a06dd74efa852c1b8b23f63b67f2214
 node_modules/baseline-browser-mapping,2.11.42,Apache-2.0,c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4,bundled_files_read
 node_modules/brace-expansion,2.1.8,MIT,68f12f6e2c33688699249c01d8f9623c534da20aa71989c57b061b7bc1676d14,bundled_files_read
 node_modules/caniuse-lite,1.0.30001830,CC-BY-4.0,fd3a263fe19ed8faa9068b43abaebafc02c77897b0c6fc09abc04bb592e5f16e,bundled_files_read
-node_modules/change-case,5.4.4,MIT,,manual_review_pending
-node_modules/client-only,0.0.1,MIT,,manual_review_pending
+node_modules/change-case,5.4.4,MIT,4eeb3271453a891df609e5a9f4ee79a68307f730c13417a3bfeffa604ac8cf25,source_notice
+node_modules/client-only,,,cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30,project_license
 node_modules/colorette,1.4.0,MIT,f101c761d255d0dddc77dd8a9327733b03d381798ec54a1bb718367207b48a8e,bundled_files_read
 node_modules/csstype,3.2.4,MIT,11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e,bundled_files_read
 node_modules/debug,4.4.3,MIT,3a61c6c96caf5c1d9b623fb9b04c822b783dfcb78aa7e49c76a3f643e6ed7f95,bundled_files_read
 node_modules/detect-libc,2.1.2,Apache-2.0,b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1,bundled_files_read
 node_modules/fast-deep-equal,3.1.3,MIT,7bf9b2de73a6b356761c948d0e9eeb4be6c1270bd04c79cd489c1e400ffdfc1a,bundled_files_read
-node_modules/fsevents,2.3.2,MIT,,manual_review_pending
+node_modules/fsevents,2.3.2,MIT,2a8a5d6197bb97a018b8a190dd3ed853d750ca87c8e80c17aad41d6c6ff448e1,archive_notices
 node_modules/https-proxy-agent,7.0.6,MIT,8d8c55319c7729d57be811c747452636688d54f19701ee0752b6b15ad3771d9a,bundled_files_read
 node_modules/index-to-position,1.2.0,MIT,5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3,bundled_files_read
 node_modules/js-levenshtein,1.1.6,MIT,0f57363c43caf754cf943327878c910ce1386c82c029462cf7274c4a50b5961f,bundled_files_read
 node_modules/js-tokens,4.0.0,MIT,2213d91c606205c71eb051a199478cdc2adde945893404d7f1421436dd6d5cc1,bundled_files_read
-node_modules/js-yaml,4.3.2,MIT,a07bc24468b9654ce76a547d47a2db282d07733b715db4c73a98bd63961f9550,bundled_files_read
+node_modules/js-yaml,4.3.3,MIT,a07bc24468b9654ce76a547d47a2db282d07733b715db4c73a98bd63961f9550,bundled_files_read
 node_modules/json-schema-traverse,1.0.0,MIT,7bf9b2de73a6b356761c948d0e9eeb4be6c1270bd04c79cd489c1e400ffdfc1a,bundled_files_read
 node_modules/minimatch,5.1.9,ISC,d11323827fa4edeaafc437cc5b91b6971b335f0127efeeb42bf5122fe8657e8f,bundled_files_read
 node_modules/ms,2.1.3,MIT,1662fae9b5314d11cf51284e2dcd1f006a354f7343f08712a730fcff9a359801,bundled_files_read
@@ -106,7 +106,7 @@ node_modules/sharp,0.35.6,Apache-2.0,73ba74dfaa520b49a401b5d21459a8523a146f3b751
 node_modules/source-map-js,1.3.0,BSD-3-Clause,6cb0631f71c7749763fd3dd1d5bee52dd1070ec17f2edc1710079ad070bd2fbd,bundled_files_read
 node_modules/styled-jsx,5.1.6,MIT,24d4a4580df855c345705b3016404f0c9da7e7674dc3b21a3ce7d0e5d0c37e2d,bundled_files_read
 node_modules/supports-color,10.2.2,MIT,5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3,bundled_files_read
-node_modules/tslib,2.9.1,0BSD,,manual_review_pending
+node_modules/tslib,2.9.1,0BSD,210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751,archive_notices
 node_modules/type-fest,4.41.0,(MIT OR CC0-1.0),a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499 5c932d88256b4ab958f64a856fa48e8bd1f55bc1d96b8149c65689e0c61789d3,bundled_files_read
 node_modules/typescript,5.9.3,Apache-2.0,a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47,bundled_files_read
 node_modules/undici-types,7.16.0,MIT,a6db8096b2707bc0102d256917d4d33f298ba36d8c3f25de067a2b5bb379db27,bundled_files_read

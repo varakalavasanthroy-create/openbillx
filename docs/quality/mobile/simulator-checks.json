@@ -1,0 +1,28 @@
+{
+  "commit": "4e315ab6d0c19e5a7f0d2fad5977ee6680d82a74",
+  "run": "https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52826551644",
+  "run_id": 52826551644,
+  "scope": "Unsigned developer builds. Each app launched twice on its own fresh iOS simulator. The local screen check required the role, email and password labels. No credentials entered, no physical devices or store actions.",
+  "simulators": [
+    {
+      "job_id": 163525274648,
+      "role": "merchant",
+      "app_id": "dev.openbillx.merchant",
+      "model": "com.apple.CoreSimulator.SimDeviceType.iPhone-Air",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "launch": true,
+      "relaunch": true,
+      "success": true
+    },
+    {
+      "job_id": 163525274708,
+      "role": "consumer",
+      "app_id": "dev.openbillx.consumer",
+      "model": "com.apple.CoreSimulator.SimDeviceType.iPhone-Air",
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-26-5",
+      "launch": true,
+      "relaunch": true,
+      "success": true
+    }
+  ]
+}

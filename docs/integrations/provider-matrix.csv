@@ -9,3 +9,12 @@ Apple Wallet,disabled,issuer certificate and device test
 Google Wallet,disabled,issuer account and signing credentials
 Account Aggregator,disabled,licensed partner and verified consent
 Vendor POS,unverified,authorized documented vendor format and hardware
+cash recording,local,store checkout permission and explicit cash handover on refund
+bank collections and refunds,local,all-store owner or accountant and independent transfer confirmation
+bank statement comparison,local,manual input in INR with no external connection
+UPI intent and collect,disabled,authorized provider contract and verified settlement callback
+card gateway and automated refunds,disabled,provider onboarding with sandbox scenarios and reconciliation approval
+bank feed and settlement import,disabled,authorized account access and independently tested statement import
+ERP posting,disabled,authorized vendor contract and tested mapping
+outbound merchant webhooks,disabled,destination restrictions and signing and delivery lifecycle
+mobile notifications,disabled,provider project credentials and device testing

@@ -1,0 +1,593 @@
+{
+  "node_modules/@emnapi/runtime": {
+    "archive": "https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.11.3.tgz",
+    "integrity": "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "2088f55c6731498410b20c95ebd345ed4a4a800bf74c0fba4d282fd2a021daaa",
+        "normalized": "2088f55c6731498410b20c95ebd345ed4a4a800bf74c0fba4d282fd2a021daaa"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-darwin-arm64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-darwin-arm64/-/sharp-darwin-arm64-0.35.6.tgz",
+    "integrity": "sha512-KYADSb7k/uEBsH4qROTt7d3Kyw/6EhJ7U3cfAnS3lNLahelMWpLkCNkkYQEcC0fvo2B5v4zbRS+iNvcARKS57A==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-darwin-x64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-darwin-x64/-/sharp-darwin-x64-0.35.6.tgz",
+    "integrity": "sha512-JmPryNzWaIMVgJp0wtGH9Cnzg2y9iZBCh0ZpydpjX81GrrJ6TV5fdZ2iqY/41dzXZNi7zUfNCrOEO/gyxb9WzA==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-freebsd-wasm32": {
+    "archive": "https://registry.npmjs.org/@img/sharp-freebsd-wasm32/-/sharp-freebsd-wasm32-0.35.6.tgz",
+    "integrity": "sha512-LJKJXPzEEodPm/sxojGM3Hyw+ZRLEyiGWb7kbFSKp45Myu5z6Nz8AtXvPxRPYLqrovf57fVx2vMJjp8QpyK1kw==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-libvips-darwin-arm64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-libvips-darwin-arm64/-/sharp-libvips-darwin-arm64-1.3.5.tgz",
+    "integrity": "sha512-MJiGpG6czDeMzK6UdnrrCLYJEouGtLtsqiZZK8MOk0i+GPuKQ+lcpt7Hdi28h5Q0PLGpgTSm1AdWtAxSn6CD+A==",
+    "files": [
+      {
+        "source": "https://github.com/lovell/sharp-libvips/blob/2f980c03e4bdb18da89c4761bfd9828d6b4dd158/THIRD-PARTY-NOTICES.md",
+        "original": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe",
+        "normalized": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe"
+      }
+    ],
+    "source_commit": "2f980c03e4bdb18da89c4761bfd9828d6b4dd158",
+    "source_blob": "e6e343ff638ba6d444e1b5b2d66098bf0e9df098"
+  },
+  "node_modules/@img/sharp-libvips-darwin-x64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-libvips-darwin-x64/-/sharp-libvips-darwin-x64-1.3.5.tgz",
+    "integrity": "sha512-jFJxbGYWkY2heVwjNBMGq0C3p/iXO185mnTXXHmMsSU++/gUJRKRaeyEkNXAMq4/G5S+0wgI9cgJi6uPI+N1xw==",
+    "files": [
+      {
+        "source": "https://github.com/lovell/sharp-libvips/blob/2f980c03e4bdb18da89c4761bfd9828d6b4dd158/THIRD-PARTY-NOTICES.md",
+        "original": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe",
+        "normalized": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe"
+      }
+    ],
+    "source_commit": "2f980c03e4bdb18da89c4761bfd9828d6b4dd158",
+    "source_blob": "e6e343ff638ba6d444e1b5b2d66098bf0e9df098"
+  },
+  "node_modules/@img/sharp-libvips-linux-arm": {
+    "archive": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm/-/sharp-libvips-linux-arm-1.3.5.tgz",
+    "integrity": "sha512-rxz62CIW3nu8nVQtjNzLsxU3I590vF3KyD5WIlGAxkFRAF8SRgCxuwJDxMUDFoRXDohHFuBO9l3KNOBY4FfPzQ==",
+    "files": [
+      {
+        "source": "https://github.com/lovell/sharp-libvips/blob/2f980c03e4bdb18da89c4761bfd9828d6b4dd158/THIRD-PARTY-NOTICES.md",
+        "original": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe",
+        "normalized": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe"
+      }
+    ],
+    "source_commit": "2f980c03e4bdb18da89c4761bfd9828d6b4dd158",
+    "source_blob": "e6e343ff638ba6d444e1b5b2d66098bf0e9df098"
+  },
+  "node_modules/@img/sharp-libvips-linux-arm64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-libvips-linux-arm64/-/sharp-libvips-linux-arm64-1.3.5.tgz",
+    "integrity": "sha512-uobFASVW42cKPBb+Vzk/ISzq9POzJ2BurZFvZqamTctzBxcAHc8mOBg3m+kxywHoDaOFziZeTg6uCcMv3s3vkA==",
+    "files": [
+      {
+        "source": "https://github.com/lovell/sharp-libvips/blob/2f980c03e4bdb18da89c4761bfd9828d6b4dd158/THIRD-PARTY-NOTICES.md",
+        "original": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe",
+        "normalized": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe"
+      }
+    ],
+    "source_commit": "2f980c03e4bdb18da89c4761bfd9828d6b4dd158",
+    "source_blob": "e6e343ff638ba6d444e1b5b2d66098bf0e9df098"
+  },
+  "node_modules/@img/sharp-libvips-linux-ppc64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-libvips-linux-ppc64/-/sharp-libvips-linux-ppc64-1.3.5.tgz",
+    "integrity": "sha512-GGNQrxW1GlzSrAYU1s0e6Uf8w24xefGnqxdeC5nebMq/3vG5zhn1nejvUOEmCP97K2W8OnE3jkz+mJiYZonR9g==",
+    "files": [
+      {
+        "source": "https://github.com/lovell/sharp-libvips/blob/2f980c03e4bdb18da89c4761bfd9828d6b4dd158/THIRD-PARTY-NOTICES.md",
+        "original": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe",
+        "normalized": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe"
+      }
+    ],
+    "source_commit": "2f980c03e4bdb18da89c4761bfd9828d6b4dd158",
+    "source_blob": "e6e343ff638ba6d444e1b5b2d66098bf0e9df098"
+  },
+  "node_modules/@img/sharp-libvips-linux-riscv64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-libvips-linux-riscv64/-/sharp-libvips-linux-riscv64-1.3.5.tgz",
+    "integrity": "sha512-GPkVkpYZ0SUIntq4rVW5rdw9MDYCMHnRk4rk7jUb9kyBHaK4hZIyzaco5c4scbcOrihrx00ju2moYIVwaQb76g==",
+    "files": [
+      {
+        "source": "https://github.com/lovell/sharp-libvips/blob/2f980c03e4bdb18da89c4761bfd9828d6b4dd158/THIRD-PARTY-NOTICES.md",
+        "original": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe",
+        "normalized": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe"
+      }
+    ],
+    "source_commit": "2f980c03e4bdb18da89c4761bfd9828d6b4dd158",
+    "source_blob": "e6e343ff638ba6d444e1b5b2d66098bf0e9df098"
+  },
+  "node_modules/@img/sharp-libvips-linux-s390x": {
+    "archive": "https://registry.npmjs.org/@img/sharp-libvips-linux-s390x/-/sharp-libvips-linux-s390x-1.3.5.tgz",
+    "integrity": "sha512-euEyiYAiYzQsQaMiD2ozdHIhv6z7zpQAQ/+DF4U+rK+WX5O/HOtoUG4gzE9RDG3SnH14fjmb0doIETOmSXIXnQ==",
+    "files": [
+      {
+        "source": "https://github.com/lovell/sharp-libvips/blob/2f980c03e4bdb18da89c4761bfd9828d6b4dd158/THIRD-PARTY-NOTICES.md",
+        "original": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe",
+        "normalized": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe"
+      }
+    ],
+    "source_commit": "2f980c03e4bdb18da89c4761bfd9828d6b4dd158",
+    "source_blob": "e6e343ff638ba6d444e1b5b2d66098bf0e9df098"
+  },
+  "node_modules/@img/sharp-libvips-linux-x64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-libvips-linux-x64/-/sharp-libvips-linux-x64-1.3.5.tgz",
+    "integrity": "sha512-3VGDsRGFGVidz6AIeLWYxNlo6yZizVkEr0O3dgex6rsNHtCm6jgIj6bseSfOamn8Nq/Hcw6JZ9TxTT5ASjy+Sg==",
+    "files": [
+      {
+        "source": "https://github.com/lovell/sharp-libvips/blob/2f980c03e4bdb18da89c4761bfd9828d6b4dd158/THIRD-PARTY-NOTICES.md",
+        "original": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe",
+        "normalized": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe"
+      }
+    ],
+    "source_commit": "2f980c03e4bdb18da89c4761bfd9828d6b4dd158",
+    "source_blob": "e6e343ff638ba6d444e1b5b2d66098bf0e9df098"
+  },
+  "node_modules/@img/sharp-libvips-linuxmusl-arm64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-arm64/-/sharp-libvips-linuxmusl-arm64-1.3.5.tgz",
+    "integrity": "sha512-9HL8D3phclHet2O7tYDc2iCvXWwK53K2Aq8vAhyRP0sGlaaPkNrjPSIHB0Zv70OV/k2XEOfM/R/TOQZf5YqTuA==",
+    "files": [
+      {
+        "source": "https://github.com/lovell/sharp-libvips/blob/2f980c03e4bdb18da89c4761bfd9828d6b4dd158/THIRD-PARTY-NOTICES.md",
+        "original": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe",
+        "normalized": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe"
+      }
+    ],
+    "source_commit": "2f980c03e4bdb18da89c4761bfd9828d6b4dd158",
+    "source_blob": "e6e343ff638ba6d444e1b5b2d66098bf0e9df098"
+  },
+  "node_modules/@img/sharp-libvips-linuxmusl-x64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-libvips-linuxmusl-x64/-/sharp-libvips-linuxmusl-x64-1.3.5.tgz",
+    "integrity": "sha512-jqKulDPZucLJvnGhItA8h48eIiV8NbN5pPhYfv2KOYAA7JhuKSLIyrkhXcSoOpeTGpp6M9ALEPWR3WSD1lWTFg==",
+    "files": [
+      {
+        "source": "https://github.com/lovell/sharp-libvips/blob/2f980c03e4bdb18da89c4761bfd9828d6b4dd158/THIRD-PARTY-NOTICES.md",
+        "original": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe",
+        "normalized": "6f0d5086e3bcbee12bcdacf5878b31d1104002aeecaeb241d3fff466108082fe"
+      }
+    ],
+    "source_commit": "2f980c03e4bdb18da89c4761bfd9828d6b4dd158",
+    "source_blob": "e6e343ff638ba6d444e1b5b2d66098bf0e9df098"
+  },
+  "node_modules/@img/sharp-linux-arm": {
+    "archive": "https://registry.npmjs.org/@img/sharp-linux-arm/-/sharp-linux-arm-0.35.6.tgz",
+    "integrity": "sha512-Bt+upJ9wz8U77LRFAX+Js8m4YV77rSJzQaproiujWp+iuGixrb5K7fiB45r4z6Ggr2bNKtwOTAAYz/QwfLtGjw==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-linux-arm64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-linux-arm64/-/sharp-linux-arm64-0.35.6.tgz",
+    "integrity": "sha512-XcdFuf3VFqBnbe6GzK2HJVrm4qxZFjvVt7MUO3+kIY2vVVt92/6RgnFlyYPr2jIMMYh2L0u3y6Cu51W+vlDeXg==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-linux-ppc64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-linux-ppc64/-/sharp-linux-ppc64-0.35.6.tgz",
+    "integrity": "sha512-kjOL3DyNNtMZp/yMMNjak5F0LrAB0tdkI23mq5vLBqKBbT/z4+Xm3BIt588j/1OIuj2/zT37B6HuuL65KLDUJQ==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-linux-riscv64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-linux-riscv64/-/sharp-linux-riscv64-0.35.6.tgz",
+    "integrity": "sha512-Py3xmzx9Kdfon125Y8mhUxty+8HT002EZvXpO/5ChlBUssL7/wTsdioqe90ssgcKUacBIY6XPWDCNy3ga3vO7g==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-linux-s390x": {
+    "archive": "https://registry.npmjs.org/@img/sharp-linux-s390x/-/sharp-linux-s390x-0.35.6.tgz",
+    "integrity": "sha512-zaUowlVkx7BNhLh4FwTiR3rPK24BzgdS31V2FBdYZPVPqCjevlWj+UyoEvAjUEsaVAIBBWvJ3ykExLgMAIz/rQ==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-linuxmusl-arm64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-linuxmusl-arm64/-/sharp-linuxmusl-arm64-0.35.6.tgz",
+    "integrity": "sha512-1Zm1Fls7MArY5PYUDb9NXjm12oKCmhMoT0gd2u+gIzzXURtEe00Z7iBOYmgHmeSOk2vnQt1mQ73wvnRoWLT5Ag==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-linuxmusl-x64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-linuxmusl-x64/-/sharp-linuxmusl-x64-0.35.6.tgz",
+    "integrity": "sha512-PW4giS1EckJ9xRssMaqByoapbipIlHqeisneFxzyMfe6DzWm7l0n7P/6pYXisNKVG0YCLpGi2O7SHlap0qn7Fg==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-wasm32": {
+    "archive": "https://registry.npmjs.org/@img/sharp-wasm32/-/sharp-wasm32-0.35.6.tgz",
+    "integrity": "sha512-rHnklXQRJbyqcbSXK6mKSep9M9XM70xtiYQfwmlgzlWDgXutzvDXRL8Si2lYleuypW1VENqZoupsiKJEaS0kjg==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-webcontainers-wasm32": {
+    "archive": "https://registry.npmjs.org/@img/sharp-webcontainers-wasm32/-/sharp-webcontainers-wasm32-0.35.6.tgz",
+    "integrity": "sha512-N7Bw58M1wpNGLdW7i0PQ79Mrp9btFePJEee68kD1ucxBcMbEwbQHGrzClqDZ1S7eNDK5LuSqs661VwW9LilAlA==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-win32-arm64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-win32-arm64/-/sharp-win32-arm64-0.35.6.tgz",
+    "integrity": "sha512-KpzGhqW+gri4DQI2qWNSWFluXyX6Ads+9I+zAvfTzBJGPV77M8fx7pNSrt/U9LiYpgQwLFxINl0QpKckYD5h3A==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "dc1f5d2d43c5531dfe0acaf4e950ea5dbe3e61e1850cf0e983bda7efc10d6693",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-win32-ia32": {
+    "archive": "https://registry.npmjs.org/@img/sharp-win32-ia32/-/sharp-win32-ia32-0.35.6.tgz",
+    "integrity": "sha512-c/6yly6sQDY0C4f95WJ798K6pkzVETMrxCoWeaZAS7G/GKdQAgJXZZ410KhTle0xsmVYn1APJgiuSERRIgX4FQ==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "dc1f5d2d43c5531dfe0acaf4e950ea5dbe3e61e1850cf0e983bda7efc10d6693",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@img/sharp-win32-x64": {
+    "archive": "https://registry.npmjs.org/@img/sharp-win32-x64/-/sharp-win32-x64-0.35.6.tgz",
+    "integrity": "sha512-EUgDbmorr4LYwGXHxhioVad3HkCu3kFVuuDzIQqEKrk6XwOCxXEIgqQchMdZpzfb1rnWLa/jDlC2ZLU5hz6zNQ==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "dc1f5d2d43c5531dfe0acaf4e950ea5dbe3e61e1850cf0e983bda7efc10d6693",
+        "normalized": "73ba74dfaa520b49a401b5d21459a8523a146f3b7518a833eea5efa85130bf68"
+      }
+    ]
+  },
+  "node_modules/@next/safe-image-optimization-darwin-arm64": {
+    "archive": "https://registry.npmjs.org/@next/safe-image-optimization-darwin-arm64/-/safe-image-optimization-darwin-arm64-0.0.5.tgz",
+    "integrity": "sha512-eLmNqQUXb15/Rxdax/VJAgumutFqlSs5pcWYFYv/34UXaI9uTaguhBcPCkSlJWzrpmtLhDWR/iF86efmmcglJA==",
+    "files": [
+      {
+        "source": "package/THIRD-PARTY-NOTICES.txt",
+        "original": "22d9d1eb0aceaafdf33e3de099af0d513f2a74c8adf60a10085f6e8821922bb2",
+        "normalized": "a41ed0657c5547d2dac6640018a83707965cdccd332e791fdcee04bcf80d008d"
+      },
+      {
+        "source": "package/license.md",
+        "original": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed",
+        "normalized": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed"
+      }
+    ]
+  },
+  "node_modules/@next/safe-image-optimization-darwin-x64": {
+    "archive": "https://registry.npmjs.org/@next/safe-image-optimization-darwin-x64/-/safe-image-optimization-darwin-x64-0.0.5.tgz",
+    "integrity": "sha512-SpqHyvCK+jtk3M+59OVW03TMhBzTiCIUBsXyRljwywbY55TaihFHeh0LbIxEx4jICQ/bSP/WtaD4CzBjYqU8Jg==",
+    "files": [
+      {
+        "source": "package/THIRD-PARTY-NOTICES.txt",
+        "original": "201fb921259a7f540fe8548bedd87ce4fcb30f1b85cf2cf6d7992e9a5cb87b34",
+        "normalized": "f945e340c51f624ea2a1baeee6fe0a34cab8f405c822d2ff3cc75253de89d015"
+      },
+      {
+        "source": "package/license.md",
+        "original": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed",
+        "normalized": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed"
+      }
+    ]
+  },
+  "node_modules/@next/safe-image-optimization-freebsd-wasm": {
+    "archive": "https://registry.npmjs.org/@next/safe-image-optimization-freebsd-wasm/-/safe-image-optimization-freebsd-wasm-0.0.5.tgz",
+    "integrity": "sha512-S/xpJgpT896h4810OAeeuktMUvpYZkufyZNmtJt1IqJ//0a/nRrDjS8gN2UZZqkdiZ26mGYQCxBj8TpObcDzHg==",
+    "files": [
+      {
+        "source": "package/THIRD-PARTY-NOTICES.txt",
+        "original": "a601d8557dee342fbe5f937d22babda3dd0f2fb8ec41af14bc772c5c10b7ef9b",
+        "normalized": "0ea3788517cf37ee9c74e5853d43c0d9f5454e5baeb0a899030d236ef31f9a06"
+      },
+      {
+        "source": "package/license.md",
+        "original": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed",
+        "normalized": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed"
+      }
+    ]
+  },
+  "node_modules/@next/safe-image-optimization-linux-arm64-gnu": {
+    "archive": "https://registry.npmjs.org/@next/safe-image-optimization-linux-arm64-gnu/-/safe-image-optimization-linux-arm64-gnu-0.0.5.tgz",
+    "integrity": "sha512-pZYheG6IhQq12VBIdLtUAtbq1yPNzNQEYfqZJXqtQ1+P19rejv44Wxrtfe3JaAciOo+UTXeM+rS9FICrwWJ7/w==",
+    "files": [
+      {
+        "source": "package/THIRD-PARTY-NOTICES.txt",
+        "original": "28b487c47559472c995468a0c392e7a422c85a623029487a49b837ea993dbdc8",
+        "normalized": "8bd6940ab552629c8111113357a0be608910b889e4218e8228282cc8f05f5845"
+      },
+      {
+        "source": "package/license.md",
+        "original": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed",
+        "normalized": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed"
+      }
+    ]
+  },
+  "node_modules/@next/safe-image-optimization-linux-arm64-musl": {
+    "archive": "https://registry.npmjs.org/@next/safe-image-optimization-linux-arm64-musl/-/safe-image-optimization-linux-arm64-musl-0.0.5.tgz",
+    "integrity": "sha512-g2lSdTmpnU2ULugbJtNhzhV669YSpPY6byzu7YV/7qV03jbqagfH8P4YimUAsh19WXNqggSYbdR1UlQ//z1n1Q==",
+    "files": [
+      {
+        "source": "package/THIRD-PARTY-NOTICES.txt",
+        "original": "239da61d1b9c0b3002cd785ce5e59b664c61b8d65d9b528a2b6f12dd73fad3da",
+        "normalized": "debf8fadaf30c3678ecc62de24b4bebf25a28a5bdfb8b303698fa061011f3a11"
+      },
+      {
+        "source": "package/license.md",
+        "original": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed",
+        "normalized": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed"
+      }
+    ]
+  },
+  "node_modules/@next/safe-image-optimization-linux-riscv64-gnu": {
+    "archive": "https://registry.npmjs.org/@next/safe-image-optimization-linux-riscv64-gnu/-/safe-image-optimization-linux-riscv64-gnu-0.0.5.tgz",
+    "integrity": "sha512-N1R6Dznkh17P0YMNCBQ51L92wEsiDP9aN8XyscAl0oCV7wUopTKLK48FY7WQRNh24jwmOOUDW7IN+QL5ULN8TA==",
+    "files": [
+      {
+        "source": "package/THIRD-PARTY-NOTICES.txt",
+        "original": "cf6834bc8c7044200af21bcce6a74a1ef55998e9bf6c8d53723c29402909ef92",
+        "normalized": "f4c02277aa3e0426edb1881e1e26fad80b10472656d92c1e71ba8adf81a7c496"
+      },
+      {
+        "source": "package/license.md",
+        "original": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed",
+        "normalized": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed"
+      }
+    ]
+  },
+  "node_modules/@next/safe-image-optimization-linux-x64-musl": {
+    "archive": "https://registry.npmjs.org/@next/safe-image-optimization-linux-x64-musl/-/safe-image-optimization-linux-x64-musl-0.0.5.tgz",
+    "integrity": "sha512-KEi4amkdIZWcjhs8p1oadtcyYMJFczwgmv3yuwoCFevOf1X2Xz0nkM1zu6HFnwOUQMqnzpMaDccxBkGovbPqtg==",
+    "files": [
+      {
+        "source": "package/THIRD-PARTY-NOTICES.txt",
+        "original": "b5b7a66c3ffb901515241cd52f00bd55f6c5ecf6fab61e53882e0b0ff5f3d852",
+        "normalized": "b0f11354b87cead17696dc07033f959c91b7765a74487738a8ce1161b75d0f6d"
+      },
+      {
+        "source": "package/license.md",
+        "original": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed",
+        "normalized": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed"
+      }
+    ]
+  },
+  "node_modules/@next/safe-image-optimization-webcontainers-wasm": {
+    "archive": "https://registry.npmjs.org/@next/safe-image-optimization-webcontainers-wasm/-/safe-image-optimization-webcontainers-wasm-0.0.5.tgz",
+    "integrity": "sha512-IhmSJ+5fTIVQW8bWqtviIQo43RZuiVmoJaCOB86Bi2tRrov1GdrFOvA9dboUJXy4sgCy38wxt2Ea0aLWLhG1+w==",
+    "files": [
+      {
+        "source": "package/THIRD-PARTY-NOTICES.txt",
+        "original": "ebf0442369041b357ce4eae857901757a3fc4522cba760da3907952361c8905b",
+        "normalized": "e3e9c744126fc135ec78e34bf8b6ddd33f3024c5d4422f2f2cb6fb60cac30c2b"
+      },
+      {
+        "source": "package/license.md",
+        "original": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed",
+        "normalized": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed"
+      }
+    ]
+  },
+  "node_modules/@next/safe-image-optimization-win32-arm64-msvc": {
+    "archive": "https://registry.npmjs.org/@next/safe-image-optimization-win32-arm64-msvc/-/safe-image-optimization-win32-arm64-msvc-0.0.5.tgz",
+    "integrity": "sha512-P1NN2LzIXhZ79/F5VP+BURACSoqF7UnGT9Xm8fGFg4SHFRjxA3kT0czdEPkSkYOnNtpcUc5G4gkONBV9nTT4kQ==",
+    "files": [
+      {
+        "source": "package/THIRD-PARTY-NOTICES.txt",
+        "original": "c17cb281820df785893b99488c8e57cc437580a63f4623217b092f900500948b",
+        "normalized": "3bdcf71abc04ce2a69f96969b43eeebfe8920790778d73086c6c1ba5db8b2d58"
+      },
+      {
+        "source": "package/license.md",
+        "original": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed",
+        "normalized": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed"
+      }
+    ]
+  },
+  "node_modules/@next/safe-image-optimization-win32-x64-msvc": {
+    "archive": "https://registry.npmjs.org/@next/safe-image-optimization-win32-x64-msvc/-/safe-image-optimization-win32-x64-msvc-0.0.5.tgz",
+    "integrity": "sha512-TgGf3u/dnGZnnHd+BPBnZC80Uj7qt5ZGVF8sH2yc5+qTPZZERnqAhLW2/r6KTCdf/E0dIJWmka7KYOtyF5zqjw==",
+    "files": [
+      {
+        "source": "package/THIRD-PARTY-NOTICES.txt",
+        "original": "a0b2549a32b1abc27da5a92285f10784f7b025954d52ad34b020d27533b172ce",
+        "normalized": "06fdee18a925b9d0e0ca30a2ad50c9fc990c8c776c1a227ecb2def7e042a76f8"
+      },
+      {
+        "source": "package/license.md",
+        "original": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed",
+        "normalized": "592702a2a974fdaf3f43acb336275c4b8ab0a7cfcbeb248f897848f96954c5ed"
+      }
+    ]
+  },
+  "node_modules/@next/swc-darwin-arm64": {
+    "archive": "https://registry.npmjs.org/@next/swc-darwin-arm64/-/swc-darwin-arm64-16.5.0.tgz",
+    "integrity": "sha512-Bi33Vc53rj+ufWkp6cNQJZF0ipyBgSytN1+Be7DMO0z1XQndl51W8t2gVbxAMQCebpaVLbDvUKDSRIkJ+mT96Q==",
+    "files": [
+      {
+        "source": "package/license.md",
+        "original": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224",
+        "normalized": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+      }
+    ]
+  },
+  "node_modules/@next/swc-darwin-x64": {
+    "archive": "https://registry.npmjs.org/@next/swc-darwin-x64/-/swc-darwin-x64-16.5.0.tgz",
+    "integrity": "sha512-FRX4oVXdMblWYQNhJF3/tSd4yDtDIcJs4Kogt50kFoSbz/DnU9QGOAw4Imtv25SPs9o33rP7xcFwRG2o9LlnzQ==",
+    "files": [
+      {
+        "source": "package/license.md",
+        "original": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224",
+        "normalized": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+      }
+    ]
+  },
+  "node_modules/@next/swc-linux-arm64-gnu": {
+    "archive": "https://registry.npmjs.org/@next/swc-linux-arm64-gnu/-/swc-linux-arm64-gnu-16.5.0.tgz",
+    "integrity": "sha512-brm9ei8qi+z3LyWsdZOSjOLxdhq0ohUYL1aDG7ERwawJECCPeejMzVGEVrG6L40A5JHpkARq4gl/PBUzaRizmw==",
+    "files": [
+      {
+        "source": "package/license.md",
+        "original": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224",
+        "normalized": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+      }
+    ]
+  },
+  "node_modules/@next/swc-linux-arm64-musl": {
+    "archive": "https://registry.npmjs.org/@next/swc-linux-arm64-musl/-/swc-linux-arm64-musl-16.5.0.tgz",
+    "integrity": "sha512-FflgsUED69t0wt5+Iu0nnQXEvRYum9A8KvJgZCelvILYMke4W/XkZ/uVBcGvLw29kan/n0jCEhCQ7qsUBovXLg==",
+    "files": [
+      {
+        "source": "package/license.md",
+        "original": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224",
+        "normalized": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+      }
+    ]
+  },
+  "node_modules/@next/swc-linux-x64-musl": {
+    "archive": "https://registry.npmjs.org/@next/swc-linux-x64-musl/-/swc-linux-x64-musl-16.5.0.tgz",
+    "integrity": "sha512-WPirUqmwM9WcBn7J1hVNrr4/Gfm0XOw1Lgbir2xGYOPEJXSOgIGMdDCIfoQr90VL65SwIZcx3ms+IqJO4xf5Gg==",
+    "files": [
+      {
+        "source": "package/license.md",
+        "original": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224",
+        "normalized": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+      }
+    ]
+  },
+  "node_modules/@next/swc-win32-arm64-msvc": {
+    "archive": "https://registry.npmjs.org/@next/swc-win32-arm64-msvc/-/swc-win32-arm64-msvc-16.5.0.tgz",
+    "integrity": "sha512-xVIZ30JBomw8NbR4EYAAUNtgA62AAvrYA1R4f280tcC/tXspirpg2v/Gj8Q9NPnC5vARwJsC2uGjqTNds2Q8cw==",
+    "files": [
+      {
+        "source": "package/license.md",
+        "original": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224",
+        "normalized": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+      }
+    ]
+  },
+  "node_modules/@next/swc-win32-x64-msvc": {
+    "archive": "https://registry.npmjs.org/@next/swc-win32-x64-msvc/-/swc-win32-x64-msvc-16.5.0.tgz",
+    "integrity": "sha512-oYw8PhjiF/vs0EMowkzmCvkZ906dNI3rnTLt2NipsDVJLBtytyvexUQMHc0koRaSNcteSlMuaiRXhU8y6TZvBw==",
+    "files": [
+      {
+        "source": "package/license.md",
+        "original": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224",
+        "normalized": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224"
+      }
+    ]
+  },
+  "node_modules/@redocly/openapi-core": {
+    "archive": "https://registry.npmjs.org/@redocly/openapi-core/-/openapi-core-1.34.25.tgz",
+    "integrity": "sha512-f4X045YvM+H2q7C3yyeyNSxBXtAipqA0PVDztV5/TgBTIrvi2HwHxZB4XK19Yuc+q6Vpkx47ejFNODGmSd631g==",
+    "files": [
+      {
+        "source": "https://github.com/Redocly/redocly-cli/blob/bf632129902389409c4a4d2936300cd8e6c5e3c8/LICENSE.md",
+        "original": "f6bf9ce4d84b47c1cdda9d8988ac977efc314f00ad65e498fc514ddf118440b5",
+        "normalized": "f6bf9ce4d84b47c1cdda9d8988ac977efc314f00ad65e498fc514ddf118440b5"
+      }
+    ],
+    "source_commit": "bf632129902389409c4a4d2936300cd8e6c5e3c8",
+    "source_blob": "7932c885bbc55cac39db7c9ecea1c3c353059fb0"
+  },
+  "node_modules/change-case": {
+    "archive": "https://registry.npmjs.org/change-case/-/change-case-5.4.4.tgz",
+    "integrity": "sha512-HRQyTk2/YPEkt9TnUPbOpr64Uw3KOicFWPVBb+xiHvd6eBx/qPr9xqfBFDT8P2vWsvvz4jbEkfDe71W3VyNu2w==",
+    "files": [
+      {
+        "source": "https://github.com/blakeembrey/change-case/blob/8aaff31471c918d3eac2b40939c601bee37375dd/LICENSE",
+        "original": "4eeb3271453a891df609e5a9f4ee79a68307f730c13417a3bfeffa604ac8cf25",
+        "normalized": "4eeb3271453a891df609e5a9f4ee79a68307f730c13417a3bfeffa604ac8cf25"
+      }
+    ],
+    "source_commit": "8aaff31471c918d3eac2b40939c601bee37375dd",
+    "source_blob": "983fbe8aec3f4e2d4add592bb1083b00d7366f66"
+  },
+  "node_modules/fsevents": {
+    "archive": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.2.tgz",
+    "integrity": "sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==",
+    "files": [
+      {
+        "source": "package/LICENSE",
+        "original": "2a8a5d6197bb97a018b8a190dd3ed853d750ca87c8e80c17aad41d6c6ff448e1",
+        "normalized": "2a8a5d6197bb97a018b8a190dd3ed853d750ca87c8e80c17aad41d6c6ff448e1"
+      }
+    ]
+  },
+  "node_modules/tslib": {
+    "archive": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
+    "integrity": "sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==",
+    "files": [
+      {
+        "source": "package/LICENSE.txt",
+        "original": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751",
+        "normalized": "5989359645911c04a140c49d89496b13feca980bbf36d2250a12d3b9d06250d6"
+      }
+    ]
+  }
+}

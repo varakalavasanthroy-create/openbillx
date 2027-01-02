@@ -6,12 +6,22 @@ Gate is PARTIAL.
 
 Customers, restricted contact display, purpose-specific consent, points earning/redemption/reversal and local campaign previews are implemented.
 
+Customer activity uses the latest qualifying invoice date, net spend and frequency. Refunds reduce spend, and fully returned invoices do not count. The calculation follows store grants.
+
+## Current revision
+
+The [operator guide](../../ops/customer-engagement.md) covers customer search, duplicate review, import, export and assigned support conversations. Test campaigns freeze the audience and budget before scheduling. The worker rechecks grants and channel blocks, limits frequency and records attempts. Coupons are customer, product and store specific. Checkout and returns apply versioned rules alongside the stock and accounting transactions.
+
+Owners and managers with access to all stores can set an earliest preview time and a campaign-wide recipient cap. A preview rechecks the latest consent for each customer and deduplicates recipients across runs. Starting a preview is manual. No sender is enabled.
+
+## Earlier work
+
+Campaign audiences use purchase recency, frequency and net spend. Previewing a receipt requires separate receipt-delivery permission. The API checks the latest grant before generating a local preview. Withdrawal leaves the QR route usable. Live sends remain disabled.
+
 ## Remaining work
 
-RFM segments, merge review, omnichannel inbox, provider callbacks, durable live dispatch, coupons, tiers, referrals, gift-card accounting and promotion UI remain. All live delivery channels require merchant credentials and authorization.
+Verify provider callbacks, rate limits, remote receipts and approved templates in a provider sandbox. The isolated merchant credit rehearsal exercises liability entries and simultaneous use. Gift cards and referrals still need approved ledger integration, accounting review and abuse controls. No real dispatch is enabled.
 
 ## Reproduction and evidence
 
-Run the relevant commands in README.md and inspect docs/quality. API test XML files record individual pass, failure and skip outcomes. Browser-results.json records the web walkthrough. Mobile logs and build outcomes appear in docs/quality/mobile. Source claims are bounded by docs/research/evidence.csv. No live external provider or production deployment has been verified.
-
-Database changes are versioned through Alembic. Take a consistent database and document-store backup before upgrading. Rollback uses an isolated restored copy, validated before cutover. The next stage retains every unresolved requirement in traceability.csv.
+See the [acceptance report and commands](../../release/acceptance-report.md), [requirements](../../requirements/traceability.csv) and [recovery instructions](../../ops/backup-restore.md). Test evidence covers the specific behaviors named in the tracker.

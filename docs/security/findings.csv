@@ -1,7 +1,20 @@
-scanner_id,severity,path,line,review,status
-B105,LOW,services/api/grove/main.py,190,"Constant protocol label or SQL parameter mapping, with no embedded credential",reviewed_low
-B105,LOW,services/api/grove/main.py,202,"Constant protocol label or SQL parameter mapping, with no embedded credential",reviewed_low
-B105,LOW,services/api/grove/main.py,425,"Constant protocol label or SQL parameter mapping, with no embedded credential",reviewed_low
-B404,LOW,services/api/grove/ocr.py,5,"Fixed Tesseract executable and argument list, shell disabled, private temporary image and timeout. Deployment PATH must be trusted.",reviewed_low
-B607,LOW,services/api/grove/ocr.py,26,"Fixed Tesseract executable and argument list, shell disabled, private temporary image and timeout. Deployment PATH must be trusted.",reviewed_low
-B603,LOW,services/api/grove/ocr.py,26,"Fixed Tesseract executable and argument list, shell disabled, private temporary image and timeout. Deployment PATH must be trusted.",reviewed_low
+scanner_id,severity,path,line,review,status,source_sha256
+B105,LOW,services/api/grove/identity_features.py,157,Response field label or null token. No embedded credential.,reviewed_low,c64073da9515ea7e0785107fbbd3560f598c64842ef4c58851c96d105a70f74a
+B105,LOW,services/api/grove/identity_features.py,159,Response field label or null token. No embedded credential.,reviewed_low,c64073da9515ea7e0785107fbbd3560f598c64842ef4c58851c96d105a70f74a
+B105,LOW,services/api/grove/routers/auth.py,57,Response field label or null token. No embedded credential.,reviewed_low,67e19e5bfffaa492d1f39970b08c4bbb79710ef15016b2dcec70cb5b4125afab
+B105,LOW,services/api/grove/routers/auth.py,71,Response field label or null token. No embedded credential.,reviewed_low,67e19e5bfffaa492d1f39970b08c4bbb79710ef15016b2dcec70cb5b4125afab
+B105,LOW,services/api/grove/routers/pos.py,183,Response field label or null token. No embedded credential.,reviewed_low,828dd21b377c599ecbf3d5ba3584ff9083684f87de961d68a490e4abdf680166
+B404,LOW,services/api/grove/ocr.py,7,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,7efab8c130ab69c057c3ad5bbb2fcb6625a2546bcdec5eeb85b1a094141649f0
+B603,LOW,services/api/grove/ocr.py,84,"Tesseract uses allowlisted languages, stdin, restricted PATH and a timeout. Protect the system binary and trusted language packs.",reviewed_low,7efab8c130ab69c057c3ad5bbb2fcb6625a2546bcdec5eeb85b1a094141649f0
+B404,LOW,services/api/grove/private_files.py,8,"Fixed Poppler commands, stdin only, no shell, bounded CPU, memory, output and timeout. Keep Poppler patched.",reviewed_low,41e4945b9862151548bf437ca830ce87929ba63dd0e3fc51454a22137b4c8f73
+B603,LOW,services/api/grove/private_files.py,62,"Fixed Poppler commands, stdin only, no shell, bounded CPU, memory, output and timeout. Keep Poppler patched.",reviewed_low,41e4945b9862151548bf437ca830ce87929ba63dd0e3fc51454a22137b4c8f73
+B105,LOW,services/api/grove/protection.py,206,Response field label or null token. No embedded credential.,reviewed_low,2992af71a8e9242291102e071df44dfe954a35d128cc9c67025255767ed72734
+B105,LOW,services/api/migrations/versions/0017_identity_scope.py,23,The literal names the transaction setting for a session hash. It contains no credential.,reviewed_low,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,48,"The account, email and live-session predicates expand only fixed current_setting expressions and a fixed timestamp comparison.",reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,50,The membership lookup inserts the fixed tenant setting expression into the policy definition.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,66,The merchant membership predicate inserts a fixed user setting expression at migration time.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,69,The rewards predicate inserts a fixed user setting expression at migration time.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,72,The work queue predicate compares a fixed task setting expression to the literal dispatch.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0017_identity_scope.py,79,The alert predicate uses a fixed user setting expression with a clock ID relationship.,reviewed_constant_sql,b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876
+B608,MEDIUM,services/api/migrations/versions/0018_tenant_devices.py,97,The owner predicate embeds a constant PostgreSQL setting expression. Role and actor values are evaluated in the transaction.,reviewed_constant_sql,1d234ad0524978b71d42d9d8699bb399cd6d3b944339b7749ee24a03ebaa2526
+B608,MEDIUM,services/api/migrations/versions/0018_tenant_devices.py,109,Only the fixed tenant and matching credential conditions enter the policy SQL. Token hashes are bound as transaction settings at runtime.,reviewed_constant_sql,1d234ad0524978b71d42d9d8699bb399cd6d3b944339b7749ee24a03ebaa2526

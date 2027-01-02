@@ -26,3 +26,12 @@ key.properties
 test-results/
 
 /work/
+.secrets/
+*.key
+*.pem
+*.dump
+*.gpg
+*.traineddata
+*.safetensors
+*.onnx
+!.env.production.example

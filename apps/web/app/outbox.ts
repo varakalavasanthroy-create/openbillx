@@ -1,3 +1,4 @@
+import { seal, unseal, type Envelope } from "./offline-crypto";
 import { api, ApiError, Sale } from "./api";
 export type Pending = {
   id: string;
@@ -38,23 +39,41 @@ async function operation<T>(
     };
   });
 }
+type Stored = { id: string } & Envelope;
+async function readPending() {
+  const rows: (Stored | Pending)[] = await operation("readonly", (store) =>
+    store.getAll(),
+  );
+  return Promise.all(
+    rows.map(async (row) => {
+      if ("ciphertext" in row) return unseal<Pending>(row, "sale:" + row.id);
+      // Upgrade old outboxes without resurrecting a sale already synced by another tab.
+      const encrypted = await seal(row, "sale:" + row.id);
+      await operation("readwrite", (store) => {
+        const read = store.get(row.id);
+        read.onsuccess = () => {
+          if (read.result?.sale) store.put({ id: row.id, ...encrypted });
+        };
+        return read;
+      });
+      return row;
+    }),
+  );
+}
 export async function pending(user: string, tenant: string) {
-  return (
-    (await operation("readonly", (store) => store.getAll())) as Pending[]
-  ).filter((row) => row.user === user && row.tenant === tenant);
+  return (await pendingForUser(user)).filter((row) => row.tenant === tenant);
 }
 export async function savePending(row: Pending) {
-  await operation("readwrite", (store) => store.put(row));
+  const encrypted = await seal(row, "sale:" + row.id);
+  await operation("readwrite", (store) =>
+    store.put({ id: row.id, ...encrypted }),
+  );
 }
 export async function removePending(id: string) {
   await operation("readwrite", (store) => store.delete(id));
 }
 export async function clearPending(user: string) {
-  const all = (await operation("readonly", (store) =>
-    store.getAll(),
-  )) as Pending[];
-  for (const row of all.filter((row) => row.user === user))
-    await removePending(row.id);
+  for (const row of await pendingForUser(user)) await removePending(row.id);
 }
 export async function syncPending(user: string, tenant: string) {
   for (const row of await pending(user, tenant)) {
@@ -80,7 +99,5 @@ export async function syncPending(user: string, tenant: string) {
 }
 
 export async function pendingForUser(user: string) {
-  return (
-    (await operation("readonly", (store) => store.getAll())) as Pending[]
-  ).filter((row) => row.user === user);
+  return (await readPending()).filter((row) => row.user === user);
 }

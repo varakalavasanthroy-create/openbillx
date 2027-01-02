@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "title": "Version"
+    },
+    "event_id": {
+      "type": "string",
+      "title": "Event Id"
+    },
+    "request_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Request Id"
+    },
+    "topic": {
+      "type": "string",
+      "enum": [
+        "tenant.created",
+        "consent.changed",
+        "membership.revoked",
+        "invoice.issued",
+        "receipt.claimed",
+        "invoice.corrected"
+      ],
+      "title": "Topic"
+    },
+    "resource_id": {
+      "type": "string",
+      "title": "Resource Id"
+    },
+    "occurred_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Occurred At"
+    }
+  },
+  "additionalProperties": false,
+  "type": "object",
+  "required": [
+    "version",
+    "event_id",
+    "topic",
+    "resource_id",
+    "occurred_at"
+  ],
+  "title": "Change"
+}

@@ -17,6 +17,7 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "dev.openbillx.consumer"
+        manifestPlaceholders["receiptHost"] = System.getenv("OPENBILLX_RECEIPT_HOST") ?: "disabled.invalid"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -29,11 +30,27 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("distribution") {
+            storeFile = System.getenv("ANDROID_KEYSTORE_PATH")?.let { file(it) }
+            storePassword = System.getenv("ANDROID_STORE_PASSWORD")
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS")
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD")
+        }
+    }
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("distribution")
+        }
+    }
+}
+
+// Fail the build before packaging if CI has not supplied release credentials.
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    doFirst {
+        for (variable in listOf("ANDROID_KEYSTORE_PATH", "ANDROID_STORE_PASSWORD",
+                "ANDROID_KEY_ALIAS", "ANDROID_KEY_PASSWORD")) {
+            check(!System.getenv(variable).isNullOrBlank()) { "Missing release setting $variable" }
         }
     }
 }

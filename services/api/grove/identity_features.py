@@ -18,6 +18,7 @@ router = APIRouter(prefix="/api/v1", tags=["Account security"])
 
 
 class ChangePassword(Input):
+    code: str = Field(default="", max_length=64)
     current_password: str = Field(min_length=12, max_length=128)
     new_password: str = Field(min_length=12, max_length=128)
 
@@ -142,6 +143,14 @@ def change_password(
         fail("Current password is incorrect", 403)
     if data.current_password == data.new_password:
         fail("Choose a different password", 422)
+    from .protection import second_factor, settings
+
+    record = settings(db, account)
+    second_factor(record, data.code)
+    if record:
+        record.recovery_hash = record.recovery_expires = None
+        if record.last_step is None:
+            record.encrypted_seed = record.enrollment_expires = None
     account.password_hash = passwords.hash(data.new_password)
     db.execute(delete(m.LoginSession).where(m.LoginSession.user_id == account.id))
     return {
@@ -164,9 +173,26 @@ def export_account(
     account: m.User = Depends(user),
     db: DbSession = Depends(database),
 ):
+    from .rewards import rewards
+    from .wallet_groups import summary
+
     response.headers["Content-Disposition"] = 'attachment; filename="openbillx-account.json"'
     return {
         "schema": "openbillx.account-export.v1",
+        "rewards": rewards(account, db),
+        "wallet_groups": summary(db, account),
+        "expense_rules": export_rows(
+            db,
+            m.ExpenseRule,
+            m.ExpenseRule.user_id == account.id,
+            ("id", "merchant", "category", "currency"),
+        ),
+        "expense_allocations": export_rows(
+            db,
+            m.ExpenseAllocation,
+            m.ExpenseAllocation.user_id == account.id,
+            ("id", "receipt_id", "mode", "net_minor", "parts"),
+        ),
         "exported_at": jsonable_encoder(m.now()),
         "account": {
             "id": account.id,
@@ -199,6 +225,48 @@ def export_account(
                 "created_at",
             ),
         ),
+        "wallet_details": export_rows(
+            db,
+            m.WalletProfile,
+            m.WalletProfile.user_id == account.id,
+            ("receipt_id", "tags", "items", "proofs", "returned_on", "revision"),
+        ),
+        "warranties_and_renewals": export_rows(
+            db,
+            m.CareRecord,
+            m.CareRecord.user_id == account.id,
+            ("id", "revision", "details", "created_at"),
+        ),
+        "wallet_alerts": export_rows(
+            db,
+            m.WalletAlert,
+            m.WalletAlert.user_id == account.id,
+            ("kind", "resource_id", "deadline", "timezone", "opened_at"),
+        ),
+        "private_activity": export_rows(
+            db,
+            m.PrivateAction,
+            m.PrivateAction.user_id == account.id,
+            ("action", "resource_id", "created_at"),
+        ),
+        "reminders": export_rows(
+            db,
+            m.Reminder,
+            m.Reminder.user_id == account.id,
+            ("receipt_id", "kind", "timezone", "days_before", "created_at"),
+        ),
+        "splits": export_rows(
+            db,
+            m.SplitPlan,
+            m.SplitPlan.user_id == account.id,
+            ("id", "receipt_id", "amount_minor", "obligations", "created_at"),
+        ),
+        "split_events": export_rows(
+            db,
+            m.SplitEvent,
+            m.SplitEvent.user_id == account.id,
+            ("plan_id", "participant", "action", "created_at"),
+        ),
         "budgets": export_rows(
             db,
             m.Budget,
@@ -208,7 +276,8 @@ def export_account(
         "document_records": export_rows(
             db,
             m.Document,
-            m.Document.user_id == account.id,
+            (m.Document.user_id == account.id)
+            & m.Document.state.not_in(("delete_pending", "deleted")),
             ("id", "mime", "state", "result", "created_at"),
         ),
         "outgoing_shares": export_rows(

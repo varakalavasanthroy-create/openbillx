@@ -1,0 +1,188 @@
+{
+  "synthetic": true,
+  "application_commit": "f9d22d4aa97b1d54b572ed9b04d02d32203aea39",
+  "role": "grove_runtime",
+  "metadata_select": true,
+  "metadata_writable": false,
+  "prior_migration_files": {
+    "compose.production.yaml": "f07cb9d9ba490ab88069ad28bdb6a2343f79f0efaf70e54d512ae21337abdc0a",
+    "scripts/migrate_runtime.py": "d7978d0ad3eb4f8d7eb5268d9b823d026715de9aac632200eef05170ed2c81ab"
+  },
+  "migration_files": [
+    {
+      "path": "compose.production.yaml",
+      "sha256": "039b444fffdf656776b17bccb05b2a0b44a2dac5de960483663d87916ad2345e"
+    },
+    {
+      "path": "scripts/migrate_runtime.py",
+      "sha256": "238500bdfc7b46d30a2ca28360d017b526b74cd68ff19739656921d4703c282b"
+    },
+    {
+      "path": "services/api/migrations/versions/0017_identity_scope.py",
+      "sha256": "b1d8e039355dae23ec09f7ebd86905ab99f99f046362fa3e72ad4fd3be39f876"
+    },
+    {
+      "path": "services/api/grove/access.py",
+      "sha256": "b8586945c58baf2b9ed161abb122be17ff2d1613681935a52baa2d612066d97c"
+    }
+  ],
+  "before": {
+    "version": "0016",
+    "policies": 53,
+    "protected_tables": 45,
+    "public_tables": 54,
+    "counts": {
+      "invoices": 49,
+      "refunds": 40,
+      "journals": 94,
+      "stock_movements": 2129,
+      "documents": 73,
+      "audit_events": 1232,
+      "outbox": 226
+    }
+  },
+  "after": {
+    "version": "0017",
+    "policies": 80,
+    "protected_tables": 53,
+    "public_tables": 54,
+    "counts": {
+      "invoices": 49,
+      "refunds": 40,
+      "journals": 94,
+      "stock_movements": 2129,
+      "documents": 73,
+      "audit_events": 1232,
+      "outbox": 226
+    }
+  },
+  "before_restart": {
+    "checked_utc": "2026-12-30T18:55:54.813534+00:00",
+    "passed": [
+      "web",
+      "anonymous rejection",
+      "session flags",
+      "registration",
+      "inventory",
+      "tax and idempotency",
+      "balanced journals",
+      "scoped movement cursor after checkout replay",
+      "catalog stock reconciles with uncosted valuation",
+      "owner tags and stale revision rejection",
+      "line warranty and idempotent replay",
+      "confirmed month-end renewal",
+      "private reminder delivery and acknowledgement",
+      "filtered wallet isolation",
+      "split tax reconciliation",
+      "private profile and contact search",
+      "single-use rewards link and feedback inbox",
+      "deduplicated local receipt delivery",
+      "reviewed schedule and channel opt-out",
+      "consumer rewards export and unlink",
+      "QR and PDF",
+      "consumer claim",
+      "owner isolation",
+      "verification and revocation",
+      "owner controls",
+      "sparse demand",
+      "audit correlation",
+      "bounded analytics",
+      "store metrics",
+      "event delivery",
+      "warranty and expense budget",
+      "loyalty reversal",
+      "full return and balanced journals",
+      "private upload",
+      "OCR worker and review",
+      "typed OCR with raster coordinates",
+      "owner-only preview ticket",
+      "single-page PDF raster and duplicate handling",
+      "private document deletion job",
+      "currency-isolated category allocation and CSV",
+      "single-use private group invitation",
+      "field selection and membership revocation"
+    ],
+    "revocation_probe": {
+      "cycles": 1,
+      "immediate_verify_404": 1,
+      "immediate_read_404": 1,
+      "wait_between_revoke_and_verify": false,
+      "last_link_revoked": true
+    },
+    "api_timing_ms": {
+      "requests": 130,
+      "p95": 96,
+      "maximum": 471,
+      "store_listing": [
+        32
+      ]
+    },
+    "synthetic": true,
+    "secure_cookie_required": true
+  },
+  "after_restart": {
+    "checked_utc": "2026-12-30T18:56:57.325167+00:00",
+    "passed": [
+      "web",
+      "anonymous rejection",
+      "session flags",
+      "registration",
+      "inventory",
+      "tax and idempotency",
+      "balanced journals",
+      "scoped movement cursor after checkout replay",
+      "catalog stock reconciles with uncosted valuation",
+      "owner tags and stale revision rejection",
+      "line warranty and idempotent replay",
+      "confirmed month-end renewal",
+      "private reminder delivery and acknowledgement",
+      "filtered wallet isolation",
+      "split tax reconciliation",
+      "private profile and contact search",
+      "single-use rewards link and feedback inbox",
+      "deduplicated local receipt delivery",
+      "reviewed schedule and channel opt-out",
+      "consumer rewards export and unlink",
+      "QR and PDF",
+      "consumer claim",
+      "owner isolation",
+      "verification and revocation",
+      "owner controls",
+      "sparse demand",
+      "audit correlation",
+      "bounded analytics",
+      "store metrics",
+      "event delivery",
+      "warranty and expense budget",
+      "loyalty reversal",
+      "full return and balanced journals",
+      "private upload",
+      "OCR worker and review",
+      "typed OCR with raster coordinates",
+      "owner-only preview ticket",
+      "single-page PDF raster and duplicate handling",
+      "private document deletion job",
+      "currency-isolated category allocation and CSV",
+      "single-use private group invitation",
+      "field selection and membership revocation"
+    ],
+    "revocation_probe": {
+      "cycles": 1,
+      "immediate_verify_404": 1,
+      "immediate_read_404": 1,
+      "wait_between_revoke_and_verify": false,
+      "last_link_revoked": true
+    },
+    "api_timing_ms": {
+      "requests": 128,
+      "p95": 149,
+      "maximum": 324,
+      "store_listing": [
+        45
+      ]
+    },
+    "synthetic": true,
+    "secure_cookie_required": true
+  },
+  "restart_counts_equal": true
+}

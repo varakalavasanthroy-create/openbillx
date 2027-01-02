@@ -1,0 +1,47 @@
+source_id,candidate,review
+ANALYSIS-TOOLS-001,Chromium DevTools,unverified
+ANALYSIS-TOOLS-001,Firefox DevTools,unverified
+ANALYSIS-TOOLS-001,Playwright,unverified
+ANALYSIS-TOOLS-001,Puppeteer,unverified
+ANALYSIS-TOOLS-001,Selenium,unverified
+ANALYSIS-TOOLS-001,Crawlee,unverified
+ANALYSIS-TOOLS-001,Scrapy,unverified
+ANALYSIS-TOOLS-001,Beautiful Soup,unverified
+ANALYSIS-TOOLS-001,Firecrawl,unverified
+ANALYSIS-TOOLS-001,Lighthouse,unverified
+ANALYSIS-TOOLS-001,axe-core,unverified
+ANALYSIS-TOOLS-001,enthec/webappanalyzer,unverified
+ANALYSIS-TOOLS-001,WhatWeb,unverified
+ANALYSIS-TOOLS-001,OWASP ZAP,unverified
+ANALYSIS-TOOLS-001,mitmproxy,unverified
+ANALYSIS-TOOLS-001,Wireshark,unverified
+ANALYSIS-TOOLS-002,Tree-sitter,unverified
+ANALYSIS-TOOLS-002,Semgrep CE,unverified
+ANALYSIS-TOOLS-002,Joern,unverified
+ANALYSIS-TOOLS-002,Universal Ctags,unverified
+ANALYSIS-TOOLS-002,Doxygen,unverified
+ANALYSIS-TOOLS-002,CodeQL,unverified
+ANALYSIS-TOOLS-002,Graphviz,unverified
+ANALYSIS-TOOLS-002,PlantUML,unverified
+ANALYSIS-TOOLS-002,Mermaid,unverified
+ANALYSIS-TOOLS-002,Dependency Cruiser,unverified
+ANALYSIS-TOOLS-002,Structurizr Lite,unverified
+ANALYSIS-TOOLS-002,Repomix,unverified
+ANALYSIS-TOOLS-003,Ghidra,unverified
+ANALYSIS-TOOLS-003,JADX,unverified
+ANALYSIS-TOOLS-003,Apktool,unverified
+ANALYSIS-TOOLS-003,MobSF,unverified
+ANALYSIS-TOOLS-003,Frida,unverified
+ANALYSIS-TOOLS-003,radare2,unverified
+ANALYSIS-TOOLS-003,Rizin,unverified
+ANALYSIS-TOOLS-003,Cutter,unverified
+ANALYSIS-TOOLS-003,LLDB,unverified
+ANALYSIS-TOOLS-003,Objection,unverified
+ANALYSIS-TOOLS-004,Aider,unverified
+ANALYSIS-TOOLS-004,OpenHands,unverified
+ANALYSIS-TOOLS-004,SWE-agent,unverified
+ANALYSIS-TOOLS-004,Cline,unverified
+ANALYSIS-TOOLS-004,Zoo Code,unverified
+ANALYSIS-TOOLS-004,Tabby,unverified
+ANALYSIS-TOOLS-004,Sourcegraph Zoekt,unverified
+ANALYSIS-TOOLS-004,Continue,unverified

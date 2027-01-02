@@ -1,0 +1,42 @@
+Isolated PostgreSQL 17 upgrade and restore from a synthetic database
+products 6 rows matched
+invoices 1 rows matched
+journals 2 rows matched
+stock_movements 7 rows matched
+bank_entries 1 rows matched
+account_security 1 rows matched
+wallet_receipts 1 rows matched
+reminders 1 rows matched
+split_plans 1 rows matched
+split_events 1 rows matched
+audit_events 18 rows matched
+outbox 3 rows matched
+wallet_profiles 1 rows matched
+care_records 1 rows matched
+delivery_clock 2 rows matched
+wallet_alerts 2 rows matched
+private_actions 7 rows matched
+customers 2 rows matched
+contact_channels 1 rows matched
+customer_events 1 rows matched
+consents 1 rows matched
+conversations 1 rows matched
+reward_links 1 rows matched
+integration_status 1 rows matched
+campaigns 1 rows matched
+campaign_reviews 1 rows matched
+local_deliveries 1 rows matched
+work_ticks 1 rows matched
+expense_rules 1 rows matched
+expense_allocations 1 rows matched
+wallet_members 1 rows matched
+wallet_grants 1 rows matched
+organizations 2 rows matched
+devices 1 rows matched
+service_credentials 1 rows matched
+provision_actions 1 rows matched
+sponsored_offers 1 rows matched
+Migration 0024
+93 public schema policies
+Restored invoice cess and device warranty verified
+Restored OCR retry schema verified

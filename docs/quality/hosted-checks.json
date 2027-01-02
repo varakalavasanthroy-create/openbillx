@@ -1,0 +1,19 @@
+{
+  "commit": "c7a962cbbb31e927d13d6ef942cf34126ba5a6e5",
+  "run": 52764722557,
+  "archives": [
+    {
+      "id": 18247335548,
+      "name": "browser-results",
+      "size_in_bytes": 71611,
+      "digest": "sha256:716b5ecfb76b5850d41c2eac99a93c99c753187b0550180980e108ef8e6a56d4"
+    },
+    {
+      "id": 18246389636,
+      "name": "database-results",
+      "size_in_bytes": 9208,
+      "digest": "sha256:50d214a7a2b0a10515f7f520892f5439fadb86aaecf7722eddfd65aec84f263d"
+    }
+  ],
+  "verification": "Matched the original archive sizes and SHA-256 checksums before removing runner paths and hostnames from JUnit and the configuration block from the browser report."
+}

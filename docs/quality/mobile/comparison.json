@@ -1,0 +1,66 @@
+{
+  "builds": [
+    {
+      "commit": "35d4cdae5bbe635f987ec53adb542f0f32a7f6a2",
+      "run": "https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52703874535"
+    },
+    {
+      "commit": "63b5d20b390529c7169644c29f5eeff960dd378d",
+      "run": "https://github.com/varakalavasanthroy-create/openbillx/actions/runs/52758672470"
+    }
+  ],
+  "files": [
+    {
+      "filename": "openbillx-consumer-android-debug.zip",
+      "archive_matches": false,
+      "payload_matches": false,
+      "unchanged_files": 155,
+      "changed_files": [],
+      "removed_files": [],
+      "added_files": []
+    },
+    {
+      "filename": "openbillx-consumer-ios-simulator.zip",
+      "archive_matches": false,
+      "payload_matches": false,
+      "unchanged_files": 55,
+      "changed_files": [
+        "Runner.app/Assets.car",
+        "Runner.app/Frameworks/App.framework/App",
+        "Runner.app/Frameworks/App.framework/_CodeSignature/CodeResources",
+        "Runner.app/Frameworks/App.framework/flutter_assets/isolate_snapshot_data",
+        "Runner.app/Frameworks/App.framework/flutter_assets/kernel_blob.bin",
+        "Runner.app/Frameworks/objective_c.framework/objective_c",
+        "Runner.app/Info.plist"
+      ],
+      "removed_files": [],
+      "added_files": []
+    },
+    {
+      "filename": "openbillx-merchant-android-debug.zip",
+      "archive_matches": false,
+      "payload_matches": false,
+      "unchanged_files": 156,
+      "changed_files": [],
+      "removed_files": [],
+      "added_files": []
+    },
+    {
+      "filename": "openbillx-merchant-ios-simulator.zip",
+      "archive_matches": false,
+      "payload_matches": false,
+      "unchanged_files": 55,
+      "changed_files": [
+        "Runner.app/Assets.car",
+        "Runner.app/Frameworks/App.framework/App",
+        "Runner.app/Frameworks/App.framework/_CodeSignature/CodeResources",
+        "Runner.app/Frameworks/App.framework/flutter_assets/isolate_snapshot_data",
+        "Runner.app/Frameworks/App.framework/flutter_assets/kernel_blob.bin",
+        "Runner.app/Frameworks/objective_c.framework/objective_c",
+        "Runner.app/Info.plist"
+      ],
+      "removed_files": [],
+      "added_files": []
+    }
+  ]
+}

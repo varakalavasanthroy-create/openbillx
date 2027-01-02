@@ -1,0 +1,19 @@
+{
+  "synthetic": true,
+  "browser": "156.0.8078.79",
+  "installation_errors": [],
+  "rewards_keyboard": true,
+  "widths": [
+    {
+      "width": 1280,
+      "overflow": false,
+      "violations": []
+    },
+    {
+      "width": 390,
+      "overflow": false,
+      "violations": []
+    }
+  ],
+  "private_cache_entries": 0
+}

@@ -5,13 +5,40 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
   page,
   context,
 }) => {
-  await page.goto("/");
+  test.setTimeout(180000);
+  const first = await page.goto("/");
+  const policy = first!.headers()["content-security-policy"];
+  const nonce = policy.match(/script-src [^;]*'nonce-([^']+)'/)?.[1];
+  expect(nonce).toBeTruthy();
+  expect(policy).not.toMatch(/script-src [^;]*'unsafe-inline'/);
+  expect(
+    await page
+      .locator("script[nonce]")
+      .first()
+      .evaluate((el) => (el as HTMLScriptElement).nonce),
+  ).toBe(nonce);
+  const second = await page.request.get("/", {
+    headers: { "Content-Security-Policy": "script-src 'nonce-injected'" },
+  });
+  const next = second.headers()["content-security-policy"];
+  expect(next).toMatch(/script-src [^;]*'nonce-/);
+  expect(next).not.toContain(nonce!);
+  expect(next).not.toContain("nonce-injected");
   await expect(
     page.getByRole("heading", { name: "Welcome back" }),
   ).toBeVisible();
   await page
     .getByRole("button", { name: "New here? Create an account" })
     .click();
+  // Exercise the period when the store is selected but its tax defaults are still loading.
+  let releaseDefaults!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    releaseDefaults = resolve;
+  });
+  await page.route("**/stores/*/preferences", async (route) => {
+    await ready;
+    await route.continue().catch(() => {}); // Overview may be cancelled on navigation.
+  });
   const suffix = Date.now();
   await page.getByLabel("Your name").fill("Casey Test");
   await page.getByLabel("Business name").fill("Synthetic OpenBillX Store");
@@ -27,9 +54,13 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
     .getByRole("navigation")
     .getByRole("button", { name: "Products", exact: true })
     .click();
+  await expect(page.getByText("Loading store preferences…")).toBeVisible();
+  await expect(page.getByLabel("Product name", { exact: true })).toHaveCount(0);
+  releaseDefaults();
   await page.getByLabel("Product name", { exact: true }).fill("Synthetic Tea");
   await page.getByLabel("SKU or barcode").fill("TEA");
-  await page.getByLabel("Price · INR, before tax").fill("100.01");
+  await page.getByLabel("Track average cost per store").check();
+  await page.getByLabel("Unit price · INR").fill("100.01");
   await page.getByLabel("GST rate").fill("18");
   await page.getByRole("button", { name: "Add product", exact: true }).click();
   await expect(
@@ -39,6 +70,7 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
     .getByLabel("Product", { exact: true })
     .selectOption({ label: "Synthetic Tea" });
   await page.getByLabel("Quantity change").fill("10");
+  await page.getByLabel("Unit cost").fill("50.25");
   await page
     .getByLabel("Reason", { exact: true })
     .fill("Synthetic opening stock");
@@ -51,12 +83,21 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
   await page
     .getByRole("button", { name: "Synthetic Tea", exact: false })
     .click();
+  await page.getByText("Device and warranty", { exact: true }).click();
+  await page.getByLabel("Serial numbers", { exact: true }).fill("DEMO-01");
+  await page
+    .getByLabel("IMEI numbers", { exact: true })
+    .fill("490154203237518");
+  await page.getByLabel("Warranty months", { exact: true }).fill("12");
   await expect(
     page.getByRole("button", { name: "Record cash sale" }),
   ).toBeEnabled();
   await page.getByRole("button", { name: "Record cash sale" }).click();
   await expect(
     page.getByText("Sale recorded. Your receipt is ready."),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Share on WhatsApp" }),
   ).toBeVisible();
   const link = await page
     .getByRole("link", { name: "Open customer receipt" })
@@ -70,6 +111,10 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
   const anonymousContext = await context.browser()!.newContext();
   const anonymousPage = await anonymousContext.newPage();
   await anonymousPage.goto("http://localhost:3000" + link);
+  await expect(anonymousPage.getByText(/12 months warranty/)).toBeVisible();
+  await anonymousPage.getByLabel("Print width").selectOption("58");
+  const pdf = anonymousPage.getByRole("link", { name: /Download PDF/ });
+  await expect(pdf).toHaveAttribute("href", /pdf\?format=58mm$/);
   await anonymousPage
     .getByRole("button", { name: "Save to my wallet" })
     .click();
@@ -152,9 +197,24 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
     .getByRole("button", { name: "Refund", exact: true })
     .first()
     .click();
+  await expect(page.getByRole("cell", { name: "Fully returned" })).toBeVisible({
+    timeout: 25000,
+  });
   await expect(
-    page.getByText("Full refund and stock return recorded."),
-  ).toBeVisible();
+    page.getByText(
+      "Return recorded and stock restored. Check payout status under Returns.",
+    ),
+  ).toBeVisible({ timeout: 25000 });
+  await page.getByText("Returns and payouts").first().click();
+  await page.getByLabel("Till reference").fill("Till 42");
+  await page.getByRole("button", { name: "Start cash payout" }).click();
+  await page.getByLabel("Payout slip reference").fill("Slip 42");
+  await page.getByLabel(/I handed/).check();
+  await page.getByRole("button", { name: "Confirm cash paid" }).click();
+  await expect(page.getByText("Cash payout recorded.")).toBeVisible({
+    timeout: 25000,
+  });
+  await expect(page.getByText("Cash paid · ₹118.01")).toBeVisible();
   await page
     .getByRole("navigation")
     .getByRole("button", { name: "Accounting", exact: true })

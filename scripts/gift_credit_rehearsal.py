@@ -130,3 +130,104 @@ if __name__ == "__main__":
         print("Remaining liability in paise", book.balance("shop", "buyer"))
     finally:
         book.close()
+
+
+class Referrals:
+    """Closed-loop campaign authorizations. A conversion never moves customer funds."""
+
+    def __init__(self, path, merchant, campaign, *, cap, reward_minor):
+        if any(type(x) is not int or x <= 0 for x in (cap, reward_minor)):
+            raise ValueError("A positive campaign cap and integer reward are required")
+        if not merchant or not campaign:
+            raise ValueError("Missing merchant or campaign")
+        self.scope = merchant, campaign
+        self.db = sqlite3.connect(path, timeout=5)
+        self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS offers(shop TEXT, campaign TEXT, cap INTEGER, amount INTEGER,
+              PRIMARY KEY(shop,campaign));
+            CREATE TABLE IF NOT EXISTS conversions(shop TEXT, campaign TEXT, referrer TEXT,
+              customer TEXT, sale TEXT, device TEXT, amount INTEGER, PRIMARY KEY(shop,customer),
+              UNIQUE(shop,sale), UNIQUE(shop,device));
+            CREATE TABLE IF NOT EXISTS reversals(shop TEXT, sale TEXT, PRIMARY KEY(shop,sale));
+        """)
+        with self.db:
+            self.db.execute(
+                "INSERT OR IGNORE INTO offers VALUES(?,?,?,?)", (*self.scope, cap, reward_minor)
+            )
+            if self.db.execute(
+                "SELECT cap,amount FROM offers WHERE shop=? AND campaign=?", self.scope
+            ).fetchone() != (cap, reward_minor):
+                raise ValueError("Conflicting campaign policy")
+        self.cap = cap
+        self.reward = reward_minor
+
+    def authorize(self, sponsor, buyer, sale, *, first_settled_sale, reviewed):
+        # All three records must be resolved server-side in the merchant's ledger.
+        if (
+            reviewed is not True
+            or first_settled_sale is not True
+            or any(r["merchant"] != self.scope[0] for r in (sponsor, buyer, sale))
+        ):
+            raise PermissionError("Unapproved or out-of-scope conversion")
+        for attr in ("id", "verified_contact_tag", "device_tag"):
+            if not sponsor[attr] or not buyer[attr] or sponsor[attr] == buyer[attr]:
+                raise PermissionError("Related or unverified identities")
+        if (
+            sale["buyer"] != buyer["id"]
+            or sale["state"] != "settled"
+            or not sale["id"]
+            or type(sale["net_minor"]) is not int
+            or sale["net_minor"] < self.reward
+        ):
+            raise ValueError("Qualifying net settlement required")
+        args = (
+            *self.scope,
+            sponsor["id"],
+            buyer["id"],
+            sale["id"],
+            buyer["device_tag"],
+            self.reward,
+        )
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            if self.db.execute(
+                "SELECT 1 FROM reversals WHERE shop=? AND sale=?", (self.scope[0], sale["id"])
+            ).fetchone():
+                raise ValueError("Sale already reversed")
+            if (
+                self.db.execute(
+                    "SELECT * FROM conversions WHERE shop=? AND sale=?", (self.scope[0], sale["id"])
+                ).fetchone()
+                == args
+            ):
+                return "duplicate"
+            n = self.db.execute(
+                "SELECT count(*) FROM conversions WHERE shop=? AND campaign=? AND referrer=?",
+                (*self.scope, sponsor["id"]),
+            ).fetchone()[0]
+            if n >= self.cap:
+                raise ValueError("Campaign limit reached")
+            try:
+                self.db.execute("INSERT INTO conversions VALUES(?,?,?,?,?,?,?)", args)
+            except sqlite3.IntegrityError as error:
+                raise ValueError("Repeated customer, device or sale") from error
+            return "authorized"
+
+    def reverse(self, sale):
+        if sale["merchant"] != self.scope[0] or sale["state"] not in {"refunded", "charged_back"}:
+            raise PermissionError("Verify the return before cancelling a referral")
+        with self.db:
+            return (
+                self.db.execute(
+                    "INSERT OR IGNORE INTO reversals VALUES(?,?)", (self.scope[0], sale["id"])
+                ).rowcount
+                == 1
+            )
+
+    def earned(self, sponsor_id):
+        return self.db.execute(
+            "SELECT coalesce(sum(amount),0) FROM conversions c WHERE shop=? AND campaign=? "
+            "AND referrer=? AND NOT EXISTS(SELECT 1 FROM reversals r WHERE r.shop=c.shop "
+            "AND r.sale=c.sale)",
+            (*self.scope, sponsor_id),
+        ).fetchone()[0]

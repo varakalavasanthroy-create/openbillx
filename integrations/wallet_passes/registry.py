@@ -101,13 +101,17 @@ class Registry:
                 raise PermissionError("No pass for this account")
             revision = prior[0] + 1 if prior else 1
             stamp = int(expires.timestamp())
-            db.execute("INSERT OR REPLACE INTO passes VALUES (?,?,?,?)",
-                       (ref, revision, revoke, stamp))
+            db.execute(
+                "INSERT OR REPLACE INTO passes VALUES (?,?,?,?)", (ref, revision, revoke, stamp)
+            )
             return Snapshot(provider, serial, kind, revision, revoke, stamp)
 
     def check(self, snapshot, provider):
-        if (snapshot.provider != provider or snapshot.kind not in KINDS
-                or not re.fullmatch(r"[0-9a-f]{64}", snapshot.serial)):
+        if (
+            snapshot.provider != provider
+            or snapshot.kind not in KINDS
+            or not re.fullmatch(r"[0-9a-f]{64}", snapshot.serial)
+        ):
             raise ValueError("Invalid pass")
         ref = self._tag(["registry", snapshot.serial, provider, snapshot.kind])
         with closing(sqlite3.connect(self.path)) as db:
@@ -118,3 +122,66 @@ class Registry:
             raise PermissionError("Stale pass revision")
         if not snapshot.revoked and snapshot.expires <= datetime.now(UTC).timestamp():
             raise PermissionError("Expired pass")
+
+    def withdraw(self, client, record, kinds, publish):
+        """Invalidate every local pass before attempting any provider delivery.
+
+        The source must call this under the owner's session on withdrawal. Replaying a
+        withdrawal retries the same revision using a stable provider idempotency key.
+        """
+        if (
+            str(client.base_url).rstrip("/") != self.origin
+            or not re.fullmatch(r"[a-f0-9]{32}", record)
+            or not kinds
+            or not set(kinds) <= KINDS.keys()
+        ):
+            raise PermissionError("Invalid wallet source")
+        actor = _get(client, "me")["user"]["id"]
+        now = int(datetime.now(UTC).timestamp())
+        changes = []
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute(
+                "CREATE TABLE IF NOT EXISTS withdrawn (tag TEXT PRIMARY KEY, revision INTEGER)"
+            )
+            for provider in ("apple", "google"):
+                for kind in sorted(set(kinds)):
+                    serial = self._tag(["pass", self.origin, actor, provider, kind, record])
+                    ref = self._tag(["registry", serial, provider, kind])
+                    row = db.execute(
+                        "SELECT revision,revoked,expires FROM passes WHERE serial=?", (ref,)
+                    ).fetchone()
+                    if not row:
+                        # A delayed issuer must not recreate a pass after source withdrawal.
+                        db.execute("INSERT INTO passes VALUES(?,0,1,?)", (ref, now))
+                        continue
+                    revision, revoked, expires = row
+                    if revision == 0:
+                        continue
+                    if not revoked:
+                        revision += 1
+                        expires = now
+                        db.execute(
+                            "UPDATE passes SET revoked=1,revision=?,expires=? WHERE serial=?",
+                            (revision, expires, ref),
+                        )
+                    if not db.execute(
+                        "SELECT 1 FROM withdrawn WHERE tag=? AND revision=?", (ref, revision)
+                    ).fetchone():
+                        changes.append(
+                            (ref, Snapshot(provider, serial, kind, revision, True, expires))
+                        )
+        counts = {"confirmed": 0, "pending": 0}
+        for ref, change in changes:
+            key = self._tag(["withdraw", ref, change.revision])
+            try:
+                confirmed = publish(change, key) == key
+            except (ConnectionError, TimeoutError):
+                confirmed = False
+            if confirmed:
+                with closing(sqlite3.connect(self.path)) as db, db:
+                    db.execute(
+                        "INSERT OR IGNORE INTO withdrawn VALUES(?,?)", (ref, change.revision)
+                    )
+            counts["confirmed" if confirmed else "pending"] += 1
+        return counts

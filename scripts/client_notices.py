@@ -35,7 +35,7 @@ def web():
     parts = [
         "# Installed frontend notices",
         "The [archive index](docs/compliance/web-notices/index.json) and its adjacent text files preserve additional notices for locked platform and tooling packages. See [review limits](docs/architecture/dependency-audit.md) before distribution.",
-        "The MIT declaration for client-only 0.0.1 still requires publisher attribution. See the [license review](docs/compliance/license-policy.md).",
+        "The client-only alias uses the project’s Apache-2.0 client boundary. See [license review](docs/compliance/license-policy.md).",
     ]
     for row in rows("web-dependencies.csv"):
         if row["status"] != "bundled_files_read":

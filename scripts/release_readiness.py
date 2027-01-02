@@ -92,8 +92,16 @@ def check_client_notices():
             raise ValueError("Stale web notice for " + row["path"])
         if entry.get("link") or row["status"] == "project_license":
             if not (
-                row["path"] == "node_modules/@openbillx/web"
-                and entry == {"link": True, "resolved": "apps/web"}
+                (
+                    (row["path"] == "node_modules/@openbillx/web"
+                     and entry == {"link": True, "resolved": "apps/web"})
+                    or (row["path"] == "node_modules/client-only"
+                        and entry == {"link": True, "resolved": "packages/client-boundary"}
+                        and packages["packages/client-boundary"] == {
+                            "name": "@openbillx/client-boundary", "version": "1.0.0",
+                            "license": "Apache-2.0",
+                        })
+                )
                 and row["status"] == "project_license"
                 and row["license_sha256"]
                 == hashlib.sha256((ROOT / "LICENSE").read_bytes()).hexdigest()
@@ -428,7 +436,7 @@ def image_issues(report, manifest):
         files = {".dockerignore", f"infra/docker/{name}.Dockerfile"}
         if name == "web":
             files.update({"packages/api-client/schema.d.ts", "package.json", "package-lock.json"})
-            prefix = "apps/web/"
+            prefix = ("apps/web/", "packages/client-boundary/")
         else:
             files.add("requirements.lock")
             if name == "api":

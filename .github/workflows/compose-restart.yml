@@ -10,7 +10,10 @@ on:
       - "services/api/**"
       - "apps/web/**"
       - "requirements.lock"
-      - "compose.yaml"
+      - "compose*.yaml"
+      - "scripts/check_tls_stack.sh"
+      - "infra/Caddyfile"
+      - "packages/client-boundary/**"
       - "infra/docker/**"
       - "infra/postgres/**"
       - "Makefile"
@@ -32,6 +35,8 @@ jobs:
         run: |
           python scripts/verify_release.py
           python scripts/verify_compose_restart.py > "$RUNNER_TEMP/restart.json"
+      - name: Start production overlays with an ephemeral local CA
+        run: bash scripts/check_tls_stack.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: compose-restart

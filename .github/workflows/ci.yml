@@ -180,6 +180,7 @@ jobs:
           docker build -f infra/docker/web.Dockerfile -t local-web:ci .
       - name: OWASP ZAP passive baseline on the isolated anonymous shell
         run: |
+          mkdir -p "$RUNNER_TEMP/trivy"
           docker network create --internal synthetic
           docker run --detach --network synthetic --name web local-web:ci
           trap 'docker rm -f web && docker network rm synthetic' EXIT
@@ -188,8 +189,11 @@ jobs:
             sleep 2
           done
           docker exec web node -e 'fetch("http://127.0.0.1:3000/").then(r=>process.exit(r.ok?0:1))'
+          set -o pipefail
           docker run --rm --network synthetic zaproxy/zap-stable@sha256:fe2488fefce791fb4cb8588a19b0a3b055f50c66fb6fb729e0f91e3a2c9d88d8 \
-            zap-baseline.py -t http://web:3000/ -m 1 -T 5 -I
+            zap-baseline.py -t http://web:3000/ -m 1 -T 5 -I | tee "$RUNNER_TEMP/trivy/passive.log"
+          # 10109 records JS framework detection. Preserve the warning in full.
+          if grep -E '^WARN-(NEW|INPROG):' "$RUNNER_TEMP/trivy/passive.log" | grep -vF '[10109]'; then exit 1; fi
       - name: Trivy image reports and fixable high or critical gate
         if: success() || failure()
         run: |
@@ -197,9 +201,12 @@ jobs:
           scanner=aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
           status=0
           for component in web api worker; do
+            docker run --rm --network none --entrypoint cat "local-$component:ci" /lib/apk/db/installed | \
+              awk '/^[PVLoc]:/ || /^$/ {print}' > "$RUNNER_TEMP/trivy/$component.apkdb"
+            grep -q '^L:' "$RUNNER_TEMP/trivy/$component.apkdb"
             docker save -o "$RUNNER_TEMP/trivy/$component.tar" "local-$component:ci"
             docker run --rm -v "$RUNNER_TEMP/trivy:/input:ro" -v trivy-cache:/root/.cache/ \
-              "$scanner" image --input "/input/$component.tar" --scanners vuln --no-progress \
+              "$scanner" image --input "/input/$component.tar" --scanners vuln --list-all-pkgs --no-progress \
               --format json > "$RUNNER_TEMP/trivy/$component.json"
             jq -e '.Results | length > 0' "$RUNNER_TEMP/trivy/$component.json"
             jq -r '.Results[].Vulnerabilities[]? | [.Severity,.VulnerabilityID,.PkgName,.InstalledVersion,.FixedVersion] | @tsv' \
@@ -215,6 +222,8 @@ jobs:
           name: image-scan-results
           path: |
             ${{ runner.temp }}/trivy/*.tsv
+            ${{ runner.temp }}/trivy/*.apkdb
+            ${{ runner.temp }}/trivy/passive.log
             ${{ runner.temp }}/trivy/*.json
           if-no-files-found: error
           retention-days: 7

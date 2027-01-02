@@ -1,0 +1,12 @@
+{
+  "name": "@openbillx/client-boundary",
+  "version": "1.0.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "exports": {
+    ".": {
+      "react-server": "./server.cjs",
+      "default": "./browser.cjs"
+    }
+  }
+}

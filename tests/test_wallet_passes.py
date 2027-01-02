@@ -70,9 +70,17 @@ def test_passes_require_current_ownership_and_explicit_opt_in(client, shop, wall
     other.base_url = "https://another.example.test"
     with pytest.raises(PermissionError):
         book.prepare(other, "apple", "receipt", rid, opt_in=True)
-    manual = request(client, owner.headers, "wallet", {
-        "merchant": "Shop", "purchased_on": "2025-04-01", "amount_minor": 100,
-    }, 201)
+    manual = request(
+        client,
+        owner.headers,
+        "wallet",
+        {
+            "merchant": "Shop",
+            "purchased_on": "2025-04-01",
+            "amount_minor": 100,
+        },
+        201,
+    )
     with pytest.raises(PermissionError):
         book.prepare(owner, "apple", "receipt", manual["id"], opt_in=True)
     for suffix, magic in [("qr", b"\x89PNG"), ("pdf", b"%PDF")]:
@@ -86,8 +94,9 @@ def decode(blob):
 
 def test_google_pass_signature_update_and_revocation(client, shop, wallet, tmp_path):
     book, owner, rid, token = wallet
-    adapter = GoogleWallet(book, "12345.openbillx", "demo@fixture.iam.gserviceaccount.com",
-                           "example.test")
+    adapter = GoogleWallet(
+        book, "12345.openbillx", "demo@fixture.iam.gserviceaccount.com", "example.test"
+    )
     first = book.prepare(owner, "google", "receipt", rid, opt_in=True)
     method, url, obj = adapter.operation(first, exists=False)
     assert method == "POST" and url.endswith("/genericObject")
@@ -142,12 +151,18 @@ def test_wallet_link_scope_and_warranty_reminder(client, shop, wallet):
 
 def fixture_icon(side):
     def chunk(kind, data):
-        return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+        return (
+            struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+        )
 
     ihdr = struct.pack(">IIBBBBB", side, side, 8, 2, 0, 0, 0)
     pixels = (b"\x00" + b"\x21\x69\x5c" * side) * side
-    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", ihdr)
-            + chunk(b"IDAT", zlib.compress(pixels)) + chunk(b"IEND", b""))
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", ihdr)
+        + chunk(b"IDAT", zlib.compress(pixels))
+        + chunk(b"IEND", b"")
+    )
 
 
 def certificate(subject, key, issuer=None, parent_key=None):
@@ -168,16 +183,23 @@ def certificate(subject, key, issuer=None, parent_key=None):
 def test_apple_pass_signed_manifest_and_voided_replacement(wallet, tmp_path):
     book, owner, rid, token = wallet
     kind, team = "pass.test.example", "0000TEST00"
-    icons = {"icon.png": fixture_icon(29), "icon@2x.png": fixture_icon(58),
-             "icon@3x.png": fixture_icon(87)}
+    icons = {
+        "icon.png": fixture_icon(29),
+        "icon@2x.png": fixture_icon(58),
+        "icon@3x.png": fixture_icon(87),
+    }
     adapter = AppleWallet(book, kind, team, icons)
     ca_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    issuer = certificate(x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "Fixture")]), ca_key)
+    issuer = certificate(
+        x509.Name([x509.NameAttribute(x509.NameOID.COMMON_NAME, "Fixture")]), ca_key
+    )
     key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    subject = x509.Name([
-        x509.NameAttribute(x509.NameOID.USER_ID, kind),
-        x509.NameAttribute(x509.NameOID.ORGANIZATIONAL_UNIT_NAME, team),
-    ])
+    subject = x509.Name(
+        [
+            x509.NameAttribute(x509.NameOID.USER_ID, kind),
+            x509.NameAttribute(x509.NameOID.ORGANIZATIONAL_UNIT_NAME, team),
+        ]
+    )
     signer = certificate(subject, key, issuer, ca_key)
     pin = issuer.fingerprint(hashes.SHA256())
     first = book.prepare(owner, "apple", "receipt", rid, opt_in=True)
@@ -205,10 +227,54 @@ def test_apple_pass_signed_manifest_and_voided_replacement(wallet, tmp_path):
             (tmp_path / "manifest.json").write_bytes(manifest)
             (tmp_path / "signature").write_bytes(package.read("signature"))
             verified = subprocess.run(
-                ["openssl", "cms", "-verify", "-binary", "-inform", "DER", "-in", "signature",
-                 "-content", "manifest.json", "-CAfile", "fixture.pem"],
-                cwd=tmp_path, check=True, capture_output=True, timeout=10,
+                [
+                    "openssl",
+                    "cms",
+                    "-verify",
+                    "-binary",
+                    "-inform",
+                    "DER",
+                    "-in",
+                    "signature",
+                    "-content",
+                    "manifest.json",
+                    "-CAfile",
+                    "fixture.pem",
+                ],
+                cwd=tmp_path,
+                check=True,
+                capture_output=True,
+                timeout=10,
             )
             assert verified.stdout == manifest
     with pytest.raises(PermissionError):
         adapter.package(first, key, signer, issuer, pin)
+
+
+def test_owner_withdrawal_invalidates_all_passes_before_provider_retry(wallet):
+    book, session, rid, _ = wallet
+    passes = [
+        book.prepare(session, provider, "receipt", rid, opt_in=True)
+        for provider in ("apple", "google")
+    ]
+    attempts = []
+
+    def send(change, key):
+        assert change.revoked
+        for old in passes:
+            with pytest.raises(PermissionError):
+                book.check(old, old.provider)
+        attempts.append(key)
+        if len(attempts) == 1:
+            raise TimeoutError
+        return key
+
+    assert book.withdraw(session, rid, ["receipt", "warranty"], send) == {
+        "pending": 1,
+        "confirmed": 1,
+    }
+    assert book.withdraw(session, rid, ["receipt"], send) == {"pending": 0, "confirmed": 1}
+    assert attempts[0] == attempts[2] and attempts[1] != attempts[0]
+    assert book.withdraw(session, rid, ["receipt"], send) == {"pending": 0, "confirmed": 0}
+    with pytest.raises(PermissionError):
+        book.prepare(session, "apple", "receipt", rid, opt_in=True)

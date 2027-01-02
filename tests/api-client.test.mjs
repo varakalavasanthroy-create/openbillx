@@ -78,3 +78,23 @@ test("whole-unit estimates match shared checkout vectors", () => {
     );
   }
 });
+
+import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
+
+test("styled-jsx resolves the project marker and rejects server use", () => {
+  const require = createRequire(import.meta.url);
+  const fromStyle = createRequire(require.resolve("styled-jsx"));
+  assert.match(
+    fromStyle.resolve("client-only"),
+    /client-boundary[/\\]browser.cjs$/,
+  );
+  assert.deepEqual(fromStyle("client-only"), {});
+  const result = spawnSync(
+    process.execPath,
+    ["--conditions=react-server", "-e", "require('client-only')"],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /requires a browser component/);
+});

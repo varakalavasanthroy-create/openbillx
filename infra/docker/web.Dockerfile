@@ -3,6 +3,7 @@ WORKDIR /app
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
 COPY apps/web/package.json apps/web/package.json
+COPY packages/client-boundary ./packages/client-boundary
 RUN npm ci --ignore-scripts
 COPY apps/web ./apps/web
 COPY packages/api-client/schema.d.ts ./packages/api-client/schema.d.ts

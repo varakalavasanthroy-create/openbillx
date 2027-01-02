@@ -568,11 +568,6 @@
     "source_commit": "8aaff31471c918d3eac2b40939c601bee37375dd",
     "source_blob": "983fbe8aec3f4e2d4add592bb1083b00d7366f66"
   },
-  "node_modules/client-only": {
-    "archive": "https://registry.npmjs.org/client-only/-/client-only-0.0.1.tgz",
-    "integrity": "sha512-IV3Ou0jSMzZrd3pZ48nLkT9DA7Ag1pnPzaiQhpW7c3RbcqqzvzzVu+L8gfqMp/8IM2MQtSiqaCxrrcfu8I8rMA==",
-    "files": []
-  },
   "node_modules/fsevents": {
     "archive": "https://registry.npmjs.org/fsevents/-/fsevents-2.3.2.tgz",
     "integrity": "sha512-xiqMQR4xAeHTuB9uWm+fFRcIOgKBMiOBP+eXiyT7jsgVCq1bkVygt00oASowB7EdtpOHaaPgKt812P9ab+DDKA==",

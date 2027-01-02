@@ -71,7 +71,7 @@ node_modules/baseline-browser-mapping,2.11.42,Apache-2.0,c71d239df91726fc519c6eb
 node_modules/brace-expansion,2.1.8,MIT,68f12f6e2c33688699249c01d8f9623c534da20aa71989c57b061b7bc1676d14,bundled_files_read
 node_modules/caniuse-lite,1.0.30001830,CC-BY-4.0,fd3a263fe19ed8faa9068b43abaebafc02c77897b0c6fc09abc04bb592e5f16e,bundled_files_read
 node_modules/change-case,5.4.4,MIT,4eeb3271453a891df609e5a9f4ee79a68307f730c13417a3bfeffa604ac8cf25,source_notice
-node_modules/client-only,0.0.1,MIT,,manual_review_pending
+node_modules/client-only,,,cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30,project_license
 node_modules/colorette,1.4.0,MIT,f101c761d255d0dddc77dd8a9327733b03d381798ec54a1bb718367207b48a8e,bundled_files_read
 node_modules/csstype,3.2.4,MIT,11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e,bundled_files_read
 node_modules/debug,4.4.3,MIT,3a61c6c96caf5c1d9b623fb9b04c822b783dfcb78aa7e49c76a3f643e6ed7f95,bundled_files_read

@@ -6,7 +6,24 @@ test("merchant checkout, offline replay, consumer claim and responsive accessibi
   context,
 }) => {
   test.setTimeout(180000);
-  await page.goto("/");
+  const first = await page.goto("/");
+  const policy = first!.headers()["content-security-policy"];
+  const nonce = policy.match(/script-src [^;]*'nonce-([^']+)'/)?.[1];
+  expect(nonce).toBeTruthy();
+  expect(policy).not.toMatch(/script-src [^;]*'unsafe-inline'/);
+  expect(
+    await page
+      .locator("script[nonce]")
+      .first()
+      .evaluate((el) => (el as HTMLScriptElement).nonce),
+  ).toBe(nonce);
+  const second = await page.request.get("/", {
+    headers: { "Content-Security-Policy": "script-src 'nonce-injected'" },
+  });
+  const next = second.headers()["content-security-policy"];
+  expect(next).toMatch(/script-src [^;]*'nonce-/);
+  expect(next).not.toContain(nonce!);
+  expect(next).not.toContain("nonce-injected");
   await expect(
     page.getByRole("heading", { name: "Welcome back" }),
   ).toBeVisible();

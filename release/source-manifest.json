@@ -45,7 +45,7 @@
   },
   {
     "path": ".github/workflows/release-artifacts.yml",
-    "sha256": "f23f09407529744285a3f73ac4c33cab9977e4a075eefa1ec2aba735f61d150d"
+    "sha256": "b988dd00a4845e1fb71f035ba98c93b1d05d7e4a4f8bac57a64fa5c038325edc"
   },
   {
     "path": ".gitignore",
@@ -89,7 +89,7 @@
   },
   {
     "path": "README.md",
-    "sha256": "0d353aa54f4ba152f8c749d8f8517a8619671f4c3d3dbadb9117133573b245d3"
+    "sha256": "2f53688ea4c8f54725e44746d332aac3ad0e90ae007f46de0e7abcb408b7ae55"
   },
   {
     "path": "SECURITY.md",
@@ -409,11 +409,11 @@
   },
   {
     "path": "apps/mobile-merchant/android/app/src/main/AndroidManifest.xml",
-    "sha256": "2e1862a891f19889bc090e8eac9b77cb1c849f51c0466e91241666e3299f9a8f"
+    "sha256": "ce6974bfacb03514a7632ab79252f1ddd516058b8cee9242882f5cc5d12759bc"
   },
   {
     "path": "apps/mobile-merchant/android/app/src/main/kotlin/dev/openbillx/merchant/MainActivity.kt",
-    "sha256": "a50bdb6f05d2ad245eb0a31ffa36baec29701a103eb32c67a000100ef758bc2e"
+    "sha256": "945505b90cdc5ab44bea8d06d5b9e45ed627211c0d2651d4eae29ef8ebbf2b30"
   },
   {
     "path": "apps/mobile-merchant/android/app/src/main/res/drawable-v21/launch_background.xml",
@@ -521,7 +521,7 @@
   },
   {
     "path": "apps/mobile-merchant/ios/Runner/AppDelegate.swift",
-    "sha256": "451c6d9ba0a2b3ff43092ea349c60fa79a91f1158b915eb29dbdd357cb95d7b8"
+    "sha256": "b67dba82b63d5750f1eeb0dddf32823cb7f940d32de61177672d8dd3bb855669"
   },
   {
     "path": "apps/mobile-merchant/ios/Runner/Assets.xcassets/AppIcon.appiconset/Contents.json",
@@ -617,7 +617,7 @@
   },
   {
     "path": "apps/mobile-merchant/ios/Runner/Info.plist",
-    "sha256": "8f76f826f8400fefeb61284c99289ce5db9bc99a172e600e603a58dd2c705e80"
+    "sha256": "a0f9b1bb125b15ca19583bd258b793cad894ade767addf65b9033d39320b5e71"
   },
   {
     "path": "apps/mobile-merchant/ios/Runner/Runner-Bridging-Header.h",
@@ -849,7 +849,7 @@
   },
   {
     "path": "apps/web/proxy.ts",
-    "sha256": "eff25254bfcb14a13f8127d018cc07e7d292ba26bef898980a94d029cc76e003"
+    "sha256": "2b56872b388c7195d54f622b9351e78cfebbbd08d4b663c61c6206d0ad6be314"
   },
   {
     "path": "apps/web/public/icon.png",
@@ -873,7 +873,7 @@
   },
   {
     "path": "compose.tls.yaml",
-    "sha256": "ea40141d094c67b08c2f1de4a0ad9959fd0adea9411755da24905d1da5a06d0a"
+    "sha256": "e870ff81180287f15231c3aabce7f96d537ed994077e135ddc2e42fea8c12a41"
   },
   {
     "path": "compose.yaml",
@@ -988,6 +988,10 @@
     "sha256": "070d4c518754305a390174fd9dbab915fe8ac955508b072b311ded34bdf01d8f"
   },
   {
+    "path": "docs/compliance/notices/pyinstaller-6.22.3.txt",
+    "sha256": "6b56d6f6115ce9c4e0b5ce1b1550fdfd32014a56c7c6398a3b104fdc1607f0c8"
+  },
+  {
     "path": "docs/compliance/python-dependencies.csv",
     "sha256": "07c736e93874fe3c8be4c0387e13a2bda768d5467111894d688c90f744aaecbf"
   },
@@ -1082,6 +1086,10 @@
   {
     "path": "docs/compliance/web-notices/index.json",
     "sha256": "d359520775f5a0ddf96ccd057f3f2d843d45661e10053b6fb21334a3729ec9aa"
+  },
+  {
+    "path": "docs/compliance/windows-bootloader.json",
+    "sha256": "33154a928dfbdc5c34e938a028d5d78b5f967a32174e8378b53ef16e26792d79"
   },
   {
     "path": "docs/developer/guide.md",
@@ -1757,11 +1765,15 @@
   },
   {
     "path": "docs/release/downloads.md",
-    "sha256": "e19ba1fa61a21e876be7a8a433a79c65d831b48009cc14c7a968aa5abf24d638"
+    "sha256": "51f472bc3776b4642298a94fb43753ad74be210ce86d25bbd458f513ec3ee64b"
   },
   {
     "path": "docs/release/operations-review.md",
     "sha256": "f66eb049335eec387caae094949b898fa0554d8c572f7feefa4c9f5c91a20c94"
+  },
+  {
+    "path": "docs/release/owner-go-live-checklist.md",
+    "sha256": "cf64391b0f8cf3a574ed2dc45fb3df672a1d5c17a2998e1aaa921ba5a0eaa439"
   },
   {
     "path": "docs/release/post-checkpoint.md",
@@ -2353,7 +2365,7 @@
   },
   {
     "path": "docs/site/index.html",
-    "sha256": "df0ca3589d28fe6b85dd222c32cee251e3409f44ef0bfa052214096af2008015"
+    "sha256": "3ddacf4dbe00e98e65482b941277e9ebac1b4d932f15b36e21fbc54884323165"
   },
   {
     "path": "docs/site/site.css",
@@ -2636,8 +2648,12 @@
     "sha256": "7e881d6b5c871b9f930725cadb4ab8313239e95583d2fd43d3a9541d4dcdc14b"
   },
   {
+    "path": "packages/mobile-core/lib/merchant_devices.dart",
+    "sha256": "4d7473a101d11e1290ca969379d47f5ad5b6ea721026f4a940d175c1fb128979"
+  },
+  {
     "path": "packages/mobile-core/lib/mobile_core.dart",
-    "sha256": "844fe495edb4790753545c05489952ae2a4f8151cf3c19cabb0c10eccaab000b"
+    "sha256": "658aed59d7bfca43d29b64f0ee0f635ae8479cc660e733bdbf79b34ffb45ae95"
   },
   {
     "path": "packages/mobile-core/lib/presentation.dart",
@@ -2666,6 +2682,10 @@
   {
     "path": "packages/mobile-core/test/compact_login_test.dart",
     "sha256": "1556066aac51dc1e6a93f434f80df5b0b4561b4bf60bb3f8733ef807859a843e"
+  },
+  {
+    "path": "packages/mobile-core/test/merchant_devices_test.dart",
+    "sha256": "09196938ea83da015e8674f9b081b7c7cec58aee8c56fe3e2414a789c5bd1fc3"
   },
   {
     "path": "packages/mobile-core/test/mobile_core_test.dart",
@@ -2737,7 +2757,7 @@
   },
   {
     "path": "scripts/check_site.py",
-    "sha256": "f385cb63f9efc599698541ec94f73aaaf7620708d69d932a03de65f5d184feb8"
+    "sha256": "a71b9537d5d75204f7211c4dcd2ff6a7387a4d183f35ae033ebe2a4af94ccb23"
   },
   {
     "path": "scripts/check_tls_stack.sh",
@@ -3478,6 +3498,10 @@
   {
     "path": "tests/test_payments.py",
     "sha256": "2d4ed91fdbf5b997765365162dd2a817304e2f327b8698952715b5f833a9b1ea"
+  },
+  {
+    "path": "tests/test_platform_assets.py",
+    "sha256": "cca42f9c1496ab37d5139349cdcc81407ece1006318cba764f79fd31abde0efb"
   },
   {
     "path": "tests/test_portability.py",

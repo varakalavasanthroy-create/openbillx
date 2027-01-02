@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'build_target.dart';
 import 'presentation.dart';
 import 'capture.dart';
+import 'merchant_devices.dart';
+import 'thermal.dart';
 import 'wallet_window.dart';
 import 'dart:io';
 import 'dart:math' show Random;
@@ -264,7 +266,9 @@ class ProvisionalOutbox {
         });
       } on FormatException {
         await _defer(row);
-        throw StateError('Unconfirmed response. The provisional sale remains queued.');
+        throw StateError(
+          'Unconfirmed response. The provisional sale remains queued.',
+        );
       } on ApiFailure catch (error) {
         if (error.status == 401 || error.status == 403) rethrow;
         if (error.status >= 500 || error.status == 429 || error.status == 408) {
@@ -307,8 +311,11 @@ class ProvisionalOutbox {
   Future<void> clear(String user) async {
     await (await database).transaction((tx) async {
       for (final table in ['sales', 'acknowledgements']) {
-        await tx.delete(table, where: 'scope=? AND user_id=?',
-          whereArgs: [target.scope, user]);
+        await tx.delete(
+          table,
+          where: 'scope=? AND user_id=?',
+          whereArgs: [target.scope, user],
+        );
       }
     });
   }
@@ -686,14 +693,130 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
     cart = {};
   }
 
-  Future<void> scan() async {
+  Future<void> printCashCopy() async {
+    final store = storeId;
+    final tenant = api.tenant;
+    final user = userId;
+    bool current() =>
+        mounted &&
+        !_background &&
+        user == userId &&
+        store == storeId &&
+        tenant == api.tenant;
+    if (!widget.merchant || store == null || tenant == null || user == null) {
+      return;
+    }
+    final rows = (await api.request('/invoices') as List).cast<Json>();
+    final matches = rows.where(
+      (r) =>
+          r['store_id'] == store &&
+          r['payment_status'] == 'cash_recorded' &&
+          r['refunded_minor'] == 0,
+    );
+    if (!mounted || !current()) return;
+    if (matches.isEmpty) {
+      message = 'No recent cash invoices for this store.';
+      return;
+    }
+    final sale = await showDialog<Json>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Choose a cash invoice'),
+        children: [
+          for (final item in matches)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(ctx, item),
+              child: Text(
+                "${item['number']} · ${formatMinor(item['total_minor'] as int)}",
+              ),
+            ),
+        ],
+      ),
+    );
+    if (!mounted || !current() || sale == null) return;
+    final printer = MerchantDevices();
+    Map<String, String> devices;
+    try {
+      devices = await printer.paired();
+    } catch (_) {
+      message = 'Bluetooth unavailable. Check permissions or use the web PDF.';
+      return;
+    }
+    if (!mounted || !current()) return;
+    if (devices.isEmpty) {
+      message = 'Pair a Bluetooth serial printer in Android settings first.';
+      return;
+    }
+    final selection = await showDialog<(String, PaperWidth)>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: Text("Print a copy of ${sale['number']}?"),
+        children: [
+          for (final entry in devices.entries)
+            for (final width in PaperWidth.values)
+              SimpleDialogOption(
+                onPressed: () => Navigator.pop(ctx, (entry.key, width)),
+                child: Text(
+                  "Print ${width == PaperWidth.mm58 ? '58' : '80'} mm · ${entry.value} · ${entry.key}",
+                ),
+              ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+        ],
+      ),
+    );
+    if (!current() || selection == null) return;
+    final latest = await api.request("/invoices/${sale['id']}") as Json;
+    if (!current() ||
+        latest['number'] != sale['number'] ||
+        latest['id'] != sale['id'] ||
+        latest['total_minor'] != sale['total_minor']) {
+      return;
+    }
+    try {
+      await printer.copy(store, latest, selection.$1, selection.$2);
+      message = 'Copy sent. Check the printer before printing again.';
+    } on FormatException catch (error) {
+      message = error.message;
+    } catch (_) {
+      message = 'Print uncertain. Check paper and printer before retrying.';
+    }
+  }
+
+  Future<void> scan({bool voice = false}) async {
     final user = userId;
     final selected = storeId;
     final tenant = api.tenant;
-    final code = await Navigator.of(context).push<String>(
-      MaterialPageRoute(builder: (_) => ScanView(receipt: !widget.merchant)),
-    );
+    String? code;
+    if (voice) {
+      if (!widget.merchant || selected == null) return;
+      setState(
+        () =>
+            message = 'Listening on this device. Say one product name or SKU.',
+      );
+      try {
+        code = await MerchantDevices().speech();
+      } catch (_) {
+        code = null;
+      }
+      if (!mounted ||
+          user != userId ||
+          tenant != api.tenant ||
+          storeId != selected) {
+        return;
+      }
+      message = code == null
+          ? 'On-device speech unavailable. Type a name or scan a barcode.'
+          : '';
+    } else {
+      code = await Navigator.of(context).push<String>(
+        MaterialPageRoute(builder: (_) => ScanView(receipt: !widget.merchant)),
+      );
+    }
     if (!mounted ||
+        _background ||
         code == null ||
         user != userId ||
         tenant != api.tenant ||
@@ -705,7 +828,9 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
       await claim(value);
       return;
     }
-    final product = exactProduct(products, code);
+    final product = voice
+        ? spokenProduct(products, code)
+        : exactProduct(products, code);
     if (product == null) {
       message = 'No unique product match. Choose the item manually.';
       return;
@@ -911,7 +1036,27 @@ class _GroveHomeState extends State<GroveHome> with WidgetsBindingObserver {
                             }),
                     ),
                   TextField(
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
+                      suffixIcon: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Voice search on device',
+                            icon: const Icon(Icons.mic),
+                            onPressed: busy
+                                ? null
+                                : () => perform(() => scan(voice: true)),
+                          ),
+                          if (Platform.isAndroid)
+                            IconButton(
+                              tooltip: 'Print cash receipt copy',
+                              icon: const Icon(Icons.print),
+                              onPressed: busy
+                                  ? null
+                                  : () => perform(printCashCopy),
+                            ),
+                        ],
+                      ),
                       labelText: 'Find by name or SKU',
                     ),
                     onChanged: (value) =>

@@ -10,9 +10,10 @@ export function proxy(request: NextRequest) {
     "default-src 'self'",
     "img-src 'self' data: blob:",
     "style-src 'self' 'unsafe-inline'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'` +
+    `script-src 'self' 'nonce-${nonce}'` +
       (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
     "connect-src 'self'",
+    "script-src-attr 'none'",
     "object-src 'none'",
     "frame-ancestors 'none'",
     "base-uri 'self'",

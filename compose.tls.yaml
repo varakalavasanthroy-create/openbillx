@@ -32,6 +32,8 @@ networks:
     ipam:
       config:
         - subnet: 172.30.247.0/24
+          # Reserve the lower half for fixed addresses, including the trusted gateway.
+          ip_range: 172.30.247.128/25
 volumes:
   caddy-data:
   caddy-config:

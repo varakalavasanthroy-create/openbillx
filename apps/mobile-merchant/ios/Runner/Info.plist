@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Listen for a product name on this device when you choose voice search.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Match an on-device speech result to a product for your review.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Scan a product barcode to review before adding it to the cart.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

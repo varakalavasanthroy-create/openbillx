@@ -1,0 +1,9 @@
+{
+  "wheel": "pyinstaller-6.22.3-py3-none-win_amd64.whl",
+  "url": "https://files.pythonhosted.org/packages/24/83/c5422204772a27aef643280fdc887b7ef55679989096b21dceb1b9625fc4/pyinstaller-6.22.3-py3-none-win_amd64.whl",
+  "sha256": "500bd58c7bf7e584a8435adccbd763a0b918d5c12b08d74ff50fd79b2915458b",
+  "file": "pyinstaller-6.22.3.dist-info/licenses/COPYING.txt",
+  "original": "0598064c7d2718e38d7914a7d08343b2fa008e3bea9ebba2aa7a6ffa5900dd64",
+  "notice": "docs/compliance/notices/pyinstaller-6.22.3.txt",
+  "normalized": "6b56d6f6115ce9c4e0b5ce1b1550fdfd32014a56c7c6398a3b104fdc1607f0c8"
+}

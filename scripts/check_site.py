@@ -40,11 +40,12 @@ def main():
         if url not in links.ids and url != REPO and not url.startswith((REPO + "/", REPO + "#")):
             raise ValueError(f"Invalid destination {url}")
     readme = (ROOT / "README.md").read_text()
+    workflow = (ROOT / ".github/workflows/release-artifacts.yml").read_text()
     for file in ["openbillx-pos-agent-windows-x64.exe", "SHA256SUMS.txt",
                  *(f"openbillx-{role}-{suffix}" for role in ("merchant", "consumer")
                    for suffix in ("android-arm64.apk", "ios-simulator.tar.gz"))]:
         url = REPO + "/releases/latest/download/" + file
-        if url not in links.urls or url not in readme:
+        if url not in links.urls or f"]({url})" not in readme or file not in workflow:
             raise ValueError("Missing asset " + file)
     print("Verified standalone Pages files, internal anchors and six release destinations.")
 

@@ -28,7 +28,12 @@ jobs:
           python --version
           python -m pip install --only-binary=:all: pyinstaller==6.22.3 httpx==0.29.0 defusedxml==0.7.1
           if ($LASTEXITCODE) { exit 1 }
+          python -c "import hashlib, importlib.metadata as m, json, pathlib; r=json.loads(pathlib.Path('docs/compliance/windows-bootloader.json').read_text()); assert hashlib.sha256(m.distribution('pyinstaller').locate_file(r['file']).read_bytes()).hexdigest() == r['original']"
+          if ($LASTEXITCODE) { exit 1 }
           python -m PyInstaller --clean --onefile --name openbillx-pos-agent-windows-x64 services/pos-agent/agent.py
+          if ($LASTEXITCODE) { exit 1 }
+          Copy-Item docs/compliance/notices/pyinstaller-6.22.3.txt dist/windows-bootloader-license.txt
+          python -m pip list --format=json > dist/windows-build-dependencies.json
       - name: Sign when configured and smoke test
         env:
           PFX: ${{ github.event_name != 'pull_request' && (github.ref_type == 'tag' || github.ref == 'refs/heads/main') && secrets.WINDOWS_CERT_PFX || '' }}
@@ -153,11 +158,27 @@ jobs:
             apks=( openbillx-"$role"-android-arm64*.apk )
             test "${#apks[@]}" = 1 && test -s "${apks[0]}" || exit 1
             unzip -tq "${apks[0]}"
+            apk="openbillx-$role-android-arm64.apk"
+            if [[ "${apks[0]}" == "${apk%.apk}-debug.apk" ]]; then
+              echo "Android $role is a DEBUG PREVIEW for local emulator testing only." >> android-status.txt
+              mv -- "${apks[0]}" "$apk"
+            else
+              test "${apks[0]}" = "$apk"
+              echo "Android $role is a release build. Verify its signing identity." >> android-status.txt
+            fi
             tar tzf "openbillx-$role-ios-simulator.tar.gz" | grep -x 'Runner.app/Runner'
+          done
+          for required in openbillx-pos-agent-windows-x64.exe windows-bootloader-license.txt \
+              openbillx-merchant-android-arm64.apk openbillx-consumer-android-arm64.apk \
+              openbillx-merchant-ios-simulator.tar.gz openbillx-consumer-ios-simulator.tar.gz; do
+            test -s "$required"
+          done
+          for optional in openbillx-merchant-ios.ipa openbillx-consumer-ios.ipa; do
+            if [[ -e "$optional" ]]; then unzip -tq "$optional"; fi
           done
           sha256sum -- * > SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
-          cat windows-status.txt >> "$GITHUB_STEP_SUMMARY"
+          cat windows-status.txt android-status.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: openbillx-platforms
@@ -187,7 +208,7 @@ jobs:
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]
           sha256sum -c SHA256SUMS.txt
           notes="$RUNNER_TEMP/release.md"
-          cat windows-status.txt > "$notes"
+          cat windows-status.txt android-status.txt > "$notes"
           echo 'Debug APKs are for testing only. Simulator archives require a Mac. Review SHA256SUMS.txt before installation.' >> "$notes"
           if ! gh release view "$TAG" >/dev/null; then
             gh release create "$TAG" --verify-tag --draft --title "OpenBillX $TAG" --notes-file "$notes"
